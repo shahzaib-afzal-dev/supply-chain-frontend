@@ -1,0 +1,33 @@
+<svg width="157" height="158" viewBox="0 0 157 158" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_dii_14_9709)">
+<ellipse cx="74.5" cy="72.0001" rx="56.5" ry="56" transform="rotate(-89.1795 74.5 72.0001)" fill="url(#paint0_radial_14_9709)"/>
+</g>
+<defs>
+<filter id="filter0_dii_14_9709" x="0.899817" y="0.9" width="155.2" height="156.2" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="4" dy="7"/>
+<feGaussianBlur stdDeviation="10.8"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.48 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_14_9709"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_14_9709" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="-16.7056" dy="6.08036"/>
+<feGaussianBlur stdDeviation="8.88889"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.00980392 0 0 0 0 0.411765 0 0 0 0 0.72549 0 0 0 0.5 0"/>
+<feBlend mode="normal" in2="shape" result="effect2_innerShadow_14_9709"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="16.7056" dy="-6.08036"/>
+<feGaussianBlur stdDeviation="8.88889"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.00264971 0 0 0 0 0.111288 0 0 0 0 0.196078 0 0 0 0.5 0"/>
+<feBlend mode="normal" in2="effect2_innerShadow_14_9709" result="effect3_innerShadow_14_9709"/>
+</filter>
+<radialGradient id="paint0_radial_14_9709" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(39 41.0001) rotate(64.2769) scale(83.2447 82.6785)">
+<stop stop-color="#012541"/>
+<stop offset="1" stop-color="#0260AA"/>
+</radialGradient>
+</defs>
+</svg>
