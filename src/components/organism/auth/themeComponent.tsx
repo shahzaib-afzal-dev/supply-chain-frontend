@@ -10,24 +10,24 @@ export default function ThemeComponent() {
   return (
     <>
       {/* Right Section (Banner Section) */}
-      <div className='hidden relative sm:flex flex-col items-center justify-center text-white '>
+      <div className='hidden relative xl:block flex-col flex-grow-0 items-center justify-center text-white '>
         {/* Heading */}
         <Image
-          className='absolute left-[10px] top-[55%] z-[9999] cursor-pointer'
+          className=' hidden md:block absolute md:left-[7px] md:top-[30%]  xl:left-[6px] xl:top-[55%] z-[9999] cursor-pointer'
           src={themeIcon}
           alt='theme image'
           width={35}
           height={35}
         />
         <Image
-          className='absolute right-12 top-0'
+          className='hidden md:block  absolute right-5 top-3'
           src={circle}
           alt='circle image'
-          width={110}
-          height={110}
+          width={145}
+          height={145}
         />
         <Image
-          className='absolute top-0 h-full w-full object-cover'
+          className='hidden md:block absolute top-0  h-full w-full object-cover'
           src={bg1}
           alt='bg1 image'
           width={700}
@@ -50,7 +50,7 @@ export default function ThemeComponent() {
         </div>
 
         {/* Truck Image */}
-        <div className='absolute -bottom-10 right-7 w-full overflow-hidden'>
+        <div className=' hidden md:block absolute md:bottom-20 md:right-4 lg:-bottom-4 lg:right-6 xl:-bottom-10 xl:right-6 w-full overflow-hidden'>
           <Image
             src={truckimg} // Replace with the truck image URL
             alt='Truck'

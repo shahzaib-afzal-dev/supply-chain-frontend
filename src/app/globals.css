@@ -27,6 +27,15 @@ body,
   box-shadow: 0px 7.87px 7.87px 0px #013156 inset;
   
   box-shadow: 0px -7.87px 7.87px 0px #01223B inset;  
+}
+.icon{
+  background: linear-gradient(209deg, #FFFFFF 98%, #B7B7B7 0%);
+
+  box-shadow: -2.38px 4.3px 9.83px 0px #33333374;
+
+box-shadow: -1.06px 1.92px 2.19px 0px #FFFFFF inset;
+
+box-shadow: 1.06px -1.92px 2.19px 0px #A5A5A5 inset;
 
 }
 
