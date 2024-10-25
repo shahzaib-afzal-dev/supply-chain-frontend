@@ -38,6 +38,16 @@ box-shadow: -1.06px 1.92px 2.19px 0px #FFFFFF inset;
 box-shadow: 1.06px -1.92px 2.19px 0px #A5A5A5 inset;
 
 }
+.countryDropdown{
+  /* background: linear-gradient(180deg, #FFFFFF 0%, #D6D6D6 100%); */
+
+  box-shadow: 0px 12px 42.55px 0px #33333312;
+
+box-shadow: 0px 7.09px 7.09px 0px #FFFFFF inset;
+
+box-shadow: 0px -7.09px 7.09px 0px #CCCCCC inset;
+
+}
 
 body {
   font-family: Arial, Helvetica, sans-serif;

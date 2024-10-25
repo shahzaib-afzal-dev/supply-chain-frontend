@@ -37,13 +37,13 @@ export default function ThemeComponent() {
           <h2 className='mb-4 text-3xl font-bold  w-11/12'>
             Ready To Experience Logistics Excellence?
           </h2>
-          <p className='mb-8 font-normal'>
+          <p className='mb-16 font-normal text-gray-300 pr-12'>
             Empowering logistics and operations with seamless integration and
             real-time insights.
           </p>
 
           {/* Call to Action */}
-          <Button className='w-9/12 font-bold rounded-full flex justify-center bg-white px-6 py-3 text-primary shadow-lg transition hover:bg-gray-100'>
+          <Button className='w-9/12 font-bold rounded-full flex justify-center bg-white py-6 text-primary shadow-lg transition hover:bg-gray-100'>
             <Image src={phone} alt='phone img' className='mx-1' height={16} width={20}/>
             Book a Call
           </Button>
