@@ -54,6 +54,7 @@ export default function ThemeComponent() {
           <Image
             src={truckimg} // Replace with the truck image URL
             alt='Truck'
+            priority
             width={1900}
             height={800}
             className='bottom-0 -ml-5 w-[1900px]'
