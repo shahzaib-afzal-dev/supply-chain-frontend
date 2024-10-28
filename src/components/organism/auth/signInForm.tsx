@@ -1,3 +1,4 @@
+'use client'
 import Image from 'next/image'
 import logo from '@/assets/logo.svg'
 import vector from '@/assets/auth/vector.svg'
@@ -6,10 +7,11 @@ import microsoft from '@/assets/auth/microsoft.svg'
 import eye from '@/assets/auth/eye.svg'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
-
+import { useRouter } from 'next/navigation'
 
 
 export default function SignInForm() {
+  const router = useRouter()
   return (
     <div className='p-8 md:p-12 lg:px-32'>
       {/* Logo */}
@@ -102,7 +104,7 @@ export default function SignInForm() {
         </div>
 
         {/* Submit Button */}
-        <Button className='loginButton flex w-full items-center justify-between rounded-full bg-primary px-2 py-6 pl-8 text-white transition hover:bg-opacity-95'>
+        <Button type='button' onClick={()=>router.push('/dashboard', { scroll: false })} className='loginButton flex w-full items-center justify-between rounded-full bg-primary px-2 py-6 pl-8 text-white transition hover:bg-opacity-95'>
           <span className=''>Let’s Get Started</span>
           <div className='icon flex h-10 w-10 items-center justify-center rounded-full'>
             <Image className=' ' src={vector} alt='vector' />
