@@ -56,7 +56,7 @@ export default function Otp2FAForm() {
       </div>
       <div className='flex justify-around sm:px-4 mb-7'>
         <p>
-          Didn't receive the code?{' '}
+          Did not receive the code?{' '}
           <span className='text-md font-bold'>Resend Code </span>
         </p>
         <p className='text-md font-bold'>00:29</p>

@@ -5,7 +5,6 @@ import otp from '@/assets/auth/otp.svg'
 import {
   InputOTP,
   InputOTPGroup,
-  InputOTPSeparator,
   InputOTPSlot
 } from '@/components/ui/InputOTP'
 import google from '@/assets/auth/google.svg'
@@ -59,7 +58,7 @@ export default function SignUpOtpForm() {
         </div>
         <div className='flex justify-around px-4 mb-7'>
           <p>
-            Didn't receive the code?{' '}
+            Did not receive the code?{' '}
             <span className='text-md font-bold'>Resend Code </span>
           </p>
           <p className='text-md font-bold'>00:29</p>

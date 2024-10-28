@@ -1,7 +1,7 @@
 'use client'
 import Sidebar from '@/components/organism/dashboard/Sidebar'
 import Header from '@/components/organism/dashboard/Header'
-import { useRouter,usePathname } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 
 export default function DashboardLayout({
   children

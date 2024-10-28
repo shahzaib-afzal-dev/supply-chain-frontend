@@ -42,14 +42,12 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import Image from 'next/image'
 import logo from '@/assets/logo.svg'
 import line from '@/assets/dashboard/line.svg'
 
 const Sidebar = () => {
-  const router = useRouter()
   const [isDashboardOpen, setIsDashboardOpen] = useState(false)
 
   const links = [
