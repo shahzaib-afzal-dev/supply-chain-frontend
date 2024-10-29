@@ -44,13 +44,31 @@ body,
 }
 
 .sideBar {
-  background: radial-gradient(
+  background: #012F53;
+
+
+  /* background: radial-gradient(
       80.38% 104.53% at 19.62% 20.1%,
       rgba(118, 202, 255, 0.06) 0%,
       rgba(242, 190, 255, 0.2) 100%
     )
     /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
-  backdrop-filter: blur(30.100000381469727px);
+  /* backdrop-filter: blur(30.100000381469727px); */ 
+}
+.sideBarButtons{
+  background: linear-gradient(212deg, rgba(255, 255, 255, 0.1) 72.57%, rgba(234, 234, 234, 0.1) 0%);
+  box-shadow: -7.57px 7.57px 7.57px 0px #FFFFFF1A inset;
+  box-shadow: 7.57px -7.57px 7.57px 0px #BABABA1A inset;
+  backdrop-filter: blur(15.133333206176758px)
+}
+.lineScroll{
+  background: #012A4A2E;
+  box-shadow: -2.17px 2.17px 2.17px 0px #FFFFFF2E inset;
+
+  box-shadow: 2.17px -2.17px 2.17px 0px #0120382E inset;
+  
+  backdrop-filter: blur(11.829999923706055px)
+  
 }
 .childSection {
   background: radial-gradient(

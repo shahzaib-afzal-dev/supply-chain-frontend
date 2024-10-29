@@ -1,113 +1,121 @@
-// 'use client'
-
-// import Link from 'next/link'
-// import { useRouter } from 'next//navigation'
-// import Image from 'next/image'
-// import logo from '@/assets/logo.svg'
-// import line from '@/assets/dashboard/line.svg'
-
-// const Sidebar = () => {
-//   const router = useRouter()
-//   const links = [
-//     { name: 'Dashboard', href: '/dashboard' },
-//     { name: 'My Network', href: '/dashboard/my-network' },
-//     { name: 'My Profile', href: '/dashboard/profile' },
-//     { name: 'My Team', href: '/dashboard/my-team' },
-//     { name: 'Metrics', href: '/dashboard/metrics' },
-//     { name: 'Tasks', href: '/dashboard/tasks' },
-//     { name: 'Forecasts', href: '/dashboard/forecasts' },
-//     { name: 'Orders', href: '/dashboard/orders' },
-//     { name: 'Shipments', href: '/dashboard/shipments' }
-//   ]
-
-//   return (
-//     <aside className='lg:block hidden w-64 sideBar p-4'>
-//         <Image className='mb-28 ml-10' src={logo} alt='logo' width={130}/>
-//       <div className='mb-8 flex flex-col items-center text-center text-xl font-extrabold text-blue-800 gap-4'>Menu
-//       <Image src={line} alt='line '/></div>
-//       <nav className='mb-72 space-y-2 pl-8'>
-//         {links.map(link => (
-//           <Link key={link.name} href={link.href}>
-//             <p className='block text-xl font-bold rounded-lg w-full mt-2'>{link.name}</p>
-//           </Link>
-//         ))}
-//       </nav>
-//       <Link href='/' className=' px-8 text-xl font-bold'>LogOut</Link>
-//     </aside>
-//   )
-// }
-
-// export default Sidebar
-
 'use client'
 
 import Link from 'next/link'
 import { useState } from 'react'
 import Image from 'next/image'
-import logo from '@/assets/logo.svg'
+import logo from '@/assets/logoLight.svg'
 import line from '@/assets/dashboard/line.svg'
+import dashboardicon from '@/assets/dashboard/dashboard.svg'
+import networkicon from '@/assets/dashboard/network.svg'
+import profileicon from '@/assets/dashboard/profile.svg'
+import teamicon from '@/assets/dashboard/team.svg'
+import companyicon from '@/assets/dashboard/company.svg'
+import metricsicon from '@/assets/dashboard/metrics.svg'
+import taskicon from '@/assets/dashboard/tasks.svg'
+import forecastsicon from '@/assets/dashboard/forecasts.svg'
+import ordersicon from '@/assets/dashboard/orders.svg'
+import shipmentsicon from '@/assets/dashboard/shipments.svg'
+import downArrowIcon from '@/assets/dashboard/downArrow.svg'
+import upArrowIcon from '@/assets/dashboard/upArrow.svg'
+import logout from '@/assets/dashboard/logout.svg'
+import arrow from '@/assets/dashboard/arrowIcon.svg'
+import verticalLine from '@/assets/dashboard/verticalLine.svg'
+import scrollLine from '@/assets/dashboard/lineScroll.svg'
+
+import { usePathname } from 'next/navigation'
 
 const Sidebar = () => {
   const [isDashboardOpen, setIsDashboardOpen] = useState(false)
+  const pathName = usePathname()
 
   const links = [
-    { name: 'Metrics', href: '/dashboard/metrics' },
-    { name: 'Tasks', href: '/dashboard/tasks' },
-    { name: 'Forecasts', href: '/dashboard/forecasts' },
-    { name: 'Orders', href: '/dashboard/orders' },
-    { name: 'Shipments', href: '/dashboard/shipments' }
+    { name: 'Metrics', href: '/dashboard/metrics', src: metricsicon },
+    { name: 'Tasks', href: '/dashboard/tasks', src: taskicon },
+    { name: 'Forecasts', href: '/dashboard/forecasts', src: forecastsicon },
+    { name: 'Orders', href: '/dashboard/orders', src: ordersicon },
+    { name: 'Shipments', href: '/dashboard/shipments', src: shipmentsicon }
   ]
 
   const dashboardLinks = [
-    { name: 'My Network', href: '/dashboard/my-network' },
-    { name: 'My Profile', href: '/dashboard/profile' },
-    { name: 'My Team', href: '/dashboard/my-team' },
-    { name: 'My Company', href: '/dashboard/my-company' }
+    { name: 'My Network', href: '/dashboard/my-network', src: networkicon },
+    { name: 'My Profile', href: '/dashboard/profile', src: profileicon },
+    { name: 'My Team', href: '/dashboard/my-team', src: teamicon },
+    { name: 'My Company', href: '/dashboard/my-company', src: companyicon }
   ]
 
   const toggleDashboard = () => setIsDashboardOpen(!isDashboardOpen)
 
   return (
-    <aside className='sideBar hidden w-72 p-4 text-blue-900 shadow-md lg:flex lg:flex-col lg:justify-between'>
+    <aside className='sideBar hidden w-72 rounded-r-3xl pl-4 text-white shadow-md lg:flex lg:flex-col lg:justify-between'>
+      <Image
+        className='absolute hidden cursor-pointer md:left-[7px] md:top-[30%] md:block xl:left-[247px] xl:top-[50%]'
+        src={arrow}
+        alt=''
+        width={80}
+      />
       <div>
-        <Image className='mb-20 ml-10' src={logo} alt='logo' width={130} />
-        <div className='mb-4 flex flex-col items-center gap-4 text-center text-xl font-extrabold'>
-          Menu
-          <Image src={line} alt='line' />
+        <div className='mb-4 flex flex-col items-center gap-4 text-center'>
+          <Image
+            className='mb-24 mt-12 flex'
+            src={logo}
+            alt='logo'
+            width={130}
+          />
+          {/* <p>Menu</p>
+          <Image src={line} alt='line' /> */}
         </div>
 
         {/* Main Navigation */}
-        <nav className='space-y-2 pl-8'>
+        <nav className='space-y-2 pl-8 pr-4'>
           {/* Dashboard with sub-menu */}
           <div>
             <p
               onClick={toggleDashboard}
               className={
                 isDashboardOpen
-                  ? `mt-2 flex w-full cursor-pointer items-center justify-between rounded-2xl bg-blue-900 p-2 text-xl font-bold text-white`
-                  : 'mt-2 flex w-full cursor-pointer items-center justify-between rounded-lg text-xl font-bold'
+                  ? 'sideBarButtons flex cursor-pointer items-center justify-between rounded-2xl px-3 py-3 text-lg'
+                  : 'flex cursor-pointer items-center justify-between rounded-lg pr-3 text-lg'
               }
             >
-              Dashboard
-              <span>{isDashboardOpen ? '-' : '+'}</span>
+              <span className='flex gap-3'>
+                <Image src={dashboardicon} alt='icon' width={15} />
+                Dashboard
+              </span>
+              <span>
+                {isDashboardOpen ? (
+                  <Image src={downArrowIcon} alt='icon' width={15} />
+                ) : (
+                  <Image src={upArrowIcon} alt='img' width={15} />
+                )}
+              </span>
             </p>
             {isDashboardOpen && (
-              <div className='mt-2 space-y-2 pl-4'>
-                {dashboardLinks.map(link => (
-                  <Link className='' key={link.name} href={link.href}>
-                    <p className='mt-1 rounded-xl bg-white p-2 text-lg font-medium'>
-                      {link.name}
-                    </p>
-                  </Link>
-                ))}
+              <div className='mt-2 flex gap-5 space-y-2 pl-4'>
+                <div className='pt-3 flex flex-col justify-center items-center '>
+                <Image className='sideBarButtons absolute hidden sm:block xl:left-[60px] xl:top-[32%]' src={scrollLine} alt='icon' />
+                <Image src={verticalLine} alt='icon' />
+                </div>
+                <div>
+                  {dashboardLinks.map(link => (
+                    <Link
+                      className={`flex items-center rounded-xl px-5 ${pathName === link.href ? 'sideBarButtons' : ''}`}
+                      key={link.name}
+                      href={link.href}
+                    >
+                      <Image src={link.src} alt='img' width={15} />
+                      <p className='mt-1 rounded-xl p-2 text-lg'>{link.name}</p>
+                    </Link>
+                  ))}
+                </div>
               </div>
             )}
           </div>
 
           {/* Other Links */}
           {links.map(link => (
-            <Link key={link.name} href={link.href}>
-              <p className='mt-4 block w-full rounded-lg text-xl font-bold'>
+            <Link className='flex gap-2' key={link.name} href={link.href}>
+              <Image className='mt-4' src={link.src} alt='icon' width={15} />
+              <p className='mt-4 block w-full rounded-lg text-lg'>
                 {link.name}
               </p>
             </Link>
@@ -117,8 +125,12 @@ const Sidebar = () => {
       {/* Logout Link */}
       <div className='mb-12 flex w-full flex-col items-center gap-8'>
         {' '}
-        <Image src={line} alt='line' className='w-full' />
-        <Link href='/' className='block px-8 text-center text-xl font-bold'>
+        <Image src={line} alt='line' className='w-full pl-10' />
+        <Link
+          href='/'
+          className='flex gap-2 px-8 text-center text-lg font-semibold'
+        >
+          <Image src={logout} alt='icon' width={15} />
           Log Out
         </Link>
       </div>

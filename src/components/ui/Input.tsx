@@ -9,7 +9,7 @@ interface InputProps {
 const Input: React.FC<InputProps> = ({ label, placeholder }) => {
   return (
     <div>
-      <label className="block text-gray-600 text-sm mb-1">{label}</label>
+      <label className="block text-blue-900  lg:text-lg lg:font-medium mb-1">{label}</label>
       <input
         type="text"
         placeholder={placeholder}
