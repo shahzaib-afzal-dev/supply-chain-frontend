@@ -21,6 +21,7 @@ import logout from '@/assets/dashboard/logout.svg'
 import arrow from '@/assets/dashboard/arrowIcon.svg'
 import verticalLine from '@/assets/dashboard/verticalLine.svg'
 import scrollLine from '@/assets/dashboard/lineScroll.svg'
+import overviewIcon from '@/assets/dashboard/overview.svg'
 
 import { usePathname } from 'next/navigation'
 
@@ -37,6 +38,7 @@ const Sidebar = () => {
   ]
 
   const dashboardLinks = [
+    { name: 'Overview', href: '/dashboard', src: overviewIcon },
     { name: 'My Network', href: '/dashboard/my-network', src: networkicon },
     { name: 'My Profile', href: '/dashboard/profile', src: profileicon },
     { name: 'My Team', href: '/dashboard/my-team', src: teamicon },
@@ -46,9 +48,9 @@ const Sidebar = () => {
   const toggleDashboard = () => setIsDashboardOpen(!isDashboardOpen)
 
   return (
-    <aside className='sideBar hidden w-72 rounded-r-3xl pl-4 text-white shadow-md lg:flex lg:flex-col lg:justify-between'>
+    <aside className='sideBar hidden w-72  rounded-r-3xl pl-4 text-white shadow-md lg:flex lg:flex-col lg:justify-between'>
       <Image
-        className='absolute hidden cursor-pointer md:left-[7px] md:top-[30%] md:block xl:left-[247px] xl:top-[50%]'
+        className='absolute hidden  cursor-pointer lg:left-[247px] lg:top-[30%] lg:block  xl:top-[50%]'
         src={arrow}
         alt=''
         width={80}

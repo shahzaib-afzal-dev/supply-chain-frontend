@@ -9,16 +9,16 @@ export default function DashboardLayout({
   children: React.ReactNode
 }) {
     const pathname = usePathname();
-    // const url = pathname.replaceAll('/',' ')
+    const url = pathname.replaceAll('/',' ').toString().split(' ');
   return (
-    <div className='flex h-screen bg-slate-50 overflow-auto'>
+    <div className='flex bg-slate-50 overflow-auto'>
       <Sidebar />
       <main className='flex flex-1 py-6 px-12'>
         <div className='flex-1 '>
           <Header />
           <div className='px-2'>
           <h4 className='text-blue-900 font-bold text-3xl mt-4'>Admin Dashboard</h4>
-          <p>{pathname}</p>
+          <p className='font-semibold'>{url[1] + ' > ' + url[2]}</p>
           </div>
           <div className='mt-6'>{children}</div>
         </div>

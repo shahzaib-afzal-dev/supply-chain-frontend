@@ -45,8 +45,7 @@ body,
 
 .sideBar {
   background: #012F53;
-
-
+  backdrop-filter: blur(30.100000381469727px)
   /* background: radial-gradient(
       80.38% 104.53% at 19.62% 20.1%,
       rgba(118, 202, 255, 0.06) 0%,

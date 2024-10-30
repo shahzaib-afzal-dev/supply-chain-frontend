@@ -15,7 +15,7 @@ const ProfileCompletion = () => {
   ]
 
   return (
-    <aside className='childSection ml-4 hidden h-full w-64 flex-col items-center mt-8 gap-4 rounded-3xl p-4 shadow-xl xl:flex'>
+    <aside className='childSection ml-4 hidden h-5/6 w-64 flex-col items-center mt-8 gap-4 rounded-3xl p-4 shadow-xl xl:flex'>
       
       <div className='text-4xl font-bold text-blue-900'>90%</div>
       <Image className='mb-12' src={line} alt='img'  />
