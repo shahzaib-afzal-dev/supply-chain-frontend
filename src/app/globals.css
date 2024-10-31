@@ -54,6 +54,28 @@ body,
     /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
   /* backdrop-filter: blur(30.100000381469727px); */ 
 }
+.network{
+  background: radial-gradient(80.38% 101.91% at 19.62% 22.11%, rgba(118, 202, 255, 0.06) 0%, rgba(242, 190, 255, 0.2) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+  box-shadow: 3px 5px 32px 0px #00000024;
+}
+.networkOuter{
+  /* background: #DEDEDE22; */
+  /* box-shadow: -17.77px 17.77px 17.77px 0px #B2B2B277 inset; */
+
+  /* box-shadow: -8.89px 8.89px 8.89px 0px #FFFFFF77 inset; */
+  
+  /* box-shadow: 17.77px -17.77px 17.77px 0px #FFFFFF77 inset; */
+  
+  /* box-shadow: 8.89px -8.89px 8.89px 0px #B2B2B277 inset; */
+  
+  /* backdrop-filter: blur(64.87266540527344px) */
+
+  box-shadow: -8.89px 8.89px 8.89px 0px #B2B2B277 inset,   /* Bottom-left */
+    8.89px -8.89px 8.89px 0px #B2B2B277 inset,    /* Top-right */
+    8.89px 8.89px 8.89px 0px #FFFFFF77 inset,     /* Bottom-right */
+    -8.89px -8.89px 8.89px 0px #FFFFFF77 inset;   /* Top-left */
+  
+}
 .sideBarButtons{
   background: linear-gradient(212deg, rgba(255, 255, 255, 0.1) 72.57%, rgba(234, 234, 234, 0.1) 0%);
   box-shadow: -7.57px 7.57px 7.57px 0px #FFFFFF1A inset;

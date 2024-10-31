@@ -39,7 +39,7 @@ const Sidebar = () => {
 
   const dashboardLinks = [
     { name: 'Overview', href: '/dashboard', src: overviewIcon },
-    { name: 'My Network', href: '/dashboard/my-network', src: networkicon },
+    { name: 'My Network', href: '/dashboard/network', src: networkicon },
     { name: 'My Profile', href: '/dashboard/profile', src: profileicon },
     { name: 'My Team', href: '/dashboard/my-team', src: teamicon },
     { name: 'My Company', href: '/dashboard/my-company', src: companyicon }
@@ -48,7 +48,7 @@ const Sidebar = () => {
   const toggleDashboard = () => setIsDashboardOpen(!isDashboardOpen)
 
   return (
-    <aside className='sideBar hidden w-72  rounded-r-3xl pl-4 text-white shadow-md lg:flex lg:flex-col lg:justify-between'>
+    <aside className='sideBar hidden w-72 h-screen rounded-r-3xl pl-4 text-white shadow-md lg:flex lg:flex-col lg:justify-between'>
       <Image
         className='absolute hidden  cursor-pointer lg:left-[247px] lg:top-[30%] lg:block  xl:top-[50%]'
         src={arrow}
