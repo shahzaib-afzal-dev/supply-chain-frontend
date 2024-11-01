@@ -94,8 +94,8 @@ const Sidebar = () => {
             {isDashboardOpen && (
               <div className='mt-2 flex gap-5 space-y-2 pl-4'>
                 <div className='pt-3 flex flex-col justify-center items-center '>
-                <Image className='sideBarButtons absolute hidden sm:block xl:left-[60px] xl:top-[32%]' src={scrollLine} alt='icon' />
-                <Image src={verticalLine} alt='icon' />
+                {/* <Image className='sideBarButtons absolute hidden sm:block xl:left-[60px] xl:top-[32%]' src={scrollLine} alt='icon' /> */}
+                <Image className='' width={8} src={verticalLine} alt='icon' />
                 </div>
                 <div>
                   {dashboardLinks.map(link => (
