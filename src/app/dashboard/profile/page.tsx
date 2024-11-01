@@ -1,15 +1,15 @@
 import ProfileSettingForm from '@/components/organism/dashboard/myProfile/ProfileSettingForm'
 import SecuritySettings from '@/components/organism/dashboard/myProfile/securitySettingForm'
 import ProfileCompletion from '@/components/organism/dashboard/ProfileCompletion'
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue
-} from '@/components/ui/select'
+// import {
+//   Select,
+//   SelectContent,
+//   SelectGroup,
+//   SelectItem,
+//   SelectLabel,
+//   SelectTrigger,
+//   SelectValue
+// } from '@/components/ui/select'
 
 export default function Profile() {
   const connections = [

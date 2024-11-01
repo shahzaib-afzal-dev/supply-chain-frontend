@@ -20,7 +20,7 @@ import upArrowIcon from '@/assets/dashboard/upArrow.svg'
 import logout from '@/assets/dashboard/logout.svg'
 import arrow from '@/assets/dashboard/arrowIcon.svg'
 import verticalLine from '@/assets/dashboard/verticalLine.svg'
-import scrollLine from '@/assets/dashboard/lineScroll.svg'
+// import scrollLine from '@/assets/dashboard/lineScroll.svg'
 import overviewIcon from '@/assets/dashboard/overview.svg'
 
 import { usePathname } from 'next/navigation'
