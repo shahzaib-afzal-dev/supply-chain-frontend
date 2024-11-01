@@ -12,44 +12,6 @@ import ProfileCompletion from '@/components/organism/dashboard/ProfileCompletion
 // } from '@/components/ui/select'
 
 export default function Profile() {
-  const connections = [
-    {
-      company: 'Dummy supplier (Royal Home Brands)',
-      code: '40000',
-      contact: 'Default order contact',
-      connected: 'July 5, 2024'
-    },
-    {
-      company: 'Dummy supplier2 (Royal Home Brands)',
-      code: '543433',
-      contact: 'Default order contact',
-      connected: 'July 5, 2024'
-    },
-    {
-      company: 'Dummy supplier (Royal Home Brands)',
-      code: '40000',
-      contact: 'Default order contact',
-      connected: 'July 5, 2024'
-    },
-    {
-      company: 'Dummy supplier2 (Royal Home Brands)',
-      code: '543433',
-      contact: 'Default order contact',
-      connected: 'July 5, 2024'
-    },
-    {
-      company: 'Dummy supplier (Royal Home Brands)',
-      code: '40000',
-      contact: 'Default order contact',
-      connected: 'July 5, 2024'
-    },
-    {
-      company: 'Dummy supplier2 (Royal Home Brands)',
-      code: '543433',
-      contact: 'Default order contact',
-      connected: 'July 5, 2024'
-    }
-  ]
   return (
     <div className='grid grid-cols-12'>
       <div className='childSection col-span-12 rounded-lg p-8 xl:col-span-10'>
