@@ -37,7 +37,7 @@ function TaskSettings() {
               </span>
             </Button>
             {isTaskAcknoledge && (
-              <div className='mt-4 rounded-lg bg-gray-100 p-4 shadow-md'>
+              <div className='pt-6 rounded-b-3xl bg-white p-4 shadow-md'>
                 <div className='border-b-2 pb-3 text-sm text-gray-600 md:px-3'>
                   <p className='mb-3 mt-1 text-base text-black'>
                     {' '}
@@ -94,7 +94,7 @@ function TaskSettings() {
               <span className='float-right'>{isTaskReminder ? '▲' : '▼'}</span>
             </Button>
             {isTaskReminder && (
-              <div className='mt-4 rounded-lg bg-gray-100 p-4 shadow-md'>
+              <div className='pt-6 rounded-b-3xl bg-white p-4 shadow-md'>
                 <div className='px-16'>
                   <p className='text-sm font-light'>
                     After how many days should the supplier be reminded to act
@@ -150,7 +150,7 @@ function TaskSettings() {
               <span className='float-right'>{isOverDueTask ? '▲' : '▼'}</span>
             </Button>
             {isOverDueTask && (
-              <div className='mt-4 rounded-lg bg-gray-100 p-3 shadow-md'>
+              <div className='pt-6 rounded-b-3xl bg-white p-3 shadow-md'>
                 <div className='px-8'>
                   <p className='text-sm font-light'>
                     How many days after the confirmed delivery date should the

@@ -31,7 +31,7 @@ function SecuritySettings() {
               </span>
             </Button>
             {isPasswordDropdownOpen && (
-              <div className='mt-4 rounded-lg bg-gray-100 p-4 shadow-md'>
+              <div className='pt-6 rounded-b-3xl bg-white p-4 shadow-md'>
                 <Image
                   className='mx-20 mb-3 mt-1 w-12'
                   src={passwordIcon}
@@ -68,7 +68,7 @@ function SecuritySettings() {
               </span>
             </Button>
             {isTwoFactorDropdownOpen && (
-              <div className='mt-4 rounded-lg bg-gray-100 p-4 shadow-md'>
+              <div className='pt-6 rounded-b-3xl bg-white p-4 shadow-md'>
                 <div className='flex items-center justify-center space-x-4 pt-8'>
                   <label className='flex items-center'>
                     <input type='checkbox' name='2fa' className='mr-2' />

@@ -28,7 +28,7 @@ function OrderWebhookSettings(props: {title:string}) {
               </span>
             </Button>
             {isTaskAcknoledge && (
-              <div className='mt-4 rounded-lg bg-gray-100 p-4 shadow-md'>
+              <div className='pt-8 rounded-b-3xl bg-white p-4 shadow-md'>
                 <div className='border-b-2 pb-3 text-sm text-gray-600 md:px-3'>
                   <div className='mx-2 mb-2 flex justify-center gap-16'>
                     <div className='flex gap-2'>
