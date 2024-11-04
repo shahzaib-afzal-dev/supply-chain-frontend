@@ -48,7 +48,7 @@ const Sidebar = () => {
   const toggleDashboard = () => setIsDashboardOpen(!isDashboardOpen)
 
   return (
-    <aside className='sideBar hidden w-72 h-screen rounded-r-3xl pl-4 text-white shadow-md lg:flex lg:flex-col lg:justify-between'>
+    <aside className='sideBar hidden w-72 h-screen rounded-r-3xl pl-4 text-white shadow-md xl:flex xl:flex-col xl:justify-between'>
       <Image
         className='absolute hidden  cursor-pointer lg:left-[247px] lg:top-[30%] lg:block  xl:top-[50%]'
         src={arrow}

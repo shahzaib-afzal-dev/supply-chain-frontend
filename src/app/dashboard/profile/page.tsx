@@ -1,15 +1,8 @@
+import OrderWebhookSettings from '@/components/organism/dashboard/myProfile/orderWebhookForm'
 import ProfileSettingForm from '@/components/organism/dashboard/myProfile/ProfileSettingForm'
 import SecuritySettings from '@/components/organism/dashboard/myProfile/securitySettingForm'
+import TaskSettings from '@/components/organism/dashboard/myProfile/tasksSettingForm'
 import ProfileCompletion from '@/components/organism/dashboard/ProfileCompletion'
-// import {
-//   Select,
-//   SelectContent,
-//   SelectGroup,
-//   SelectItem,
-//   SelectLabel,
-//   SelectTrigger,
-//   SelectValue
-// } from '@/components/ui/select'
 
 export default function Profile() {
   return (
@@ -24,37 +17,11 @@ export default function Profile() {
         </h2>
         <ProfileCompletion />
       </div>
-      {/* <div className='network col-span-12 sm:col-span-10 sm:mt-8 sm:p-6'>
-        <h2 className='mb-4 p-4 text-2xl font-semibold text-blue-900'>
-          Security
-        </h2>
-
-        <div className='networkOuter rounded-3xl border px-2 py-6 shadow-xl lg:px-16 lg:py-12'>
-          <div className='overflow-x-auto p-3'>
-            <label className='block text-lg font-medium text-blue-900'>
-              Password{' '}
-            </label>
-            <Select>
-              <SelectTrigger className='countryDropdown p-4 py-6'>
-                <SelectValue placeholder='Reset Password' />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectLabel>North America</SelectLabel>
-                  <SelectItem value='est'>
-                    Eastern Standard Time (EST)
-                  </SelectItem>
-                  <SelectItem value='cst'>
-                    Central Standard Time (CST)
-                  </SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-      </div> */}
-      <SecuritySettings/>
-
+      <SecuritySettings />
+      <TaskSettings />
+      <OrderWebhookSettings title='Orders Webhook Integration' />
+      <OrderWebhookSettings title='Order Documents Integration' />
+      <OrderWebhookSettings title='Order Documents Webhook Integration' />
     </div>
   )
 }
