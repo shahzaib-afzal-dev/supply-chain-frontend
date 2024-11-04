@@ -2,7 +2,7 @@
 import { Button } from '@/components/ui/button'
 import React, { useState } from 'react'
 
-function OrderWebhookSettings(props: any) {
+function OrderWebhookSettings(props: {title:string}) {
   const [isTaskAcknoledge, setisTaskAcknoledge] = useState(false)
 
   return (
