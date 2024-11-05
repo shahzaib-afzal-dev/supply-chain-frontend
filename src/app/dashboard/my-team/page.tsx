@@ -5,7 +5,6 @@ import Image from 'next/image'
 import userIcon from '@/assets/dashboard/network/userIcon.svg'
 import { usePathname } from 'next/navigation'
 import editDark from '@/assets/dashboard/threeDot.svg'
-import dp from '@/assets/logo.svg'
 
 
 export default function MyTeam() {
