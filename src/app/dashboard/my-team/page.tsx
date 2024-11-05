@@ -2,9 +2,10 @@
 import React from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-// import { useRouter } from 'next/navigation'
 import userIcon from '@/assets/dashboard/network/userIcon.svg'
 import { usePathname } from 'next/navigation'
+import editDark from '@/assets/dashboard/threeDot.svg'
+import dp from '@/assets/logo.svg'
 
 
 export default function MyTeam() {
@@ -24,9 +25,9 @@ export default function MyTeam() {
   ]
 
 return (
-  <div className="p-8 network sm:h-screen lg:h-auto rounded-3xl">
+  <div className="md:p-8 network sm:h-screen lg:h-auto rounded-3xl">
     {/* Tabs */}
-    <div className="flex  space-x-4 mb-6 ">
+    <div className="md:flex hidden space-x-4 mb-6 ">
       {tabs.map((tab) => (
         <Link
           key={tab.name}
@@ -41,7 +42,7 @@ return (
     </div>
 
     {/* Connections Section */}
-    <div className=" border networkOuter shadow-xl rounded-3xl px-16 py-12 ">
+    <div className=" border networkOuter network shadow-xl rounded-3xl px-2 md:px-16 py-12 ">
       
       <div className="overflow-x-auto">
         <table className="w-full border-collapse">
@@ -54,10 +55,10 @@ return (
           </thead>
           <tbody className=''>
             {connections.map((conn, index) => (
-              <tr key={index} className="border-b bg-white ">
-                <td className="px-4 py-4 text-gray-800 ">{conn.company}</td>
-                <td className="px-4 py-4 text-gray-800">{conn.code}</td>
-                <td className="px-4 py-4 text-gray-800">{conn.connected}</td>
+              <tr key={index} className="border-b bg-white text-gray-800 hover:text-white hover:bg-blue-900">
+                <td className="px-4 py-4 flex items-center gap-3"><span className='bg-blue-300 rounded-full p-2'>DS</span >{conn.company}</td>
+                <td className="px-4 py-4">{conn.code}</td>
+                <td className='px-4 py-4 flex gap-6 items-center'>{conn.connected} <Image src={editDark} alt='edit' className='cursor-pointer w-[5px]'/> </td>
               </tr>
             ))}
           </tbody>
@@ -65,7 +66,7 @@ return (
       </div>
 
       {/* Pagination */}
-      <div className="flex justify-end items-center gap-10 p-4 pr-32 bg-white mb-8">
+      <div className="flex justify-end items-center gap-10 p-4 md:pr-32 bg-white mb-8 rounded-b-3xl">
         <span className="text-gray-600">Items per page: 10</span>
         <div className="flex space-x-8 text-gray-600">
           <button className="hover:underline">❮</button>

@@ -3,6 +3,8 @@ import Link from 'next/link'
 import Image from 'next/image'
 // import { useRouter } from 'next/navigation'
 import userIcon from '@/assets/dashboard/network/userIcon.svg'
+import editDark from '@/assets/dashboard/threeDot.svg'
+
 
 export default function Network() {
   // const router = useRouter()
@@ -76,11 +78,11 @@ export default function Network() {
       </h2>
 
       {/* Connections Section */}
-      <div className='networkOuter rounded-3xl border px-2 lg:px-16 py-6 lg:py-12 shadow-xl'>
-        <div className='overflow-x-auto'>
+      <div className='networkOuter network rounded-3xl px-2 lg:px-16 py-6 lg:py-12 shadow-xl'>
+        <div className='overflow-x-auto '>
           <table className='w-full border-collapse'>
             <thead>
-              <tr className='border-b text-left'>
+              <tr className='border-b  text-left'>
                 <th className='px-4 py-2 font-medium text-blue-900'>Company</th>
                 <th className='px-4 py-2 font-medium text-blue-900'>
                   Account code
@@ -95,11 +97,11 @@ export default function Network() {
             </thead>
             <tbody className=''>
               {connections.map((conn, index) => (
-                <tr key={index} className='border-b bg-white'>
-                  <td className='px-4 py-4 text-gray-800'>{conn.company}</td>
-                  <td className='px-4 py-4 text-gray-800'>{conn.code}</td>
-                  <td className='px-4 py-4 text-gray-800'>{conn.contact}</td>
-                  <td className='px-4 py-4 text-gray-800'>{conn.connected}</td>
+                <tr key={index} className='border-b bg-white text-gray-800 hover:bg-blue-900 hover:text-white'>
+                  <td className='px-4 py-4'>{conn.company}</td>
+                  <td className='px-4 py-4'>{conn.code}</td>
+                  <td className='px-4 py-4'>{conn.contact}</td>
+                  <td className='px-4 py-4 flex gap-6 '>{conn.connected} <Image src={editDark} alt='edit' className=' '/> </td>
                 </tr>
               ))}
             </tbody>
@@ -107,7 +109,7 @@ export default function Network() {
         </div>
 
         {/* Pagination */}
-        <div className='mb-8 flex items-center justify-end gap-10 bg-white px-1 lg:p-4 lg:pr-32'>
+        <div className='mb-8 flex items-center justify-end rounded-b-3xl gap-10 bg-white px-1 lg:p-4 lg:pr-32'>
           <span className='text-gray-600'>Items per page: 10</span>
           <div className='flex space-x-8 text-gray-600'>
             <button className='hover:underline'>❮</button>
