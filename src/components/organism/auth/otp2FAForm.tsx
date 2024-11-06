@@ -31,8 +31,8 @@ export default function Otp2FAForm() {
 
     {/* Login Form */}
     <form>
-      <h6 className='sm:mb-2 mb-4 sm:pl-16 text-xl font-bold'>Otp</h6>
-      <div className='mb-1 flex justify-center'>
+      <h6 className='sm:mb-2 mb-4 sm:pl-16 pl-5 text-xl font-bold'>Otp</h6>
+      <div className='mb-2 flex justify-center'>
         <InputOTP maxLength={6} color='black'>
           <InputOTPGroup>
             <InputOTPSlot index={0} />

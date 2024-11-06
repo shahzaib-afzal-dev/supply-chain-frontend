@@ -20,7 +20,7 @@ export default function DashboardLayout({
           <Header />
           <div className="px-2">
             <h4 className="text-blue-900 font-bold text-3xl mt-4">Admin Dashboard</h4>
-            <p className="font-semibold">{url[1] + ' > ' + url[2]}</p>
+            <p className="font-semibold">{url.toString()==',DASHBOARD'? url[1] + ' > ' + 'Overview':url[1] + ' > ' + url[2]}</p>
           </div>
         </div>
         {/* Scrollable content area */}

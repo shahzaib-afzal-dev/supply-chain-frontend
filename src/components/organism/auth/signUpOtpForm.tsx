@@ -33,8 +33,8 @@ export default function SignUpOtpForm() {
 
       {/* Login Form */}
       <form>
-        <h6 className='mb-2 pl-16 text-xl font-bold'>Otp</h6>
-        <div className='mb-1 flex justify-center'>
+        <h6 className='mb-2 sm:pl-16 pl-6 text-xl font-bold'>Otp</h6>
+        <div className='mb-2 flex justify-center'>
           <InputOTP maxLength={6} color='black'>
             <InputOTPGroup>
               <InputOTPSlot index={0} />

@@ -55,7 +55,7 @@ const Sidebar = () => {
         alt=''
         width={80}
       />
-      <div>
+      <div className='h-full overflow-y-auto element'>
         <div className='mb-4 flex flex-col items-center gap-4 text-center'>
           <Image
             className='mb-24 mt-12 flex'

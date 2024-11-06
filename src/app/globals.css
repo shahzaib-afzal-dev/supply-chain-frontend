@@ -7,6 +7,16 @@ body,
 :root{
   height: 100vh;
 } */
+
+.element {
+  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none;  /* Internet Explorer 10+ */
+}
+
+.element::-webkit-scrollbar {
+  display: none;  /* Chrome, Safari, and Opera */
+}
+
 .button {
   box-shadow: 0px 23.61px 47.22px 0px #3333332b;
   box-shadow: 0px 7.87px 7.87px 0px #ffffff inset;
