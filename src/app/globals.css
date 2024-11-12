@@ -9,14 +9,25 @@ body,
 } */
 
 .element {
-  scrollbar-width: none;  /* Firefox */
-  -ms-overflow-style: none;  /* Internet Explorer 10+ */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
 }
 
 .element::-webkit-scrollbar {
-  display: none;  /* Chrome, Safari, and Opera */
+  display: none; /* Chrome, Safari, and Opera */
 }
-
+.tasktable {
+  background: #f4f4fa;
+  /* border: 2px solid #EAEAEA; */
+  gap: 0px;
+  border: 2px 0px 0px 0px;
+  opacity: 0.4px;
+}
+.tableHeader {
+  box-shadow: -32.37px 32.37px 32.37px 0px #4ba8ff33 inset;
+  box-shadow: 32.37px -32.37px 32.37px 0px #febaff33 inset;
+  backdrop-filter: blur(173.48533630371094px);
+}
 .button {
   box-shadow: 0px 23.61px 47.22px 0px #3333332b;
   box-shadow: 0px 7.87px 7.87px 0px #ffffff inset;
@@ -54,52 +65,60 @@ body,
 }
 
 .sideBar {
-  background: #012F53;
+  background: #012f53;
   backdrop-filter: blur(30.100000381469727px)
-  /* background: radial-gradient(
+    /* background: radial-gradient(
       80.38% 104.53% at 19.62% 20.1%,
       rgba(118, 202, 255, 0.06) 0%,
       rgba(242, 190, 255, 0.2) 100%
     )
     /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
-  /* backdrop-filter: blur(30.100000381469727px); */ 
+  /* backdrop-filter: blur(30.100000381469727px); */
 }
-.network{
-  background: radial-gradient(80.38% 101.91% at 19.62% 22.11%, rgba(118, 202, 255, 0.06) 0%, rgba(242, 190, 255, 0.2) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+.network {
+  background: radial-gradient(
+      80.38% 101.91% at 19.62% 22.11%,
+      rgba(118, 202, 255, 0.06) 0%,
+      rgba(242, 190, 255, 0.2) 100%
+    )
+    /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
   box-shadow: 3px 5px 32px 0px #00000024;
 }
-.networkOuter{
+.networkOuter {
   /* background: #DEDEDE22; */
   /* box-shadow: -17.77px 17.77px 17.77px 0px #B2B2B277 inset; */
 
   /* box-shadow: -8.89px 8.89px 8.89px 0px #FFFFFF77 inset; */
-  
+
   /* box-shadow: 17.77px -17.77px 17.77px 0px #FFFFFF77 inset; */
-  
+
   /* box-shadow: 8.89px -8.89px 8.89px 0px #B2B2B277 inset; */
-  
+
   /* backdrop-filter: blur(64.87266540527344px) */
 
-  box-shadow: -8.89px 8.89px 8.89px 0px #B2B2B277 inset,   /* Bottom-left */
-    8.89px -8.89px 8.89px 0px #B2B2B277 inset,    /* Top-right */
-    8.89px 8.89px 8.89px 0px #FFFFFF77 inset,     /* Bottom-right */
-    -8.89px -8.89px 8.89px 0px #FFFFFF77 inset;   /* Top-left */
-  
+  box-shadow:
+    -8.89px 8.89px 8.89px 0px #b2b2b277 inset,
+    /* Bottom-left */ 8.89px -8.89px 8.89px 0px #b2b2b277 inset,
+    /* Top-right */ 8.89px 8.89px 8.89px 0px #ffffff77 inset,
+    /* Bottom-right */ -8.89px -8.89px 8.89px 0px #ffffff77 inset; /* Top-left */
 }
-.sideBarButtons{
-  background: linear-gradient(212deg, rgba(255, 255, 255, 0.1) 72.57%, rgba(234, 234, 234, 0.1) 0%);
-  box-shadow: -7.57px 7.57px 7.57px 0px #FFFFFF1A inset;
-  box-shadow: 7.57px -7.57px 7.57px 0px #BABABA1A inset;
-  backdrop-filter: blur(15.133333206176758px)
+.sideBarButtons {
+  background: linear-gradient(
+    212deg,
+    rgba(255, 255, 255, 0.1) 72.57%,
+    rgba(234, 234, 234, 0.1) 0%
+  );
+  box-shadow: -7.57px 7.57px 7.57px 0px #ffffff1a inset;
+  box-shadow: 7.57px -7.57px 7.57px 0px #bababa1a inset;
+  backdrop-filter: blur(15.133333206176758px);
 }
-.lineScroll{
-  background: #012A4A2E;
-  box-shadow: -2.17px 2.17px 2.17px 0px #FFFFFF2E inset;
+.lineScroll {
+  background: #012a4a2e;
+  box-shadow: -2.17px 2.17px 2.17px 0px #ffffff2e inset;
 
-  box-shadow: 2.17px -2.17px 2.17px 0px #0120382E inset;
-  
-  backdrop-filter: blur(11.829999923706055px)
-  
+  box-shadow: 2.17px -2.17px 2.17px 0px #0120382e inset;
+
+  backdrop-filter: blur(11.829999923706055px);
 }
 
 .childSection {
@@ -118,13 +137,12 @@ body,
 }
 .header {
   background: radial-gradient(
-      45.68% 50.41% at 50.58% 50.75%,
-      /* 70% 60% at 50% 50% */
-      rgba(255, 0, 238, 0.13) 0%,
-      rgba(0, 200, 255, 0) 100%
-    );
-    background-size: cover;
-    /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+    45.68% 50.41% at 50.58% 50.75%,
+    /* 70% 60% at 50% 50% */ rgba(255, 0, 238, 0.13) 0%,
+    rgba(0, 200, 255, 0) 100%
+  );
+  background-size: cover;
+  /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */
 }
 
 body {

@@ -7,11 +7,17 @@ import microsoft from '@/assets/auth/microsoft.svg'
 import eye from '@/assets/auth/eye.svg'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation' 
+import { useState } from 'react'
 
 
 export default function SignInForm() {
   const router = useRouter()
+  const [showPassword, setShowPassword] = useState(false);
+
+  const togglePasswordVisibility = () => {
+    setShowPassword(!showPassword);
+  };
   return (
     <div className='p-8 md:p-12 lg:px-32'>
       {/* Logo */}
@@ -72,7 +78,7 @@ export default function SignInForm() {
           <div className='relative'>
             <input
               id='password'
-              type='password'
+              type={ showPassword? 'text' :'password'}
               placeholder='Enter Your Password'
               className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
             />
@@ -82,6 +88,7 @@ export default function SignInForm() {
               alt='eye img'
               width={25}
               height={25}
+              onClick={togglePasswordVisibility}
             />
           </div>
           <Link href='/forget-password' className='mt-2 flex justify-end text-sm text-primary'>

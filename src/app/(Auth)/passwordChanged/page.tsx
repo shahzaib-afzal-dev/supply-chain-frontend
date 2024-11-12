@@ -8,7 +8,7 @@ import Link from 'next/link'
 
 export default function PasswordChanged() {
   return (
-    <div className='flex min-h-screen items-center justify-center overflow-auto bg-[linear-gradient(to_top_right,_#E5D9F2_20%,_white_60%,_white_60%,_#E5D9F2_100%)]'>
+    <div className='flex min-h-screen element items-center justify-center overflow-auto bg-[linear-gradient(to_top_right,_#E5D9F2_20%,_white_60%,_white_60%,_#E5D9F2_100%)]'>
       <div className='grid w-full max-w-full grid-cols-1 rounded-xl lg:max-w-7xl xl:grid-cols-2'>
         {/* Left Section (Form Section) */}
         <div className='p-8 sm:mb-56 md:p-12'>

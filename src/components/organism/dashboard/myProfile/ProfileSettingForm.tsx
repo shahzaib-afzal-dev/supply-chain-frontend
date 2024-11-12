@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/select'
 import Image from 'next/image'
 import fileUploadIcon from '@/assets/dashboard/fileUpload.svg'
+import deleteIcon from '@/assets/dashboard/profile/delete.svg'
 
 export default function ProfileSettingForm() {
   return (
@@ -20,16 +21,25 @@ export default function ProfileSettingForm() {
       <Input label='Position' placeholder='Enter your position' />
       <Input label='Phone Number' placeholder='Enter phone number' />
       <Input label=' Linkdin Profile' placeholder='Type here' />
-      <div className=''>
+
+      <div className=' py-2'>
         <label className='mb-1 block text-lg font-medium text-blue-900'>
           Picture
         </label>
-        <div className='flex w-full flex-col items-center rounded-md border border-dashed border-gray-600 p-5 focus:ring-2 focus:ring-blue-400'>
-          <Image src={fileUploadIcon} alt='img' width={100} />
+        <div className=' bg-white px-6 pt-6 pb-2 rounded-2xl'>
+        <div className='flex w-full flex-col cursor-pointer items-center rounded-2xl border border-dashed border-gray-600 p-5 focus:ring-2 focus:ring-blue-400'>
+          <Image src={fileUploadIcon} alt='img' width={55} />
+          <p className='text-xs'>Upload Image</p>
           {/* <input type='file' className='dis' /> */}
         </div>
+        <div className='flex items-center gap-4 justify-end pr-3 rounded-2xl py-2 mt-2 bg-gray-100 '>
+          <p> No Selected File </p>
+          <span>-</span>
+          <Image src={deleteIcon} alt='delete image' className='cursor-pointer' width={15}/>
+        </div>
+        </div>
       </div>
-      <div className='flex flex-col lg:-mt-20 lg:gap-y-2'>
+      <div className='flex flex-col lg:-mt-36 lg:gap-y-2'>
         <label className='block text-lg font-medium text-blue-900'>
           Select Language{' '}
         </label>

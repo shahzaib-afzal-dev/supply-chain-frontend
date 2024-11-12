@@ -1,3 +1,4 @@
+'use client'
 import Image from 'next/image'
 import logo from '@/assets/logo.svg'
 import vector from '@/assets/auth/vector.svg'
@@ -17,7 +18,13 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import Link from 'next/link'
+import { useState } from 'react'
 export default function SignUpForm() {
+  const [showPassword, setShowPassword] = useState(false);
+
+  const togglePasswordVisibility = () => {
+    setShowPassword(!showPassword);
+  };
   return (
     <div className='p-8 md:p-12 '>
       {/* Logo */}
@@ -77,7 +84,7 @@ export default function SignUpForm() {
             <div className='relative'>
               <input
                 id='password'
-                type='password'
+                type={showPassword? 'text':'password'}
                 placeholder='Enter Your Password'
                 className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
               />
@@ -87,6 +94,7 @@ export default function SignUpForm() {
                 alt='eye img'
                 width={25}
                 height={25}
+                onClick={togglePasswordVisibility}
               />
             </div>
           </div>
@@ -130,7 +138,7 @@ export default function SignUpForm() {
             <div className='relative'>
               <input
                 id='Confirm Password'
-                type='password'
+                type={showPassword? 'text':'password'}
                 placeholder='Enter Your Password'
                 className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
               />

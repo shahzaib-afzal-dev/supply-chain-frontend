@@ -30,11 +30,11 @@ const Sidebar = () => {
   const pathName = usePathname()
 
   const links = [
-    { name: 'Metrics', href: '/dashboard/metrics', src: metricsicon },
-    { name: 'Tasks', href: '/dashboard/tasks', src: taskicon },
-    { name: 'Forecasts', href: '/dashboard/forecasts', src: forecastsicon },
-    { name: 'Orders', href: '/dashboard/orders', src: ordersicon },
-    { name: 'Shipments', href: '/dashboard/shipments', src: shipmentsicon }
+    { name: 'Metrics', href: '/metrics', src: metricsicon },
+    { name: 'Tasks', href: '/tasks', src: taskicon },
+    { name: 'Forecasts', href: '/forecasts', src: forecastsicon },
+    { name: 'Orders', href: '/orders', src: ordersicon },
+    { name: 'Shipments', href: '/shipments', src: shipmentsicon }
   ]
 
   const dashboardLinks = [
@@ -42,20 +42,28 @@ const Sidebar = () => {
     { name: 'My Network', href: '/dashboard/network', src: networkicon },
     { name: 'My Profile', href: '/dashboard/profile', src: profileicon },
     { name: 'My Team', href: '/dashboard/my-team', src: teamicon },
-    { name: 'My Company', href: '/dashboard/my-company', src: companyicon }
+    { name: 'My Company', href: '/dashboard/company', src: companyicon }
+  ]
+
+  const taskLinks = [
+    { name: 'View Tasks', href: '/dashboard', src: overviewIcon },
+    { name: 'Module', href: '/dashboard/network', src: networkicon },
+    { name: 'Category', href: '/dashboard/profile', src: profileicon },
+    { name: 'Contact', href: '/dashboard/my-team', src: teamicon },
+    { name: 'Supplier', href: '/dashboard/my-company', src: companyicon }
   ]
 
   const toggleDashboard = () => setIsDashboardOpen(!isDashboardOpen)
 
   return (
-    <aside className='sideBar hidden w-72 h-screen rounded-r-3xl pl-4 text-white shadow-md xl:flex xl:flex-col xl:justify-between'>
+    <aside className='sideBar hidden h-screen w-72 rounded-r-3xl pl-4 text-white shadow-md xl:flex xl:flex-col xl:justify-between'>
       <Image
-        className='absolute hidden  cursor-pointer lg:left-[247px] lg:top-[30%] lg:block  xl:top-[50%]'
+        className='absolute hidden cursor-pointer lg:left-[247px] lg:top-[30%] lg:block xl:top-[50%]'
         src={arrow}
         alt=''
         width={80}
       />
-      <div className='h-full overflow-y-auto element'>
+      <div className='element h-full overflow-y-auto'>
         <div className='mb-4 flex flex-col items-center gap-4 text-center'>
           <Image
             className='mb-24 mt-12 flex'
@@ -79,23 +87,23 @@ const Sidebar = () => {
                   : 'flex cursor-pointer items-center justify-between rounded-lg pr-3 text-lg'
               }
             >
-              <span className='flex gap-3'>
-                <Image src={dashboardicon} alt='icon' width={15} />
-                Dashboard
-              </span>
-              <span>
-                {isDashboardOpen ? (
-                  <Image src={downArrowIcon} alt='icon' width={15} />
-                ) : (
-                  <Image src={upArrowIcon} alt='img' width={15} />
-                )}
-              </span>
+              {/* <div className='flex w-full items-center justify-between px-2'> */}
+                
+                <span className='px-2 flex gap-2'><Image src={dashboardicon} alt='icon' width={15} />Dashboard</span>
+                <span>
+                  {isDashboardOpen ? (
+                    <Image src={downArrowIcon} alt='icon' width={15} />
+                  ) : (
+                    <Image src={upArrowIcon} alt='img' width={15} />
+                  )}
+                </span>
+              {/* </div> */}
             </p>
             {isDashboardOpen && (
               <div className='mt-2 flex gap-5 space-y-2 pl-4'>
-                <div className='pt-3 flex flex-col justify-center items-center '>
-                {/* <Image className='sideBarButtons absolute hidden sm:block xl:left-[60px] xl:top-[32%]' src={scrollLine} alt='icon' /> */}
-                <Image className='' width={8} src={verticalLine} alt='icon' />
+                <div className='flex flex-col items-center justify-center pt-3'>
+                  {/* <Image className='sideBarButtons absolute hidden sm:block xl:left-[60px] xl:top-[32%]' src={scrollLine} alt='icon' /> */}
+                  <Image className='' width={8} src={verticalLine} alt='icon' />
                 </div>
                 <div>
                   {dashboardLinks.map(link => (
@@ -115,7 +123,11 @@ const Sidebar = () => {
 
           {/* Other Links */}
           {links.map(link => (
-            <Link className='flex gap-2' key={link.name} href={link.href}>
+            <Link
+              className='flex items-center justify-center gap-2 px-2'
+              key={link.name}
+              href={link.href}
+            >
               <Image className='mt-4' src={link.src} alt='icon' width={15} />
               <p className='mt-4 block w-full rounded-lg text-lg'>
                 {link.name}
@@ -125,7 +137,7 @@ const Sidebar = () => {
         </nav>
       </div>
       {/* Logout Link */}
-      <div className='mb-12 flex w-full flex-col items-center gap-8'>
+      <div className='mb-12 mt-8 flex w-full flex-col items-center gap-8'>
         {' '}
         <Image src={line} alt='line' className='w-full pl-10' />
         <Link

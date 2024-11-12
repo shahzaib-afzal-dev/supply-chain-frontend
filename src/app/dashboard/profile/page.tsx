@@ -8,7 +8,7 @@ export default function Profile() {
   return (
     <div className='grid grid-cols-12'>
       <div className='childSection col-span-12 rounded-lg p-8 xl:col-span-10'>
-        <h1 className='mb-2 text-2xl font-semibold'>Profile Settings</h1>
+        <h1 className='mb-2 text-2xl font-semibold text-blue-900'>Profile Settings</h1>
         <ProfileSettingForm />
       </div>
       <div className='col-span-2'>
