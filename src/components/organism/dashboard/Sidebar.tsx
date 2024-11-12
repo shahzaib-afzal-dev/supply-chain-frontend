@@ -45,13 +45,13 @@ const Sidebar = () => {
     { name: 'My Company', href: '/dashboard/company', src: companyicon }
   ]
 
-  const taskLinks = [
-    { name: 'View Tasks', href: '/dashboard', src: overviewIcon },
-    { name: 'Module', href: '/dashboard/network', src: networkicon },
-    { name: 'Category', href: '/dashboard/profile', src: profileicon },
-    { name: 'Contact', href: '/dashboard/my-team', src: teamicon },
-    { name: 'Supplier', href: '/dashboard/my-company', src: companyicon }
-  ]
+  // const taskLinks = [
+  //   { name: 'View Tasks', href: '/dashboard', src: overviewIcon },
+  //   { name: 'Module', href: '/dashboard/network', src: networkicon },
+  //   { name: 'Category', href: '/dashboard/profile', src: profileicon },
+  //   { name: 'Contact', href: '/dashboard/my-team', src: teamicon },
+  //   { name: 'Supplier', href: '/dashboard/my-company', src: companyicon }
+  // ]
 
   const toggleDashboard = () => setIsDashboardOpen(!isDashboardOpen)
 
