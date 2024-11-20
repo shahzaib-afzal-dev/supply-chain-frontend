@@ -25,6 +25,7 @@ const buttonVariants = cva(
         sm: "h-9 rounded-md px-3",
         lg: "h-20 rounded-2xl px-8",
         icon: "h-10 w-10",
+        md: "h-12 rounded-full hover:bg-gray-200"
       },
     },
     defaultVariants: {

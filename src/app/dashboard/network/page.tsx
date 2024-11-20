@@ -111,8 +111,9 @@ export default function Network() {
         {/* Pagination */}
         <div className='mb-8 flex items-center justify-end rounded-b-3xl gap-10 bg-white px-1 lg:p-4 lg:pr-32'>
           <span className='text-gray-600'>Items per page: 10</span>
-          <div className='flex space-x-8 text-gray-600'>
+          <div className='flex space-x-4 text-gray-600'>
             <button className='hover:underline'>❮</button>
+            <span>1</span>
             <button className='hover:underline'>❯</button>
           </div>
         </div>

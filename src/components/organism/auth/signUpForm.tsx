@@ -183,7 +183,7 @@ export default function SignUpForm() {
       </div>
       {/* Social Sign-In */}
       <div className='mt-6 flex flex-col gap-4 lg:px-20'>
-        <Button className='button flex items-center justify-center rounded-full bg-white p-6 text-xs text-black shadow-sm sm:text-base'>
+        <Button className='button flex items-center justify-center rounded-full bg-white p-6 text-xs text-black shadow-sm sm:text-base' size={'md'}>
           <Image
             src={google}
             alt='Google'
@@ -192,7 +192,7 @@ export default function SignUpForm() {
           Sign in with Google
         </Button>
         {/* <GoogleButton/> */}
-        <Button className='button flex items-center justify-center rounded-full bg-white p-6 text-xs text-black shadow-sm sm:text-base'>
+        <Button className='button flex items-center justify-center rounded-full bg-white p-6 text-xs text-black shadow-sm sm:text-base' size={'md'}>
           <Image
             src={microsoft}
             alt='Microsoft'

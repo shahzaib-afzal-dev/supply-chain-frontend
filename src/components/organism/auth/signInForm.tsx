@@ -35,7 +35,7 @@ export default function SignInForm() {
 
       {/* Social Sign-In */}
       <div className='mb-4 flex flex-col gap-4'>
-        <Button className='button flex items-center justify-center rounded-full bg-white p-3 text-xs text-black shadow-sm sm:text-base'>
+        <Button size={'md'} className='button flex items-center hover:bg-gray-200 justify-center rounded-full bg-white p-3 text-xs text-black shadow-sm sm:text-base'>
           <Image
             src={google}
             alt='Google'
@@ -44,7 +44,7 @@ export default function SignInForm() {
           Sign in with Google
         </Button>
         {/* <GoogleButton/> */}
-        <Button className='button flex items-center justify-center rounded-full bg-white p-3 text-xs text-black shadow-sm sm:text-base'>
+        <Button size={'md'} className='button flex items-center justify-center hover:bg-gray-200 rounded-full bg-white p-3 text-xs text-black shadow-sm sm:text-base'>
           <Image
             src={microsoft}
             alt='Microsoft'
