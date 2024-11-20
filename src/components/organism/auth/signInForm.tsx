@@ -29,7 +29,7 @@ export default function SignInForm() {
       <h2 className='mb-4 flex justify-center whitespace-nowrap text-sm font-semibold text-gray-700 sm:text-2xl'>
         Welcome to the Supply Chain Portal
       </h2>
-      <p className='mb-8 flex justify-center text-sm text-gray-500 sm:text-base'>
+      <p className='mb-7 flex justify-center text-sm text-gray-500 sm:text-base'>
         Optimize Your Supply Chain Efficiency
       </p>
 
@@ -55,11 +55,11 @@ export default function SignInForm() {
         {/* <MicrosoftButton/> */}
       </div>
 
-      <p className='mb-3 text-center text-gray-400'>or login with email</p>
+      <p className='mb-2 text-center text-gray-400'>or login with email</p>
 
       {/* Login Form */}
       <form>
-        <div className='mb-4'>
+        <div className='mb-3'>
           <label htmlFor='email' className='text-md font-bold'>
             Email
           </label>
