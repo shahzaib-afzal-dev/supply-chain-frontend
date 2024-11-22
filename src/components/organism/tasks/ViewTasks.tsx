@@ -51,7 +51,7 @@ const deliveries = [
 
 export default function Component() {
   return (
-    <div className='tasktable rounded-3xl bg-gray-50 px-6 py-4'>
+    <div className='tasktable rounded-lg sm:rounded-3xl bg-gray-50 px-2 sm:px-6 py-4'>
       {/* Modal Header */}
       <div className='mb-6 flex items-center justify-between'>
         <h1 className='text-xl font-bold text-blue-900'>Tasks</h1>
@@ -65,8 +65,8 @@ export default function Component() {
         </div>
       </div>
       <div className='w-full'>
-        <div className='mb-4 rounded-full sideBar p-6 py-6'>
-          <nav className='flex justify-between text-sm text-white overflow-scroll gap-4 sm:gap-0 element'>
+        <div className='mb-4 rounded-lg sm:rounded-full sideBar p-2 sm:p-6 sm:py-6'>
+          <nav className='flex items-center justify-between text-sm text-white overflow-scroll gap-6 sm:gap-0 element'>
             <span className='w-12'>Contact</span>
             <span className='w-1/6 sm:pl-12'>Supplier</span>
             <span className='w-1/6'>Buyer</span>
