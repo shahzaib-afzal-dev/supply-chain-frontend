@@ -1,0 +1,130 @@
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
+import { ChevronDown } from 'lucide-react'
+import React from 'react'
+import bgDetails from '@/assets/orders/bgDetailImage.svg'
+
+export default function Orderdetail() {
+  const messages = [
+    {
+      id: 1,
+      avatar: '/placeholder.svg?height=40&width=40',
+      message:
+        'Automate order updates, including templates to jumpstart your SMS marketing campaign',
+      initials: 'JD'
+    },
+    {
+      id: 2,
+      avatar: '/placeholder.svg?height=40&width=40',
+      message:
+        'Automate order updates, including templates to jumpstart your SMS marketing campaign',
+      initials: 'AS'
+    },
+    {
+      id: 3,
+      avatar: '/placeholder.svg?height=40&width=40',
+      message:
+        'Automate order updates, including templates to jumpstart your SMS marketing campaign',
+      initials: 'RB'
+    }
+  ]
+  return (
+    <div className='w-full p-4'>
+      <div className='grid grid-cols-1 lg:grid-cols-12 lg:gap-6'>
+        {/* Actions Section */}
+        <div className='col-span-2 space-y-2 rounded-3xl bg-white p-6 text-center'>
+          <h2 className='mb-4 text-sm font-semibold text-gray-900'>Actions</h2>
+          <p className='text-sm text-gray-500'>No Actions Available</p>
+        </div>
+
+        {/* Main Content Card  bg-gradient-to-br from-blue-100 to-purple-50*/}
+        <div
+          className='col-span-6 rounded-3xl px-8 pl-14 py-10 '
+          style={{
+            backgroundImage: `url(${bgDetails.src})`,
+            backgroundRepeat: 'no-repeat',
+            backgroundSize: '160% 120%',
+            backgroundPosition: 'center',
+            width: '100%',
+            height: '100%',
+            boxShadow:'none',
+            borderRadius: '5%'
+          }}
+        >
+          <div className='grid grid-cols-3 gap-8'>
+            <div className='space-y-8'>
+              <h2 className='text-sm font-semibold text-gray-900'>Details</h2>
+
+              <div className='space-y-2'>
+                <h3 className='text-sm text-gray-600'>Destination</h3>
+              </div>
+
+              <div className='space-y-2'>
+                <h3 className='text-sm text-gray-600'>Incoterms</h3>
+              </div>
+
+              <div className='space-y-2'>
+                <h3 className='text-sm text-gray-600'>Payment Terms</h3>
+              </div>
+            </div>
+
+            <div>
+              <h2 className='mb-8 text-sm font-semibold text-gray-900'>
+                Buyer
+              </h2>
+            </div>
+
+            <div className='space-y-4'>
+              <h2 className='text-sm font-semibold text-gray-900'>Supplier</h2>
+
+              <div className='space-y-2'>
+                <p className='text-sm text-gray-600'>Name 1</p>
+                <p className='text-sm text-gray-600'>Name 2</p>
+                <p className='text-sm text-gray-600'>Address 1</p>
+                <p className='text-sm text-gray-600'>Address 2</p>
+                <p className='text-sm text-gray-600'>NL</p>
+                <p className='text-sm text-gray-600'>Supplier Premises</p>
+              </div>
+
+              <div className='space-y-2'>
+                <p className='text-sm text-gray-600'>Incoterms Code</p>
+              </div>
+
+              <div className='space-y-2'>
+                <p className='text-sm text-gray-600'>Payment Terms Code</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className='col-span-4 mx-auto w-full rounded-3xl bg-gradient-to-r from-purple-100 to-pink-100 p-6 '>
+          {/* Show All Activities Button */}
+          <Button
+            variant='outline'
+            className='button mb-8 w-full flex justify-between rounded-full bg-white shadow-sm hover:bg-gray-50'
+          >
+            Show All Activities
+            <ChevronDown className='ml-2 h-4 w-4' />
+          </Button>
+
+          {/* Messages */}
+          <div className='space-y-6'>
+            {messages.map(message => (
+              <div key={message.id} className='flex items-start gap-3'>
+                <Avatar className='h-10 w-10'>
+                  <AvatarImage src={message.avatar} alt='User avatar' />
+                  <AvatarFallback>{message.initials}</AvatarFallback>
+                </Avatar>
+                <div className='max-w-md rounded-2xl rounded-tl-sm bg-white p-4 shadow-sm'>
+                  <p className='text-sm leading-relaxed text-gray-700'>
+                    {message.message}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

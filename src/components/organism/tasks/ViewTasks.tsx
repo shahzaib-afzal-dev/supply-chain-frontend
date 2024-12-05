@@ -21,6 +21,8 @@ import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import approvedIcon from '@/assets/dashboard/tasks/approved.svg'
 import rejectIcon from '@/assets/dashboard/tasks/reject.svg'
+import filterSvg from '@/assets/dashboard/tasks/filter.svg'
+import { useRouter } from 'next/navigation'
 
 const deliveries = [
   {
@@ -50,13 +52,14 @@ const deliveries = [
 )
 
 export default function Component() {
+  const router = useRouter()
   return (
     <div className='tasktable rounded-lg sm:rounded-3xl bg-gray-50 px-2 sm:px-6 py-4'>
       {/* Modal Header */}
       <div className='mb-6 flex items-center justify-between'>
         <h1 className='text-xl font-bold text-blue-900'>Tasks</h1>
         <div className='flex space-x-4 rounded-3xl bg-white px-4 py-1 shadow-md'>
-          <Button className='bg-white px-6 py-1 text-gray-800 hover:border'>
+          <Button className='bg-white px-6 py-1 text-gray-800 hover:shadow-lg'>
             Close
           </Button>
           <Button className='sideBar rounded-full px-8 py-1 text-white hover:shadow-xl'>
@@ -67,17 +70,18 @@ export default function Component() {
       <div className='w-full'>
         <div className='mb-4 rounded-lg sm:rounded-full sideBar p-2 sm:p-6 sm:py-6'>
           <nav className='flex items-center justify-between text-sm text-white overflow-scroll gap-6 sm:gap-0 element'>
-            <span className='w-12'>Contact</span>
+            <span className='w-12'></span>
             <span className='w-1/6 sm:pl-12'>Supplier</span>
             <span className='w-1/6'>Buyer</span>
             <span className='w-1/6'>Purchase Order</span>
             <span className='w-1/6'>Destination</span>
             <span className='w-1/6 sm:pl-12'>First delivery</span>
             <span className='sm:w-12'>Process</span>
+            <Image src={filterSvg} alt='filter Image' className='ml-6'/>
           </nav>
         </div>
 
-        <div className='rounded-lg border bg-white sm:px-3'>
+        <div className='rounded-lg border bg-white sm:px-3 '>
           <Table>
             <TableHeader className='hidden'>
               <TableRow>
@@ -100,6 +104,7 @@ export default function Component() {
                     //   : 'bg-gray-50'
                     'hover:border-2 hover:border-pink-400 hover:h-20 hover:cursor-pointer'
                   }
+                  onClick={()=>router.push(`/tasks/${delivery.id}`, { scroll: false })}
                 >
                   <TableCell className='"w-12 pl-4'>
                     <Image
@@ -136,16 +141,17 @@ export default function Component() {
                   <TableCell className='text-sm whitespace-normal h-14'>
                     {delivery.destination}
                   </TableCell>
-                  <TableCell className='text-sm w-1/6'>
+                  <TableCell className='text-sm lg:w-1/6 '>
                     {delivery.deliveryDate}
                   </TableCell>
-                  <TableCell className='w-12 pr-4'>
+                  <TableCell className='w-12 md:pr-4'>
                     {delivery.status === 'approved' ? (
                       <Image src={approvedIcon} alt='approved icon' />
                     ) : (
                       <Image src={rejectIcon} alt='reject icon' />
                     )}
                   </TableCell>
+                  <TableCell className='pr-8  '></TableCell>
                 </TableRow>
               ))}
             </TableBody>

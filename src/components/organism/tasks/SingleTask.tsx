@@ -1,0 +1,277 @@
+import React from 'react'
+// import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Button } from '@/components/ui/button'
+// import { Input } from "@/components/ui/input"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@/components/ui/table'
+import { ThumbsUp, ThumbsDown } from 'lucide-react'
+import Image from 'next/image'
+import profileImage from '@/assets/dashboard/tasks/avatar.svg'
+import { Search, Share2, Filter } from 'lucide-react'
+
+interface OrderLineDetail {
+  item: string
+  itemNumber: string
+  supplierItem: string
+  quantity: string
+  delivery: {
+    date: string
+    pieces: string
+  }[]
+  grossDiscount: string
+  price: string
+}
+
+interface Task {
+  id: string
+  user: {
+    name: string
+    company: string
+    avatar: string
+  }
+  changeDescription: string
+  orderDetails: OrderLineDetail[]
+}
+
+export default function SingleTask() {
+  const tasks: Task[] = [
+    {
+      id: '98000000000002',
+      user: {
+        name: 'Van Egmont Eliktroet',
+        company: 'Ocean Electronic',
+        avatar: '/placeholder.svg'
+      },
+      changeDescription: 'Changed Proposed: "We sell this product per 5"',
+      orderDetails: [
+        {
+          item: 'Van Egmont Eliktroet Ocean Electronic digital compass boat car',
+          itemNumber: '7634-232',
+          supplierItem: '23423-3333',
+          quantity: '20 Piece',
+          delivery: [
+            { date: '12 Dec 2013', pieces: '16 Piece' },
+            { date: '12 Dec 2013', pieces: '3 Piece' }
+          ],
+          grossDiscount:
+            'Van Egmont Eliktroet Ocean Electronic digital compass boat car',
+          price: ''
+        }
+      ]
+    }
+    ,
+    {
+      id: "98-000000-003",
+      user: {
+        name: "Dane Croker Mouse",
+        company: "Ocean Electroniccc",
+        avatar: "/placeholder.svg"
+      },
+      changeDescription: 'Changed Proposed: "We sell this product per 5"',
+      orderDetails: [
+        {
+          item: "Van Egmont Eliktroet Ocean Electronic digital compass boat car",
+          itemNumber: "7634-232",
+          supplierItem: "23423-3333",
+          quantity: "20 Piece",
+          delivery: [
+            { date: "12 Dec 2013", pieces: "16 Piece" },
+            { date: "12 Dec 2013", pieces: "3 Piece" }
+          ],
+          grossDiscount: "Van Egmont Eliktroet Ocean Electronic digital compass boat car",
+          price: ""
+        }
+      ]
+    }
+  ]
+
+  return (
+    <div className='tasktable rounded-lg bg-gray-50 px-2 py-4 sm:rounded-3xl sm:px-6'>
+      <div className='mb-6 flex items-center justify-between'>
+        <h1 className='text-2xl font-semibold text-[#0A2472]'>Tasks</h1>
+        <div className='flex space-x-4 rounded-3xl bg-white px-4 py-1 shadow-md'>
+          <Button className='bg-white px-6 py-1 text-gray-800 hover:border'>
+            Close
+          </Button>
+          <Button className='sideBar rounded-full px-8 py-1 text-white hover:shadow-xl  hover:bg-[#002b5c]'>
+            Open
+          </Button>
+        </div>
+      </div>
+
+      <div className='space-y-6'>
+        {tasks.map(task => (
+          <div key={task.id} className='rounded-lg shadow-sm lg:p-4'>
+            <div className='mb-4 lg:flex lg:items-start lg:gap-4'>
+              <Image
+                src={profileImage}
+                alt=''
+                className='mb-4 ml-[45%] h-12 w-12 lg:mb-0 lg:ml-0'
+              />
+              <div className='flex-1'>
+                <div className='items-center gap-x-52 text-center lg:flex'>
+                  <div>
+                    <h2 className='font-medium'>{task.user.name}</h2>
+                    <p className='text-sm text-gray-600'>{task.user.company}</p>
+                  </div>
+                  <div className='text-sm text-gray-600'>{task.id}</div>
+                  <p className='mt-2 text-sm'>{task.changeDescription}</p>
+                </div>
+              </div>
+            </div>
+            <div className='flex justify-between'>
+              <h3 className='mt-8 text-lg font-semibold text-[#0A2472]'>
+                Order Line Details
+              </h3>
+              <div className='flex gap-3'>
+                <Button className='flex-1 rounded-full sideBar py-6 text-white hover:bg-[#002b5c] px-6'>
+                  <Search className='mr-2 h-5 w-5' />
+                  Search
+                </Button>
+                <Button className='flex-1 rounded-full sideBar py-6 text-white hover:bg-[#002b5c] px-6'>
+                  <Share2 className='mr-2 h-5 w-5' />
+                  Share
+                </Button>
+
+                <Button className='flex-1 rounded-full sideBar py-6 text-white hover:bg-[#002b5c] px-6'>
+                  <Filter className='mr-2 h-5 w-5 fill-white' />
+                  Filter
+                </Button>
+              </div>
+            </div>
+            <div className='mt-4 rounded-3xl bg-white p-2 lg:p-8'>
+              <div className='mb-4'>
+                <div className='sideBar bg-[#001F3F] mb-4 rounded-lg p-2 sm:rounded-full sm:p-6 sm:py-6'>
+                  <nav className='element flex items-center justify-between gap-6 overflow-scroll text-sm text-white sm:gap-0'>
+                    <span className='w-1/6'>Item</span>
+                    <span className='w-1/6 sm:pl-12'>Supplier Item</span>
+                    <span className='w-1/6'>Quantity</span>
+                    <span className='w-1/6'>Delivery</span>
+                    <span className='w-1/6'>Gross Discount</span>
+                    <span className='w-1/6 sm:pl-20'>Price</span>
+                    <span className='w-1/6 sm:pl-20'>Task Type</span>
+                  </nav>
+                </div>
+                <div className='overflow-x-auto'>
+                  <Table>
+                    <TableHeader className='hidden'>
+                      <TableRow className='sideBar hover:bg-[#0A2472] px-2'>
+                        <TableHead className=' py-2 text-left font-medium text-white rounded-l-full'>
+                          Item
+                        </TableHead>
+                        <TableHead className=' py-2 text-left font-medium text-white'>
+                          Supplier Item
+                        </TableHead>
+                        <TableHead className=' py-2 text-left font-medium text-white'>
+                          Quantity
+                        </TableHead>
+                        <TableHead className=' py-2 text-left font-medium text-white'>
+                          Delivery
+                        </TableHead>
+                        <TableHead className=' py-2 text-left font-medium text-white'>
+                          Gross Discount
+                        </TableHead>
+                        <TableHead className=' py-2 text-left font-medium text-white'>
+                          Price
+                        </TableHead>
+                        <TableHead className=' py-6 text-left font-medium text-white rounded-r-full'>
+                          Task Type
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {task.orderDetails.map((detail, index) => (
+                        <TableRow key={index}>
+                          <TableCell className='w-1/6'>
+                            <div>
+                              {detail.item}
+                              <div className='mt-1 text-sm text-gray-500'>
+                                {detail.itemNumber}
+                              </div>
+                            </div>
+                          </TableCell>
+                          <TableCell className=' w-1/7 pl-8'>
+                            {detail.supplierItem}
+                          </TableCell>
+                          <TableCell className='w-1/7 '>
+                            {detail.quantity}
+                          </TableCell>
+                          <TableCell className='w-1/7'>
+                            {detail.delivery.map((d, i) => (
+                              <div key={i}>
+                                {d.date} {d.pieces}
+                              </div>
+                            ))}
+                          </TableCell>
+                          <TableCell className='w-1/6'>
+                            {detail.grossDiscount}
+                          </TableCell>
+                          <TableCell className=''>{detail.price}</TableCell>
+                          <TableCell className='w-1/7'>
+                            Delivery time approval{' '}
+                            {/* <span>Quantity approval</span> */}
+                            <span>Loading approval</span>
+                            {/* <span>Inspection approval</span> */}
+                            {/* <span>Packaging approval</span>
+                            <span>Proforma approval</span> */}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </div>
+              {task.id!='98-000000-003'?<div className='mb-2 flex gap-4 border-t-2 pt-6'>
+                <Button
+                  variant='ghost'
+                  className='px-12 text-green-500 hover:text-green-600'
+                >
+                  <ThumbsUp className='mr-2 h-5 w-5' />
+                  Approve
+                </Button>
+                <Button
+                  variant='ghost'
+                  className='p-0 text-red-500 hover:text-red-600'
+                >
+                  <ThumbsDown className='mr-2 h-5 w-5' />
+                  Reject
+                </Button>
+              </div>:
+              <div>
+                <div className=' mb-4'>
+                <label>Type Your Message Here</label>
+                <input 
+                placeholder="Of Course, No Problem"
+                className="mb-4  w-full text-sm border-b-2 outline-none "/>
+              </div>
+              <div className="flex gap-2">
+                <Button className="sideBar text-white text-sm px-4 py-2 rounded-full">Save & Close</Button>
+                <Button  className="sideBar text-white text-sm px-4 py-2 rounded-full">Close</Button>
+              </div>
+            </div>
+              }
+              
+            </div>
+
+            {/* <div>
+              <input 
+                placeholder="Type Your Message Here"
+                className="mb-4 border-gray-300 text-sm"
+              />
+              <div className="flex gap-2">
+                <Button className="bg-[#0A2472] text-white text-sm px-4 py-2">Save & Close</Button>
+                <Button variant="outline" className="text-[#0A2472] border-[#0A2472] text-sm px-4 py-2">Close</Button>
+              </div>
+            </div> */}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
