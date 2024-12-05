@@ -44,13 +44,13 @@ export default function OrderEditModal({
                 <TabsList className='w-full justify-center rounded-full border-b bg-white h-14 p-0'>
                   <TabsTrigger
                     value='order-line'
-                    className='rounded-none border-b-2 border-transparent px-8 lg:px-24 py-3 text-blue-900 data-[state=active]:rounded-full data-[state=active]:border-blue-900 data-[state=active]:bg-blue-900 data-[state=active]:text-white'
+                    className='rounded-none border-b-2 border-transparent px-4 md:px-24 py-3 text-blue-900 data-[state=active]:rounded-full data-[state=active]:border-blue-900 data-[state=active]:bg-blue-900 data-[state=active]:text-white'
                   >
                     Order Line
                   </TabsTrigger>
                   <TabsTrigger
                     value='additional'
-                    className='rounded-none border-b-2 border-transparent px-8 lg:px-20 py-3 text-blue-900 data-[state=active]:rounded-full data-[state=active]:border-blue-900 data-[state=active]:bg-blue-900 data-[state=active]:text-white'
+                    className='rounded-none border-b-2 border-transparent px-4 md:px-20 py-3 text-blue-900 data-[state=active]:rounded-full data-[state=active]:border-blue-900 data-[state=active]:bg-blue-900 data-[state=active]:text-white'
                   >
                     Additional Order Line
                   </TabsTrigger>

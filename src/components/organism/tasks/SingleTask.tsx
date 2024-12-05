@@ -125,21 +125,21 @@ export default function SingleTask() {
                 </div>
               </div>
             </div>
-            <div className='flex justify-between'>
-              <h3 className='mt-8 text-lg font-semibold text-[#0A2472]'>
+            <div className='lg:flex justify-between'>
+              <h3 className='mt-8 mb-4 lg:mb-0 text-lg font-semibold text-[#0A2472]'>
                 Order Line Details
               </h3>
-              <div className='flex gap-3'>
-                <Button className='flex-1 rounded-full sideBar py-6 text-white hover:bg-[#002b5c] px-6'>
+              <div className='flex flex-col lg:flex-row gap-3'>
+                <Button className='lg:flex-1 rounded-full sideBar py-6 text-white hover:bg-[#002b5c] px-6'>
                   <Search className='mr-2 h-5 w-5' />
                   Search
                 </Button>
-                <Button className='flex-1 rounded-full sideBar py-6 text-white hover:bg-[#002b5c] px-6'>
+                <Button className='lg:flex-1 rounded-full sideBar py-6 text-white hover:bg-[#002b5c] px-6'>
                   <Share2 className='mr-2 h-5 w-5' />
                   Share
                 </Button>
 
-                <Button className='flex-1 rounded-full sideBar py-6 text-white hover:bg-[#002b5c] px-6'>
+                <Button className='lg:flex-1 rounded-full sideBar py-6 text-white hover:bg-[#002b5c] px-6'>
                   <Filter className='mr-2 h-5 w-5 fill-white' />
                   Filter
                 </Button>
