@@ -5,7 +5,8 @@ import Orderdetail from '@/components/organism/orders/Orderdetail'
 import PurchaseOrdersTable from '@/components/molecules/orders/Table'
 
 export default function Orders() {
-  const [currentSteps, setCurrentSetp] = useState(2)
+  // const [currentSteps, setCurrentSetp] = useState(2)
+  const currentSteps=2;
   return (
     <div>
       <div className='flex items-end gap-2'>
@@ -15,7 +16,7 @@ export default function Orders() {
       <StatusBar currentStep={currentSteps} />
       <Orderdetail/>
       {
-        currentSteps==2 ?<PurchaseOrdersTable/>:<div></div>
+        currentSteps == 2 ?<PurchaseOrdersTable/>:<div></div>
       }
       
     </div>
