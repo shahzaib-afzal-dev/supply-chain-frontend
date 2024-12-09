@@ -5,7 +5,7 @@ import Orderdetail from '@/components/organism/orders/Orderdetail'
 import PurchaseOrdersTable from '@/components/molecules/orders/Table'
 
 export default function Orders() {
-  // const [currentSteps, setCurrentSetp] = useState(2)
+  // const [currentSteps, setCurrentSetp] = useState(3)
   const currentSteps=2;
   return (
     <div>
@@ -14,7 +14,7 @@ export default function Orders() {
         <span>080-807073-07</span>
       </div>
       <StatusBar currentStep={currentSteps} />
-      <Orderdetail/>
+      <Orderdetail currentStep= {currentSteps}/>
       {
         currentSteps == 2 ?<PurchaseOrdersTable/>:<div></div>
       }

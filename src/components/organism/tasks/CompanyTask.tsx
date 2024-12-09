@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Bookmark, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import filterSvg from '@/assets/dashboard/tasks/filter.svg'
@@ -80,15 +80,23 @@ export default function CompanyTask() {
 
         <div className='rounded-lg'>
           <Table>
-            <TableHeader className='sideBar '>
+            <TableHeader className='sideBar hover:cursor-pointer'>
               <TableRow className='h-16 text-base'>
-                <TableHead className='rounded-l-full text-white'>
+                <TableHead className='rounded-l-full py-7 text-center text-white'>
                   Created By
                 </TableHead>
-                <TableHead className='text-white'>Assigned To</TableHead>
-                <TableHead className='text-white'>Order Number</TableHead>
-                <TableHead className='text-white'>Task Typer</TableHead>
-                <TableHead className='text-white'>Created At</TableHead>
+                <TableHead className='text-center text-white'>
+                  Assigned To
+                </TableHead>
+                <TableHead className='text-center text-white'>
+                  Order Number
+                </TableHead>
+                <TableHead className='text-center text-white'>
+                  Task Type
+                </TableHead>
+                <TableHead className='text-center text-white'>
+                  Created At
+                </TableHead>
                 <TableHead className='rounded-r-full'>
                   {' '}
                   <Image src={filterSvg} alt='filter Image' />
@@ -109,11 +117,11 @@ export default function CompanyTask() {
                     router.push(`/tasks/${delivery.id}`, { scroll: false })
                   }
                 >
-                  <TableCell className='flex items-center gap-2'>
+                  <TableCell className='flex items-center justify-center gap-2'>
                     <Image
                       src={delivery.avatar}
                       alt='User avatar'
-                      className='sm:h-8 sm:w-8'
+                      className='sm:h-12 sm:w-12'
                       width={80}
                     />
                     <div>
@@ -122,7 +130,7 @@ export default function CompanyTask() {
                     </div>
                   </TableCell>
                   <TableCell className=''>
-                    <div className='flex items-center gap-2'>
+                    {/* <div className='flex items-center justify-center gap-2'>
                       <Image
                         className='h-8 w-8 text-blue-600'
                         src={delivery.avatar}
@@ -131,22 +139,35 @@ export default function CompanyTask() {
                       <div>
                         <p className='font-semibold'>Lisa Carolos</p>
                       </div>
+                    </div> */}
+                    <div className='flex items-center gap-4 rounded-lg p-2'>
+                      <div className='relative'>
+                          <Image
+                            src={delivery.avatar}
+                            alt='Lisa Carolos'
+                            className='sm:h-12 sm:w-12'
+                          />
+                          {/* <AvatarFallback>LC</AvatarFallback> */}
+                        <div className='absolute -bottom-1 -right-1 rounded-full bg-white'>
+                          <Bookmark className='w-4 h-4 text-[#012F53] fill-current' />
+                        </div>
+                      </div>
+                      <h1 className='text-sm font-semibold'>Lisa Carolos</h1>
                     </div>
                   </TableCell>
                   <TableCell className=''>
-                    <div className='flex items-center gap-2'>
+                    <div className='flex items-center justify-center gap-2'>
                       <span className='text-sm'>OP-23234234423</span>
                     </div>
                   </TableCell>
-                  <TableCell className='text-sm'>
+                  <TableCell className='text-center text-sm'>
                     Message: “Thank You”
                   </TableCell>
-                  <TableCell className='flex h-14 items-center gap-2 whitespace-normal text-sm'>
+                  <TableCell className='flex h-14 items-center justify-center gap-2 whitespace-normal text-sm'>
                     14 November
                     <ChevronDown className='h-4 w-4' />
                   </TableCell>
-                  <TableCell className='text-sm'>
-                  </TableCell>
+                  <TableCell className='text-sm'></TableCell>
                 </TableRow>
               ))}
             </TableBody>

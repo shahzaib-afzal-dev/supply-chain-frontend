@@ -4,7 +4,10 @@ import { ChevronDown } from 'lucide-react'
 import React from 'react'
 import bgDetails from '@/assets/orders/bgDetailImage.svg'
 
-export default function Orderdetail() {
+interface OrderProgressProps {
+  currentStep: number
+}
+export default function Orderdetail({ currentStep = 2 }: OrderProgressProps) {
   const messages = [
     {
       id: 1,
@@ -34,12 +37,23 @@ export default function Orderdetail() {
         {/* Actions Section */}
         <div className='col-span-2 space-y-2 rounded-3xl bg-white p-6 text-center'>
           <h2 className='mb-4 text-sm font-semibold text-gray-900'>Actions</h2>
-          <p className='text-sm text-gray-500'>No Actions Available</p>
+          {currentStep == 2 ? (
+            <p className='text-sm text-gray-500'>No Actions Available</p>
+          ) : (
+            <div className='flex flex-col'>
+              <div>
+                {/* <Image src={} alt='' /> */}
+                <p>Attach File</p>
+              </div>
+              <p>Resend</p>
+              <p>Update Logistical Status</p>
+            </div>
+          )}
         </div>
 
         {/* Main Content Card  bg-gradient-to-br from-blue-100 to-purple-50*/}
         <div
-          className='col-span-6 rounded-3xl px-8 pl-14 py-10 '
+          className='col-span-6 rounded-3xl px-8 py-10 pl-14'
           style={{
             backgroundImage: `url(${bgDetails.src})`,
             backgroundRepeat: 'no-repeat',
@@ -47,7 +61,7 @@ export default function Orderdetail() {
             backgroundPosition: 'center',
             width: '100%',
             height: '100%',
-            boxShadow:'none',
+            boxShadow: 'none',
             borderRadius: '5%'
           }}
         >
@@ -97,11 +111,11 @@ export default function Orderdetail() {
           </div>
         </div>
 
-        <div className='col-span-4 mx-auto w-full rounded-3xl bg-gradient-to-r from-purple-100 to-pink-100 p-6 '>
+        <div className='col-span-4 mx-auto w-full rounded-3xl bg-gradient-to-r from-purple-100 to-pink-100 p-6'>
           {/* Show All Activities Button */}
           <Button
             variant='outline'
-            className='button mb-8 w-full flex justify-between rounded-full bg-white shadow-sm hover:bg-gray-50'
+            className='button mb-8 flex w-full justify-between rounded-full bg-white shadow-sm hover:bg-gray-50'
           >
             Show All Activities
             <ChevronDown className='ml-2 h-4 w-4' />
