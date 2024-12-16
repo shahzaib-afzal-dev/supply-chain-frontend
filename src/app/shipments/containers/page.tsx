@@ -192,7 +192,7 @@ export default function ContainerTracking() {
                   Status
                 </div>
               </TableHead>
-              <TableHead className='flex items-center justify-between gap-8 py-9  text-white'>
+              <TableHead className='flex items-center justify-between gap-8 py-10 text-white'>
                 <div className='flex items-center gap-2'>
                   <Ship />
                   ATD/POL
@@ -222,7 +222,7 @@ export default function ContainerTracking() {
                   {container.number}
                 </TableCell>
                 <TableCell>RHB2412NL45</TableCell>
-                <TableCell className='text-center '>ETD 30-05-2024 NAC 92072 XPR-0108-0063 Knee Pillow Anthra  WhiteX </TableCell>
+                <TableCell className='text-center '>ETD 30-05-2024 NAC</TableCell>
                 <TableCell>ONEYSHAE30 796600</TableCell>
                 {/* <TableCell>
                     <div className='flex items-center gap-2'>
