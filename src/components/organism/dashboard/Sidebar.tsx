@@ -65,12 +65,14 @@ const Sidebar = () => {
       />
       <div className='element h-full overflow-y-auto'>
         <div className='mb-4 flex flex-col items-center gap-4 text-center'>
-          <Image
-            className='mb-24 mt-12 flex'
-            src={logo}
-            alt='logo'
-            width={130}
-          />
+          <Link href='/dashboard'>
+            <Image
+              className='mb-24 mt-12 flex'
+              src={logo}
+              alt='logo'
+              width={130}
+            />
+          </Link>
           {/* <p>Menu</p>
           <Image src={line} alt='line' /> */}
         </div>
@@ -88,15 +90,18 @@ const Sidebar = () => {
               }
             >
               {/* <div className='flex w-full items-center justify-between px-2'> */}
-                
-                <span className='px-2 flex gap-2'><Image src={dashboardicon} alt='icon' width={15} />Dashboard</span>
-                <span>
-                  {isDashboardOpen ? (
-                    <Image src={downArrowIcon} alt='icon' width={15} />
-                  ) : (
-                    <Image src={upArrowIcon} alt='img' width={15} />
-                  )}
-                </span>
+
+              <span className='flex gap-2 px-2'>
+                <Image src={dashboardicon} alt='icon' width={15} />
+                Dashboard
+              </span>
+              <span>
+                {isDashboardOpen ? (
+                  <Image src={downArrowIcon} alt='icon' width={15} />
+                ) : (
+                  <Image src={upArrowIcon} alt='img' width={15} />
+                )}
+              </span>
               {/* </div> */}
             </p>
             {isDashboardOpen && (
