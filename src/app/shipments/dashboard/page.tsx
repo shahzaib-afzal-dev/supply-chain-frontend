@@ -265,7 +265,7 @@ export default function ShippingDashboard() {
                 { label: 'Incurring Demurrage', count: 1 },
                 { label: 'Approaching Demurrage', count: 55 },
                 { label: 'Arrived With Holds ', count: 45 },
-                { label: 'Arrived With Holdss ', count: 42 }
+                { label: 'Arrived With Holds. ', count: 42 }
               ]}
               buttonText='Go To Demurrage Alarms'
             />
