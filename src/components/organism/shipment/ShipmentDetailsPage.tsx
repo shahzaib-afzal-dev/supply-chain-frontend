@@ -17,6 +17,7 @@ import { Card } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useState } from 'react'
 import ShipmentDetailsModrenViewPage from './ShipmentDetailsModrenViewPage'
+import ShipmentStatus from './ShipmentStatus'
 
 export default function ShipmentDetailsPage() {
   const [view, setView] = useState('classic')
@@ -107,6 +108,12 @@ export default function ShipmentDetailsPage() {
                 className='rounded-none border-b-2 border-transparent text-blue-900 data-[state=active]:border-black data-[state=active]:bg-transparent'
               >
                 Summary
+              </TabsTrigger>
+              <TabsTrigger
+                value='Shipment Status'
+                className='rounded-none border-b-2 border-transparent text-blue-900 data-[state=active]:border-black data-[state=active]:bg-transparent'
+              >
+                Shipment Status
               </TabsTrigger>
               <TabsTrigger
                 value='documents'
@@ -313,6 +320,9 @@ export default function ShipmentDetailsPage() {
                   </Card>
                 </div>
               </div>
+            </TabsContent>
+            <TabsContent value='Shipment Status' className='mt-6'>
+              <ShipmentStatus/>
             </TabsContent>
           </Tabs>
         </>

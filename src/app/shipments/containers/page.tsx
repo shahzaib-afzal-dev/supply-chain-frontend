@@ -110,7 +110,9 @@ export default function ContainerTracking() {
   return (
     <div className='space-y-6 p-6'>
       <div className='flex flex-col items-center justify-between gap-4 md:flex-row'>
-        <h1 className='text-2xl font-semibold text-blue-900'>Containers Item</h1>
+        <h1 className='text-2xl font-semibold text-blue-900'>
+          Containers View
+        </h1>
         <Button className='rounded-full px-6'>
           <Plus className='mr-2 h-4 w-4 rounded-full border' />
           Track a container
@@ -168,85 +170,112 @@ export default function ContainerTracking() {
       </div>
 
       <div className='rounded-lg'>
-        <Table>
-          <TableHeader>
-            <TableRow className='sideBar hover:cursor-pointer hover:bg-slate-800'>
-              <TableHead className='rounded-tl-2xl py-6 text-white'>
-                <div className='flex items-center gap-2'>
-                  <Container />
-                  Container N
+        <Table >
+          {/* <TableHeader>
+            <TableRow className='sideBar hover:cursor-pointer hover:bg-slate-800 text-center'>
+              <TableHead className='rounded-tl-2xl  text-white   p-1' >
+                <div className='flex items-center gap-2 text-center'>
+                  <Container className='h-5 w-5' />
+                  Container NR
                 </div>
               </TableHead>
-              <TableHead className='text-white py-6'>
+              <TableHead className=' p-1  whitespace-nowrap text-white  text-center'>
                   Reference 1
               </TableHead>
-              <TableHead className='text-white py-6 text-center'>
+              <TableHead className=' p-1  whitespace-nowrap text-white  text-center'>
                   Reference 2
               </TableHead>
-              <TableHead className='text-white py-6 text-center'>
+              <TableHead className=' p-1  whitespace-nowrap text-white  text-center'>
                   BL Number
               </TableHead>
-              <TableHead className='text-white py-6'>
+              <TableHead className=' p-1  whitespace-nowrap text-white '>
                 <div className='flex items-center gap-2 justify-center'>
                   <Clock />
                   Status
                 </div>
               </TableHead>
-              <TableHead className='flex items-center justify-between gap-8 py-10 text-white'>
-                <div className='flex items-center gap-2'>
+              <TableHead className=' p-6 whitespace-nowrap flex items-center justify-between gap-8 py-10 text-white'>
+                <div className='flex items-center gap-1'>
                   <Ship />
                   ATD/POL
                 </div>
-                <div className='flex items-center gap-2'>
+                <div className='flex items-center gap-1'>
                   <ArrowBigRight />
                   ETA/POD
                 </div>
               </TableHead>
-              {/* <TableHead className='text-white'><div className='flex gap-2 items-center'><ArrowBigRight />ETA/POD</div></TableHead> */}
-              <TableHead className='text-white'>
+              <TableHead className=' p-1  whitespace-nowrap text-white '>
+                <div className='flex items-center justify-center gap-1 '>
+                  <Hourglass className='h-4' />
+                  Last Update
+                </div>
+              </TableHead>
+              <TableHead className='w-[50px] rounded-tr-2xl'></TableHead>
+            </TableRow>
+          </TableHeader> */}
+          <TableHeader>
+            <TableRow className='sideBar h-16 text-center hover:cursor-pointer hover:bg-slate-800'>
+              <TableHead className='rounded-tl-2xl p-1 text-white'>
+                <div className='flex items-center gap-2'>
+                  <Container className='h-5 w-5' />
+                  Container NR
+                </div>
+              </TableHead>
+              <TableHead className='p-1 text-center text-white whitespace-nowrap'>
+                Reference 1
+              </TableHead>
+              <TableHead className='p-1 text-center text-white whitespace-nowrap'>
+                Reference 2
+              </TableHead>
+              <TableHead className='p-1 text-center text-white'>
+                BL Number
+              </TableHead>
+              <TableHead className='p-1 text-white'>
                 <div className='flex items-center justify-center gap-2'>
-                  <Hourglass className='h-5' />
+                  <Clock />
+                  Status
+                </div>
+              </TableHead>
+              <TableHead className='px-6 text-white'>
+                <div className='flex items-center justify-between gap-8'>
+                  <div className='flex items-center gap-1'>
+                    <Ship />
+                    ATD/POL
+                  </div>
+                  <div className='flex items-center gap-1'>
+                    <ArrowBigRight />
+                    ETA/POD
+                  </div>
+                </div>
+              </TableHead>
+              <TableHead className='px-1 text-white whitespace-nowrap'>
+                <div className='flex items-center justify-center gap-1'>
+                  <Hourglass className='h-4' />
                   Last Update
                 </div>
               </TableHead>
               <TableHead className='w-[50px] rounded-tr-2xl'></TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
+          <TableBody >
             {containers.map(container => (
               <TableRow
                 key={container.id}
-                className='bg-white hover:cursor-pointer hover:bg-gray-100 text-center'
+                className='bg-white text-center hover:cursor-pointer hover:bg-gray-100 '
               >
                 <TableCell className='font-medium'>
                   {container.number}
                 </TableCell>
                 <TableCell>RHB2412NL45</TableCell>
-                <TableCell className='text-center '>ETD 30-05-2024 NAC</TableCell>
+                <TableCell className='text-center'>ETD 30</TableCell>
                 <TableCell>ONEYSHAE30 796600</TableCell>
-                {/* <TableCell>
-                    <div className='flex items-center gap-2'>
-                      <div
-                        className={`h-2 w-2 rounded-full ${
-                          container.status === 'In Transit'
-                            ? 'bg-green-500'
-                            : container.status === 'On Time'
-                              ? 'bg-yellow-500'
-                              : 'bg-blue-500'
-                        }`}
-                      />
-                      <span>{container.status}</span>
-                      {container.delay && (
-                        <span className='text-sm text-yellow-600'>
-                          {container.delay}
-                        </span>
-                      )}
-                  </div>
-                </TableCell> */}
                 <TableCell>
-                  <div className='flex w-44  justify-between '>
-                    <span className='bg-green-200 rounded-sm p-2 flex items-center gap-1'><Clock className='w-3 h-3'/>In Transit</span>
-                    <span className='bg-pink-200 rounded-sm p-2'>On Time</span>
+                  <div className='flex w-44 justify-between'>
+                    <span className='flex items-center gap-1 rounded-sm bg-green-200 p-2'>
+                      <Clock className='h-3 w-3' />
+                      In Transit
+                    </span>
+                    <span className='rounded-sm bg-pink-200 p-2'>On Time</span>
                   </div>
                 </TableCell>
                 <TableCell>
@@ -266,13 +295,6 @@ export default function ContainerTracking() {
                     </div>
                   </div>
                 </TableCell>
-                
-                {/* <TableCell>
-                  <div className="space-y-1">
-                    <div className="font-medium">{container.destination.port}</div>
-                    <div className="text-sm text-gray-500">{container.destination.date}</div>
-                  </div>
-                </TableCell> */}
                 <TableCell className='flex items-center justify-center py-8'>
                   {container.lastUpdate}
                 </TableCell>

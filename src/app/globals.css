@@ -7,6 +7,24 @@ body,
 :root{
   height: 100vh;
 } */
+.statusColor{
+  background: #F9DFFF;
+  box-shadow: 0px 17.38px 17.38px 0px #FFEDFF inset;
+  box-shadow: -0px -17.38px 17.38px 0px #E6CEEC inset;
+}
+.statusBg{
+  background: linear-gradient(270deg, rgba(136, 223, 255, 0.11) 0%, rgba(251, 14, 255, 0.0429) 100%);
+  /* border: 1px solid #E0E0E0 */
+}
+
+.scrollArea::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollArea {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
 
 .element {
   scrollbar-width: none; /* Firefox */
