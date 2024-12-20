@@ -1,6 +1,7 @@
+import NewDashboard from "@/components/organism/dashboard/Dashboard";
 
 export default function Dashboard() {
   return (
-    <div>OverView Page</div>
+    <NewDashboard/>
   )
 }
