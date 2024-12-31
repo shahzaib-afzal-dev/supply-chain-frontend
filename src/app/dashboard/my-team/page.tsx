@@ -39,6 +39,12 @@ return (
         </Link>
       ))}
     </div>
+    {/* Floating Action Button */}
+    <div className='flex justify-end mr-20 md:-mt-7 mb-2 md:mb-4'>
+    <button className=" w-12 h-12 bg-blue-900 rounded-full flex items-center justify-center shadow-lg ">
+      <Image src={userIcon} alt="User Icon" width={24} height={24} />
+    </button>
+    </div>
 
     {/* Connections Section */}
     <div className=" border networkOuter network shadow-xl rounded-3xl px-2 md:px-16 py-12 ">
@@ -74,12 +80,7 @@ return (
       </div>
     </div>
 
-    {/* Floating Action Button */}
-    <div className='flex justify-end mr-20 -mt-6'>
-    <button className=" w-12 h-12 bg-blue-900 rounded-full flex items-center justify-center shadow-lg ">
-      <Image src={userIcon} alt="User Icon" width={24} height={24} />
-    </button>
-    </div>
+    
   </div>
 )
 }

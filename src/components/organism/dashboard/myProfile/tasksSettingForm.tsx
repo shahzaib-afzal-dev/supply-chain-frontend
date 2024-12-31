@@ -177,8 +177,7 @@ function TaskSettings() {
                     </Select>
                   </div>
                   <p className='mt-3 text-sm font-light'>
-                    Are goods receipts booked during the weekend?notified about
-                    overdue lines?
+                  Are goods receipts booked during the weekend?
                   </p>
                   <div className='mt-2 flex justify-center gap-8'>
                     <div className='flex items-center justify-center gap-2'>

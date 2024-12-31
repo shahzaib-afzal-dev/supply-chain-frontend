@@ -85,7 +85,7 @@ export default function CompanyTask() {
                 <TableHead className='rounded-l-full py-7 text-center text-white'>
                   Created By
                 </TableHead>
-                <TableHead className='text-center text-white'>
+                <TableHead className='text-center text-white '>
                   Assigned To
                 </TableHead>
                 <TableHead className='text-center text-white'>
@@ -140,7 +140,7 @@ export default function CompanyTask() {
                         <p className='font-semibold'>Lisa Carolos</p>
                       </div>
                     </div> */}
-                    <div className='flex items-center gap-4 rounded-lg p-2'>
+                    <div className='flex items-center gap-4 rounded-lg p-2 justify-center'>
                       <div className='relative'>
                           <Image
                             src={delivery.avatar}

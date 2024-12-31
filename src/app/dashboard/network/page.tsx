@@ -5,7 +5,6 @@ import Image from 'next/image'
 import userIcon from '@/assets/dashboard/network/userIcon.svg'
 import editDark from '@/assets/dashboard/threeDot.svg'
 
-
 export default function Network() {
   // const router = useRouter()
 
@@ -56,9 +55,9 @@ export default function Network() {
   ]
 
   return (
-    <div className='network rounded-3xl p-3 lg:p-8 sm:h-screen lg:h-auto overflow-scroll lg:overflow-hidden'>
+    <div className='network overflow-scroll rounded-3xl p-3 sm:h-screen lg:h-auto lg:overflow-hidden lg:p-8'>
       {/* Tabs */}
-      <div className='mb-6 hidden lg:flex sm:space-x-4 '>
+      <div className='mb-6 hidden sm:space-x-4 lg:flex'>
         {tabs.map(tab => (
           <Link
             key={tab.name}
@@ -73,16 +72,24 @@ export default function Network() {
           </Link>
         ))}
       </div>
-      <h2 className='mb-4 p-4 text-2xl font-semibold text-blue-900'>
-        Connections
-      </h2>
+      <div className='flex items-center justify-between'>
+        <h2 className='mb-4 p-4 text-2xl font-semibold text-blue-900'>
+          Connections
+        </h2>
+        {/* Floating Action Button */}
+        <div className='mr-20 flex justify-end'>
+          <button className='flex h-12 w-12 items-center justify-center rounded-full bg-blue-900 shadow-lg'>
+            <Image src={userIcon} alt='User Icon' width={24} height={24} />
+          </button>
+        </div>
+      </div>
 
       {/* Connections Section */}
-      <div className='networkOuter network rounded-3xl px-2 lg:px-16 py-6 lg:py-12 shadow-xl'>
-        <div className='overflow-x-auto '>
+      <div className='networkOuter network rounded-3xl px-2 py-6 shadow-xl lg:px-16 lg:py-12'>
+        <div className='overflow-x-auto'>
           <table className='w-full border-collapse'>
             <thead>
-              <tr className='border-b  text-left'>
+              <tr className='border-b text-left'>
                 <th className='px-4 py-2 font-medium text-blue-900'>Company</th>
                 <th className='px-4 py-2 font-medium text-blue-900'>
                   Account code
@@ -97,11 +104,17 @@ export default function Network() {
             </thead>
             <tbody className=''>
               {connections.map((conn, index) => (
-                <tr key={index} className='border-b bg-white text-gray-800 hover:bg-blue-900 hover:text-white'>
+                <tr
+                  key={index}
+                  className='border-b bg-white text-gray-800 hover:bg-blue-900 hover:text-white'
+                >
                   <td className='px-4 py-4'>{conn.company}</td>
                   <td className='px-4 py-4'>{conn.code}</td>
                   <td className='px-4 py-4'>{conn.contact}</td>
-                  <td className='px-4 py-4 flex gap-6 '>{conn.connected} <Image src={editDark} alt='edit' className=' '/> </td>
+                  <td className='flex gap-6 px-4 py-4 hover:cursor-pointer'>
+                    {conn.connected}{' '}
+                    <Image src={editDark} alt='edit' className=' ' />{' '}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -109,7 +122,7 @@ export default function Network() {
         </div>
 
         {/* Pagination */}
-        <div className='mb-8 flex items-center justify-end rounded-b-3xl gap-10 bg-white px-1 lg:p-4 lg:pr-32'>
+        <div className='mb-8 flex items-center justify-end gap-10 rounded-b-3xl bg-white px-1 lg:p-4 lg:pr-32'>
           <span className='text-gray-600'>Items per page: 10</span>
           <div className='flex space-x-4 text-gray-600'>
             <button className='hover:underline'>❮</button>
@@ -117,13 +130,6 @@ export default function Network() {
             <button className='hover:underline'>❯</button>
           </div>
         </div>
-      </div>
-
-      {/* Floating Action Button */}
-      <div className='-mt-6 mr-20 flex justify-end'>
-        <button className='flex h-12 w-12 items-center justify-center rounded-full bg-blue-900 shadow-lg'>
-          <Image src={userIcon} alt='User Icon' width={24} height={24} />
-        </button>
       </div>
     </div>
   )

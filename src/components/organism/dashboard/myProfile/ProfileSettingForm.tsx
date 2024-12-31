@@ -20,7 +20,7 @@ export default function ProfileSettingForm() {
       <Input label='Last Name' placeholder='Type here' />
       <Input label='Position' placeholder='Enter your position' />
       <Input label='Phone Number' placeholder='Enter phone number' />
-      <Input label=' Linkdin Profile' placeholder='Type here' />
+      <Input label=' Linkedin Profile' placeholder='Type here' />
 
       <div className=' py-2'>
         <label className='mb-1 block text-lg font-medium text-blue-900'>
@@ -91,7 +91,7 @@ export default function ProfileSettingForm() {
           className='rounded-2xl bg-white text-lg text-blue-900 sm:mr-12'
           type='submit'
         >
-          Cancle
+          Cancel
         </Button>
         <Button className='rounded-3xl text-lg xl:px-8 xl:py-8' type='submit'>
           Save Changes
