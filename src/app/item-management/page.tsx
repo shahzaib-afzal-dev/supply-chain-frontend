@@ -30,6 +30,15 @@ interface ItemData {
   meins: string
   brgew: string
   status: "Completed" | "Not Completed"
+  NTGEW: string
+  GEWEI: string
+  VOLUM: string
+  VOLEH: string
+  GROES: string
+  EAN11: string
+  XCHPF: string
+  LAENG: string
+  BREIT: string
 }
 
 const items: ItemData[] = [
@@ -43,7 +52,16 @@ const items: ItemData[] = [
     bismt: "",
     meins: "PCE",
     brgew: "0.01",
-    status: "Completed"
+    status: "Completed",
+  NTGEW: '0.01',
+  GEWEI: 'KGM',
+  VOLUM: '0.038',
+  VOLEH: 'MTQ',
+  GROES: '140*120',
+  EAN11: '3830044123',
+  XCHPF: '',
+  LAENG: '56',
+  BREIT: '0 ',
   },
   {
     matnr: "000000000000000065",
@@ -55,7 +73,16 @@ const items: ItemData[] = [
     bismt: "",
     meins: "PCE",
     brgew: "2.82",
-    status: "Completed"
+    status: "Completed",
+  NTGEW: '0.01',
+  GEWEI: 'KGM',
+  VOLUM: '0.038',
+  VOLEH: 'MTQ',
+  GROES: '140*120',
+  EAN11: '3830044123',
+  XCHPF: '',
+  LAENG: '56',
+  BREIT: '0 ',
   },
   {
     matnr: "00000000000000006",
@@ -67,7 +94,16 @@ const items: ItemData[] = [
     bismt: "",
     meins: "PCE",
     brgew: "2.82",
-    status: "Completed"
+    status: "Completed",
+  NTGEW: '0.01',
+  GEWEI: 'KGM',
+  VOLUM: '0.038',
+  VOLEH: 'MTQ',
+  GROES: '140*120',
+  EAN11: '3830044123',
+  XCHPF: '',
+  LAENG: '56',
+  BREIT: '0 ',
   },
   {
     matnr: "000000000000000066",
@@ -79,7 +115,16 @@ const items: ItemData[] = [
     bismt: "",
     meins: "PCE",
     brgew: "2.82",
-    status: "Not Completed"
+    status: "Not Completed",
+  NTGEW: '0.01',
+  GEWEI: 'KGM',
+  VOLUM: '0.038',
+  VOLEH: 'MTQ',
+  GROES: '140*120',
+  EAN11: '3830044123',
+  XCHPF: '',
+  LAENG: '56',
+  BREIT: '0 ',
   },
   {
     matnr: "000000000000000067",
@@ -91,7 +136,16 @@ const items: ItemData[] = [
     bismt: "",
     meins: "PCE",
     brgew: "2.82",
-    status: "Not Completed"
+    status: "Not Completed",
+  NTGEW: '0.01',
+  GEWEI: 'KGM',
+  VOLUM: '0.038',
+  VOLEH: 'MTQ',
+  GROES: '140*120',
+  EAN11: '3830044123',
+  XCHPF: '',
+  LAENG: '56',
+  BREIT: '0 ',
   },
   
   // Add more items as needed
@@ -101,9 +155,9 @@ export default function ItemsManagement() {
   return (
     <div className="w-full space-y-6">
       <div className="space-y-4">
-        <div className="flex justify-between items-center">
+        <div className="flex flex-col md:flex-row justify-between md:items-center">
           <div>
-            <h1 className="text-xl font-semibold text-[#002B49]">Items Management</h1>
+            <h1 className="text-xl font-semibold text-[#002B49]">Items</h1>
             <p className="text-sm text-muted-foreground">Material</p>
           </div>
           <div className="flex flex-col md:flex-row gap-4 bg-white border px-2 md:rounded-full py-1">
@@ -200,6 +254,16 @@ export default function ItemsManagement() {
               <TableHead className="text-white font-medium">BISMT</TableHead>
               <TableHead className="text-white font-medium">MEINS</TableHead>
               <TableHead className="text-white font-medium">BRGEW</TableHead>
+              {/* <TableHead className="text-white font-medium">STATUS</TableHead> */}
+              <TableHead className="text-white font-medium">NTGEW</TableHead>
+              <TableHead className="text-white font-medium">GEWEI</TableHead>
+              <TableHead className="text-white font-medium">VOLUM</TableHead>
+              <TableHead className="text-white font-medium">VOLEH</TableHead>
+              <TableHead className="text-white font-medium">GROES</TableHead>
+              <TableHead className="text-white font-medium">EAN11</TableHead>
+              <TableHead className="text-white font-medium">XCHPF</TableHead>
+              <TableHead className="text-white font-medium">LAENG</TableHead>
+              <TableHead className="text-white font-medium">BREIT</TableHead>
               <TableHead className="text-white font-medium">STATUS</TableHead>
             </TableRow>
           </TableHeader>
@@ -218,6 +282,15 @@ export default function ItemsManagement() {
                 <TableCell>{item.bismt}</TableCell>
                 <TableCell>{item.meins}</TableCell>
                 <TableCell>{item.brgew}</TableCell>
+                <TableCell>{item.NTGEW}</TableCell>
+                <TableCell>{item.GEWEI}</TableCell>
+                <TableCell>{item.VOLUM}</TableCell>
+                <TableCell>{item.VOLEH}</TableCell>
+                <TableCell>{item.GROES}</TableCell>
+                <TableCell>{item.EAN11}</TableCell>
+                <TableCell>{item.XCHPF}</TableCell>
+                <TableCell>{item.LAENG}</TableCell>
+                <TableCell>{item.BREIT}</TableCell>
                 <TableCell className="flex justify-between items-center">
                   <Badge 
                     className={
@@ -240,4 +313,3 @@ export default function ItemsManagement() {
     </div>
   )
 }
-

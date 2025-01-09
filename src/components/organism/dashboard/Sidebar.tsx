@@ -38,7 +38,7 @@ const Sidebar = () => {
     // { name: 'Tasks', href: '/tasks', src: taskicon },
     // { name: 'Forecasts', href: '/forecasts', src: forecastsicon },
     // { name: 'Orders', href: '/orders', src: ordersicon },
-    {name:'Items Management', href:'/item-management', src: metricsicon},
+    {name:'Items', href:'/item-management', src: metricsicon},
     // { name: 'Shipments', href: '/shipments', src: shipmentsicon }
   ]
   const ordersLinks = [
@@ -62,8 +62,8 @@ const Sidebar = () => {
   ]
 
   const ShipmentLinks = [
-    { name: 'Dashboard', href: '/shipments/dashboard', src: teamicon },
-    { name: 'Overview', href: '/shipments', src: overviewIcon },
+    { name: 'OverView', href: '/shipments/dashboard', src: teamicon },
+    { name: 'Details', href: '/shipments', src: overviewIcon },
     { name: 'Containers', href: '/shipments/containers', src: networkicon },
     { name: 'Status', href: '/shipments/status', src: profileicon },
     // { name: 'My Company', href: '/dashboard/company', src: companyicon }
@@ -243,20 +243,6 @@ const Sidebar = () => {
             )}
           </div>
 
-          {/* Other Links */}
-          {links.map(link => (
-            <Link
-              className='flex items-center justify-center gap-2 px-2'
-              key={link.name}
-              href={link.href}
-            >
-              <Image className='mt-4' src={link.src} alt='icon' width={15} />
-              <p className='mt-4 block w-full rounded-lg text-lg'>
-                {link.name}
-              </p>
-            </Link>
-          ))}
-          {/* Shipment with sub-menu */}
           <div className='pt-3'>
             <p
               onClick={() => setIsShipmentOpen(!isShipmentOpen)}
@@ -302,6 +288,22 @@ const Sidebar = () => {
               </div>
             )}
           </div>
+
+          {/* Other Links */}
+          {links.map(link => (
+            <Link
+              className='flex items-center justify-center gap-2 px-2'
+              key={link.name}
+              href={link.href}
+            >
+              <Image className='mt-3' src={link.src} alt='icon' width={15} />
+              <p className='mt-3 block w-full rounded-lg text-lg'>
+                {link.name}
+              </p>
+            </Link>
+          ))}
+          {/* Shipment with sub-menu */}
+          
 
           {/* Settings with sub-menu */}
           <div className='pt-3'>

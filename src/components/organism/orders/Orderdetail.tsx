@@ -53,16 +53,16 @@ export default function Orderdetail({ currentStep = 2 }: OrderProgressProps) {
 
         {/* Main Content Card  bg-gradient-to-br from-blue-100 to-purple-50*/}
         <div
-          className='col-span-6 rounded-3xl px-8 py-10 pl-14'
+          className='col-span-6 rounded-[5%] px-8 py-10 pl-14 bg-no-repeat bg-[length:160%_120%] bg-center w-full h-full shadow-none'
           style={{
             backgroundImage: `url(${bgDetails.src})`,
-            backgroundRepeat: 'no-repeat',
-            backgroundSize: '160% 120%',
-            backgroundPosition: 'center',
-            width: '100%',
-            height: '100%',
-            boxShadow: 'none',
-            borderRadius: '5%'
+            // backgroundRepeat: 'no-repeat',
+            // backgroundSize: '160% 120%',
+            // backgroundPosition: 'center',
+            // width: '100%',
+            // height: '100%',
+            // boxShadow: 'none',
+            // borderRadius: '5%'
           }}
         >
           <div className='grid grid-cols-3 gap-8'>

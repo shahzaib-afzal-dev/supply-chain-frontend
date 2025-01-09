@@ -17,72 +17,72 @@ export default function StatusBar({ currentStep = 2 }: OrderProgressProps) {
   ]
 
   return (
-    <div className='hidden lg:grid grid-cols-1 lg:grid-cols-12  lg:gap-6 mt-4 ' >
-    <div className="px-14 pt-10 col-span-8 " style={{
-      backgroundImage: `url(${bgProgressbar.src})`,
-      backgroundRepeat: 'no-repeat',
-      backgroundSize: 'cover',
-      backgroundPosition: 'center',
-      width: '100%',
-      height: '100%',
-    }}>
-      <div className="relative flex justify-start lg:justify-between mb-4">
-        {/* Progress Line */}
-        <div className="absolute hidden lg:block top-3 left-0 w-full h-0.5 bg-gray-200" />
-        
-        {steps.map((step) => (
-          <div key={step.id} className="relative z-10 flex flex-col items-center">
-            {/* Step Circle and Label */}
-            <div className="flex items-center mb-1">
-              <div className={`
-                w-6 h-6 rounded-full flex items-center justify-center mr-2
-                ${step.id < currentStep ? 'bg-green-500' : ''}
-                ${step.id === currentStep ? 'bg-white border-2 border-blue-900' : ''}
-                ${step.id > currentStep ? 'bg-blue-900 text-white border-2' : ''}
-              `}>
-                {step.id < currentStep ? (
-                  <Check className="w-3 h-3 text-white" />
-                ) : (
-                  <span className={`
-                    text-xs font-medium
-                    ${step.id === currentStep ? 'text-white' : 'text-white'}
-                  `}>
-                    {step.id}
-                  </span>
-                )}
-              </div>
-              <span className={`
-                text-sm font-medium 
-                ${step.id <= currentStep ? 'text-blue-900' : 'text-blue-900'}
-              `}>
-                {step.name}
-              </span>
-            </div>
-            
-            {/* Subtext */}
-            {step.subtext && (
-              <span className="text-xs text-gray-500 hidden lg:block lg:pl-5">
-                {step.subtext}
-              </span>
-            )}
-          </div>
-        ))}
-      </div>
+    <div className='mt-4 hidden grid-cols-1 lg:grid lg:grid-cols-12 lg:gap-6'>
+      <div
+        className='col-span-8 px-24 pt-10 lg:px-20'
+        style={{
+          backgroundImage: `url(${bgProgressbar.src})`,
+          backgroundRepeat: 'repeat-x',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          width: '100%',
+          height: '100%'
+        }}
+      >
+        <div className='relative mb-4 flex justify-start lg:justify-between'>
+          {/* Progress Line */}
+          <div className='absolute left-0 top-3 hidden h-0.5 w-full bg-gray-200 lg:block' />
 
-      {/* Input and Button
-       */}
-    </div>
-    <div className='col-span-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg p-2'>
-        <input 
-          type="textArea" 
-          placeholder="Type Your Message" 
-          className=" bg-white w-full h-14 rounded-xl px-4 mb-2"
+          {steps.map(step => (
+            <div
+              key={step.id}
+              className='relative z-10 flex flex-col items-center'
+            >
+              {/* Step Circle and Label */}
+              <div className='mb-1 flex items-center'>
+                <div
+                  className={`mr-2 flex h-6 w-6 items-center justify-center rounded-full ${step.id < currentStep ? 'bg-green-500' : ''} ${step.id === currentStep ? 'border-2 border-blue-900 bg-white' : ''} ${step.id > currentStep ? 'border-2 bg-blue-900 text-white' : ''} `}
+                >
+                  {step.id < currentStep ? (
+                    <Check className='h-3 w-3 text-white' />
+                  ) : (
+                    <span
+                      className={`text-xs font-medium ${step.id === currentStep ? 'text-white' : 'text-white'} `}
+                    >
+                      {step.id}
+                    </span>
+                  )}
+                </div>
+                <span
+                  className={`text-sm font-medium ${step.id <= currentStep ? 'text-blue-900' : 'text-blue-900'} `}
+                >
+                  {step.name}
+                </span>
+              </div>
+
+              {/* Subtext */}
+              {step.subtext && (
+                <span className='hidden text-xs text-gray-500 lg:block lg:pl-5'>
+                  {step.subtext}
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Input and Button
+         */}
+      </div>
+      <div className='col-span-4 rounded-lg bg-gradient-to-r from-purple-50 to-pink-50 p-2'>
+        <input
+          type='textArea'
+          placeholder='Type Your Message'
+          className='mb-2 h-14 w-full rounded-xl bg-white px-4'
         />
-        <Button className="bg-blue-900 text-white hover:bg-blue-800 rounded-3xl text-xs" >
+        <Button className='rounded-3xl bg-blue-900 text-xs text-white hover:bg-blue-800'>
           Send Message
         </Button>
-    </div>
+      </div>
     </div>
   )
 }
-
