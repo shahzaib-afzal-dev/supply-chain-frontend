@@ -60,7 +60,7 @@ export default function Component() {
       <div className='mb-6 flex items-center justify-between'>
         <h1 className='text-xl font-bold text-blue-900'>Tasks</h1>
         <div className='flex space-x-4 rounded-3xl bg-white px-4 py-1 shadow-md'>
-          <Button className='bg-white px-6 py-1 text-gray-800 hover:shadow-lg'>
+          <Button className='bg-white px-6 py-1 text-gray-800 rounded-full hover:shadow-lg'>
             Close
           </Button>
           <Button className='sideBar rounded-full px-8 py-1 text-white hover:shadow-xl'>

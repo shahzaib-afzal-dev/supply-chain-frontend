@@ -20,14 +20,14 @@ import {
   Table2,
 } from 'lucide-react'
 // import ContainerTrackingTable from './ContainerTrackingTable'
-import Mapsvg from '@/assets/shipment/map.svg'
+import MapImage3 from '@/assets/shipment/MapImage3.png'
 import Image from 'next/image'
 import ShipmentSmallTable from '@/components/organism/shipment/ShipmentSmallTable'
 
 export default function ShipmentDashboard() {
   return (
     <div>
-      <Image src={Mapsvg} alt='Map'/>
+      <Image src={MapImage3} alt='Map' className='w-full rounded-3xl'/>
       
       <div className='w-full mt-4 mb-8 rounded-xl sideBar'>
         {/* Header */}

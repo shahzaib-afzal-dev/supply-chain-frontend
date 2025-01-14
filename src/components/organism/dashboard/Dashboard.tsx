@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import ContainerAnalytics from '@/components/organism/shipment/DashboardChart'
+import { useRouter } from 'next/navigation'
 
 interface StatusCardProps {
   icon: React.ReactNode
@@ -168,6 +169,8 @@ function AlarmPanel({
 }
 
 export default function NewDashboard() {
+  const router = useRouter();
+
   return (
     <div className='space-y-4 px-1 pb-12 md:pb-4'>
       {/* Top Status Cards */}
@@ -317,7 +320,7 @@ export default function NewDashboard() {
                     </div>
                   ))}
                 </div>
-                <Button className='mt-3 w-full rounded-full text-xs'>
+                <Button className='mt-3 w-full rounded-full text-xs hover:shadow-lg ocus:outline-none focus:ring-2 focus:ring-blue-800 focus:ring-offset-2 active:scale-95 ' onClick={()=>router.push('/shipments/dashboard')}>
                   Go To Active Shipments
                 </Button>
               </div>
@@ -358,7 +361,7 @@ export default function NewDashboard() {
                     </div>
                   ))}
                 </div>
-                <Button className='mt-3 w-full rounded-full text-xs'>
+                <Button className='mt-3 w-full rounded-full text-xs ' onClick={()=>router.push('/shipments/dashboard')}>
                   Go To Active Shipments
                 </Button>
               </div>

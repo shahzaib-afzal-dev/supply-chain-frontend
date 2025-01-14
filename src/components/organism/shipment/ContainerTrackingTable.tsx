@@ -4,6 +4,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import {
   ArrowBigRight,
+  ChevronRight,
   CircleCheck,
   Flag,
   MoreVertical,
@@ -20,7 +21,16 @@ import {
 import { Progress } from '@/components/ui/progress'
 import DhlSvg from '@/assets/shipment/dhl.svg'
 import dsvSvg from '@/assets/shipment/dsv.svg'
+import UpsSvg from '@/assets/shipment/overview/forwarder/Ups.svg'
+import SchSvg from '@/assets/shipment/overview/forwarder/Sch.svg'
 import Image from 'next/image'
+import RecipientSvg from '@/assets/shipment/overview/recipient.svg'
+import NLFlag from '@/assets/shipment/overview/flags/NL.svg'
+import GRFlag from '@/assets/shipment/overview/flags/GR.svg'
+import ScSvg from '@/assets/shipment/overview/carrier/SC.svg'
+import CmaSvg from '@/assets/shipment/overview/carrier/Cma.svg'
+import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
+import MearskSvg from '@/assets/shipment/overview/carrier/Cosco.svg'
 
 interface ContainerData {
   id: string
@@ -87,8 +97,8 @@ const containers: ContainerData[] = [
       origin: 'NL',
       destination: 'GR'
     },
-    carrier: 'msc',
-    FORWARDER: 'DHL',
+    carrier: ScSvg,
+    FORWARDER: DhlSvg,
     Cargo: '1 * 20 container',
     CBM: '63'
   },
@@ -118,11 +128,11 @@ const containers: ContainerData[] = [
       date: 'ETA: Jan 2,2024'
     },
     recipient: {
-      origin: 'PK',
-      destination: 'NL'
+      origin: 'NL',
+      destination: 'GR'
     },
-    carrier: 'maersk',
-    FORWARDER: 'DHL',
+    carrier: OneSvg,
+    FORWARDER: UpsSvg,
     Cargo: '1 * 20 container',
     CBM: '63'
   },
@@ -152,11 +162,11 @@ const containers: ContainerData[] = [
       date: 'ETA: Jan 2,2024'
     },
     recipient: {
-      origin: 'PK',
-      destination: 'NL'
+      origin: 'NL',
+      destination: 'GR'
     },
-    carrier: 'maersk',
-    FORWARDER: 'DHL',
+    carrier: CmaSvg,
+    FORWARDER: SchSvg,
     Cargo: '1 * 20 container',
     CBM: '63'
   },
@@ -189,15 +199,22 @@ const containers: ContainerData[] = [
       origin: 'NL',
       destination: 'GR'
     },
-    carrier: 'msc',
-    FORWARDER: 'DHL',
+    carrier: MearskSvg,
+    FORWARDER: dsvSvg,
     Cargo: '1 * 20 container',
     CBM: '63'
   },
   // Add more container data here to match the image
 ]
+// type TransportType = 'all' | 'ocean' | 'rail' | 'air' | 'lcl' | 'road'
 
-export default function ContainerTrackingTable() {
+type TransportType = 'all' | 'ocean' | 'rail' | 'air' | 'lcl' | 'road';
+
+interface ContainerTrackingTableProps {
+  type: TransportType;
+}
+
+export default function ContainerTrackingTable({type}:ContainerTrackingTableProps) {
   return (
     <div className='w-full overflow-hidden rounded-lg border h-screen md:h-full'>
       <Table>
@@ -211,10 +228,10 @@ export default function ContainerTrackingTable() {
               REFERENCE 2
             </TableHead>
             <TableHead className='w-[180px] whitespace-nowrap font-medium text-white'>
-              CONTAINER Nr
+              {type=='air'? 'AIR WAYBILL': 'CONTAINER Nr'}
             </TableHead>
             <TableHead className='w-[150px] whitespace-nowrap font-medium text-white'>
-              BL NUMBER
+              {type=='air'? 'NO. OF PIECES': 'BL NUMBER'}
             </TableHead>
             <TableHead className='w-[150px] whitespace-nowrap font-medium text-white'>
               STATUS
@@ -222,19 +239,22 @@ export default function ContainerTrackingTable() {
             {/* <TableHead className="w-[150px] text-white font-medium">ETD/POL</TableHead>
             <TableHead className="w-[150px] text-white font-medium">ETA/POD</TableHead> */}
             <TableHead className='whitespace-nowrap px-6 text-white'>
-              <div className='flex items-center justify-between gap-8'>
+              <div className='flex items-center justify-between gap-14'>
                 <div className='flex items-center gap-1'>
-                  <Plane />
+                  <Plane width={16} />
                   ATD/POL
                 </div>
                 <div className='flex items-center gap-1'>
-                  <ArrowBigRight />
+                  <ArrowBigRight width={16}/>
                   ETA/POD
                 </div>
               </div>
             </TableHead>
             <TableHead className='w-[200px] whitespace-nowrap font-medium text-white text-center'>
-              RECIPIENT ↑
+            <div className='flex  gap-2'>
+              <p>RECIPIENT</p> 
+              <Image src={RecipientSvg} alt='icon'/>
+              </div>
             </TableHead>
             <TableHead className='w-[120px] whitespace-nowrap font-medium text-white'>
               CARRIER
@@ -289,13 +309,13 @@ export default function ContainerTrackingTable() {
                   </div>
                 </div>
               </TableCell>
-              <TableCell className='p-2'>
-                <div className='space-y-0.5'>
+              <TableCell className='p-2 pl-4'>
+                {type!=='air'?<div className='space-y-0.5'>
                   <div className='text-sm'>{container.blNumber.id}</div>
                   <div className='text-xs text-gray-500'>
                     {container.blNumber.number}
                   </div>
-                </div>
+                </div>:<div className='text-center'>{container.CBM}</div>}
               </TableCell>
               <TableCell className='p-2'>
                 <div className='space-y-1'>
@@ -315,18 +335,6 @@ export default function ContainerTrackingTable() {
                   </div>
                 </div>
               </TableCell>
-              {/* <TableCell className="p-2">
-                <div className="space-y-0.5">
-                  <div className="text-sm">{container.etdPol.location}</div>
-                  <div className="text-xs text-gray-500">{container.etdPol.date}</div>
-                </div>
-              </TableCell>
-              <TableCell className="p-2">
-                <div className="space-y-0.5">
-                  <div className="text-sm">{container.etaPod.location}</div>
-                  <div className="text-xs text-gray-500">{container.etaPod.date}</div>
-                </div>
-              </TableCell> */}
               <TableCell>
                 <div className='space-y-1'>
                   <div className='flex items-center justify-between font-medium'>
@@ -344,12 +352,12 @@ export default function ContainerTrackingTable() {
                   </div>
                 </div>
               </TableCell>
-              <TableCell className='p-2'>
-                <div className='flex items-center gap-2'>
-                  <Flag className='h-4 w-5 rounded-sm fill-current object-cover' />
+              <TableCell className='p-2 '>
+                <div className='flex items-center gap-1'>
+                  <Image src={NLFlag} alt='Nl flag' className='h-4 w-5 rounded-sm fill-current object-cover' />
                   <span className='text-sm'>{container.recipient.origin}</span>
-                  <span className='text-gray-400'>→</span>
-                  <Flag className='h-4 w-5 rounded-sm fill-current object-cover' />
+                  <span className='text-gray-400'><ChevronRight width={16}/></span>
+                  <Image src={GRFlag} alt='Gr flag' className='h-4 w-5 rounded-sm fill-current object-cover' />
                   <span className='text-sm'>
                     {container.recipient.destination}
                   </span>
@@ -357,16 +365,17 @@ export default function ContainerTrackingTable() {
               </TableCell>
               <TableCell className='whitespace-nowrap p-2 pl-7'>
                 <Image
-                  src={dsvSvg}
+                  src={container.carrier}
                   alt='img'
+                  className='h-8 w-12'
                 />
                 {/* <div className='flex'>
                   <Ship />
                   <span>{container.carrier}</span>
                 </div> */}
               </TableCell>
-              <TableCell className='whitespace-nowrap p-2 pl-5'>
-                <Image src={DhlSvg} alt='img' />
+              <TableCell className='whitespace-nowrap p-2 pl-6'>
+                <Image src={container.FORWARDER} alt='img' className='h-6 w-14'/>
                 {/* <div className='flex'>
                   <Ship />
                   <span>{container.FORWARDER}</span>

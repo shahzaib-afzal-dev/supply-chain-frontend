@@ -18,6 +18,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { useState } from 'react'
+
+type TransportType = 'Supplier' | 'Attributes' | 'Material'
 
 interface ItemData {
   matnr: string
@@ -152,6 +155,14 @@ const items: ItemData[] = [
 ]
 
 export default function ItemsManagement() {
+    const [activeType, setActiveType] = useState<TransportType>('Material')
+  
+    const buttons = [
+      { type: 'Supplier', label: 'Supplier', },
+      { type: 'Attributes', label: 'Attributes', },
+      { type: 'Material', label: 'Material', }
+    ] as const
+
   return (
     <div className="w-full space-y-6">
       <div className="space-y-4">
@@ -161,9 +172,23 @@ export default function ItemsManagement() {
             <p className="text-sm text-muted-foreground">Material</p>
           </div>
           <div className="flex flex-col md:flex-row gap-4 bg-white border px-2 md:rounded-full py-1">
-            <Button  className="bg-white text-blue-900 border-r px-8">Supplier</Button>
+            {/* <Button  className="bg-white text-blue-900 border-r px-8">Supplier</Button>
             <Button  className="bg-white text-blue-900 border-r px-8">Attributes</Button>
-            <Button className="bg-[#002B49] mr-2 px-8 rounded-full"><CirclePlus/>Material</Button>
+            <Button className="bg-[#002B49] mr-2 px-8 rounded-full"><CirclePlus/>Material</Button> */}
+            {buttons.map(({ type, label }) => (
+            <Button
+              key={type}
+              className={`rounded-full px-6 ${
+                activeType === type
+                  ? 'bg-[#002B49] text-white'
+                  : 'bg-white text-blue-900'
+              } ${type !== 'Material' ? 'border-r' : ''}`}
+              onClick={() => setActiveType(type)}
+            >
+              {type=="Material"? <CirclePlus className='mr-2 h-4 w-4' />:<></>}
+              {label}
+            </Button>
+            ))}
           </div>
         </div>
 

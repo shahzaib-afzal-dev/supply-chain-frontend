@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import {
   ArrowBigRight,
   ChartNoAxesGantt,
+  ChevronRight,
   CircleCheck,
   CirclePlus,
   Eye,
@@ -24,9 +25,15 @@ import {
   TableRow
 } from '@/components/ui/table'
 import { Progress } from '@/components/ui/progress'
-import dsvSvg from '@/assets/shipment/dsv.svg'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
+import RecipientSvg from '@/assets/shipment/overview/recipient.svg'
+import NLFlag from '@/assets/shipment/overview/flags/NL.svg'
+import GRFlag from '@/assets/shipment/overview/flags/GR.svg'
+import ScSvg from '@/assets/shipment/overview/carrier/SC.svg'
+import CmaSvg from '@/assets/shipment/overview/carrier/Cma.svg'
+import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
+import { useState } from 'react'
 
 interface ContainerData {
   id: string
@@ -93,7 +100,7 @@ const containers: ContainerData[] = [
       origin: 'NL',
       destination: 'GR'
     },
-    carrier: 'msc',
+    carrier: ScSvg,
     FORWARDER: 'DHL',
     Cargo: '1 * 20 container',
     CBM: '63'
@@ -124,10 +131,10 @@ const containers: ContainerData[] = [
       date: 'ETA: Jan 2,2024'
     },
     recipient: {
-      origin: 'PK',
-      destination: 'NL'
+      origin: 'NL',
+      destination: 'GR'
     },
-    carrier: 'maersk',
+    carrier: OneSvg,
     FORWARDER: 'DHL',
     Cargo: '1 * 20 container',
     CBM: '63'
@@ -158,10 +165,10 @@ const containers: ContainerData[] = [
       date: 'ETA: Jan 2,2024'
     },
     recipient: {
-      origin: 'PK',
-      destination: 'NL'
+      origin: 'NL',
+      destination: 'GR'
     },
-    carrier: 'maersk',
+    carrier: CmaSvg,
     FORWARDER: 'DHL',
     Cargo: '1 * 20 container',
     CBM: '63'
@@ -205,6 +212,8 @@ const containers: ContainerData[] = [
 interface TransportButtonsProps {
     activeTransport: 'ocean' | 'rail' | 'air' | 'road'
   }
+type TransportType = 'all' | 'ocean' | 'rail' | 'air' | 'lcl' | 'road';
+
 
 export default function ShipmentSmallTable({ activeTransport }: TransportButtonsProps) {
     const router = useRouter();
@@ -214,6 +223,17 @@ export default function ShipmentSmallTable({ activeTransport }: TransportButtons
           ? 'bg-[#002B49] text-white rounded-full' 
           : 'bg-white text-blue-900 '
       }
+      console.log(getButtonClass)
+        const [activeType, setActiveType] = useState<TransportType>('ocean');
+      
+        const buttons = [
+          { type: 'all', label: 'All Types', icon: CirclePlus },
+          { type: 'ocean', label: 'Ocean', icon: Ship },
+          { type: 'rail', label: 'Rail', icon: Train },
+          { type: 'air', label: 'Air', icon: Plane },
+          { type: 'lcl', label: 'LCL', icon: RefreshCcw },
+          { type: 'road', label: 'Road', icon: ChartNoAxesGantt },
+        ] as const;
   return (
     <div className='mb-12'>
     <div className='mb-4 items-center justify-between mt-4 md:flex'>
@@ -221,12 +241,12 @@ export default function ShipmentSmallTable({ activeTransport }: TransportButtons
         <Button className='rounded-full  bg-[#002B49] px-6'>
             <Eye />      
           </Button>
-          <Button className='bg-white px-4 text-blue-900' onClick={()=>router.push('/shipments/dashboard/details', { scroll: false })}>
+          <Button className='bg-white px-4 text-blue-900 rounded-full' onClick={()=>router.push('/shipments/dashboard/details', { scroll: false })}>
             View Detail
           </Button>
         </div>
         <div className='flex flex-col gap-1 border bg-white px-2 md:flex-row md:rounded-full shadow-md'>
-          <Button className=' bg-white text-blue-900 px-6'>
+          {/* <Button className=' bg-white text-blue-900 px-6'>
             <CirclePlus />
             All Types
           </Button>
@@ -249,7 +269,21 @@ export default function ShipmentSmallTable({ activeTransport }: TransportButtons
           <Button className={` px-8 ${getButtonClass('road')}`}>
             <ChartNoAxesGantt />
             Road
-          </Button>
+          </Button> */}
+          {buttons.map(({ type, label, icon: Icon }) => (
+        <Button
+          key={type}
+          className={`rounded-full px-6 ${
+            activeType === type
+              ? 'bg-[#002B49] text-white'
+              : 'bg-white text-blue-900'
+          } ${type !== 'road' ? 'border-r' : ''}`}
+          onClick={() => setActiveType(type)}
+        >
+          <Icon className="mr-2 h-4 w-4" />
+          {label}
+        </Button>
+      ))}
         </div>
       </div>
       
@@ -288,7 +322,10 @@ export default function ShipmentSmallTable({ activeTransport }: TransportButtons
               </div>
             </TableHead>
             <TableHead className='w-[200px] whitespace-nowrap font-medium text-white text-center'>
-              RECIPIENT ↑
+              <div className='flex  gap-2'>
+              <p>RECIPIENT</p> 
+              <Image src={RecipientSvg} alt='icon'/>
+              </div>
             </TableHead>
             <TableHead className='w-[120px] whitespace-nowrap font-medium text-white'>
               CARRIER
@@ -379,10 +416,10 @@ export default function ShipmentSmallTable({ activeTransport }: TransportButtons
               </TableCell>
               <TableCell className='p-2'>
                 <div className='flex items-center gap-1'>
-                  <Flag className='h-4 w-5 rounded-sm fill-current object-cover' />
+                  <Image src={NLFlag} alt='Nl flag' className='h-4 w-5 rounded-sm fill-current object-cover' />
                   <span className='text-sm'>{container.recipient.origin}</span>
-                  <span className='text-gray-400'>→</span>
-                  <Flag className='h-4 w-5 rounded-sm fill-current object-cover' />
+                  <span className='text-gray-400'><ChevronRight width={16}/></span>
+                  <Image src={GRFlag} alt='Gr flag' className='h-4 w-5 rounded-sm fill-current object-cover' />
                   <span className='text-sm'>
                     {container.recipient.destination}
                   </span>
@@ -390,8 +427,9 @@ export default function ShipmentSmallTable({ activeTransport }: TransportButtons
               </TableCell>
               <TableCell className='whitespace-nowrap p-2 pl-7'>
                 <Image
-                  src={dsvSvg}
+                  src={container.carrier}
                   alt='img'
+                  className='h-8 w-12'
                 />
                 {/* <div className='flex'>
                   <Ship />

@@ -37,7 +37,8 @@ export default function ShipmentDetailsPage() {
 
       <div className='mb-6 flex w-fit gap-2 rounded-full bg-white px-2 py-1 shadow-md'>
         <Button
-          className={`rounded-full ${view == 'classic' ? 'bg-white text-blue-900' : 'bg-[#012F53] text-white hover:bg-blue-900'}`}
+        variant='secondary'
+          className={`rounded-full ${view == 'classic' ? 'bg-white text-blue-900' : 'bg-[#012F53] text-white hover:bg-blue-950 hover:shadow-lg'}`}
           onClick={() => {
             setView('modren')
           }}
@@ -46,7 +47,7 @@ export default function ShipmentDetailsPage() {
         </Button>
         <Button
           variant='secondary'
-          className={`rounded-full ${view == 'classic' ? 'bg-[#012F53] text-white hover:bg-blue-900' : 'bg-white text-blue-900'}`}
+          className={`rounded-full ${view == 'classic' ? 'bg-[#012F53] text-white hover:bg-blue-950 hover:shadow-lg' : 'bg-white text-blue-900'}`}
           onClick={() => {
             setView('classic')
           }}

@@ -79,7 +79,7 @@ export default function StatusBar({ currentStep = 2 }: OrderProgressProps) {
           placeholder='Type Your Message'
           className='mb-2 h-14 w-full rounded-xl bg-white px-4'
         />
-        <Button className='rounded-3xl bg-blue-900 text-xs text-white hover:bg-blue-800'>
+        <Button className='rounded-3xl bg-blue-900 text-xs text-white '>
           Send Message
         </Button>
       </div>

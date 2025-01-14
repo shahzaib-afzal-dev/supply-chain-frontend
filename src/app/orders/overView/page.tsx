@@ -1,3 +1,4 @@
+'use client'
 import {
   Select,
   SelectContent,
@@ -24,38 +25,59 @@ import {
 import OrderTable from '@/components/organism/orders/overview/OrdersTable'
 import Mapsvg from '@/assets/shipment/map.svg'
 import Image from 'next/image'
+import { useState } from 'react'
 
-export default function ordersOvervew() {
+type TransportType = 'all orders' | 'UnFilled' | 'Unpaid' | 'Open' | 'Closed' | 'Add'
+
+export default function OrdersOvervew() {
+  const [ActiveType, SetActiveType] = useState<TransportType>('all orders')
+
+  const buttons = [
+    { type: 'all orders', label: 'All orders', },
+    { type: 'UnFilled', label: 'UnFilled', },
+    { type: 'Unpaid', label: 'Unpaid', },
+    { type: 'Open', label: 'Open', },
+    { type: 'Closed', label: 'Closed', },
+    { type: 'Add', label: 'Add', icon: CirclePlus }
+  ] as const
   return (
     <div>
       <Image src={Mapsvg} alt='Map'/>
       <div className='mb-4 items-center justify-end mt-4 md:flex'>
         <div className='flex flex-col gap-1 border bg-white px-2 md:flex-row md:rounded-full shadow-md'>
-          <Button className=' border-r bg-white text-blue-900 px-6'>
-            {/* <CirclePlus /> */}
+          {/* <Button className=' border-r bg-white text-blue-900 px-6'>
             All Orders
           </Button>
           <Button className='border-x px-8 rounded-full bg-[#002B49]'>
-            {/* <Ship /> */}
             UnFilled
           </Button>
           <Button className='border-x bg-white px-8 text-blue-900'>
-            {/* <Train /> */}
             Unpaid
           </Button>
           <Button className='border-r bg-white px-8 text-blue-900'>
-            {/* <Plane /> */}
             Open
           </Button>
           <Button className='border-r bg-white px-8 text-blue-900'>
-            {/* <RefreshCcw /> */}
             Closed
           </Button>
           <Button className='bg-white px-8 text-blue-900'>
-            {/* <ChartNoAxesGantt /> */}
             <CirclePlus/>
             Add
-          </Button>
+          </Button> */}
+          {buttons.map(({ type, label }) => (
+            <Button
+              key={type}
+              className={`rounded-full px-6 ${
+                ActiveType === type
+                  ? 'bg-[#002B49] text-white'
+                  : 'bg-white text-blue-900'
+              } ${type !== 'UnFilled' ? 'border-r' : ''}`}
+              onClick={() => SetActiveType(type)}
+            >
+              {type=="Add"? <CirclePlus className='mr-2 h-4 w-4' />:<></>}
+              {label}
+            </Button>
+            ))}
         </div>
       </div>
       <div className='w-full rounded-xl bg-blue-50'>

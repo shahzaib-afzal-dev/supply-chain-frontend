@@ -96,7 +96,7 @@ export default function SingleTask() {
       <div className='mb-6 flex items-center justify-between'>
         <h1 className='text-2xl font-semibold text-[#0A2472]'>Tasks</h1>
         <div className='flex space-x-4 rounded-3xl bg-white px-4 py-1 shadow-md'>
-          <Button className='bg-white px-6 py-1 text-gray-800 hover:border'>
+          <Button className='bg-white px-6 py-1 rounded-full text-gray-800 hover:border'>
             Close
           </Button>
           <Button className='sideBar rounded-full px-8 py-1 text-white hover:shadow-xl  hover:bg-[#002b5c]'>
@@ -227,17 +227,17 @@ export default function SingleTask() {
                   </Table>
                 </div>
               </div>
-              {task.id!='98-000000-003'?<div className='mb-2 flex gap-4 border-t-2 pt-6'>
+              {task.id!='98-000000-003'?<div className='mb-2 flex items-center gap-1 border-t-2 pt-6'>
                 <Button
                   variant='ghost'
-                  className='px-12 text-green-500 hover:text-green-600'
+                  className='px-6 text-green-500 hover:text-green-600 rounded-full hover:bg-green-100 '
                 >
                   <ThumbsUp className='mr-2 h-5 w-5' />
                   Approve
                 </Button>
                 <Button
                   variant='ghost'
-                  className='p-0 text-red-500 hover:text-red-600'
+                  className='px-6 text-red-500 hover:text-red-600 rounded-full hover:bg-red-100'
                 >
                   <ThumbsDown className='mr-2 h-5 w-5' />
                   Reject

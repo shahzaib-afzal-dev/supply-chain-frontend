@@ -1,3 +1,4 @@
+'use client'
 import {
   Select,
   SelectContent,
@@ -27,16 +28,29 @@ import {
   Train
 } from 'lucide-react'
 import ContainerTrackingTable from './ContainerTrackingTable'
-import Mapsvg from '@/assets/shipment/map.svg'
+import MapImage3 from '@/assets/shipment/MapImage3.png'
 import Image from 'next/image'
+import { useState } from 'react'
+
+type TransportType = 'all' | 'ocean' | 'rail' | 'air' | 'lcl' | 'road'
 
 export default function ShipmentDashboard() {
+  const [activeType, setActiveType] = useState<TransportType>('all')
+
+  const buttons = [
+    { type: 'all', label: 'All Types', icon: CirclePlus },
+    { type: 'ocean', label: 'Ocean', icon: Ship },
+    { type: 'rail', label: 'Rail', icon: Train },
+    { type: 'air', label: 'Air', icon: Plane },
+    { type: 'lcl', label: 'LCL', icon: RefreshCcw },
+    { type: 'road', label: 'Road', icon: ChartNoAxesGantt }
+  ] as const
   return (
     <div>
-      <Image src={Mapsvg} alt='Map'/>
-      <div className='mb-4 items-center justify-end mt-4 md:flex'>
-        <div className='flex flex-col gap-1 border bg-white px-2 md:flex-row md:rounded-full shadow-md'>
-          <Button className='rounded-full border-r bg-[#002B49] px-6'>
+      <Image src={MapImage3} alt='Map' className='w-full rounded-3xl'/>
+      <div className='mb-4 mt-4 items-center justify-end md:flex'>
+        <div className='flex flex-col gap-1 border bg-white px-2 shadow-md md:flex-row md:rounded-full'>
+          {/* <Button className='rounded-full border-r bg-[#002B49] px-6'>
             <CirclePlus />
             All Types
           </Button>
@@ -59,12 +73,26 @@ export default function ShipmentDashboard() {
           <Button className='bg-white px-8 text-blue-900'>
             <ChartNoAxesGantt />
             Road
-          </Button>
+          </Button> */}
+          {buttons.map(({ type, label, icon: Icon }) => (
+            <Button
+              key={type}
+              className={`rounded-full px-6 ${
+                activeType === type
+                  ? 'bg-[#002B49] text-white'
+                  : 'bg-white text-blue-900'
+              } ${type !== 'road' ? 'border-r' : ''}`}
+              onClick={() => setActiveType(type)}
+            >
+              <Icon className='mr-2 h-4 w-4' />
+              {label}
+            </Button>
+          ))}
         </div>
       </div>
       <div className='w-full rounded-xl bg-blue-50'>
         {/* Header */}
-        <header className='flex flex-col md:flex-row gap-1 items-center justify-between border-b p-4'>
+        <header className='flex flex-col items-center justify-between gap-1 border-b p-4 md:flex-row'>
           <div className='flex flex-col items-center gap-4 md:flex-row'>
             <div className='flex items-center gap-2'>
               <h1 className='text-xl font-semibold text-blue-900'>Shipments</h1>
@@ -85,42 +113,42 @@ export default function ShipmentDashboard() {
           </div>
           <div className='flex flex-col items-center gap-1 md:flex-row'>
             <div className='flex gap-1'>
-            <Button size='icon' variant='outline'>
-              <Bell className='h-5 w-5' />
-            </Button>
-            <Select defaultValue='100'>
-              <SelectTrigger className='w-[130px]'>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='50'>50 Per Page</SelectItem>
-                <SelectItem value='100'>100 Per Page</SelectItem>
-                <SelectItem value='200'>200 Per Page</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select defaultValue='1'>
-              <SelectTrigger className='w-[100px]'>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='1'>1 Page</SelectItem>
-                <SelectItem value='2'>2 Page</SelectItem>
-                <SelectItem value='3'>3 Page</SelectItem>
-              </SelectContent>
-            </Select>
+              <Button size='icon' variant='outline'>
+                <Bell className='h-5 w-5' />
+              </Button>
+              <Select defaultValue='100'>
+                <SelectTrigger className='w-[130px]'>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value='50'>50 Per Page</SelectItem>
+                  <SelectItem value='100'>100 Per Page</SelectItem>
+                  <SelectItem value='200'>200 Per Page</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select defaultValue='1'>
+                <SelectTrigger className='w-[100px]'>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value='1'>1 Page</SelectItem>
+                  <SelectItem value='2'>2 Page</SelectItem>
+                  <SelectItem value='3'>3 Page</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div className='flex gap-1'>
-            <Button variant='outline'>
-              <Filter className='mr-2 h-4 w-4' />
-              Filter
-            </Button>
-            <Button variant='outline'>
-              <Share2 className='mr-2 h-4 w-4' />
-              Share
-            </Button>
-            <Button size='icon' variant='outline'>
-              <MoreHorizontal className='h-4 w-4' />
-            </Button>
+              <Button variant='outline'>
+                <Filter className='mr-2 h-4 w-4' />
+                Filter
+              </Button>
+              <Button variant='outline'>
+                <Share2 className='mr-2 h-4 w-4' />
+                Share
+              </Button>
+              <Button size='icon' variant='outline'>
+                <MoreHorizontal className='h-4 w-4' />
+              </Button>
             </div>
           </div>
         </header>
@@ -140,7 +168,6 @@ export default function ShipmentDashboard() {
           </div> */}
 
             <div className='flex flex-col gap-1 md:flex-row'>
-              
               <div className='relative'>
                 <Edit className='absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
                 <Button variant='outline' className='pl-8'>
@@ -215,7 +242,7 @@ export default function ShipmentDashboard() {
           </div>
         </div>
 
-        <ContainerTrackingTable />
+        <ContainerTrackingTable type={activeType}/>
       </div>
     </div>
   )
