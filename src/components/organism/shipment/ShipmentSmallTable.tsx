@@ -15,6 +15,10 @@ import {
   RefreshCcw,
   Ship,
   Train,
+  Pencil, 
+  Trash2,
+  TramFront,
+  Kanban
 } from 'lucide-react'
 import {
   Table,
@@ -34,6 +38,7 @@ import ScSvg from '@/assets/shipment/overview/carrier/SC.svg'
 import CmaSvg from '@/assets/shipment/overview/carrier/Cma.svg'
 import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
 import { useState } from 'react'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
 interface ContainerData {
   id: string
@@ -155,7 +160,7 @@ const containers: ContainerData[] = [
       id: 'EGLV134520',
       number: '29539'
     },
-    status: 'In Transit',
+    status: 'Arrived',
     etdPol: {
       location: 'PK Karachi',
       date: 'ETD: Dec 12,2023'
@@ -224,7 +229,20 @@ export default function ShipmentSmallTable({ activeTransport }: TransportButtons
           : 'bg-white text-blue-900 '
       }
       console.log(getButtonClass)
-        const [activeType, setActiveType] = useState<TransportType>('ocean');
+        const [activeType, setActiveType] = useState<TransportType>(activeTransport);
+        const [isClicked, setIsClicked] = useState(false)
+
+        const handleViewDetail = () => {
+          setIsClicked(true)
+          router.push("/shipments/dashboard/details", { scroll: false })
+        }
+      
+        const getButtonClass2 = (isEyeButton: boolean) => {
+          if (isClicked) {
+            return isEyeButton ? "bg-white text-[#1a4971]" : "bg-[#1a4971] text-white"
+          }
+          return isEyeButton ? "bg-[#002B49] text-white" : "bg-white text-blue-900"
+        }
       
         const buttons = [
           { type: 'all', label: 'All Types', icon: CirclePlus },
@@ -234,14 +252,28 @@ export default function ShipmentSmallTable({ activeTransport }: TransportButtons
           { type: 'lcl', label: 'LCL', icon: RefreshCcw },
           { type: 'road', label: 'Road', icon: ChartNoAxesGantt },
         ] as const;
+        const handleEdit = (id: number) => {
+          console.log(`Edit item ${id}`)
+          // Add your edit logic here
+        }
+      
+        const handleDelete = (id: number) => {
+          console.log(`Delete item ${id}`)
+          // Add your delete logic here
+        }
+      
+        const handleView = (id: number) => {
+          console.log(`View item ${id}`)
+          // Add your view logic here
+        }
   return (
     <div className='mb-12'>
     <div className='mb-4 items-center justify-between mt-4 md:flex'>
         <div className='flex flex-col gap-1 border bg-white px-2 md:flex-row md:rounded-full shadow-md'>
-        <Button className='rounded-full  bg-[#002B49] px-6'>
+        <Button className={`rounded-full ${getButtonClass2(true)} px-6`}>
             <Eye />      
           </Button>
-          <Button className='bg-white px-4 text-blue-900 rounded-full' onClick={()=>router.push('/shipments/dashboard/details', { scroll: false })}>
+          <Button className={`rounded-full ${getButtonClass2(false)} px-4`} onClick={ handleViewDetail}>
             View Detail
           </Button>
         </div>
@@ -250,7 +282,7 @@ export default function ShipmentSmallTable({ activeTransport }: TransportButtons
             <CirclePlus />
             All Types
           </Button>
-          <Button className={`border-x px-8 ${getButtonClass('ocean')}`}>
+          // <Button className={`border-x px-8 ${getButtonClass('ocean')}`}>
             <Ship />
             Ocean
           </Button>
@@ -299,10 +331,10 @@ export default function ShipmentSmallTable({ activeTransport }: TransportButtons
               REFERENCE 2
             </TableHead>
             <TableHead className='w-[180px] whitespace-nowrap font-medium text-white'>
-              CONTAINER Nr
+            {activeType=='air'? 'AIR WAYBILL': 'CONTAINER Nr'}
             </TableHead>
             <TableHead className='w-[150px] whitespace-nowrap font-medium text-white'>
-              BL NUMBER
+            {activeType=='air'? 'NO. OF PIECES': 'BL NUMBER'}
             </TableHead>
             <TableHead className='w-[150px] whitespace-nowrap font-medium text-white'>
               STATUS
@@ -312,7 +344,7 @@ export default function ShipmentSmallTable({ activeTransport }: TransportButtons
             <TableHead className='whitespace-nowrap px-6 text-white'>
               <div className='flex items-center justify-between gap-6'>
                 <div className='flex items-center gap-1'>
-                  <Plane />
+                  {activeType=='air'?<Plane />:activeType=='ocean'?<Ship/>:activeType=='rail'?<TramFront/>:activeType=='road'?<Kanban/>:<CirclePlus/>}
                   ATD/POL
                 </div>
                 <div className='flex items-center gap-1'>
@@ -372,12 +404,18 @@ export default function ShipmentSmallTable({ activeTransport }: TransportButtons
                 </div>
               </TableCell>
               <TableCell className='p-2'>
-                <div className='space-y-0.5'>
+                {/* <div className='space-y-0.5'>
                   <div className='text-sm'>{container.blNumber.id}</div>
                   <div className='text-xs text-gray-500'>
                     {container.blNumber.number}
                   </div>
-                </div>
+                </div> */}
+                {activeType!=='air'?<div className='space-y-0.5'>
+                  <div className='text-sm'>{container.blNumber.id}</div>
+                  <div className='text-xs text-gray-500'>
+                    {container.blNumber.number}
+                  </div>
+                </div>:<div className='text-center'>{container.CBM}</div>}
               </TableCell>
               <TableCell className='p-2'>
                 <div className='space-y-1'>
@@ -437,10 +475,32 @@ export default function ShipmentSmallTable({ activeTransport }: TransportButtons
                 </div> */}
               </TableCell>
               
-              <TableCell className='p-2'>
-                <Button variant='ghost' size='icon' className='h-8 w-8'>
+              <TableCell className='p-2 '>
+                {/* <Button variant='ghost' size='icon' className='h-8 w-8'>
                   <MoreVertical className='h-4 w-4' />
-                </Button>
+                </Button> */}
+                <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                    <MoreVertical className="h-4 w-4" />
+                    <span className="sr-only">Open menu</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem className='cursor-pointer' onClick={() => handleView(+container.id)}>
+                    <Eye className="mr-2 h-4 w-4" />
+                    <span>View</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className='cursor-pointer' onClick={() => handleEdit(+container.id)}>
+                    <Pencil className="mr-2 h-4 w-4" />
+                    <span>Edit</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className='cursor-pointer' onClick={() => handleDelete(+container.id)}>
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    <span>Delete</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
               </TableCell>
             </TableRow>
           ))}

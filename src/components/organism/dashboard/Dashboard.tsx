@@ -320,7 +320,7 @@ export default function NewDashboard() {
                     </div>
                   ))}
                 </div>
-                <Button className='mt-3 w-full rounded-full text-xs hover:shadow-lg ocus:outline-none focus:ring-2 focus:ring-blue-800 focus:ring-offset-2 active:scale-95 ' onClick={()=>router.push('/shipments/dashboard')}>
+                <Button className='mt-3 w-full rounded-full text-xs hover:shadow-lg ocus:outline-none active:scale-95 ' onClick={()=>router.push('/shipments/dashboard')}>
                   Go To Active Shipments
                 </Button>
               </div>

@@ -6,9 +6,17 @@ import {
   ArrowBigRight,
   ChevronRight,
   CircleCheck,
+  CirclePlus,
+  Eye,
   Flag,
+  Kanban,
   MoreVertical,
+  Pencil,
   Plane,
+  RefreshCcw,
+  Ship,
+  TramFront,
+  Trash2,
 } from 'lucide-react'
 import {
   Table,
@@ -31,6 +39,7 @@ import ScSvg from '@/assets/shipment/overview/carrier/SC.svg'
 import CmaSvg from '@/assets/shipment/overview/carrier/Cma.svg'
 import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
 import MearskSvg from '@/assets/shipment/overview/carrier/Cosco.svg'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 
 interface ContainerData {
   id: string
@@ -215,6 +224,21 @@ interface ContainerTrackingTableProps {
 }
 
 export default function ContainerTrackingTable({type}:ContainerTrackingTableProps) {
+  const handleEdit = (id: number) => {
+    console.log(`Edit item ${id}`)
+    // Add your edit logic here
+  }
+
+  const handleDelete = (id: number) => {
+    console.log(`Delete item ${id}`)
+    
+    // Add your delete logic here
+  }
+
+  const handleView = (id: number) => {
+    console.log(`View item ${id}`)
+    // Add your view logic here
+  }
   return (
     <div className='w-full overflow-hidden rounded-lg border h-screen md:h-full'>
       <Table>
@@ -241,7 +265,8 @@ export default function ContainerTrackingTable({type}:ContainerTrackingTableProp
             <TableHead className='whitespace-nowrap px-6 text-white'>
               <div className='flex items-center justify-between gap-14'>
                 <div className='flex items-center gap-1'>
-                  <Plane width={16} />
+                  {/* <Plane width={16} /> */}
+                  {type=='air'?<Plane  size={16}/>:type=='ocean'?<Ship size={16}/>:type=='rail'?<TramFront size={16}/>:type=='road'?<Kanban size={16}/>:type=='all'?<CirclePlus size={16}/>:<RefreshCcw size={16}/>}
                   ATD/POL
                 </div>
                 <div className='flex items-center gap-1'>
@@ -389,9 +414,31 @@ export default function ContainerTrackingTable({type}:ContainerTrackingTableProp
                   <span>{container.CBM}</span>
               </TableCell>
               <TableCell className='p-2'>
-                <Button variant='ghost' size='icon' className='h-8 w-8'>
+                {/* <Button variant='ghost' size='icon' className='h-8 w-8'>
                   <MoreVertical className='h-4 w-4' />
-                </Button>
+                </Button> */}
+                <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                    <MoreVertical className="h-4 w-4" />
+                    <span className="sr-only">Open menu</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem className='cursor-pointer' onClick={() => handleView(+container.id)}>
+                    <Eye className="mr-2 h-4 w-4" />
+                    <span>View</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className='cursor-pointer' onClick={() => handleEdit(+container.id)}>
+                    <Pencil className="mr-2 h-4 w-4" />
+                    <span>Edit</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className='cursor-pointer' onClick={() => handleDelete(+container.id)}>
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    <span>Delete</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
               </TableCell>
             </TableRow>
           ))}

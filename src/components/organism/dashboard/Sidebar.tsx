@@ -64,7 +64,7 @@ const Sidebar = () => {
   const ShipmentLinks = [
     { name: 'OverView', href: '/shipments/dashboard', src: teamicon },
     { name: 'Details', href: '/shipments', src: overviewIcon },
-    { name: 'Containers', href: '/shipments/containers', src: networkicon },
+    // { name: 'Containers', href: '/shipments/containers', src: networkicon },
     { name: 'Status', href: '/shipments/status', src: profileicon },
     // { name: 'My Company', href: '/dashboard/company', src: companyicon }
   ]
@@ -271,7 +271,7 @@ const Sidebar = () => {
               <div className='mt-2 flex gap-5 space-y-2 pl-4'>
                 <div className='flex flex-col items-center justify-center pt-3'>
                   {/* <Image className='sideBarButtons absolute hidden sm:block xl:left-[60px] xl:top-[32%]' src={scrollLine} alt='icon' /> */}
-                  <Image className='' width={5} src={verticalLine} alt='icon' />
+                  <Image className='' width={4} src={verticalLine} alt='icon' />
                 </div>
                 <div>
                   {ShipmentLinks.map(link => (
