@@ -80,9 +80,9 @@ export default function OrdersOvervew() {
             ))}
         </div>
       </div>
-      <div className='w-full rounded-xl bg-blue-50'>
+      <div className='w-full rounded-xl bg-blue-50 '>
         {/* Header */}
-        <header className='flex flex-col md:flex-row gap-1 items-center justify-between border-b p-4'>
+        <header className='flex flex-col md:flex-row gap-1 items-center justify-between border-b p-4 overflow-x-scroll element'>
           <div className='flex flex-col items-center gap-4 md:flex-row'>
             <div className='flex items-center gap-2'>
               <h1 className='text-xl font-semibold text-blue-900'>Orders</h1>
@@ -144,18 +144,12 @@ export default function OrdersOvervew() {
         </header>
 
         {/* Toolbar */}
-        <div className='flex flex-col items-center justify-between border-b p-4 sm:flex-row'>
+        <div className='flex flex-col items-center justify-between border-b p-4 sm:flex-row overflow-x-scroll element'>
           <div className='flex flex-col items-center gap-4 sm:flex-row'>
             <Button className='gap-2'>
               <Table2 className='h-4 w-4' />
               Select Columns
             </Button>
-            {/* <div className='relative'>
-            <Search className='absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
-            <Button variant='outline' className='pl-8'>
-              MultiSearch
-            </Button>
-          </div> */}
 
             <div className='flex flex-col gap-1 md:flex-row'>
               
@@ -224,12 +218,6 @@ export default function OrdersOvervew() {
                 Export
               </Button>
             </div>
-            {/* <div className='relative'>
-            <FileSymlink className='absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-950 text-muted-foreground' />
-            <Button variant='outline' className='pl-8'>
-              Add Shipments
-            </Button>
-          </div> */}
           </div>
         </div>
 
