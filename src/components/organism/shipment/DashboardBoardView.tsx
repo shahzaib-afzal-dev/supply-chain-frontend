@@ -159,7 +159,7 @@ export default function DashboardBoardView() {
     <div className="container p-4 max-w-7xl mx-auto bg-blue-50 rounded-xl">
       <div className="mb-6 lg:flex justify-between rounded-full">
             <h2 className="text-lg font-semibold text-[#1B2559] mb-4">Shipment Status</h2>
-        <div className="flex flex-wrap gap-2 bg-white shadow-lg rounded-full p-1">
+        <div className="flex flex-wrap gap-2 bg-white shadow-lg rounded-lg md:rounded-full p-1">
           <Button
             variant={activeType === "ALL" ? "default" : "outline"}
             onClick={() => setActiveType("ALL")}
