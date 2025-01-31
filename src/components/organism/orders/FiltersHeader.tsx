@@ -30,9 +30,9 @@ export default function FiltersHeader() {
 
       <div className='sideBar mb-8 mt-4 w-full rounded-xl'>
         {/* Header */}
-        <header className='element flex flex-col items-center justify-between gap-2 overflow-x-scroll p-4 md:flex-row'>
-          <div className='flex flex-col items-center gap-4 md:flex-row'>
-            <div className='relative flex items-center gap-2 rounded-md bg-white p-2 px-3 text-sm text-muted-foreground'>
+        <header className='element flex flex-col items-center justify-between gap-2 overflow-x-scroll p-4 sm:flex-row'>
+          <div className='flex flex-col items-center gap-4 sm:flex-row'>
+            <div className='relative flex items-center gap-2 rounded-md whitespace-nowrap bg-white p-2 px-3 text-sm text-muted-foreground'>
               <AudioLines className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
               <span className='pl-5'>In Order - Dashboard</span>
             </div>
@@ -45,7 +45,7 @@ export default function FiltersHeader() {
               />
             </div>
           </div>
-          <div className='flex flex-col items-center gap-1 md:flex-row'>
+          <div className='flex flex-col items-center gap-1 sm:flex-row'>
             <div className='flex gap-1'>
               <Button size='icon' variant='outline'>
                 <Bell className='h-5 w-5' />
@@ -95,7 +95,7 @@ export default function FiltersHeader() {
               Select Columns
             </Button>
 
-            <div className='flex flex-col gap-1 md:flex-row'>
+            <div className='flex flex-col gap-1 sm:flex-row'>
               <div className='relative'>
                 <Edit className='absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
                 <Button variant='outline' className='pl-8'>

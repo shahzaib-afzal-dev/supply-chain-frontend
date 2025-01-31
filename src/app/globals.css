@@ -7,6 +7,17 @@ body,
 :root{
   height: 100vh;
 } */
+
+.boardViewCard{
+  background: #FFFFFF;
+
+  box-shadow: 0px 46.67px 93.33px 0px #33333317;
+
+box-shadow: 0px 14.52px 14.52px 0px #FFFFFF inset;
+
+box-shadow: -0px -14.52px 14.52px 0px #ECECEC inset;
+
+}
 .statusColor{
   background: #F9DFFF;
   box-shadow: 0px 17.38px 17.38px 0px #FFEDFF inset;

@@ -23,21 +23,47 @@ import {
 import MapImage3 from '@/assets/shipment/MapImage3.png'
 import Image from 'next/image'
 import ShipmentSmallTable from '@/components/organism/shipment/ShipmentSmallTable'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import ShipmentDashboardGridView from '@/components/organism/shipment/ShipmentDashboardGridView'
+import DashboardBoardView from '@/components/organism/shipment/DashboardBoardView'
 
 export default function ShipmentDashboard() {
   return (
     <div>
+      <Tabs defaultValue='List' className='w-full'>
+      <div className="flex justify-end w-full mb-8 lg:-mt-16">
+      <TabsList className='grid w-full grid-cols-3 rounded-sm border bg-gray-50 p-1 shadow-lg lg:w-5/12'>
+            <TabsTrigger
+              value='List'
+              className='rounded-sm border-r px-6 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
+            >
+              List View
+            </TabsTrigger>
+            <TabsTrigger
+              value='Grid'
+              className='rounded-sm border-r px-6 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
+            >
+              Grid View
+            </TabsTrigger>
+            <TabsTrigger
+              value='Board'
+              className='rounded-sm px-6 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
+            >
+              Board View
+            </TabsTrigger>
+          </TabsList>
+          </div>
       <Image src={MapImage3} alt='Map' className='w-full rounded-3xl'/>
       
       <div className='w-full mt-4 mb-8 rounded-xl sideBar'>
         {/* Header */}
-        <header className='flex flex-col md:flex-row gap-2 items-center justify-between  p-4'>
-          <div className='flex flex-col items-center gap-4 md:flex-row'>
+        <header className='flex flex-col sm:flex-row gap-2 items-center justify-between p-4 overflow-scroll element'>
+          <div className='flex flex-col items-center gap-4 sm:flex-row'>
             {/* <div className='flex items-center gap-2'>
               <h1 className='text-xl font-semibold text-blue-900'>Shipments</h1>
               <ChevronRight className='h-4 w-4 text-muted-foreground' />
             </div> */}
-            <div className='relative flex items-center gap-2 rounded-full bg-white p-2 px-3 text-sm text-muted-foreground'>
+            <div className='relative flex items-center gap-2 whitespace-nowrap rounded-full bg-white p-2 px-3 text-sm text-muted-foreground'>
               <AudioLines className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
               <span className='pl-5'>In Shipment - Dashboard</span>
             </div>
@@ -50,7 +76,7 @@ export default function ShipmentDashboard() {
               />
             </div>
           </div>
-          <div className='flex flex-col items-center gap-1 md:flex-row'>
+          <div className='flex flex-col items-center gap-1 sm:flex-row'>
             <div className='flex gap-1'>
             <Button size='icon' variant='outline'>
               <Bell className='h-5 w-5' />
@@ -93,7 +119,7 @@ export default function ShipmentDashboard() {
         </header>
 
         {/* Toolbar */}
-        <div className='flex flex-col items-center justify-between border-b p-4 sm:flex-row'>
+        <div className='flex flex-col items-center justify-between border-b p-4 sm:flex-row overflow-scroll element'>
           <div className='flex flex-col items-center gap-4 sm:flex-row'>
             <Button variant='outline' className='gap-2'>
               <Table2 className='h-4 w-4' />
@@ -106,7 +132,7 @@ export default function ShipmentDashboard() {
             </Button>
           </div> */}
 
-            <div className='flex flex-col gap-1 md:flex-row'>
+            <div className='flex flex-col gap-1 sm:flex-row'>
               <div className='relative'>
                 <Edit className='absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
                 <Button variant='outline' className='pl-8'>
@@ -184,10 +210,19 @@ export default function ShipmentDashboard() {
         {/* <ContainerTrackingTable /> */}
       </div>
       
+      <TabsContent value='List'>
       <ShipmentSmallTable activeTransport='ocean'/>
       <ShipmentSmallTable activeTransport='rail'/>
       <ShipmentSmallTable activeTransport='air'/>
       <ShipmentSmallTable activeTransport='road'/>
+      </TabsContent>
+      <TabsContent value='Grid'>
+        <ShipmentDashboardGridView/>
+      </TabsContent>
+      <TabsContent value='Board'>
+        <DashboardBoardView/>
+      </TabsContent>
+      </Tabs>
     </div>
   )
 }
