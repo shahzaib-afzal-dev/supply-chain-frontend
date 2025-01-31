@@ -44,7 +44,7 @@ import HapagSvg from '@/assets/shipment/overview/carrier/Hapag.svg'
 import Turkishsvg from '@/assets/shipment/overview/carrier/Turkish.svg'
 import EmeritsSvg from '@/assets/shipment/overview/carrier/Emerits.svg'
 import QatarSvg from '@/assets/shipment/overview/carrier/Qatar.svg'
-import KimSvg from '@/assets/shipment/overview/carrier/Kim.svg'
+// import KimSvg from '@/assets/shipment/overview/carrier/Kim.svg'
 import Rail1Svg from '@/assets/shipment/overview/carrier/Rail1.svg'
 import Rail2Svg from '@/assets/shipment/overview/carrier/Rail2.svg'
 
@@ -204,7 +204,7 @@ const containers: ContainerData[] = [
       destinationsvg: NL
     },
     carrier: CmaSvg,
-    aircarrier: KimSvg,
+    aircarrier: OneSvg,
     railcarrier: Rail1Svg,
     FORWARDER: 'DHL',
     Cargo: '1 * 20 container',

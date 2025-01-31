@@ -378,7 +378,7 @@ import PK from '@/assets/shipment/overview/flags/Pak.svg'
 import FR from '@/assets/shipment/overview/flags/FR.svg'
 import ScSvg from '@/assets/shipment/overview/carrier/SC.svg'
 import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
-import KimSvg from '@/assets/shipment/overview/carrier/Kim.svg'
+// import KimSvg from '@/assets/shipment/overview/carrier/Kim.svg'
 import MearskSvg from '@/assets/shipment/overview/carrier/Mearsk.svg'
 import DHLSvg from '@/assets/shipment/dhl.svg'
 import Image from "next/image"
@@ -443,7 +443,7 @@ const productions = [
       fromIcon: NL,
       toIcon: GR,
     },
-    carrier: KimSvg,
+    carrier: OneSvg,
     date: "24 APR 2025",
   },
   {
