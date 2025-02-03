@@ -4,7 +4,10 @@ import Link from 'next/link'
 import Image from 'next/image'
 import userIcon from '@/assets/dashboard/network/userIcon.svg'
 import { usePathname } from 'next/navigation'
-import editDark from '@/assets/dashboard/threeDot.svg'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { Button } from '@/components/ui/button'
+import { Eye, MoreVertical, Pencil, Trash2 } from 'lucide-react'
+// import editDark from '@/assets/dashboard/threeDot.svg'
 
 
 export default function MyTeam() {
@@ -17,12 +20,26 @@ export default function MyTeam() {
   ]
   
   const connections = [
-    { company: 'Dummy supplier (Royal Home Brands)', code: '40000', contact: 'Default order contact', connected: 'July 5, 2024' },
-    { company: 'Dummy supplier2 (Royal Home Brands)', code: '543433', contact: 'Default order contact', connected: 'July 5, 2024' },
-    { company: 'Dummy supplier (Royal Home Brands)', code: '40000', contact: 'Default order contact', connected: 'July 5, 2024' },
-    { company: 'Dummy supplier2 (Royal Home Brands)', code: '543433', contact: 'Default order contact', connected: 'July 5, 2024' },
+    { id:1, company: 'Dummy supplier (Royal Home Brands)', code: '40000', contact: 'Default order contact', connected: 'July 5, 2024' },
+    { id:2, company: 'Dummy supplier2 (Royal Home Brands)', code: '543433', contact: 'Default order contact', connected: 'July 5, 2024' },
+    { id:3, company: 'Dummy supplier (Royal Home Brands)', code: '40000', contact: 'Default order contact', connected: 'July 5, 2024' },
+    { id:4, company: 'Dummy supplier2 (Royal Home Brands)', code: '543433', contact: 'Default order contact', connected: 'July 5, 2024' },
   ]
 
+  const handleEdit = (id: number) => {
+    console.log(`Edit item ${id}`)
+    // Add your edit logic here
+  }
+
+  const handleDelete = (id: number) => {
+    console.log(`Delete item ${id}`)
+    // Add your delete logic here
+  }
+
+  const handleView = (id: number) => {
+    console.log(`View item ${id}`)
+    // Add your view logic here
+  }
 return (
   <div className="md:p-8 network sm:h-screen lg:h-auto rounded-3xl">
     {/* Tabs */}
@@ -63,7 +80,40 @@ return (
               <tr key={index} className="border-b bg-white text-gray-800 hover:text-white hover:bg-blue-900">
                 <td className="px-4 py-4 flex items-center gap-3"><span className='bg-blue-300 rounded-full p-2'>DS</span >{conn.company}</td>
                 <td className="px-4 py-4">{conn.code}</td>
-                <td className='px-4 py-4 flex gap-6 items-center'>{conn.connected} <Image src={editDark} alt='edit' className='cursor-pointer w-[5px]'/> </td>
+                <td className='px-4 py-4 flex gap-6 items-center'>{conn.connected} 
+                  {/* <Image src={editDark} alt='edit' className='cursor-pointer w-[5px]'/>  */}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant='ghost' size='icon' className='h-8 w-8'>
+                        <MoreVertical className='h-4 w-4' />
+                        <span className='sr-only'>Open menu</span>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align='end'>
+                      <DropdownMenuItem
+                        className='cursor-pointer'
+                        onClick={() => handleView(+conn.id)}
+                      >
+                        <Eye className='mr-2 h-4 w-4' />
+                        <span>View</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        className='cursor-pointer'
+                        onClick={() => handleEdit(+conn.id)}
+                      >
+                        <Pencil className='mr-2 h-4 w-4' />
+                        <span>Edit</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        className='cursor-pointer'
+                        onClick={() => handleDelete(+conn.id)}
+                      >
+                        <Trash2 className='mr-2 h-4 w-4' />
+                        <span>Delete</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                  </td>
               </tr>
             ))}
           </tbody>

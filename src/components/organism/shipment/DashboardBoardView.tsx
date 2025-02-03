@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Avatar, AvatarImage } from "@/components/ui/avatar"
-import { MoreVertical, Calendar, Ship, Train, Plane, Truck, Package2, ChevronRight } from "lucide-react"
+import { Calendar, Ship, Train, Plane, Truck, Package2, ChevronRight, Eye, Pencil, Trash2, MoreHorizontal } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import NL from '@/assets/shipment/overview/flags/NL.svg'
 import GR from '@/assets/shipment/overview/flags/GR.svg'
@@ -14,6 +14,7 @@ import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
 import QatarSvg from '@/assets/shipment/overview/carrier/Emerits.svg'
 import KimSvg from '@/assets/shipment/overview/carrier/Cma.svg'
 import Image from "next/image"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
 type ShipmentType = "ALL" | "OCEAN" | "RAIL" | "AIR" | "LCL" | "ROAD"
 
@@ -21,6 +22,7 @@ const avaterData= [`https://avatar.iran.liara.run/public/20`,`https://avatar.ira
 
 const shipments = [
   {
+    id:1,
     type: "ALL",
     icon: Package2,
     reference1: "RHB24I2NL",
@@ -39,6 +41,7 @@ const shipments = [
     date: "14 AUG 2024",
   },
   {
+    id:2,
     type: "OCEAN",
     icon: Ship,
     reference1: "RHB24I2NL",
@@ -57,6 +60,7 @@ const shipments = [
     date: "26 APR 2025",
   },
   {
+    id:3,
     type: "RAIL",
     icon: Train,
     reference1: "RHB24I2NL",
@@ -75,6 +79,7 @@ const shipments = [
     date: "31 MAY 2023",
   },
   {
+    id:4,
     type: "AIR",
     icon: Plane,
     reference1: "RHB24I2NL",
@@ -93,6 +98,7 @@ const shipments = [
     date: "14 AUG 2024",
   },
   {
+    id:5,
     type: "LCL",
     icon: Package2,
     reference1: "RHB24I2NL",
@@ -111,6 +117,7 @@ const shipments = [
     date: "26 APR 2025",
   },
   {
+    id:6,
     type: "ROAD",
     icon: Truck,
     reference1: "RHB24I2NL",
@@ -153,6 +160,21 @@ export default function DashboardBoardView() {
       default:
         return "bg-[#EEF1FF] text-[#4B57B9]"
     }
+  }
+
+  const handleEdit = (id: number) => {
+    console.log(`Edit item ${id}`)
+    // Add your edit logic here
+  }
+
+  const handleDelete = (id: number) => {
+    console.log(`Delete item ${id}`)
+    // Add your delete logic here
+  }
+
+  const handleView = (id: number) => {
+    console.log(`View item ${id}`)
+    // Add your view logic here
   }
 
   return (
@@ -220,9 +242,40 @@ export default function DashboardBoardView() {
                   <shipment.icon className="w-4 h-4"/>
                   {shipment.type === "ALL" ? "ALL Types" : shipment.type}
                 </div>
-                <button className="text-gray-500 hover:text-gray-700">
+                {/* <button className="text-gray-500 hover:text-gray-700">
                   <MoreVertical className="h-5 w-5" />
-                </button>
+                </button> */}
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant='ghost' size='icon' className='h-8 w-8'>
+                        <MoreHorizontal className='h-4 w-4' />
+                        <span className='sr-only'>Open menu</span>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align='end'>
+                      <DropdownMenuItem
+                        className='cursor-pointer'
+                        onClick={() => handleView(+shipment.id)}
+                      >
+                        <Eye className='mr-2 h-4 w-4' />
+                        <span>View</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        className='cursor-pointer'
+                        onClick={() => handleEdit(+shipment.id)}
+                      >
+                        <Pencil className='mr-2 h-4 w-4' />
+                        <span>Edit</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        className='cursor-pointer'
+                        onClick={() => handleDelete(+shipment.id)}
+                      >
+                        <Trash2 className='mr-2 h-4 w-4' />
+                        <span>Delete</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
               </div>
 
               <div className="grid grid-cols-3 gap-2 mb-4">

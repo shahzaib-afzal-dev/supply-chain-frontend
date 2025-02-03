@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button'
 import approvedIcon from '@/assets/dashboard/tasks/approved.svg'
 import rejectIcon from '@/assets/dashboard/tasks/reject.svg'
 import { useRouter } from 'next/navigation'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 const deliveries = [
   {
@@ -53,20 +54,37 @@ const deliveries = [
 )
 
 export default function Component() {
+  
   const router = useRouter()
   return (
     <div className='tasktable rounded-lg bg-gray-50  py-4 sm:rounded-3xl sm:px-6'>
       {/* Modal Header */}
       <div className='mb-6 flex items-center justify-between'>
         <h1 className='text-xl font-bold text-blue-900'>Tasks</h1>
-        <div className='flex space-x-4 rounded-3xl bg-white px-4 py-1 shadow-md'>
-          <Button className='bg-white px-6 py-1 text-gray-800 rounded-full hover:shadow-lg'>
+        {/* <div className='flex space-x-4 rounded-3xl bg-white px-4 py-1 shadow-md'> */}
+          {/* <Button className='bg-white px-6 py-1 text-gray-800 rounded-full hover:shadow-lg'>
             Close
           </Button>
           <Button className='sideBar rounded-full px-8 py-1 text-white hover:shadow-xl'>
             Open
-          </Button>
-        </div>
+          </Button> */}
+          <Tabs defaultValue="close" className="shadow-lg rounded-full p-1 pb-2 bg-gray-50">
+          <TabsList className="grid w-full grid-cols-2 bg-gray-50 px-2 rounded-full">
+            <TabsTrigger
+              value="close"
+              className="rounded-full px-8 py-2 data-[state=active]:bg-[#012f53] data-[state=active]:text-white"
+            >
+              Close
+            </TabsTrigger>
+            <TabsTrigger
+              value="open"
+              className="rounded-full px-8 py-2 data-[state=active]:bg-[#012f53] data-[state=active]:text-white"
+            >
+              Open
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+        {/* </div> */}
       </div>
       <div className='w-full'>
         <div className='sideBar mb-4 rounded-3xl p-4 sm:rounded-full sm:p-6 sm:py-2 flex sm:flex-row flex-col justify-between'>

@@ -14,6 +14,7 @@ import { ThumbsUp, ThumbsDown } from 'lucide-react'
 import Image from 'next/image'
 import profileImage from '@/assets/dashboard/tasks/avatar.svg'
 import { Search, Share2, Filter } from 'lucide-react'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 interface OrderLineDetail {
   item: string
@@ -95,14 +96,30 @@ export default function SingleTask() {
     <div className='tasktable rounded-lg bg-gray-50 px-2 py-4 sm:rounded-3xl sm:px-6'>
       <div className='mb-6 flex items-center justify-between'>
         <h1 className='text-2xl font-semibold text-[#0A2472]'>Tasks</h1>
-        <div className='flex space-x-4 rounded-3xl bg-white px-4 py-1 shadow-md'>
+        {/* <div className='flex space-x-4 rounded-3xl bg-white px-4 py-1 shadow-md'>
           <Button className='bg-white px-6 py-1 rounded-full text-gray-800 hover:border'>
             Close
           </Button>
           <Button className='sideBar rounded-full px-8 py-1 text-white hover:shadow-xl  hover:bg-[#002b5c]'>
             Open
           </Button>
-        </div>
+        </div> */}
+        <Tabs defaultValue="close" className="shadow-lg rounded-full p-1 pb-2 bg-gray-50">
+          <TabsList className="grid w-full grid-cols-2 bg-gray-50 px-2 rounded-full">
+            <TabsTrigger
+              value="close"
+              className="rounded-full px-8 py-2 data-[state=active]:bg-[#012f53] data-[state=active]:text-white"
+            >
+              Close
+            </TabsTrigger>
+            <TabsTrigger
+              value="open"
+              className="rounded-full px-8 py-2 data-[state=active]:bg-[#012f53] data-[state=active]:text-white"
+            >
+              Open
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
       </div>
 
       <div className='space-y-6'>

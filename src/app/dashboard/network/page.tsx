@@ -1,9 +1,18 @@
+'use client'
 import React from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 // import { useRouter } from 'next/navigation'
 import userIcon from '@/assets/dashboard/network/userIcon.svg'
-import editDark from '@/assets/dashboard/threeDot.svg'
+// import editDark from '@/assets/dashboard/threeDot.svg'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
+import { Button } from '@/components/ui/button'
+import { Eye, MoreVertical, Pencil, Trash2 } from 'lucide-react'
 
 export default function Network() {
   // const router = useRouter()
@@ -17,42 +26,63 @@ export default function Network() {
 
   const connections = [
     {
+      id: 1,
       company: 'Dummy supplier (Royal Home Brands)',
       code: '40000',
       contact: 'Default order contact',
       connected: 'July 5, 2024'
     },
     {
+      id: 2,
       company: 'Dummy supplier2 (Royal Home Brands)',
       code: '543433',
       contact: 'Default order contact',
       connected: 'July 5, 2024'
     },
     {
+      id: 3,
       company: 'Dummy supplier (Royal Home Brands)',
       code: '40000',
       contact: 'Default order contact',
       connected: 'July 5, 2024'
     },
     {
+      id: 4,
       company: 'Dummy supplier2 (Royal Home Brands)',
       code: '543433',
       contact: 'Default order contact',
       connected: 'July 5, 2024'
     },
     {
+      id: 5,
       company: 'Dummy supplier (Royal Home Brands)',
       code: '40000',
       contact: 'Default order contact',
       connected: 'July 5, 2024'
     },
     {
+      id: 6,
       company: 'Dummy supplier2 (Royal Home Brands)',
       code: '543433',
       contact: 'Default order contact',
       connected: 'July 5, 2024'
     }
   ]
+
+  const handleEdit = (id: number) => {
+    console.log(`Edit item ${id}`)
+    // Add your edit logic here
+  }
+
+  const handleDelete = (id: number) => {
+    console.log(`Delete item ${id}`)
+    // Add your delete logic here
+  }
+
+  const handleView = (id: number) => {
+    console.log(`View item ${id}`)
+    // Add your view logic here
+  }
 
   return (
     <div className='network overflow-scroll rounded-3xl p-3 sm:h-screen lg:h-auto lg:overflow-hidden lg:p-8'>
@@ -113,7 +143,38 @@ export default function Network() {
                   <td className='px-4 py-4'>{conn.contact}</td>
                   <td className='flex gap-6 px-4 py-4 hover:cursor-pointer'>
                     {conn.connected}{' '}
-                    <Image src={editDark} alt='edit' className=' ' />{' '}
+                    {/* <Image src={editDark} alt='edit' className=' ' />{' '} */}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant='ghost' size='icon' className='h-8 w-8'>
+                          <MoreVertical className='h-4 w-4' />
+                          <span className='sr-only'>Open menu</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align='end'>
+                        <DropdownMenuItem
+                          className='cursor-pointer'
+                          onClick={() => handleView(+conn.id)}
+                        >
+                          <Eye className='mr-2 h-4 w-4' />
+                          <span>View</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          className='cursor-pointer'
+                          onClick={() => handleEdit(+conn.id)}
+                        >
+                          <Pencil className='mr-2 h-4 w-4' />
+                          <span>Edit</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          className='cursor-pointer'
+                          onClick={() => handleDelete(+conn.id)}
+                        >
+                          <Trash2 className='mr-2 h-4 w-4' />
+                          <span>Delete</span>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </td>
                 </tr>
               ))}
