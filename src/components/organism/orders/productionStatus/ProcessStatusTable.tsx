@@ -1,3 +1,4 @@
+'use client'
 import { Checkbox } from "@/components/ui/checkbox"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import Image from "next/image"
@@ -6,11 +7,13 @@ import GRFlag from '@/assets/shipment/overview/flags/GR.svg'
 import ScSvg from '@/assets/shipment/overview/carrier/SC.svg'
 import CmaSvg from '@/assets/shipment/overview/carrier/Cma.svg'
 import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
+import { useRouter } from "next/navigation"
 
 interface ProcessStatusProps {
   title: string;
 }
 export default function ProcessStatus({title}:ProcessStatusProps) {
+  const router = useRouter()
   return (
     <div className="p-1 lg:p-6 max-w-[1200px] mx-auto">
       <div className="flex flex-col lg:flex-row items-center justify-between mb-8">
@@ -222,7 +225,9 @@ export default function ProcessStatus({title}:ProcessStatusProps) {
                 carrier: ScSvg,
               },
             ].map((item, index) => (
-              <tr key={index} className={`${index % 2 === 0 ? "bg-[#f8f0ff]" : "bg-[#f0f7ff]"} text-sm text-center`}>
+              <tr key={index} className={`${index % 2 === 0 ? "bg-[#f8f0ff]" : "bg-[#f0f7ff]"} text-sm text-center hover:cursor-pointer`} onClick={() =>
+                router.push(`/orders`, { scroll: false })
+              }>
                 <td className="p-4">
                   <div className="flex items-center gap-4">
                     <Checkbox />

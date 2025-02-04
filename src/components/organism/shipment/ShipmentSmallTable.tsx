@@ -401,7 +401,9 @@ export default function ShipmentSmallTable({
             {containers.map((container, index) => (
               <TableRow
                 key={container.id}
-                className={index % 2 === 0 ? 'bg-[#fff1f6]' : 'bg-[#f0f7ff]'}
+                className={index % 2 === 0 ? 'bg-[#fff1f6] hover:cursor-pointer' : 'bg-[#f0f7ff] hover:cursor-pointer'}
+                onClick={() =>
+                  router.push(`/shipments`, { scroll: false }) }
               >
                 <TableCell className='p-2'>
                   <Checkbox className='rounded-sm' />

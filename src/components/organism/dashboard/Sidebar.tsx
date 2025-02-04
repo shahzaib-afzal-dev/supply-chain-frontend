@@ -422,8 +422,8 @@ const Sidebar = () => {
   ]
   const ordersLinks = [
     // { name: "Orders OverView", href: "/orders/overView", src: ordersicon },
-    { name: "Order OverView", href: "/orders/overView", src: ordersicon },
-    { name: "Orders Detail", href: "/orders", src: ordersicon },
+    { name: "Overview", href: "/orders/overView", src: ordersicon },
+    // { name: "Orders Detail", href: "/orders", src: ordersicon },
     
   ]
 
@@ -443,13 +443,14 @@ const Sidebar = () => {
   ]
 
   const ShipmentLinks = [
-    { name: "OverView", href: "/shipments/dashboard", src: teamicon },
-    { name: "Details", href: "/shipments", src: overviewIcon },
+    { name: "Overview", href: "/shipments/dashboard", src: teamicon },
+    // { name: "Details", href: "/shipments", src: overviewIcon },
     // { name: 'Containers', href: '/shipments/containers', src: networkicon },
     { name: "Status", href: "/shipments/status", src: profileicon },
     // { name: 'My Company', href: '/dashboard/company', src: companyicon }
   ]
   const TaskLinks = [
+    { name: "Overview", href: "/tasks/overview", src: overviewIcon },
     { name: "view Tasks", href: "/tasks", src: overviewIcon },
     { name: "Company Tasks", href: "/tasks/companyTasks", src: networkicon },
     // { name: 'Status', href: '/shipments/status', src: profileicon },
@@ -582,7 +583,7 @@ const Sidebar = () => {
                 <div className="mt-2 flex gap-5 space-y-2 pl-4 overflow-y-scroll element">
                   <div className="flex flex-col items-center justify-center pt-3">
                     {/* <Image className='sideBarButtons absolute hidden sm:block xl:left-[60px] xl:top-[32%]' src={scrollLine || "/placeholder.svg"} alt='icon' /> */}
-                    <Image className="" width={2} src={verticalLine || "/placeholder.svg"} alt="icon" />
+                    <Image className="" width={3} src={verticalLine || "/placeholder.svg"} alt="icon" />
                   </div>
                   <div>
                     {TaskLinks.map((link) => (
@@ -629,7 +630,7 @@ const Sidebar = () => {
                 <div className="mt-2 flex gap-5 space-y-2 pl-4">
                   <div className="flex flex-col items-center justify-center pt-3">
                     {/* <Image className='sideBarButtons absolute hidden sm:block xl:left-[60px] xl:top-[32%]' src={scrollLine || "/placeholder.svg"} alt='icon' /> */}
-                    <Image className="" width={2} src={verticalLine || "/placeholder.svg"} alt="icon" />
+                    <Image className="" width={1} src={verticalLine || "/placeholder.svg"} alt="icon" />
                   </div>
                   <div>
                     {ordersLinks.map((link) => (
@@ -675,7 +676,7 @@ const Sidebar = () => {
                 <div className="mt-2 flex gap-5 space-y-2 pl-4">
                   <div className="flex flex-col items-center justify-center pt-3">
                     {/* <Image className='sideBarButtons absolute hidden sm:block xl:left-[60px] xl:top-[32%]' src={scrollLine || "/placeholder.svg"} alt='icon' /> */}
-                    <Image className="" width={4} src={verticalLine || "/placeholder.svg"} alt="icon" />
+                    <Image className="" width={2} src={verticalLine || "/placeholder.svg"} alt="icon" />
                   </div>
                   <div>
                     {ShipmentLinks.map((link) => (

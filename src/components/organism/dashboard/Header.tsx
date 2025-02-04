@@ -29,20 +29,20 @@ const Header = () => {
         <Image
           src={notificationIcon}
           alt='notification'
-          className='sm:h-[30px] sm:w-[30px]'
+          className='sm:h-[30px] sm:w-[30px] hover:cursor-pointer'
         />
         <Image
           src={messageIcon}
           alt='message'
-          className='sm:h-[30px] sm:w-[30px]'
+          className='sm:h-[30px] sm:w-[30px] hover:cursor-pointer'
         />
         <Image
           src={logo}
           alt='Profile'
-          className='h-[40px] w-[40px] rounded-full sm:h-[80px] sm:w-[80px]'
+          className='h-[40px] w-[40px] rounded-full sm:h-[80px] hover:cursor-pointer sm:w-[80px]'
         />
-        <div className='hidden sm:block'>
-          <span className='text-gray-700'>Sammer Ahmed</span>
+        <div className='hidden sm:block hover:cursor-pointer'>
+          <span className='text-gray-700'>Stephan William</span>
           <p>Admin</p>
         </div>
       </div>
