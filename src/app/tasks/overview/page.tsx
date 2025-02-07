@@ -1,6 +1,9 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import FiltersHeader from '@/components/organism/orders/FiltersHeader'
 import TasksBoardView from '@/components/organism/tasks/BoardView'
+import TasksGridView from '@/components/organism/tasks/GridView'
+import TaskListViewHeader from '@/components/organism/tasks/ListViewHeader'
+import TaskListViewTable from '@/components/organism/tasks/ListViewTable'
 
 export default function OverView() {
   return (
@@ -29,15 +32,17 @@ export default function OverView() {
               </TabsTrigger>
             </TabsList>
           </div>
-          <TabsContent value='List' className=''>
-          {/* <FiltersHeader /> */}
-            <div>Tasks List View Screen</div>
+          <TabsContent value='List' className='flex flex-col gap-2'>
+            <TaskListViewHeader/>
+            <TaskListViewTable/>
+            {/* <div>Tasks List View Screen</div> */}
             {/* <ProcessStatus title='Process' />
             <ProcessStatus title='Production' /> */}
           </TabsContent>
           <TabsContent value='Grid'>
           <FiltersHeader />
-            <div>Tasks Grid View </div>
+          <TasksGridView/>
+            {/* <div>Tasks Grid View </div> */}
             {/* <FiltersHeader />
             <LogisticsStatus /> */}
           </TabsContent>
