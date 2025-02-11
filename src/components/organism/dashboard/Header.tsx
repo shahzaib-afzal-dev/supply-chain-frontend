@@ -7,6 +7,8 @@ import Image from 'next/image'
 import searchIcon from '@/assets/search.svg'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import NotificationDropdown from './NotificationDropdown'
+import ProfileSettings from './ProfileSettingsDropdown'
+import { ScrollArea } from '@/components/ui/scroll-area'
 
 const Header = () => {
   const [search, setSearch] = useState('')
@@ -45,6 +47,8 @@ const Header = () => {
           alt='message'
           className='hover:cursor-pointer sm:h-[30px] sm:w-[30px]'
         />
+        <Popover>
+        <PopoverTrigger asChild>
         <div className='flex items-center gap-2'>
           <Image
             src={logo}
@@ -56,6 +60,14 @@ const Header = () => {
             <p>Admin</p>
           </div>
         </div>
+        </PopoverTrigger>
+      <PopoverContent align="end" className="w-[400px] sm:w-[550px] p-0">
+      <ScrollArea className="h-[85vh] max-h-[600px]">
+          <ProfileSettings />
+        </ScrollArea>
+        {/* <ProfileSettings/> */}
+      </PopoverContent>
+    </Popover>
       </div>
     </header>
   )

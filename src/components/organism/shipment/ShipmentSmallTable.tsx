@@ -428,7 +428,8 @@ export default function ShipmentSmallTable({
                   </div>
                 </TableCell>
                 <TableCell className='p-2'>
-                  <div className='space-y-0.5'>
+                  {activeType!=='air'?(
+                    <div className='space-y-0.5'>
                     <div className='whitespace-nowrap text-sm'>
                       {container.containerNr.number}
                     </div>
@@ -436,6 +437,10 @@ export default function ShipmentSmallTable({
                       {container.containerNr.company}
                     </div>
                   </div>
+                  ):(
+                    <div>155-0796 0842</div>
+                  )}
+                  
                 </TableCell>
                 <TableCell className='p-2'>
                   {/* <div className='space-y-0.5'>

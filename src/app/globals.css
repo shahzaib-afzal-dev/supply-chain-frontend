@@ -7,6 +7,12 @@ body,
 :root{
   height: 100vh;
 } */
+.profileInput{
+  background: linear-gradient(180deg, #FFFFFF 100%, #E9E9E9 0%);
+  box-shadow: 0px 10px 20px 0px #3333330F;
+  box-shadow: 0px 2.29px 2.29px 0px #FFFFFF inset;
+  box-shadow: -0px -2.29px 2.29px 0px #E4E4E4 inset;
+}
 
 .boardViewCard{
   background: #FFFFFF;

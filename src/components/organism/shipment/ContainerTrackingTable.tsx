@@ -70,6 +70,7 @@ interface ContainerData {
     origin: string
     destination: string
   }
+  airWayBill: string
   carrier: string
   FORWARDER: string
   Cargo: string
@@ -109,7 +110,8 @@ const containers: ContainerData[] = [
     carrier: ScSvg,
     FORWARDER: DhlSvg,
     Cargo: '1 * 20 container',
-    CBM: '63'
+    CBM: '63',
+    airWayBill:'155-0796 0842'
   },
   {
     id: '2',
@@ -143,7 +145,8 @@ const containers: ContainerData[] = [
     carrier: OneSvg,
     FORWARDER: UpsSvg,
     Cargo: '1 * 20 container',
-    CBM: '63'
+    CBM: '63',
+    airWayBill:'159-0755 3461'
   },
   {
     id: '3',
@@ -177,7 +180,8 @@ const containers: ContainerData[] = [
     carrier: CmaSvg,
     FORWARDER: SchSvg,
     Cargo: '1 * 20 container',
-    CBM: '63'
+    CBM: '63',
+    airWayBill:'155-0796 0842'
   },
   {
     id: '4',
@@ -211,7 +215,8 @@ const containers: ContainerData[] = [
     carrier: MearskSvg,
     FORWARDER: dsvSvg,
     Cargo: '1 * 20 container',
-    CBM: '63'
+    CBM: '63',
+    airWayBill:'159-0755 3461'
   },
   // Add more container data here to match the image
 ]
@@ -325,7 +330,8 @@ export default function ContainerTrackingTable({type}:ContainerTrackingTableProp
                 </div>
               </TableCell>
               <TableCell className='p-2'>
-                <div className='space-y-0.5'>
+                {type!=='air'?(
+                  <div className='space-y-0.5'>
                   <div className='whitespace-nowrap text-sm'>
                     {container.containerNr.number}
                   </div>
@@ -333,6 +339,12 @@ export default function ContainerTrackingTable({type}:ContainerTrackingTableProp
                     {container.containerNr.company}
                   </div>
                 </div>
+                ):(
+                  <div>
+                    {container.airWayBill}
+                  </div>
+                )}
+                
               </TableCell>
               <TableCell className='p-2 pl-4'>
                 {type!=='air'?<div className='space-y-0.5'>
