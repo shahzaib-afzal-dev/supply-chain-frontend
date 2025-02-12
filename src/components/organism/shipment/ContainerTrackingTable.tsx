@@ -33,12 +33,21 @@ import UpsSvg from '@/assets/shipment/overview/forwarder/Ups.svg'
 import SchSvg from '@/assets/shipment/overview/forwarder/Sch.svg'
 import Image from 'next/image'
 import RecipientSvg from '@/assets/shipment/overview/recipient.svg'
-import NLFlag from '@/assets/shipment/overview/flags/NL.svg'
-import GRFlag from '@/assets/shipment/overview/flags/GR.svg'
+import NL from '@/assets/shipment/overview/flags/NL.svg'
+import GR from '@/assets/shipment/overview/flags/GR.svg'
+import CH from '@/assets/shipment/overview/flags/CH.svg'
+import FR from '@/assets/shipment/overview/flags/FR.svg'
+import PK from '@/assets/shipment/overview/flags/Pak.svg'
 import ScSvg from '@/assets/shipment/overview/carrier/SC.svg'
 import CmaSvg from '@/assets/shipment/overview/carrier/Cma.svg'
 import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
 import MearskSvg from '@/assets/shipment/overview/carrier/Cosco.svg'
+import Turkishsvg from '@/assets/shipment/overview/carrier/Turkish.svg'
+import EmeritsSvg from '@/assets/shipment/overview/carrier/Emerits.svg'
+import QatarSvg from '@/assets/shipment/overview/carrier/Qatar.svg'
+import KLMSvg from '@/assets/shipment/overview/carrier/kim.svg'
+import Rail1Svg from '@/assets/shipment/overview/carrier/Rail1.svg'
+import Rail2Svg from '@/assets/shipment/overview/carrier/Rail2.svg'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 
 interface ContainerData {
@@ -69,9 +78,13 @@ interface ContainerData {
   recipient: {
     origin: string
     destination: string
+    originsvg: string
+    destinationsvg: string
   }
   airWayBill: string
   carrier: string
+  aircarrier:string
+  railcarrier: string
   FORWARDER: string
   Cargo: string
   CBM: string
@@ -87,7 +100,7 @@ const containers: ContainerData[] = [
       description: 'Knee Pillow Arthrs + WhiteX'
     },
     containerNr: {
-      number: 'GT: CMAU4270001',
+      number: 'CT: CMAU4270001',
       company: 'MSC'
     },
     blNumber: {
@@ -96,18 +109,22 @@ const containers: ContainerData[] = [
     },
     status: 'Delivered',
     etdPol: {
-      location: 'NL Rotterdam',
+      location: 'NL, Amsterdam',
       date: 'ETD: Dec 12,2023'
     },
     etaPod: {
-      location: 'DE Frankfurt',
+      location: 'DE, Frankfurt',
       date: 'ETA: Jan 2,2024'
     },
     recipient: {
       origin: 'NL',
-      destination: 'GR'
+      destination: 'GR',
+      originsvg: NL,
+      destinationsvg: GR
     },
     carrier: ScSvg,
+    aircarrier: EmeritsSvg,
+    railcarrier: Rail1Svg,
     FORWARDER: DhlSvg,
     Cargo: '1 * 20 container',
     CBM: '63',
@@ -122,7 +139,7 @@ const containers: ContainerData[] = [
       description: 'Knee Pillow Arthrs + WhiteX'
     },
     containerNr: {
-      number: 'GT: BMUU420745',
+      number: 'CT: BMUU420745',
       company: 'Maersk'
     },
     blNumber: {
@@ -131,18 +148,22 @@ const containers: ContainerData[] = [
     },
     status: 'In Transit',
     etdPol: {
-      location: 'PK Karachi',
+      location: 'PK, Karachi',
       date: 'ETD: Dec 12,2023'
     },
     etaPod: {
-      location: 'NL Rotterdam',
+      location: 'NL, Amsterdam',
       date: 'ETA: Jan 2,2024'
     },
     recipient: {
-      origin: 'NL',
-      destination: 'GR'
+      origin: 'PK',
+      destination: 'NL',
+      originsvg: PK,
+      destinationsvg: NL
     },
     carrier: OneSvg,
+    aircarrier: QatarSvg,
+    railcarrier: Rail2Svg,
     FORWARDER: UpsSvg,
     Cargo: '1 * 20 container',
     CBM: '63',
@@ -157,7 +178,7 @@ const containers: ContainerData[] = [
       description: 'Knee Pillow Arthrs + WhiteX'
     },
     containerNr: {
-      number: 'GT: BMUU420745',
+      number: 'CT: BMUU420745',
       company: 'Maersk'
     },
     blNumber: {
@@ -166,18 +187,22 @@ const containers: ContainerData[] = [
     },
     status: 'In Transit',
     etdPol: {
-      location: 'PK Karachi',
+      location: 'CN, Shanghai',
       date: 'ETD: Dec 12,2023'
     },
     etaPod: {
-      location: 'NL Rotterdam',
+      location: 'NL, Hoofddrop',
       date: 'ETA: Jan 2,2024'
     },
     recipient: {
-      origin: 'NL',
-      destination: 'GR'
+      origin: 'CH',
+      destination: 'NL',
+      originsvg: CH,
+      destinationsvg: NL
     },
     carrier: CmaSvg,
+    aircarrier: OneSvg,
+    railcarrier: Rail1Svg,
     FORWARDER: SchSvg,
     Cargo: '1 * 20 container',
     CBM: '63',
@@ -192,7 +217,7 @@ const containers: ContainerData[] = [
       description: 'Knee Pillow Arthrs + WhiteX'
     },
     containerNr: {
-      number: 'GT: CMAU4270001',
+      number: 'CT: CMAU4270001',
       company: 'MSC'
     },
     blNumber: {
@@ -201,19 +226,62 @@ const containers: ContainerData[] = [
     },
     status: 'Delivered',
     etdPol: {
-      location: 'NL Rotterdam',
+      location: 'NL, Amsterdam',
       date: 'ETD: Dec 12,2023'
     },
     etaPod: {
-      location: 'DE Frankfurt',
+      location: 'FR, Paris',
       date: 'ETA: Jan 2,2024'
     },
     recipient: {
       origin: 'NL',
-      destination: 'GR'
+      destination: 'FR',
+      originsvg: NL,
+      destinationsvg: FR
     },
     carrier: MearskSvg,
+    aircarrier: Turkishsvg,
+    railcarrier: Rail2Svg,
     FORWARDER: dsvSvg,
+    Cargo: '1 * 20 container',
+    CBM: '63',
+    airWayBill:'159-0755 3461'
+  },
+  {
+    id: '5',
+    reference1: 'RHB2412NM',
+    reference2: {
+      etd: 'ETD 30-05-2024 NAC',
+      code: '52072 XPR-0108-0063',
+      description: 'Knee Pillow Arthrs + WhiteX'
+    },
+    containerNr: {
+      number: 'CT: BMUU420745',
+      company: 'Maersk'
+    },
+    blNumber: {
+      id: 'EGLV134520',
+      number: '29539'
+    },
+    status: 'Delivered',
+    etdPol: {
+      location: 'NL, Amsterdam ',
+      date: 'ETD: Dec 12,2023'
+    },
+    etaPod: {
+      location: 'PK, Karachi',
+      date: 'ETA: Jan 2,2024'
+    },
+    recipient: {
+      origin: 'NL',
+      destination: 'PK',
+      originsvg: NL,
+      destinationsvg: PK
+    },
+    carrier: OneSvg,
+    aircarrier: KLMSvg,
+    railcarrier: Rail1Svg,
+    FORWARDER: UpsSvg,
     Cargo: '1 * 20 container',
     CBM: '63',
     airWayBill:'159-0755 3461'
@@ -380,7 +448,8 @@ export default function ContainerTrackingTable({type}:ContainerTrackingTableProp
                   </div>
                   <div className='flex items-center gap-2'>
                     <Flag className='h-4 fill-current text-[#012F53]' />
-                    <Progress value={80} className='h-2' />
+                    {container.status=='Delivered'?<Progress value={100} className='h-2' />:<Progress value={80} className='h-2' />}
+                    
                     <CircleCheck className='h-4' />
                   </div>
                   <div className='flex items-center justify-between text-sm text-gray-500'>
@@ -391,21 +460,29 @@ export default function ContainerTrackingTable({type}:ContainerTrackingTableProp
               </TableCell>
               <TableCell className='p-2 '>
                 <div className='flex items-center gap-1'>
-                  <Image src={NLFlag} alt='Nl flag' className='h-4 w-5 rounded-sm fill-current object-cover' />
+                  <Image src={container.recipient.originsvg} alt='Nl flag' className='h-4 w-5 rounded-sm fill-current object-cover' />
                   <span className='text-sm'>{container.recipient.origin}</span>
                   <span className='text-gray-400'><ChevronRight width={16}/></span>
-                  <Image src={GRFlag} alt='Gr flag' className='h-4 w-5 rounded-sm fill-current object-cover' />
+                  <Image src={container.recipient.destinationsvg} alt='Gr flag' className='h-4 w-5 rounded-sm fill-current object-cover' />
                   <span className='text-sm'>
                     {container.recipient.destination}
                   </span>
                 </div>
               </TableCell>
               <TableCell className='whitespace-nowrap p-2 pl-7'>
-                <Image
+                {type=='air'?(<Image
+                  src={container.aircarrier}
+                  alt='img'
+                  className='h-8 w-12'
+                />):type=='rail'?((<Image
+                  src={container.railcarrier}
+                  alt='img'
+                  className='h-8 w-12'
+                />)):((<Image
                   src={container.carrier}
                   alt='img'
                   className='h-8 w-12'
-                />
+                />))}
                 {/* <div className='flex'>
                   <Ship />
                   <span>{container.carrier}</span>

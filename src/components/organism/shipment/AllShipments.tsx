@@ -50,30 +50,6 @@ export default function ShipmentDashboard() {
       <Image src={MapImage3} alt='Map' className='w-full rounded-3xl'/>
       <div className='mb-4 mt-4 items-center justify-end md:flex'>
         <div className='flex flex-col gap-1 border bg-white px-2 shadow-md md:flex-row md:rounded-full'>
-          {/* <Button className='rounded-full border-r bg-[#002B49] px-6'>
-            <CirclePlus />
-            All Types
-          </Button>
-          <Button className='border-x bg-white px-8 text-blue-900'>
-            <Ship />
-            Ocean
-          </Button>
-          <Button className='border-r bg-white px-8 text-blue-900'>
-            <Train />
-            Rail
-          </Button>
-          <Button className='border-r bg-white px-8 text-blue-900'>
-            <Plane />
-            Air
-          </Button>
-          <Button className='border-r bg-white px-8 text-blue-900'>
-            <RefreshCcw />
-            LCL
-          </Button>
-          <Button className='bg-white px-8 text-blue-900'>
-            <ChartNoAxesGantt />
-            Road
-          </Button> */}
           {buttons.map(({ type, label, icon: Icon }) => (
             <Button
               key={type}
