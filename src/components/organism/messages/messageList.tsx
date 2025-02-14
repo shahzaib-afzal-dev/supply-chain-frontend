@@ -1,6 +1,6 @@
-import { Avatar } from "@/components/ui/avatar"
+import { Avatar, AvatarImage } from "@/components/ui/avatar"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import Image from "next/image"
+// import Image from "next/image"
 
 interface MessageListProps {
   selectedUser: string
@@ -95,7 +95,7 @@ export function MessageList({ selectedUser, onSelectUser }: MessageListProps) {
           onClick={() => onSelectUser(message.id)}
         >
           <Avatar className="h-10 w-10">
-            <Image src={message.avatar || "/placeholder.svg"} alt={message.name} />
+            <AvatarImage src={message.avatar} />
           </Avatar>
           <div className="flex-1 overflow-hidden">
             <div className="flex items-center justify-between">

@@ -2,12 +2,12 @@
 
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Avatar } from "@/components/ui/avatar"
+import { Avatar, AvatarImage } from "@/components/ui/avatar"
 import { MoreVertical, RefreshCcw, Paperclip, ImageIcon, Smile, Send } from "lucide-react"
 import { MessageList } from "@/components/organism/messages/messageList"
 import { MessageView } from "@/components/organism/messages/messageView"
 import { useState } from "react"
-import Image from "next/image"
+// import Image from "next/image"
 
 export default function MessagingPage() {
   const [selectedUser, setSelectedUser] = useState("annite-katherine")
@@ -39,7 +39,7 @@ export default function MessagingPage() {
         <div className="flex items-center justify-between border-b p-4">
           <div className="flex items-center gap-3">
             <Avatar className="h-8 w-8">
-              <Image src="https://avatar.iran.liara.run/public/95" alt="User" />
+              <AvatarImage src="https://avatar.iran.liara.run/public/95" alt="User" />
             </Avatar>
             <div>
               <h3 className="font-medium">Annite Katherine</h3>
