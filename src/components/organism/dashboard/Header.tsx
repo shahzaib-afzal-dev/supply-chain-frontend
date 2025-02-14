@@ -9,6 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import NotificationDropdown from './NotificationDropdown'
 import ProfileSettings from './ProfileSettingsDropdown'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import Link from 'next/link'
 
 const Header = () => {
   const [search, setSearch] = useState('')
@@ -42,11 +43,13 @@ const Header = () => {
         <NotificationDropdown />
       </PopoverContent>
     </Popover>
+        <Link href={'/messages'}>
         <Image
           src={messageIcon}
           alt='message'
           className='hover:cursor-pointer sm:h-[30px] sm:w-[30px]'
         />
+        </Link>
         <Popover>
         <PopoverTrigger asChild>
         <div className='flex items-center gap-2'>

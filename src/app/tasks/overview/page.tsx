@@ -5,6 +5,69 @@ import TasksGridView from '@/components/organism/tasks/GridView'
 import TaskListViewHeader from '@/components/organism/tasks/ListViewHeader'
 import TaskListViewTable from '@/components/organism/tasks/ListViewTable'
 
+const tasks = [
+  {
+    createdBy: {
+      name: "Lisa Carolos",
+      avatar: "/placeholder.svg",
+      department: "Ocean Electronic",
+    },
+    assignedTo: {
+      name: "Lisa Carolos",
+      avatar: "/placeholder.svg",
+    },
+    reference1: "RHB2412NL",
+    reference2: "ETD 30-05-2024 NAC",
+    taskType: {
+      label: "Quantity approval",
+      status: "shipment" as const,
+    },
+    createdAt: "14 November",
+    dueDate: "APR 13, 2024",
+    priority: "P1" as const,
+  },
+  {
+    createdBy: {
+      name: "James Andre",
+      avatar: "/placeholder.svg",
+      department: "Ocean Electronic",
+    },
+    assignedTo: {
+      name: "Lisa Carolos",
+      avatar: "/placeholder.svg",
+    },
+    reference1: "RHB2418NL",
+    reference2: "ETD 30-05-2024 NAC",
+    taskType: {
+      label: "Landing approval",
+      status: "order" as const,
+    },
+    createdAt: "9 November",
+    dueDate: "JAN 23, 2024",
+    priority: "P2" as const,
+  },
+  {
+    createdBy: {
+      name: "Ruther Ford",
+      avatar: "/placeholder.svg",
+      department: "Ocean Electronic",
+    },
+    assignedTo: {
+      name: "Lisa Carolos",
+      avatar: "/placeholder.svg",
+    },
+    reference1: "RHB2415NL",
+    reference2: "ETD 30-05-2024 NAC",
+    taskType: {
+      label: "Inspection approval",
+      status: "shipment" as const,
+    },
+    createdAt: "14 November",
+    dueDate: "DEC 13, 2024",
+    priority: "P3" as const,
+  },
+]
+
 export default function OverView() {
   return (
     <div>
@@ -34,7 +97,9 @@ export default function OverView() {
           </div>
           <TabsContent value='List' className='flex flex-col gap-2'>
             <TaskListViewHeader/>
-            <TaskListViewTable/>
+            <TaskListViewTable tasks={tasks}/>
+            <TaskListViewTable title='EXCEPTIONS' tasks={tasks}/>
+            <TaskListViewTable title='NOTIFICATIONS' tasks={tasks}/>
             {/* <div>Tasks List View Screen</div> */}
             {/* <ProcessStatus title='Process' />
             <ProcessStatus title='Production' /> */}

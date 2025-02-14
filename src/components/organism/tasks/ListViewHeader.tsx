@@ -4,16 +4,20 @@ import {
   Select,
   SelectContent,
   SelectItem,
-  SelectTrigger,
-  SelectValue
+  SelectTrigger
 } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
-  Bell,
+  ArrowLeftRight,
+  ArrowUpDown,
+  AudioLines,
   FileDown,
   FileUp,
   Filter,
+  Flag,
+  Grid,
   MoreHorizontal,
+  PenSquare,
   Search,
   Share2
 } from 'lucide-react'
@@ -22,50 +26,66 @@ export default function TaskListViewHeader() {
   return (
     <div className='sideBar space-y-4 rounded-xl p-5'>
       {/* Top Navigation Bar */}
-      <div className='flex flex-col md:flex-row items-center justify-between'>
-        <div className='flex flex-col md:flex-row gap-2 items-center space-x-4'>
-          <h2 className='text-[15px] font-semibold tracking-tight text-white'>
-            Company Task
-          </h2>
-
-          <div className='flex items-center space-x-2 rounded-lg border border-white border-opacity-10 bg-white px-3 py-1.5'>
-            <svg
-              width='18'
-              height='18'
-              viewBox='0 0 24 24'
-              fill='none'
-              xmlns='http://www.w3.org/2000/svg'
+      <div className='flex flex-col items-center justify-between gap-1 md:flex-row'>
+        <div className='flex flex-col gap-2 md:flex-row'>
+          <div className='flex gap-2'>
+            <Button
+              variant='outline'
+              className='h-10 gap-2 bg-white text-sm font-medium hover:bg-gray-50'
             >
-              <path
-                d='M3 3h3v18H3V3zm5 0h3v18H8V3zm5 0h3v18h-3V3zm5 0h3v18h-3V3z'
-                fill='currentColor'
-                className='text-gray-500'
-              />
-            </svg>
-            <span className='text-[13px] text-gray-400'>Task - Dashboard</span>
-          </div>
+              {/* <SplitSquareHorizontal className="h-4 w-4" /> */}
+              <AudioLines />
+              Task - Dashboard
+            </Button>
 
-          <div className='relative'>
-            <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 transform text-gray-400' />
-            <input
-              placeholder='Search by keyword'
-              className='h-9 w-[280px] rounded-lg border-0 bg-white pl-9 text-sm text-gray-900 placeholder-gray-400 focus:outline-none'
-            />
+            <Button
+              variant='outline'
+              className='h-10 gap-2 w-[170px] bg-white text-sm font-medium hover:bg-gray-50'
+            >
+              <Grid className='h-4 w-4' />
+              Select Columns
+            </Button>
+          </div>
+          <div className='flex gap-2'>
+            <Button
+              variant='outline'
+              className='h-10 gap-2 w-[160px] bg-white text-sm font-medium hover:bg-gray-50'
+            >
+              <PenSquare className='h-4 w-4' />
+              Add Task
+            </Button>
+
+            <Select defaultValue='priority'>
+              <SelectTrigger className='h-10 w-[140px] bg-white text-sm font-medium'>
+                <div className='flex w-full items-center justify-between'>
+                  By Priority
+                  <ArrowUpDown className='h-3.5 w-3.5 opacity-50' />
+                </div>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value='priority'>By Priority</SelectItem>
+                <SelectItem value='date'>By Date</SelectItem>
+                <SelectItem value='status'>By Status</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
-        <div className='flex overflow-scroll element mt-2 md:mt-0 items-center space-x-1 md:space-x-2'>
-          <button className='flex h-9 w-9 items-center justify-center rounded-lg bg-white text-gray-700 transition-colors hover:bg-opacity-10 hover:text-white'>
-            <Bell className='h-[18px] w-[18px]' />
-          </button>
+        <div className='ml-auto flex items-center gap-4'>
+          <Button
+            variant='ghost'
+            size='icon'
+            className='h-10 w-10 bg-white hover:bg-gray-50'
+          >
+            <Search className='h-4 w-4' />
+          </Button>
 
-          {/* <button className="h-9 bg-white text-gray-700 hover:bg-gray-100 rounded-lg text-sm font-medium px-3 flex items-center space-x-1 transition-colors">
-            <span>100 Per Page</span>
-            <ChevronDown className="h-4 w-4" />
-          </button> */}
           <Select defaultValue='100'>
-            <SelectTrigger className='w-[130px]'>
-              <SelectValue />
+            <SelectTrigger className='h-10 w-[140px] bg-white text-sm font-medium'>
+              <div className='flex w-full items-center justify-between'>
+                100 Per Page
+                {/* <ChevronDown className="h-3.5 w-3.5 opacity-50" /> */}
+              </div>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value='50'>50 Per Page</SelectItem>
@@ -74,69 +94,39 @@ export default function TaskListViewHeader() {
             </SelectContent>
           </Select>
 
-          {/* <button className="h-9 bg-white text-gray-700 hover:bg-gray-100 rounded-lg text-sm font-medium px-3 flex items-center space-x-1 transition-colors">
-            <span>1 Page</span>
-            <ChevronDown className="h-4 w-4" />
-          </button> */}
-          <Select defaultValue='1'>
-            <SelectTrigger className='w-[100px]'>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value='1'>1 Page</SelectItem>
-              <SelectItem value='2'>2 Page</SelectItem>
-              <SelectItem value='3'>3 Page</SelectItem>
-            </SelectContent>
-          </Select>
+          <Button
+            variant='ghost'
+            size='icon'
+            className='h-10 w-10 bg-white hover:bg-gray-50'
+          >
+            <Filter className='h-4 w-4' />
+          </Button>
 
-          <button className='flex h-9 w-9 items-center justify-center rounded-lg bg-white text-gray-700 transition-colors hover:bg-gray-100'>
-            <Filter className='h-[18px] w-[18px]' />
-          </button>
+          <Button
+            variant='ghost'
+            size='icon'
+            className='h-10 w-10 bg-white hover:bg-gray-50'
+          >
+            <Share2 className='h-4 w-4' />
+          </Button>
 
-          <button className='flex h-9 w-9 items-center justify-center rounded-lg bg-white text-gray-700 transition-colors hover:bg-gray-100'>
-            <Share2 className='h-[18px] w-[18px]' />
-          </button>
-
-          <button className='flex h-9 w-9 items-center justify-center rounded-lg bg-white text-gray-700 transition-colors hover:bg-gray-100'>
-            <MoreHorizontal className='h-[18px] w-[18px]' />
-          </button>
+          <Button
+            variant='ghost'
+            size='icon'
+            className='h-10 w-10 bg-white hover:bg-gray-50'
+          >
+            <MoreHorizontal className='h-4 w-4' />
+          </Button>
         </div>
       </div>
 
       {/* Bottom Action Bar */}
-      <div className='flex flex-col md:flex-row gap-1 overflow-scroll element items-center justify-between'>
-        <div className='flex flex-col md:flex-row items-center gap-2'>
-          <div className='flex items-center rounded-lg border border-white border-opacity-10 bg-white bg-opacity-5'>
-            <div className='flex items-center space-x-2 px-4 py-2'>
-              <svg
-                width='18'
-                height='18'
-                viewBox='0 0 24 24'
-                fill='none'
-                xmlns='http://www.w3.org/2000/svg'
-              >
-                <path
-                  d='M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h16v2H4v-2z'
-                  fill='currentColor'
-                  className='text-white text-opacity-60'
-                />
-              </svg>
-              <span className='text-[13px] text-white text-opacity-60'>
-                Select Columns
-              </span>
-            </div>
-            {/* <div className='flex border-l border-white border-opacity-10'>
-              <button className='px-4 py-2 text-[13px] text-white text-opacity-60 transition-colors hover:bg-white hover:bg-opacity-10'>
-                Close
-              </button>
-              <button className='bg-white bg-opacity-10 px-4 py-2 text-[13px] text-white text-opacity-60 transition-colors hover:bg-opacity-20'>
-                Open
-              </button>
-            </div> */}
-          </div>
+      <div className='element flex flex-col items-center justify-between gap-1 overflow-scroll md:flex-row'>
+        <div className='flex flex-col items-center gap-2 md:flex-row'>
+         
           <Tabs
             defaultValue='close'
-            className='rounded-full bg-gray-50 pb-1 shadow-lg'
+            className='w-[170px] rounded-full bg-gray-50 pb-1 shadow-lg'
           >
             <TabsList className='grid w-full grid-cols-2 rounded-full bg-gray-50 px-2'>
               <TabsTrigger
@@ -153,6 +143,36 @@ export default function TaskListViewHeader() {
               </TabsTrigger>
             </TabsList>
           </Tabs>
+          <div className='relative'>
+            <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
+            <input
+              placeholder='Search by keyword'
+              className='h-10 w-[170px] rounded-3xl bg-white pl-9 text-sm'
+            />
+          </div>
+
+          <Select defaultValue='us'>
+            <SelectTrigger className='h-10 w-[160px] rounded-3xl bg-white text-sm font-medium'>
+              <div className='flex items-center gap-1'>
+                <Flag size={14} className='fill-black' />
+                United State
+                {/* <ChevronDown className="h-3.5 w-3.5 opacity-50 ml-auto" /> */}
+              </div>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value='us'>🇺🇸 United State</SelectItem>
+              <SelectItem value='uk'>🇬🇧 United Kingdom</SelectItem>
+              <SelectItem value='ca'>🇨🇦 Canada</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Button
+            variant='outline'
+            className='h-10 gap-2 bg-white text-sm font-medium hover:bg-gray-50'
+          >
+            Promotion/NOOS
+            <ArrowLeftRight className='h-3.5 w-3.5' />
+          </Button>
         </div>
 
         <div className='flex items-center space-x-2'>

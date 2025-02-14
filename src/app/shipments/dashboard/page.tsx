@@ -211,10 +211,10 @@ export default function ShipmentDashboard() {
       </div>
       
       <TabsContent value='List'>
+      <ShipmentSmallTable activeTransport='all'/>
       <ShipmentSmallTable activeTransport='ocean'/>
       <ShipmentSmallTable activeTransport='rail'/>
       <ShipmentSmallTable activeTransport='air'/>
-      <ShipmentSmallTable activeTransport='road'/>
       </TabsContent>
       <TabsContent value='Grid'>
         <ShipmentDashboardGridView/>

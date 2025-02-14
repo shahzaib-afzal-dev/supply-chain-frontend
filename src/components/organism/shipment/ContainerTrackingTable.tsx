@@ -49,6 +49,7 @@ import KLMSvg from '@/assets/shipment/overview/carrier/kim.svg'
 import Rail1Svg from '@/assets/shipment/overview/carrier/Rail1.svg'
 import Rail2Svg from '@/assets/shipment/overview/carrier/Rail2.svg'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import SchenkerSvg from '@/assets/shipment/overview/carrier/Rail1.svg'
 
 interface ContainerData {
   id: string
@@ -85,6 +86,7 @@ interface ContainerData {
   carrier: string
   aircarrier:string
   railcarrier: string
+  roadCarrier: string
   FORWARDER: string
   Cargo: string
   CBM: string
@@ -126,6 +128,7 @@ const containers: ContainerData[] = [
     aircarrier: EmeritsSvg,
     railcarrier: Rail1Svg,
     FORWARDER: DhlSvg,
+    roadCarrier: DhlSvg,
     Cargo: '1 * 20 container',
     CBM: '63',
     airWayBill:'155-0796 0842'
@@ -165,6 +168,7 @@ const containers: ContainerData[] = [
     aircarrier: QatarSvg,
     railcarrier: Rail2Svg,
     FORWARDER: UpsSvg,
+    roadCarrier: dsvSvg,
     Cargo: '1 * 20 container',
     CBM: '63',
     airWayBill:'159-0755 3461'
@@ -201,9 +205,10 @@ const containers: ContainerData[] = [
       destinationsvg: NL
     },
     carrier: CmaSvg,
-    aircarrier: OneSvg,
+    aircarrier: EmeritsSvg,
     railcarrier: Rail1Svg,
     FORWARDER: SchSvg,
+    roadCarrier: SchenkerSvg,
     Cargo: '1 * 20 container',
     CBM: '63',
     airWayBill:'155-0796 0842'
@@ -242,6 +247,7 @@ const containers: ContainerData[] = [
     carrier: MearskSvg,
     aircarrier: Turkishsvg,
     railcarrier: Rail2Svg,
+    roadCarrier: DhlSvg,
     FORWARDER: dsvSvg,
     Cargo: '1 * 20 container',
     CBM: '63',
@@ -282,6 +288,7 @@ const containers: ContainerData[] = [
     aircarrier: KLMSvg,
     railcarrier: Rail1Svg,
     FORWARDER: UpsSvg,
+    roadCarrier: dsvSvg,
     Cargo: '1 * 20 container',
     CBM: '63',
     airWayBill:'159-0755 3461'
@@ -477,7 +484,11 @@ export default function ContainerTrackingTable({type}:ContainerTrackingTableProp
                 />):type=='rail'?((<Image
                   src={container.railcarrier}
                   alt='img'
-                  className='h-8 w-12'
+                  className='h-20 w-20'
+                />)):type=='road'?((<Image
+                  src={container.roadCarrier}
+                  alt='img'
+                  className='h-20 w-20'
                 />)):((<Image
                   src={container.carrier}
                   alt='img'

@@ -44,9 +44,12 @@ import HapagSvg from '@/assets/shipment/overview/carrier/Hapag.svg'
 import Turkishsvg from '@/assets/shipment/overview/carrier/Turkish.svg'
 import EmeritsSvg from '@/assets/shipment/overview/carrier/Emerits.svg'
 import QatarSvg from '@/assets/shipment/overview/carrier/Qatar.svg'
-// import KimSvg from '@/assets/shipment/overview/carrier/Kim.svg'
+import KLMSvg from '@/assets/shipment/overview/carrier/kim.svg'
 import Rail1Svg from '@/assets/shipment/overview/carrier/Rail1.svg'
 import Rail2Svg from '@/assets/shipment/overview/carrier/Rail2.svg'
+import DHLSvg from '@/assets/shipment/dhl.svg'
+import dsvSvg from '@/assets/shipment/dsv.svg'
+import SchenkerSvg from '@/assets/shipment/overview/carrier/Rail1.svg'
 
 import { useState } from 'react'
 import {
@@ -90,6 +93,7 @@ interface ContainerData {
   carrier: string
   aircarrier: string
   railcarrier: string
+  roadcarrier: string
   FORWARDER: string
   Cargo: string
   CBM: string
@@ -105,7 +109,7 @@ const containers: ContainerData[] = [
       description: 'Knee Pillow Arthrs + WhiteX'
     },
     containerNr: {
-      number: 'GT: CMAU4270001',
+      number: 'CT: CMAU4270001',
       company: 'MSC'
     },
     blNumber: {
@@ -128,8 +132,9 @@ const containers: ContainerData[] = [
       destinationsvg: GR
     },
     carrier: ScSvg,
-    aircarrier: EmeritsSvg,
+    aircarrier: Turkishsvg,
     railcarrier: Rail1Svg,
+    roadcarrier:DHLSvg,
     FORWARDER: 'DHL',
     Cargo: '1 * 20 container',
     CBM: '280'
@@ -143,7 +148,7 @@ const containers: ContainerData[] = [
       description: 'Knee Pillow Arthrs + WhiteX'
     },
     containerNr: {
-      number: 'GT: BMUU420745',
+      number: 'CT: BMUU420745',
       company: 'Maersk'
     },
     blNumber: {
@@ -166,8 +171,9 @@ const containers: ContainerData[] = [
       destinationsvg: NL
     },
     carrier: OneSvg,
-    aircarrier: QatarSvg,
+    aircarrier: EmeritsSvg,
     railcarrier: Rail2Svg,
+    roadcarrier:dsvSvg,
     FORWARDER: 'DHL',
     Cargo: '1 * 20 container',
     CBM: '356'
@@ -181,7 +187,7 @@ const containers: ContainerData[] = [
       description: 'Knee Pillow Arthrs + WhiteX'
     },
     containerNr: {
-      number: 'GT: BMUU420745',
+      number: 'CT: BMUU420745',
       company: 'Maersk'
     },
     blNumber: {
@@ -204,8 +210,9 @@ const containers: ContainerData[] = [
       destinationsvg: NL
     },
     carrier: CmaSvg,
-    aircarrier: OneSvg,
+    aircarrier: QatarSvg,
     railcarrier: Rail1Svg,
+    roadcarrier:SchenkerSvg,
     FORWARDER: 'DHL',
     Cargo: '1 * 20 container',
     CBM: '243'
@@ -219,7 +226,7 @@ const containers: ContainerData[] = [
       description: 'Knee Pillow Arthrs + WhiteX'
     },
     containerNr: {
-      number: 'GT: CMAU4270001',
+      number: 'CT: CMAU4270001',
       company: 'MSC'
     },
     blNumber: {
@@ -243,15 +250,16 @@ const containers: ContainerData[] = [
     },
     carrier: HapagSvg,
     railcarrier: Rail2Svg,
+    roadcarrier:DHLSvg,
     FORWARDER: 'DHL',
-    aircarrier: Turkishsvg,
+    aircarrier: KLMSvg,
     Cargo: '1 * 20 container',
     CBM: '243'
   }
   // Add more container data here to match the image
 ]
 interface TransportButtonsProps {
-  activeTransport: 'ocean' | 'rail' | 'air' | 'road'
+  activeTransport: 'all' | 'ocean' | 'rail' | 'air' | 'road'
 }
 type TransportType = 'all' | 'ocean' | 'rail' | 'air' | 'lcl' | 'road'
 
@@ -534,7 +542,13 @@ export default function ShipmentSmallTable({
                       alt='img'
                       className='h-20 w-20'
                     />
-                  ) : (
+                  ) : activeType=='road'?(
+                    <Image
+                      src={container.roadcarrier}
+                      alt='img'
+                      className='h-20 w-20'
+                    />
+                  ):(
                     <Image
                       src={container.carrier}
                       alt='img'
