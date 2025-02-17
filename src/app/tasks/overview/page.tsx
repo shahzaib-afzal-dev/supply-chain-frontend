@@ -79,11 +79,11 @@ const tasks = [
     reference1: "RHB2418NM",
     reference2: "ETD 30-05-2024 NAC",
     taskType: {
-      label: "Landing approval",
+      label: "Delivery approval",
       status: "Order" as const,
     },
     createdAt: "9 November",
-    dueDate: "JAN 23, 2024",
+    dueDate: "May 21, 2024",
     priority: "P1" as const,
   },
 ]
