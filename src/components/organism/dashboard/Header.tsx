@@ -47,7 +47,7 @@ const Header = () => {
         <Image
           src={messageIcon}
           alt='message'
-          className='hover:cursor-pointer sm:h-[30px] sm:w-[30px]'
+          className='hover:cursor-pointer h-[30px] w-[60px] sm:h-[30px] sm:w-[30px]'
         />
         </Link>
         <Popover>
@@ -56,7 +56,7 @@ const Header = () => {
           <Image
             src={logo}
             alt='Profile'
-            className='h-[40px] w-[40px] rounded-full hover:cursor-pointer sm:h-[50px] sm:w-[50px]'
+            className='h-[40px] w-[60px] rounded-full hover:cursor-pointer sm:h-[50px] sm:w-[50px]'
           />
           <div className='hidden hover:cursor-pointer sm:block'>
             <span className='text-gray-700'>Stephan William</span>

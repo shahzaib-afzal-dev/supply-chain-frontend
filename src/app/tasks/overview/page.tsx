@@ -20,7 +20,7 @@ const tasks = [
     reference2: "ETD 30-05-2024 NAC",
     taskType: {
       label: "Quantity approval",
-      status: "shipment" as const,
+      status: "Shipment" as const,
     },
     createdAt: "14 November",
     dueDate: "APR 13, 2024",
@@ -40,7 +40,7 @@ const tasks = [
     reference2: "ETD 30-05-2024 NAC",
     taskType: {
       label: "Landing approval",
-      status: "order" as const,
+      status: "Order" as const,
     },
     createdAt: "9 November",
     dueDate: "JAN 23, 2024",
@@ -60,11 +60,31 @@ const tasks = [
     reference2: "ETD 30-05-2024 NAC",
     taskType: {
       label: "Inspection approval",
-      status: "shipment" as const,
+      status: "Shipment" as const,
     },
     createdAt: "14 November",
     dueDate: "DEC 13, 2024",
     priority: "P3" as const,
+  },
+  {
+    createdBy: {
+      name: "James Andre",
+      avatar: "/placeholder.svg",
+      department: "Ocean Electronic",
+    },
+    assignedTo: {
+      name: "Lisa Carolos",
+      avatar: "/placeholder.svg",
+    },
+    reference1: "RHB2418NM",
+    reference2: "ETD 30-05-2024 NAC",
+    taskType: {
+      label: "Landing approval",
+      status: "Order" as const,
+    },
+    createdAt: "9 November",
+    dueDate: "JAN 23, 2024",
+    priority: "P1" as const,
   },
 ]
 

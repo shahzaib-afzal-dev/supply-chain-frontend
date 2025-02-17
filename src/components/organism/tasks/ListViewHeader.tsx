@@ -26,9 +26,9 @@ export default function TaskListViewHeader() {
   return (
     <div className='sideBar space-y-4 rounded-xl p-5'>
       {/* Top Navigation Bar */}
-      <div className='flex flex-col items-center justify-between gap-1 md:flex-row'>
+      <div className='flex flex-col items-center justify-between gap-1 md:flex-row overflow-x-scroll element'>
         <div className='flex flex-col gap-2 md:flex-row'>
-          <div className='flex gap-2'>
+          <div className='flex flex-col md:flex-row gap-2'>
             <Button
               variant='outline'
               className='h-10 gap-2 bg-white text-sm font-medium hover:bg-gray-50'
@@ -40,23 +40,23 @@ export default function TaskListViewHeader() {
 
             <Button
               variant='outline'
-              className='h-10 gap-2 w-[170px] bg-white text-sm font-medium hover:bg-gray-50'
+              className='h-10 gap-2 md:w-[170px] bg-white text-sm font-medium hover:bg-gray-50'
             >
               <Grid className='h-4 w-4' />
               Select Columns
             </Button>
           </div>
-          <div className='flex gap-2'>
+          <div className='flex gap-1 md:gap-2'>
             <Button
               variant='outline'
-              className='h-10 gap-2 w-[160px] bg-white text-sm font-medium hover:bg-gray-50'
+              className='h-10 gap-2 md:w-[160px] bg-white text-sm font-medium hover:bg-gray-50'
             >
               <PenSquare className='h-4 w-4' />
               Add Task
             </Button>
 
             <Select defaultValue='priority'>
-              <SelectTrigger className='h-10 w-[140px] bg-white text-sm font-medium'>
+              <SelectTrigger className='h-10 md:w-[140px] bg-white text-sm font-medium'>
                 <div className='flex w-full items-center justify-between'>
                   By Priority
                   <ArrowUpDown className='h-3.5 w-3.5 opacity-50' />
@@ -71,7 +71,7 @@ export default function TaskListViewHeader() {
           </div>
         </div>
 
-        <div className='ml-auto flex items-center gap-4'>
+        <div className='ml-auto flex element items-center gap-1 mt-1 md:mt-0 md:gap-4'>
           <Button
             variant='ghost'
             size='icon'
@@ -122,8 +122,8 @@ export default function TaskListViewHeader() {
 
       {/* Bottom Action Bar */}
       <div className='element flex flex-col items-center justify-between gap-1 overflow-scroll md:flex-row'>
-        <div className='flex flex-col items-center gap-2 md:flex-row'>
-         
+        <div className='flex flex-col items-center gap-2 md:flex-row'>   
+          
           <Tabs
             defaultValue='close'
             className='w-[170px] rounded-full bg-gray-50 pb-1 shadow-lg'
