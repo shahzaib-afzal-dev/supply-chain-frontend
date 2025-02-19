@@ -93,7 +93,7 @@ export default function SignInForm() {
           <input
             id='email'
             type='email'
-            placeholder='Enter Your Email'
+            placeholder='Enter Username Or Email'
             onChange={(e) => setUsername(e.target.value)}
             className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
           />
