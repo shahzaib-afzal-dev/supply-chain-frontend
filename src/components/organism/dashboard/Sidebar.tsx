@@ -392,7 +392,7 @@ import ordersicon from "@/assets/dashboard/orders.svg"
 import shipmentsicon from "@/assets/dashboard/shipments.svg"
 import downArrowIcon from "@/assets/dashboard/downArrow.svg"
 import upArrowIcon from "@/assets/dashboard/upArrow.svg"
-import logout from "@/assets/dashboard/logout.svg"
+import logoutSvg from "@/assets/dashboard/logout.svg"
 // import arrow from "@/assets/dashboard/arrowIcon.svg"
 import verticalLine from "@/assets/dashboard/verticalLine.svg"
 // import scrollLine from '@/assets/dashboard/lineScroll.svg'
@@ -401,8 +401,11 @@ import { Menu } from "lucide-react"
 
 import { usePathname } from "next/navigation"
 import { Settings } from "lucide-react"
+import useAuth from "@/lib/useAuth";
+import { Button } from "@/components/ui/button"
 
 const Sidebar = () => {
+  const {logout} = useAuth();
   const [isDashboardOpen, setIsDashboardOpen] = useState(false)
   const [isOrdersOpen, setIsOrdersOpen] = useState(false)
   const [isShipmentOpen, setIsShipmentOpen] = useState(false)
@@ -411,6 +414,7 @@ const Sidebar = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const sidebarRef = useRef<HTMLDivElement | null>(null)
   const pathName = usePathname()
+  
 
   const links = [
     // { name: 'Analytics', href: '/analytics', src: metricsicon },
@@ -474,6 +478,7 @@ const Sidebar = () => {
   }, [])
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen)
+  
 
   return (
     <div className="overflow-scroll element h-full overflow-y-auto">
@@ -754,10 +759,10 @@ const Sidebar = () => {
           <div className="xl:mt-28 mt-12 xl:mb-12 mb-80 flex w-full flex-col items-center gap-8">
           {" "}
           <Image src={line || "/placeholder.svg"} alt="line" className="w-full pl-10" />
-          <Link href="/" className="flex gap-2 px-8 text-center text-lg font-semibold">
-            <Image src={logout || "/placeholder.svg"} alt="icon" width={15} />
+          <Button onClick={logout} className="flex gap-2 px-8 text-center text-lg font-semibold hover:shadow-none">
+            <Image src={logoutSvg || "/placeholder.svg"} alt="icon" width={15} />
             Log Out
-          </Link>
+          </Button>
         </div>
         </div>
         {/* Logout Link */}

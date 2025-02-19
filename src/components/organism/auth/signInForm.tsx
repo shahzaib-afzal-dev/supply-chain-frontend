@@ -9,17 +9,44 @@ import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation' 
 import { useState } from 'react'
+import { ToastContainer, toast } from 'react-toastify'
 
 
 export default function SignInForm() {
   const router = useRouter()
   const [showPassword, setShowPassword] = useState(false);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  // const [error, setError] = useState('');
+  
+
+  // const handleLogin = () => {
+  //   if (username === 'demo' && password === 'demo') {
+  //     router.push('/dashboard', { scroll: false });
+  //   } else {
+  //     setError('Invalid username or password');
+  //   }
+  // };
+
+  const handleLogin = () => {
+    if (username === 'demo' && password === 'demo') {
+      localStorage.setItem("token", "authenticated");
+      toast.success('Login successful! Redirecting...', { position: 'top-left' })
+      setTimeout(() => {
+        router.push('/dashboard', { scroll: false })
+      }, 2000)
+    } else {
+      // setError('Invalid username or password');
+      toast.error('Invalid username or password!', { position: 'top-left' })
+    }
+  }
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
   };
   return (
     <div className='p-8 md:p-12 lg:px-32'>
+      <ToastContainer />
       {/* Logo */}
       <div className='mb-4 flex justify-center'>
         <Image src={logo} alt='logo image' width={160} height={100} />
@@ -67,6 +94,7 @@ export default function SignInForm() {
             id='email'
             type='email'
             placeholder='Enter Your Email'
+            onChange={(e) => setUsername(e.target.value)}
             className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
           />
         </div>
@@ -80,6 +108,7 @@ export default function SignInForm() {
               id='password'
               type={ showPassword? 'text' :'password'}
               placeholder='Enter Your Password'
+              onChange={(e) => setPassword(e.target.value)}
               className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
             />
             <Image
@@ -109,9 +138,10 @@ export default function SignInForm() {
             </label>
           </div>
         </div>
+        {/* {error && <p className='mb-4 text-center text-red-500'>{error}</p>} */}
 
         {/* Submit Button */}
-        <Button type='button' onClick={()=>router.push('/dashboard', { scroll: false })} className='loginButton flex w-full items-center justify-between rounded-full bg-primary px-2 py-6 pl-8 text-white transition hover:bg-opacity-95'>
+        <Button type='button' onClick={handleLogin} className='loginButton flex w-full items-center justify-between rounded-full bg-primary px-2 py-6 pl-8 text-white transition hover:bg-opacity-95'>
           <span className=''>Let’s Get Started</span>
           <div className='icon flex h-10 w-10 items-center justify-center rounded-full'>
             <Image className=' ' src={vector} alt='vector' />

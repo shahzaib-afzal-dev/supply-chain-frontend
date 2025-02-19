@@ -16,11 +16,12 @@ import {
 import Image from 'next/image'
 import { useState } from 'react'
 import logo from '@/assets/dashboard/profileImage.svg'
-import Link from 'next/link'
+import useAuth from '@/lib/useAuth'
 
 export default function ProfileSettings() {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false)
   const [showNewPassword, setShowNewPassword] = useState(false)
+  const {logout} = useAuth()
 
   return (
     <Card className='w-full max-w-2xl text-blue-950 bg-gray-50'>
@@ -243,12 +244,12 @@ export default function ProfileSettings() {
               </p>
             </div>
             <div className='flex gap-4'>
-                <Link href={'/'}>
-              <Button  className='w-24'>
+                {/* <Link href={'/'}> */}
+              <Button onClick={logout}  className='w-24'>
                 <LogOutIcon className='mr-2 h-4 w-4' />
                 Log out
               </Button>
-              </Link>
+              {/* </Link> */}
               <Button variant='outline' className='w-fit text-red-500'>
                 <TrashIcon className='mr-2 h-4 w-4' />
                 Delete my account

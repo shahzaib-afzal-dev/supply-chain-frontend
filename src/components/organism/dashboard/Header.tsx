@@ -5,7 +5,11 @@ import messageIcon from '@/assets/message.svg'
 import notificationIcon from '@/assets/notification.svg'
 import Image from 'next/image'
 import searchIcon from '@/assets/search.svg'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger
+} from '@/components/ui/popover'
 import NotificationDropdown from './NotificationDropdown'
 import ProfileSettings from './ProfileSettingsDropdown'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -30,47 +34,52 @@ const Header = () => {
           className='w-2/3 rounded-xl border px-2 py-3 pl-10 focus:outline-none'
         />
       </div>
-      <div className='header flex items-center justify-center space-x-8'>
-      <Popover>
-      <PopoverTrigger asChild>
-        <Image
-          src={notificationIcon}
-          alt='notification'
-          className='hover:cursor-pointer sm:h-[30px] sm:w-[30px]'
-        />
-        </PopoverTrigger>
-      <PopoverContent align="end" className="w-[400px] p-0">
-        <NotificationDropdown />
-      </PopoverContent>
-    </Popover>
+      <div className='header flex items-center justify-center space-x-4'>
+        
         <Link href={'/messages'}>
-        <Image
-          src={messageIcon}
-          alt='message'
-          className='hover:cursor-pointer h-[30px] w-[60px] sm:h-[30px] sm:w-[30px]'
-        />
+        <div className='headerNotificationMessages px-1 sm:p-2 rounded-full hover:cursor-pointer'>
+          <Image
+            src={messageIcon}
+            alt='message'
+            className='h-[20px] w-[56px]  sm:h-[20px] sm:w-[20px]'
+          />
+          </div>
         </Link>
         <Popover>
-        <PopoverTrigger asChild>
-        <div className='flex items-center gap-2'>
-          <Image
-            src={logo}
-            alt='Profile'
-            className='h-[40px] w-[60px] rounded-full hover:cursor-pointer sm:h-[50px] sm:w-[50px]'
-          />
-          <div className='hidden hover:cursor-pointer sm:block'>
-            <span className='text-gray-700'>Stephan William</span>
-            <p>Admin</p>
-          </div>
-        </div>
-        </PopoverTrigger>
-      <PopoverContent align="end" className="w-[400px] sm:w-[550px] p-0">
-      <ScrollArea className="h-[85vh] max-h-[600px]">
-          <ProfileSettings />
-        </ScrollArea>
-        {/* <ProfileSettings/> */}
-      </PopoverContent>
-    </Popover>
+          <PopoverTrigger asChild>
+            <div className='headerNotificationMessages px-1 sm:p-2 rounded-full hover:cursor-pointer'>
+            <Image
+              src={notificationIcon}
+              alt='notification'
+              className='h-[20px] w-[30px] sm:h-[20px] sm:w-[20px]'
+            />
+            </div>
+          </PopoverTrigger>
+          <PopoverContent align='end' className='w-[400px] p-0'>
+            <NotificationDropdown />
+          </PopoverContent>
+        </Popover>
+        <Popover>
+          <PopoverTrigger asChild>
+            <div className='flex items-center gap-2'>
+              <Image
+                src={logo}
+                alt='Profile'
+                className='h-[40px] w-[60px] rounded-full hover:cursor-pointer sm:h-[50px] sm:w-[50px]'
+              />
+              <div className='hidden hover:cursor-pointer sm:block'>
+                <span className='text-gray-700'>Stephan William</span>
+                <p>Admin</p>
+              </div>
+            </div>
+          </PopoverTrigger>
+          <PopoverContent align='end' className='w-[400px] p-0 sm:w-[550px]'>
+            <ScrollArea className='h-[85vh] max-h-[600px]'>
+              <ProfileSettings />
+            </ScrollArea>
+            {/* <ProfileSettings/> */}
+          </PopoverContent>
+        </Popover>
       </div>
     </header>
   )
