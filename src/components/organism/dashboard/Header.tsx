@@ -14,6 +14,7 @@ import NotificationDropdown from './NotificationDropdown'
 import ProfileSettings from './ProfileSettingsDropdown'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import Link from 'next/link'
+import { Button } from '@/components/ui/button'
 
 const Header = () => {
   const [search, setSearch] = useState('')
@@ -37,23 +38,23 @@ const Header = () => {
       <div className='header flex items-center justify-center space-x-4'>
         
         <Link href={'/messages'}>
-        <div className='headerNotificationMessages px-1 sm:p-2 rounded-full hover:cursor-pointer'>
+        <Button className='headerNotificationMessages px-1 sm:p-2 rounded-full hover:cursor-pointer'>
           <Image
             src={messageIcon}
             alt='message'
             className='h-[20px] w-[56px]  sm:h-[20px] sm:w-[20px]'
           />
-          </div>
+          </Button>
         </Link>
         <Popover>
           <PopoverTrigger asChild>
-            <div className='headerNotificationMessages px-1 sm:p-2 rounded-full hover:cursor-pointer'>
+            <Button className='headerNotificationMessages px-1 sm:p-2 rounded-full hover:cursor-pointer'>
             <Image
               src={notificationIcon}
               alt='notification'
               className='h-[20px] w-[30px] sm:h-[20px] sm:w-[20px]'
             />
-            </div>
+            </Button>
           </PopoverTrigger>
           <PopoverContent align='end' className='w-[400px] p-0'>
             <NotificationDropdown />
@@ -61,17 +62,17 @@ const Header = () => {
         </Popover>
         <Popover>
           <PopoverTrigger asChild>
-            <div className='flex items-center gap-2'>
+            <Button variant='ghost' className='flex items-center gap-2 bg-transparent shadow-none hover:bg-transparent'>
               <Image
                 src={logo}
                 alt='Profile'
                 className='h-[40px] w-[60px] rounded-full hover:cursor-pointer sm:h-[50px] sm:w-[50px]'
               />
-              <div className='hidden hover:cursor-pointer sm:block'>
+              <div className='hidden hover:cursor-pointer sm:block text-blue-950'>
                 <span className='text-gray-700'>Stephan William</span>
                 <p>Admin</p>
               </div>
-            </div>
+            </Button>
           </PopoverTrigger>
           <PopoverContent align='end' className='w-[400px] p-0 sm:w-[550px]'>
             <ScrollArea className='h-[85vh] max-h-[600px]'>

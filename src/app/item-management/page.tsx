@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Eye, Download, Upload, Flag, CirclePlus } from 'lucide-react'
-import { Badge } from "@/components/ui/badge"
+// import { Badge } from "@/components/ui/badge"
 import {
   Table,
   TableBody,
@@ -344,7 +344,7 @@ export default function ItemsManagement() {
         <Table>
           <TableHeader className="bg-[#002B49] ">
             <TableRow>
-              <TableHead className="text-white font-medium">MATNR</TableHead>
+              <TableHead className="text-white font-medium py-5">MATNR</TableHead>
               <TableHead className="text-white font-medium">LAEDA</TableHead>
               <TableHead className="text-white font-medium">Actions</TableHead>
               <TableHead className="text-white font-medium">LVORM</TableHead>
@@ -375,7 +375,7 @@ export default function ItemsManagement() {
               <TableHead className="text-white font-medium">MSTDE</TableHead>
               <TableHead className="text-white font-medium">MSTDV</TableHead>
               <TableHead className="text-white font-medium">PROD_ID</TableHead>
-              <TableHead className="text-white font-medium">STATUS</TableHead>
+              <TableHead className="text-white font-medium pl-8">STATUS</TableHead>
 
             </TableRow>
           </TableHeader>
@@ -407,7 +407,7 @@ export default function ItemsManagement() {
                 <TableCell>{item.MSTAE}</TableCell>
                 <TableCell>{item.MSTAV}</TableCell>
                 <TableCell>{item.SYS_ACTIVE}</TableCell>
-                <TableCell>{item.SYS_USER}</TableCell>
+                <TableCell className="whitespace-nowrap">{item.SYS_USER}</TableCell>
                 <TableCell>{item.SYS_HANDLER}</TableCell>
                 <TableCell>{item.SYS_DTINS}</TableCell>
                 <TableCell>{item.SYS_DTUPD}</TableCell>
@@ -415,17 +415,17 @@ export default function ItemsManagement() {
                 <TableCell>{item.MSTDV}</TableCell>
                 <TableCell>{item.PROD_ID}</TableCell>
                 <TableCell>{item.PROD_ID}</TableCell>
-                <TableCell className="flex justify-between items-center">
-                  <Badge 
+                <TableCell className="flex justify-between items-center gap-2">
+                <div 
                     className={
                       item.status === "Completed" 
-                        ? "bg-green-500" 
-                        : "bg-red-500"
+                        ? "bg-green-500 w-full p-1 text-xs rounded-sm text-center text-white" 
+                        : "bg-red-500 whitespace-nowrap text-xs w-full p-1 rounded-sm text-center text-white"
                     }
                   >
                     {item.status}
-                  </Badge>
-                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                  </div>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 p-2 bg-white border ">
                     <Eye className="h-4 w-4" />
                   </Button>
                 </TableCell>
@@ -439,13 +439,13 @@ export default function ItemsManagement() {
       <Table>
         <TableHeader className="bg-[#002B49] ">
           <TableRow>
-            <TableHead colSpan={3} className="text-white font-medium text-center border-r">EDI_DC40</TableHead>
+            <TableHead colSpan={3} className="text-white font-medium text-center border-r py-5">EDI_DC40</TableHead>
             <TableHead colSpan={3} className="text-white font-medium text-center border-r">E1LFA1M</TableHead>
             <TableHead colSpan={3} className="text-white font-medium text-center border-r">E1LFA1M - E1LFB1M</TableHead>
             <TableHead colSpan={3} className="text-white font-medium text-center border-r">E1LFA1M - E1LFM1M</TableHead>
             <TableHead colSpan={3} className="text-white font-medium text-center border-r">E1LFA1M - E1LFASM</TableHead>
             <TableHead colSpan={3} className="text-white font-medium text-center border-r">E1LFA1M - E1LFBKM</TableHead>
-            <TableHead className="text-white font-medium text-center">Status</TableHead>
+            <TableHead className="text-white font-medium pl-8">Status</TableHead>
             {/* <TableHead className="text-white font-medium">BISMT</TableHead>
             
             <TableHead className="text-white font-medium">BRGEW</TableHead>
@@ -502,7 +502,7 @@ export default function ItemsManagement() {
               <TableCell>{item.MSTAE}</TableCell>
               <TableCell>{item.MSTAV}</TableCell> */}
               <TableCell>{item.SYS_ACTIVE}</TableCell>
-              <TableCell>{item.SYS_USER}</TableCell>
+              <TableCell className="whitespace-nowrap">{item.SYS_USER}</TableCell>
               <TableCell>{item.SYS_HANDLER}</TableCell>
               <TableCell>{item.SYS_DTINS}</TableCell>
               <TableCell>{item.SYS_DTUPD}</TableCell>
@@ -510,19 +510,19 @@ export default function ItemsManagement() {
               <TableCell>{item.mtart}</TableCell>
               <TableCell>{item.mtart}</TableCell>
               {/* <TableCell>{item.PROD_ID}</TableCell> */}
-              <TableCell className="flex justify-between items-center">
-                <Badge 
-                  className={
-                    item.status === "Completed" 
-                      ? "bg-green-500" 
-                      : "bg-red-500"
-                  }
-                >
-                  {item.status}
-                </Badge>
-                <Button variant="ghost" size="icon" className="h-8 w-8">
-                  <Eye className="h-4 w-4" />
-                </Button>
+              <TableCell className="flex justify-between items-center gap-2">
+              <div 
+                    className={
+                      item.status === "Completed" 
+                        ? "bg-green-500 w-full p-1 text-xs rounded-sm text-center text-white" 
+                        : "bg-red-500 whitespace-nowrap text-xs w-full p-1 rounded-sm text-center text-white"
+                    }
+                  >
+                    {item.status}
+                  </div>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 p-2 bg-white border ">
+                    <Eye className="h-4 w-4" />
+                  </Button>
               </TableCell>
             </TableRow>
           ))}
@@ -532,7 +532,7 @@ export default function ItemsManagement() {
         <Table>
           <TableHeader className="bg-[#002B49] ">
             <TableRow>
-              <TableHead className="text-white font-medium">KUNNR</TableHead>
+              <TableHead className="text-white font-medium py-5">KUNNR</TableHead>
               <TableHead className="text-white font-medium">LIFNR</TableHead>
               <TableHead className="text-white font-medium">KTOKD</TableHead>
               <TableHead className="text-white font-medium">LAND1</TableHead>
@@ -552,7 +552,7 @@ export default function ItemsManagement() {
               <TableHead className="text-white font-medium">SYS_DTINS</TableHead>
               <TableHead className="text-white font-medium">TELF1</TableHead>
               <TableHead className="text-white font-medium">TELF2</TableHead>
-              <TableHead className="text-white font-medium">Status</TableHead>
+              <TableHead className="text-white font-medium pl-8">Status</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -580,17 +580,17 @@ export default function ItemsManagement() {
                 <TableCell>{item.SYS_ACTIVE}</TableCell>
                 <TableCell>{item.SYS_HANDLER}</TableCell>
                 <TableCell>{item.SYS_DTINS}</TableCell>
-                <TableCell className="flex justify-between items-center">
-                  <Badge 
+                <TableCell className="flex justify-between items-center text-center gap-4">
+                  <div 
                     className={
                       item.status === "Completed" 
-                        ? "bg-green-500" 
-                        : "bg-red-500"
+                        ? "bg-green-500 w-full p-1 text-xs rounded-sm text-center text-white" 
+                        : "bg-red-500 whitespace-nowrap text-xs w-full p-1 rounded-sm text-center text-white"
                     }
                   >
                     {item.status}
-                  </Badge>
-                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                  </div>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 p-2 bg-white border ">
                     <Eye className="h-4 w-4" />
                   </Button>
                 </TableCell>
