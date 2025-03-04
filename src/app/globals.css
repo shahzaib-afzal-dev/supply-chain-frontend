@@ -7,6 +7,38 @@ body,
 :root{
   height: 100vh;
 } */
+.shipmentSummaryTabHover{
+  background: #F9DFFF;
+  box-shadow: 0px 55.87px 111.73px 0px #322D3329;
+
+box-shadow: 0px 17.38px 17.38px 0px #FFEDFF inset;
+
+box-shadow: -0px -17.38px 17.38px 0px #E6CEEC inset;
+
+}
+.shipmentTransportSummaryContainer{
+  /* background: linear-gradient(270deg, rgba(136, 223, 255, 0.11) 0%, rgba(251, 14, 255, 0.0429) 100%); */
+  /* background: linear-gradient(90deg, rgba(136, 223, 255, 0.11) 0%, rgba(251, 14, 255, 0.0429) 100%); */
+  background: linear-gradient(270deg, rgba(251, 14, 255, 0.0429) 0%, rgba(136, 223, 255, 0.11) 100%);
+
+  /* border: 1px solid #E0E0E0 */
+}
+.shipmentSummaryTab{
+  background: #FFFFFF;
+  box-shadow: 7.92px 6.64px 20.67px 0px #3333331F;
+
+box-shadow: 4.03px 3.38px 5.26px 0px #FFFFFF inset;
+
+box-shadow: -4.03px -3.38px 5.26px 0px #D7D7D7 inset;
+
+}
+.dropDownModrenView{
+  background: #FFFFFF;
+  box-shadow: 7.92px 6.64px 20.67px 0px #3333331C;
+  box-shadow: 4.03px 3.38px 5.26px 0px #FFFFFF inset;
+  box-shadow: -4.03px -3.38px 5.26px 0px #D7D7D7 inset;  
+}
+
 .messageCotact{
   background: linear-gradient(270deg, rgba(136, 223, 255, 0.11) 0%, rgba(251, 14, 255, 0.0429) 100%);
   border: 1px solid #E0E0E0

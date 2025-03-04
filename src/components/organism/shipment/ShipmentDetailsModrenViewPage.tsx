@@ -17,6 +17,8 @@ import {
 } from 'lucide-react'
 import ShippingTimeline from '@/components/molecules/shipments/shipping-timeline'
 import PurchaseOrdersTable from '@/components/molecules/orders/Table'
+import ModrenViewPlan from './MordernViewPlan'
+import ModernViewSummery from './ModernViewSummery'
 
 export default function ShipmentDetailsModrenViewPage() {
   // const [currentSteps, setCurrentSetp] = useState(3)
@@ -188,9 +190,9 @@ export default function ShipmentDetailsModrenViewPage() {
           </TabsList>
           <TabsContent
             value='tracking'
-            className='mt-2 rounded-2xl bg-gradient-to-r from-blue-50 to-purple-50 p-4 md:pb-24'
+            className=''
           >
-            <div className='space-y-6'>
+            <div className='space-y-6 mt-2 rounded-2xl bg-gradient-to-r from-blue-50 to-purple-50 p-4 md:pb-24'>
               <div className='flex flex-col rounded-2xl md:flex-row md:w-fit gap-4 md:rounded-full bg-white p-2'>
                 <Button className='rounded-full'>Per Shipment</Button>
                 <Button className='rounded-full bg-white text-blue-900'>
@@ -211,10 +213,17 @@ export default function ShipmentDetailsModrenViewPage() {
 
               <ShippingTimeline />
             </div>
+            <PurchaseOrdersTable/>
+          </TabsContent>
+          <TabsContent value='plan'>
+            <ModrenViewPlan/>
+          </TabsContent>
+          <TabsContent value='summary'>
+            <ModernViewSummery/>
           </TabsContent>
         </Tabs>
       </div>
-      {currentSteps == 2 ? <PurchaseOrdersTable /> : <div></div>}
+      {/* {currentSteps == 2 ? <PurchaseOrdersTable /> : <div></div>} */}
     </div>
   )
 }
