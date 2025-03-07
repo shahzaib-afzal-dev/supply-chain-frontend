@@ -7,78 +7,120 @@ body,
 :root{
   height: 100vh;
 } */
-.shipmentSummaryTabHover{
-  background: #F9DFFF;
-  box-shadow: 0px 55.87px 111.73px 0px #322D3329;
+.dashboardFilter{
+  background: #D9D9D927;
+  box-shadow: -7.43px 7.43px 7.43px 0px #FFFFFF82 inset;
 
-box-shadow: 0px 17.38px 17.38px 0px #FFEDFF inset;
-
-box-shadow: -0px -17.38px 17.38px 0px #E6CEEC inset;
-
+  box-shadow: 14.85px -14.85px 14.85px 0px #FFFFFF82 inset;
+  
+  box-shadow: 7.43px -7.43px 7.43px 0px #AEAEAE82 inset;
+  
+  backdrop-filter: blur(190.86532592773438px);
+  
+  box-shadow: 3px 4px 35.9px 0px #00000087;
 }
-.shipmentTransportSummaryContainer{
+.dashboardFilterButton{
+  background: linear-gradient(180deg, #FFFFFF 0%, #EAEAEA 100%);
+  box-shadow: 0px 3.92px 3.92px 0px #FFFFFF inset;
+  box-shadow: -0px -3.92px 3.92px 0px #E5E5E5 inset;
+}
+.shipmentDocumentTable{
+  background: #012F53;
+  box-shadow: 0px 28.84px 28.84px 0px #013760 inset;
+
+  box-shadow: 0px -28.84px 28.84px 0px #012642 inset;
+  
+}
+.shipmentDocumentPopover{
+  background: #012F53;
+  box-shadow: -5px 4px 6.59px 0px #FFFFFF93 inset;
+  box-shadow: -4px 1px 6.59px 0px #012F53 inset;
+  box-shadow: 2px 10px 17.3px 0px #00000070;
+}
+.shipmentSummaryTabHover {
+  background: #f9dfff;
+  box-shadow: 0px 55.87px 111.73px 0px #322d3329;
+
+  box-shadow: 0px 17.38px 17.38px 0px #ffedff inset;
+
+  box-shadow: -0px -17.38px 17.38px 0px #e6ceec inset;
+}
+.shipmentTransportSummaryContainer {
   /* background: linear-gradient(270deg, rgba(136, 223, 255, 0.11) 0%, rgba(251, 14, 255, 0.0429) 100%); */
   /* background: linear-gradient(90deg, rgba(136, 223, 255, 0.11) 0%, rgba(251, 14, 255, 0.0429) 100%); */
-  background: linear-gradient(270deg, rgba(251, 14, 255, 0.0429) 0%, rgba(136, 223, 255, 0.11) 100%);
+  background: linear-gradient(
+    270deg,
+    rgba(251, 14, 255, 0.0429) 0%,
+    rgba(136, 223, 255, 0.11) 100%
+  );
 
   /* border: 1px solid #E0E0E0 */
 }
-.shipmentSummaryTab{
-  background: #FFFFFF;
-  box-shadow: 7.92px 6.64px 20.67px 0px #3333331F;
+.shipmentSummaryTab {
+  background: #ffffff;
+  box-shadow: 7.92px 6.64px 20.67px 0px #3333331f;
 
-box-shadow: 4.03px 3.38px 5.26px 0px #FFFFFF inset;
+  box-shadow: 4.03px 3.38px 5.26px 0px #ffffff inset;
 
-box-shadow: -4.03px -3.38px 5.26px 0px #D7D7D7 inset;
-
+  box-shadow: -4.03px -3.38px 5.26px 0px #d7d7d7 inset;
 }
-.dropDownModrenView{
-  background: #FFFFFF;
-  box-shadow: 7.92px 6.64px 20.67px 0px #3333331C;
-  box-shadow: 4.03px 3.38px 5.26px 0px #FFFFFF inset;
-  box-shadow: -4.03px -3.38px 5.26px 0px #D7D7D7 inset;  
-}
-
-.messageCotact{
-  background: linear-gradient(270deg, rgba(136, 223, 255, 0.11) 0%, rgba(251, 14, 255, 0.0429) 100%);
-  border: 1px solid #E0E0E0
+.dropDownModrenView {
+  background: #ffffff;
+  box-shadow: 7.92px 6.64px 20.67px 0px #3333331c;
+  box-shadow: 4.03px 3.38px 5.26px 0px #ffffff inset;
+  box-shadow: -4.03px -3.38px 5.26px 0px #d7d7d7 inset;
 }
 
-.tasksViewCard{
-  background: linear-gradient(270deg, rgba(136, 223, 255, 0.11) 0.82%, rgba(251, 14, 255, 0.0429) 100.82%);
-  border: 1px solid #E0E0E0
-}
-.profileInput{
-  background: linear-gradient(180deg, #FFFFFF 100%, #E9E9E9 0%);
-  box-shadow: 0px 10px 20px 0px #3333330F;
-  box-shadow: 0px 2.29px 2.29px 0px #FFFFFF inset;
-  box-shadow: -0px -2.29px 2.29px 0px #E4E4E4 inset;
+.messageCotact {
+  background: linear-gradient(
+    270deg,
+    rgba(136, 223, 255, 0.11) 0%,
+    rgba(251, 14, 255, 0.0429) 100%
+  );
+  border: 1px solid #e0e0e0;
 }
 
-.headerNotificationMessages{
-  background: #FFFFFF;
-  border: 2px solid #F0F0F0;
-  box-shadow: 0px 4px 17px 0px #0000001F;
-
+.tasksViewCard {
+  background: linear-gradient(
+    270deg,
+    rgba(136, 223, 255, 0.11) 0.82%,
+    rgba(251, 14, 255, 0.0429) 100.82%
+  );
+  border: 1px solid #e0e0e0;
+}
+.profileInput {
+  background: linear-gradient(180deg, #ffffff 100%, #e9e9e9 0%);
+  box-shadow: 0px 10px 20px 0px #3333330f;
+  box-shadow: 0px 2.29px 2.29px 0px #ffffff inset;
+  box-shadow: -0px -2.29px 2.29px 0px #e4e4e4 inset;
 }
 
-.boardViewCard{
-  background: #FFFFFF;
+.headerNotificationMessages {
+  background: #ffffff;
+  border: 2px solid #f0f0f0;
+  box-shadow: 0px 4px 17px 0px #0000001f;
+}
+
+.boardViewCard {
+  background: #ffffff;
 
   box-shadow: 0px 46.67px 93.33px 0px #33333317;
 
-box-shadow: 0px 14.52px 14.52px 0px #FFFFFF inset;
+  box-shadow: 0px 14.52px 14.52px 0px #ffffff inset;
 
-box-shadow: -0px -14.52px 14.52px 0px #ECECEC inset;
-
+  box-shadow: -0px -14.52px 14.52px 0px #ececec inset;
 }
-.statusColor{
-  background: #F9DFFF;
-  box-shadow: 0px 17.38px 17.38px 0px #FFEDFF inset;
-  box-shadow: -0px -17.38px 17.38px 0px #E6CEEC inset;
+.statusColor {
+  background: #f9dfff;
+  box-shadow: 0px 17.38px 17.38px 0px #ffedff inset;
+  box-shadow: -0px -17.38px 17.38px 0px #e6ceec inset;
 }
-.statusBg{
-  background: linear-gradient(270deg, rgba(136, 223, 255, 0.11) 0%, rgba(251, 14, 255, 0.0429) 100%);
+.statusBg {
+  background: linear-gradient(
+    270deg,
+    rgba(136, 223, 255, 0.11) 0%,
+    rgba(251, 14, 255, 0.0429) 100%
+  );
   /* border: 1px solid #E0E0E0 */
 }
 
@@ -227,12 +269,17 @@ box-shadow: -0px -14.52px 14.52px 0px #ECECEC inset;
   background-size: cover;
   /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */
 }
-.shipmentDiv{
-  background: radial-gradient(circle, rgba(255, 192, 253, 0.681) -5%, rgba(118, 202, 255, 0.11) 35%, rgba(118, 202, 255, 0.11) 20%);
+.shipmentDiv {
+  background: radial-gradient(
+    circle,
+    rgba(255, 192, 253, 0.681) -5%,
+    rgba(118, 202, 255, 0.11) 35%,
+    rgba(118, 202, 255, 0.11) 20%
+  );
   backdrop-filter: blur(24.1018123626709px);
 }
-.popover{
-  background: #EEEEEE;
+.popover {
+  background: #eeeeee;
 }
 
 body {
@@ -319,8 +366,6 @@ body {
     @apply bg-background text-foreground;
   }
 }
-
-
 
 @layer base {
   * {

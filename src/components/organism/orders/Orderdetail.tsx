@@ -11,21 +11,21 @@ export default function Orderdetail({ currentStep = 2 }: OrderProgressProps) {
   const messages = [
     {
       id: 1,
-      avatar: '/placeholder.svg?height=40&width=40',
+      avatar: 'https://avatar.iran.liara.run/public/15',
       message:
         'Automate order updates, including templates to jumpstart your SMS marketing campaign',
       initials: 'JD'
     },
     {
       id: 2,
-      avatar: '/placeholder.svg?height=40&width=40',
+      avatar: 'https://avatar.iran.liara.run/public/16',
       message:
         'Automate order updates, including templates to jumpstart your SMS marketing campaign',
       initials: 'AS'
     },
     {
       id: 3,
-      avatar: '/placeholder.svg?height=40&width=40',
+      avatar: 'https://avatar.iran.liara.run/public/17',
       message:
         'Automate order updates, including templates to jumpstart your SMS marketing campaign',
       initials: 'RB'

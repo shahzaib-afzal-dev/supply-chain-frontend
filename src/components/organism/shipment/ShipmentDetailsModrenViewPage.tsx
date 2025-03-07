@@ -19,6 +19,8 @@ import ShippingTimeline from '@/components/molecules/shipments/shipping-timeline
 import PurchaseOrdersTable from '@/components/molecules/orders/Table'
 import ModrenViewPlan from './MordernViewPlan'
 import ModernViewSummery from './ModernViewSummery'
+import ModernViewTimeline from './details/modernView/Timeline'
+import FileDashboard from './details/modernView/Document'
 
 export default function ShipmentDetailsModrenViewPage() {
   // const [currentSteps, setCurrentSetp] = useState(3)
@@ -47,7 +49,7 @@ export default function ShipmentDetailsModrenViewPage() {
             <div className='flex -space-x-1'>
               {[1, 2, 3, 4, 5, 6].map(i => (
                 <Avatar key={i} className='h-6 w-6 border-2 border-blue-900'>
-                  <AvatarImage src={`/placeholder.svg?height=24&width=24`} />
+                  <AvatarImage src={`https://avatar.iran.liara.run/public/2${i}`} />
                   <AvatarFallback>U{i}</AvatarFallback>
                 </Avatar>
               ))}
@@ -220,6 +222,12 @@ export default function ShipmentDetailsModrenViewPage() {
           </TabsContent>
           <TabsContent value='summary'>
             <ModernViewSummery/>
+          </TabsContent>
+          <TabsContent value='timeline'>
+            <ModernViewTimeline/>
+          </TabsContent>
+          <TabsContent value='documents'>
+            <FileDashboard/>
           </TabsContent>
         </Tabs>
       </div>

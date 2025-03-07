@@ -1,6 +1,6 @@
 'use client'
 
-import { Download, Filter } from 'lucide-react'
+import { Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Line, LineChart, XAxis, YAxis } from 'recharts'
@@ -9,6 +9,7 @@ import {
   ChartTooltip,
   ChartTooltipContent
 } from '@/components/ui/chart'
+import DashboardFilterPopover from '../dashboard/DashboardFilterPopover'
 
 const dndData = [
   { date: 'JAN 12', value: 1000 },
@@ -46,10 +47,11 @@ export default function ContainerAnalytics() {
               </Button>
             </div>
           </div>
-          <Button className='md:w-1/4 rounded-full' size='sm'>
+          {/* <Button className='md:w-1/4 rounded-full' size='sm'>
             <Filter className='mr-1 h-4 w-4 fill-current' />
             Add Filters
-          </Button>
+          </Button> */}
+          <DashboardFilterPopover />
         </CardHeader>
 
         <CardContent>
@@ -91,10 +93,11 @@ export default function ContainerAnalytics() {
               </Button>
             </div>
           </div>
-          <Button className='md:w-1/4 rounded-full' size='sm'>
+          {/* <Button className='md:w-1/4 rounded-full' size='sm'>
             <Filter className='mr-1 h-4 w-4 fill-current' />
             Add Filters
-          </Button>
+          </Button> */}
+          <DashboardFilterPopover />
         </CardHeader>
         <CardContent>
           <div className='space-y-4'>
@@ -129,10 +132,11 @@ export default function ContainerAnalytics() {
               </Button>
             </div>
           </div>
-          <Button className='md:w-1/4 rounded-full' size='sm'>
+          {/* <Button className='md:w-1/4 rounded-full' size='sm'>
             <Filter className='mr-1 h-4 w-4 fill-current' />
             Add Filters
-          </Button>
+          </Button> */}
+          <DashboardFilterPopover />
         </CardHeader>
         <CardContent>
           <div className='space-y-4'>
@@ -167,10 +171,11 @@ export default function ContainerAnalytics() {
               </Button>
             </div>
           </div>
-          <Button className='md:w-1/4 rounded-full' size='sm'>
+          {/* <Button className='md:w-1/4 rounded-full' size='sm'>
             <Filter className='mr-1 h-4 w-4 fill-current' />
             Add Filters
-          </Button>
+          </Button> */}
+          <DashboardFilterPopover />
         </CardHeader>
         <CardContent>
           <ChartContainer
