@@ -187,7 +187,13 @@ export default function FileDashboard() {
   }
 
   return (
-    <div className="flex flex-col lg:flex-row gap-3 py-6 bg-gradient-to-br from-sky-50 to-fuchsia-50">
+    <>
+    <div className="text-blue-950 ml-4">
+        <h1 className="text-lg font-bold">Documents</h1>
+        <p>All of your files and documents are displayed here</p>
+      </div>
+      {/* bg-gradient-to-br from-sky-50 to-fuchsia-50 */}
+    <div className="flex flex-col lg:flex-row gap-3 py-6 ">
       <ToastContainer
         position="top-right"
         autoClose={3000}
@@ -199,11 +205,11 @@ export default function FileDashboard() {
         draggable
         pauseOnHover
       />
-
       {/* Left Column */}
-      <div className="w-full lg:w-2/3 space-y-6">
+      <div className="w-full lg:w-2/3 space-y-6 ">
+      
         {/* Upload Area */}
-        <Card className="bg-white/80 backdrop-blur-sm">
+        <Card className="bg-white/80 backdrop-blur-sm shipmentTransportSummaryContainer">
           <CardContent className="p-6">
             <div
               className={`flex flex-col items-center justify-center p-6 border-2 border-dashed ${isDragging ? "border-blue-500 bg-blue-50/50" : "border-slate-200 bg-slate-50/50"} rounded-lg cursor-pointer`}
@@ -268,7 +274,7 @@ export default function FileDashboard() {
         </Card>
 
         {/* Files Table */}
-        <Card className="bg-white/80 backdrop-blur-sm ">
+        <Card className="bg-white/80 backdrop-blur-sm shipmentTransportSummaryContainer">
           <CardContent className="p-0 ">
             <Table>
               <TableHeader className="bg-blue-950 text-white shipmentDocumentTable rounded-xl">
@@ -307,7 +313,7 @@ export default function FileDashboard() {
               </TableHeader>
               <TableBody>
                 {files.map((file, index) => (
-                  <TableRow key={index} className="hover:bg-slate-50 hover:cursor-pointer">
+                  <TableRow key={index} className="hover:bg-slate-50 bg-white hover:cursor-pointer">
                     <TableCell className="w-12">
                       {/* <input
                         type="checkbox"
@@ -556,6 +562,7 @@ export default function FileDashboard() {
         onClear={handleClearFilters}
       />
     </div>
+    </>
   )
 }
 

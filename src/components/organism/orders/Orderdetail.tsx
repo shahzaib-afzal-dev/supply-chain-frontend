@@ -2,7 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { ChevronDown } from 'lucide-react'
 import React from 'react'
-import bgDetails from '@/assets/orders/bgDetailImage.svg'
+// import bgDetails from '@/assets/orders/bgDetailImage.svg'
 
 interface OrderProgressProps {
   currentStep: number
@@ -35,7 +35,7 @@ export default function Orderdetail({ currentStep = 2 }: OrderProgressProps) {
     <div className='w-full p-4'>
       <div className='grid grid-cols-1 lg:grid-cols-12 lg:gap-6'>
         {/* Actions Section */}
-        <div className='col-span-2 space-y-2 rounded-3xl bg-white p-6 text-center'>
+        <div className='col-span-2 space-y-2 rounded-3xl bg-white p-6 text-center shadow-sm'>
           <h2 className='mb-4 text-sm font-semibold text-gray-900'>Actions</h2>
           {currentStep == 2 ? (
             <p className='text-sm text-gray-500'>No Actions Available</p>
@@ -53,17 +53,17 @@ export default function Orderdetail({ currentStep = 2 }: OrderProgressProps) {
 
         {/* Main Content Card  bg-gradient-to-br from-blue-100 to-purple-50*/}
         <div
-          className='col-span-6 rounded-[5%] px-8 py-10 pl-14 bg-no-repeat bg-[length:160%_120%] bg-center w-full h-full shadow-none'
-          style={{
-            backgroundImage: `url(${bgDetails.src})`,
-            // backgroundRepeat: 'no-repeat',
-            // backgroundSize: '160% 120%',
-            // backgroundPosition: 'center',
-            // width: '100%',
-            // height: '100%',
-            // boxShadow: 'none',
-            // borderRadius: '5%'
-          }}
+          className='col-span-6 h-full w-full rounded-[5%] bg-gradient-radial from-[#7fecff] via-[#e6e6ff] to-[#ffd6ff] bg-[length:160%_120%] bg-center bg-no-repeat px-8 py-10 pl-14 shadow-sm'
+          // style={{
+          // backgroundImage: `url(${bgDetails.src})`,
+          // backgroundRepeat: 'no-repeat',
+          // backgroundSize: '160% 120%',
+          // backgroundPosition: 'center',
+          // width: '100%',
+          // height: '100%',
+          // boxShadow: 'none',
+          // borderRadius: '5%'
+          // }}
         >
           <div className='grid grid-cols-3 gap-8'>
             <div className='space-y-8'>
@@ -111,7 +111,7 @@ export default function Orderdetail({ currentStep = 2 }: OrderProgressProps) {
           </div>
         </div>
 
-        <div className='col-span-4 mx-auto w-full rounded-3xl bg-gradient-to-r from-purple-100 to-pink-100 p-6'>
+        <div className='col-span-4 mx-auto w-full rounded-3xl bg-gradient-to-r from-purple-100 to-pink-100 p-6 shadow-sm'>
           {/* Show All Activities Button */}
           <Button
             variant='outline'

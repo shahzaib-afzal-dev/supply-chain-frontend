@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button'
 import { Check } from 'lucide-react'
-import bgProgressbar from '@/assets/orders/bgProgressbar.svg'
+// import bgProgressbar from '@/assets/orders/bgProgressbar.svg'
 
 interface OrderProgressProps {
   currentStep: number
@@ -19,17 +19,19 @@ export default function StatusBar({ currentStep = 2 }: OrderProgressProps) {
   return (
     <div className='mt-4 hidden grid-cols-1 lg:grid lg:grid-cols-12 lg:gap-6'>
       <div
-        className='col-span-8 px-24 pt-10 lg:px-20'
-        style={{
-          backgroundImage: `url(${bgProgressbar.src})`,
-          backgroundRepeat: 'repeat-x',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          width: '100%',
-          height: '100%'
-        }}
+        className='col-span-8 mx-4 my-5 rounded-full bg-gradient-to-r from-purple-100 to-indigo-100 px-24 pt-7 shadow-sm lg:px-12'
+        // className='col-span-8 px-24 pt-10 lg:px-20'
+        // style={{
+        //   backgroundImage: `url(${bgProgressbar.src})`,
+        //   backgroundRepeat: 'repeat-x',
+        //   backgroundSize: 'cover',
+        //   backgroundPosition: 'center',
+        //   width: '100%',
+        //   height: '100%'
+        // }}
       >
-        <div className='relative mb-4 flex justify-start lg:justify-between'>
+        <div className='relative flex justify-start lg:justify-between'>
+          {/*mb-4 add above*/}
           {/* Progress Line */}
           <div className='absolute left-0 top-3 hidden h-0.5 w-full bg-gray-200 lg:block' />
 
@@ -73,13 +75,13 @@ export default function StatusBar({ currentStep = 2 }: OrderProgressProps) {
         {/* Input and Button
          */}
       </div>
-      <div className='col-span-4 rounded-lg bg-gradient-to-r from-purple-50 to-pink-50 p-2'>
+      <div className='col-span-4 rounded-lg bg-gradient-to-r from-purple-50 to-pink-50 p-2 shadow-sm'>
         <input
           type='textArea'
           placeholder='Type Your Message'
           className='mb-2 h-14 w-full rounded-xl bg-white px-4'
         />
-        <Button className='rounded-3xl bg-blue-900 text-xs text-white '>
+        <Button className='rounded-3xl bg-blue-900 text-xs text-white'>
           Send Message
         </Button>
       </div>

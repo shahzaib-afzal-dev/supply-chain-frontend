@@ -455,8 +455,8 @@ const Sidebar = () => {
   ]
   const TaskLinks = [
     { name: "Overview", href: "/tasks/overview", src: overviewIcon },
-    { name: "view Tasks", href: "/tasks", src: overviewIcon },
-    { name: "Company Tasks", href: "/tasks/companyTasks", src: networkicon },
+    { name: "View Task", href: "/tasks", src: overviewIcon },
+    { name: "Company Task", href: "/tasks/companyTasks", src: networkicon },
     // { name: 'Status', href: '/shipments/status', src: profileicon },
     // { name: 'My Team', href: '/dashboard/my-team', src: teamicon },
     // { name: 'My Company', href: '/dashboard/company', src: companyicon }

@@ -79,7 +79,10 @@ const config: Config = {
   		},
   		animation: {
   			'caret-blink': 'caret-blink 1.25s ease-out infinite'
-  		}
+  		},
+		backgroundImage: {
+			'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+		},
   	}
   },
   // theme: {
