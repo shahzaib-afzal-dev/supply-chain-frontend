@@ -17,7 +17,8 @@ import { Card } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useState } from 'react'
 import ShipmentDetailsModrenViewPage from './ShipmentDetailsModrenViewPage'
-import ShipmentStatus from './ShipmentStatus'
+// import ShipmentStatus from './ShipmentStatus'
+import FileDashboard from './details/modernView/Document'
 
 export default function ShipmentDetailsPage() {
   const [view, setView] = useState('classic')
@@ -323,7 +324,11 @@ export default function ShipmentDetailsPage() {
               </div>
             </TabsContent>
             <TabsContent value='Shipment Status' className='mt-6'>
-              <ShipmentStatus/>
+              {/* <ShipmentStatus/> */}
+              <div>Shipment Status</div>
+            </TabsContent>
+            <TabsContent value='documents' className='mt-6'>
+              <FileDashboard/>
             </TabsContent>
           </Tabs>
         </>

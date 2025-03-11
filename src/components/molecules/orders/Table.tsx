@@ -26,7 +26,9 @@ interface PurchaseOrder {
   firstDelivery: string
   netPrice: string
   process: 'In Progress' | 'Issued'
-  logistics: 'Open'
+  logistics: 'Open',
+  reference1: string,
+  reference2: string,
 }
 
 export default function PurchaseOrdersTable() {
@@ -45,7 +47,9 @@ export default function PurchaseOrdersTable() {
       firstDelivery: '14 Nov 2024',
       netPrice: '$23459 / PCE',
       process: 'In Progress',
-      logistics: 'Open'
+      logistics: 'Open',
+      reference1: 'RHB2412NL',
+      reference2:'RHB2412AM'
     },
     {
       purchaseOrderLine: '080-807073-07',
@@ -58,7 +62,9 @@ export default function PurchaseOrdersTable() {
       firstDelivery: '25 Jan 2024',
       netPrice: '$23423 / PCE',
       process: 'Issued',
-      logistics: 'Open'
+      logistics: 'Open',
+      reference1: 'RHB2412NL',
+      reference2:'RHB2412AM'
     },
     {
       purchaseOrderLine: '080-807073-07',
@@ -71,7 +77,9 @@ export default function PurchaseOrdersTable() {
       firstDelivery: '2 Feb 2024',
       netPrice: '$23423 / PCE',
       process: 'Issued',
-      logistics: 'Open'
+      logistics: 'Open',
+      reference1: 'RHB2412NL',
+      reference2:'RHB2412AM'
     },
     {
       purchaseOrderLine: '080-807073-07',
@@ -84,7 +92,9 @@ export default function PurchaseOrdersTable() {
       firstDelivery: '8 Dec 2024',
       netPrice: '$23423 / PCE',
       process: 'Issued',
-      logistics: 'Open'
+      logistics: 'Open',
+      reference1: 'RHB2412NL',
+      reference2:'RHB2412AM'
     },
     {
       purchaseOrderLine: '080-807073-07',
@@ -97,7 +107,9 @@ export default function PurchaseOrdersTable() {
       firstDelivery: '14 Aug 2024',
       netPrice: '$23423 / PCE',
       process: 'Issued',
-      logistics: 'Open'
+      logistics: 'Open',
+      reference1: 'RHB2412NL',
+      reference2:'RHB2412AM'
     },
     {
       purchaseOrderLine: '080-807073-07',
@@ -110,7 +122,9 @@ export default function PurchaseOrdersTable() {
       firstDelivery: '14 Jan 2024',
       netPrice: '$23423 / PCE',
       process: 'Issued',
-      logistics: 'Open'
+      logistics: 'Open',
+      reference1: 'RHB2412NL',
+      reference2:'RHB2412AM'
     },
     {
       purchaseOrderLine: '080-807073-07',
@@ -123,7 +137,9 @@ export default function PurchaseOrdersTable() {
       firstDelivery: '4 Jun 2024',
       netPrice: '$23423 / PCE',
       process: 'Issued',
-      logistics: 'Open'
+      logistics: 'Open',
+      reference1: 'RHB2412NL',
+      reference2:'RHB2412AM'
     }
   ]
 
@@ -132,28 +148,34 @@ export default function PurchaseOrdersTable() {
       <Table>
         <TableHeader>
           <TableRow className='bg-white/50'>
-            <TableHead className='rounded-tl-3xl text-sm font-medium text-blue-900'>
+            <TableHead className='rounded-tl-3xl text-sm font-medium text-blue-900 whitespace-nowrap'>
               Purchase Order Line
             </TableHead>
-            <TableHead className='text-sm font-medium text-blue-900'>
+            <TableHead className='text-sm font-medium text-blue-900 whitespace-nowrap'>
+              Reference 1
+            </TableHead>
+            <TableHead className='text-sm font-medium text-blue-900 whitespace-nowrap'>
+              Reference 2
+            </TableHead>
+            <TableHead className='text-sm font-medium text-blue-900 whitespace-nowrap'>
               Sales Order Line
             </TableHead>
-            <TableHead className='text-sm font-medium text-blue-900'>
+            <TableHead className='text-sm font-medium text-blue-900 whitespace-nowrap'>
               Items
             </TableHead>
-            <TableHead className='text-sm font-medium text-blue-900'>
+            <TableHead className='text-sm font-medium text-blue-900 whitespace-nowrap'>
               Quantity
             </TableHead>
-            <TableHead className='text-sm font-medium text-blue-900'>
+            <TableHead className='text-sm font-medium text-blue-900 whitespace-nowrap'>
               First Delivery
             </TableHead>
-            <TableHead className='text-sm font-medium text-blue-900'>
+            <TableHead className='text-sm font-medium text-blue-900 whitespace-nowrap'>
               Net Price
             </TableHead>
-            <TableHead className='text-sm font-medium text-blue-900'>
+            <TableHead className='text-sm font-medium text-blue-900 whitespace-nowrap'>
               Process
             </TableHead>
-            <TableHead className='text-sm font-medium text-blue-900'>
+            <TableHead className='text-sm font-medium text-blue-900 whitespace-nowrap'>
               Logistics
             </TableHead>
             <TableHead className='w-[40px] rounded-tr-3xl'></TableHead>
@@ -170,9 +192,15 @@ export default function PurchaseOrdersTable() {
                 {order.purchaseOrderLine}
               </TableCell>
               <TableCell className='text-xs font-medium'>
+                {order.reference1}
+              </TableCell>
+              <TableCell className='text-xs font-medium'>
+                {order.reference2}
+              </TableCell>
+              <TableCell className='text-xs font-medium'>
                 {order.salesOrderLine}
               </TableCell>
-              <TableCell className='text-xs'>
+              <TableCell className='text-xs whitespace-nowrap'>
                 <div className='space-y-1'>
                   <div className='font-medium'>{order.items.code}</div>
                   <div className='text-gray-500'>{order.items.description}</div>
@@ -180,9 +208,9 @@ export default function PurchaseOrdersTable() {
               </TableCell>
               <TableCell className='text-xs'>{order.quantity}</TableCell>
               <TableCell className='text-xs'>{order.firstDelivery}</TableCell>
-              <TableCell className='text-xs'>{order.netPrice}</TableCell>
+              <TableCell className='text-xs whitespace-nowrap'>{order.netPrice}</TableCell>
               <TableCell>
-                <div className='flex items-center gap-1 text-xs'>
+                <div className='flex items-center gap-1 text-xs whitespace-nowrap'>
                   <Image src={processSvg} alt='process svg' />
                   {/* {order.process === 'In Progress' ? (
                     <CircleEllipsis className="w-4 h-4 text-blue-500" />
