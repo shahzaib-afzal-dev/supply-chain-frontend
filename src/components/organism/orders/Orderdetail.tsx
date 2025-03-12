@@ -1,3 +1,4 @@
+import ActionsMenu from '@/components/molecules/orders/SideBarAction'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { ChevronDown } from 'lucide-react'
@@ -31,24 +32,26 @@ export default function Orderdetail({ currentStep = 2 }: OrderProgressProps) {
       initials: 'RB'
     }
   ]
+  console.log(currentStep)
   return (
     <div className='w-full p-4'>
       <div className='grid grid-cols-1 lg:grid-cols-12 lg:gap-6'>
         {/* Actions Section */}
         <div className='col-span-2 space-y-2 rounded-3xl bg-white p-6 text-center shadow-sm'>
-          <h2 className='mb-4 text-sm font-semibold text-gray-900'>Actions</h2>
+          {/* <h2 className='mb-4 text-sm font-semibold text-gray-900'>Actions</h2>
           {currentStep == 2 ? (
             <p className='text-sm text-gray-500'>No Actions Available</p>
           ) : (
             <div className='flex flex-col'>
               <div>
-                {/* <Image src={} alt='' /> */}
                 <p>Attach File</p>
               </div>
               <p>Resend</p>
               <p>Update Logistical Status</p>
             </div>
-          )}
+          )} */}
+
+        <ActionsMenu/>
         </div>
 
         {/* Main Content Card  bg-gradient-to-br from-blue-100 to-purple-50*/}

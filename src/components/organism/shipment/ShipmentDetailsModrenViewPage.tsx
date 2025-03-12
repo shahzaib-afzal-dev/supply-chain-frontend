@@ -21,6 +21,7 @@ import ModrenViewPlan from './MordernViewPlan'
 import ModernViewSummery from './ModernViewSummery'
 import ModernViewTimeline from './details/modernView/Timeline'
 import FileDashboard from './details/modernView/Document'
+import RequirementsFAQ from './details/modernView/Requirements'
 
 export default function ShipmentDetailsModrenViewPage() {
   // const [currentSteps, setCurrentSetp] = useState(3)
@@ -228,6 +229,9 @@ export default function ShipmentDetailsModrenViewPage() {
           </TabsContent>
           <TabsContent value='documents'>
             <FileDashboard/>
+          </TabsContent>
+          <TabsContent value='requirements'>
+            <RequirementsFAQ/>
           </TabsContent>
         </Tabs>
       </div>
