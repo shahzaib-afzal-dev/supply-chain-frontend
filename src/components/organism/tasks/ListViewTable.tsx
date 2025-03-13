@@ -42,7 +42,7 @@ export default function TaskListViewTable({ tasks, title = "CONVERSATION" }: Tas
         <TableHeader className="sideBar text-white">
           <TableRow>
             <TableHead className="text-white rounded-tl-xl py-5 text-center whitespace-nowrap">CREATED BY</TableHead>
-            <TableHead className="text-white whitespace-nowrap">ASSIGNED TO</TableHead>
+            <TableHead className="text-white whitespace-nowrap text-center ">ASSIGNED TO</TableHead>
             <TableHead className="text-white whitespace-nowrap">REFERENCE 1</TableHead>
             <TableHead className="text-white whitespace-nowrap">REFERENCE 2</TableHead>
             <TableHead className="text-white whitespace-nowrap">TASK TYPE</TableHead>
