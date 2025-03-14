@@ -19,6 +19,8 @@ import { useState } from 'react'
 import ShipmentDetailsModrenViewPage from './ShipmentDetailsModrenViewPage'
 // import ShipmentStatus from './ShipmentStatus'
 import FileDashboard from './details/modernView/Document'
+import ContainerTracking from './details/classicView/Containers'
+import LogTable from './details/classicView/Logs'
 
 export default function ShipmentDetailsPage() {
   const [view, setView] = useState('classic')
@@ -329,6 +331,12 @@ export default function ShipmentDetailsPage() {
             </TabsContent>
             <TabsContent value='documents' className='mt-6'>
               <FileDashboard/>
+            </TabsContent>
+            <TabsContent value='containers' className='mt-6'>
+              <ContainerTracking/>
+            </TabsContent>
+            <TabsContent value='log' className='mt-6'>
+              <LogTable/>
             </TabsContent>
           </Tabs>
         </>
