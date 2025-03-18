@@ -1,8 +1,10 @@
+'use client'
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 import { ChevronDown, Clock3, Flag } from "lucide-react"
+import { useRouter } from "next/navigation"
 
 export interface TaskItem {
   createdBy: {
@@ -31,6 +33,7 @@ interface TaskTableProps {
 }
 
 export default function TaskListViewTable({ tasks, title = "CONVERSATION" }: TaskTableProps) {
+  const router = useRouter();
   return (
     <div className="-space-y-4 mt-2">
       {title && (
@@ -41,8 +44,8 @@ export default function TaskListViewTable({ tasks, title = "CONVERSATION" }: Tas
       <Table>
         <TableHeader className="sideBar text-white">
           <TableRow>
-            <TableHead className="text-white rounded-tl-xl py-5 text-center whitespace-nowrap">CREATED BY</TableHead>
-            <TableHead className="text-white whitespace-nowrap text-center ">ASSIGNED TO</TableHead>
+            <TableHead className="text-white rounded-tl-xl py-5 pl-8 whitespace-nowrap">CREATED BY</TableHead>
+            <TableHead className="text-white whitespace-nowrap pl-8">ASSIGNED TO</TableHead>
             <TableHead className="text-white whitespace-nowrap">REFERENCE 1</TableHead>
             <TableHead className="text-white whitespace-nowrap">REFERENCE 2</TableHead>
             <TableHead className="text-white whitespace-nowrap">TASK TYPE</TableHead>
@@ -53,7 +56,9 @@ export default function TaskListViewTable({ tasks, title = "CONVERSATION" }: Tas
         </TableHeader>
         <TableBody>
           {tasks.map((task, index) => (
-            <TableRow key={task.reference1} className={cn("h-[72px] hover:cursor-pointer", index % 2 === 1 ? "bg-blue-50" : "bg-pink-50 ")}>
+            <TableRow key={task.reference1} className={cn("h-[72px] hover:cursor-pointer", index % 2 === 1 ? "bg-blue-50" : "bg-pink-50 ")} 
+            onClick={() => router.push(`/tasks/1`, { scroll: false })}
+            >
               <TableCell>
                 <div className="flex items-center gap-2 whitespace-nowrap">
                   <Avatar className="h-8 w-8">

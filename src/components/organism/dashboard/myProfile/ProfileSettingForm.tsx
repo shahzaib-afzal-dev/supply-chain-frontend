@@ -20,7 +20,7 @@ export default function ProfileSettingForm() {
       <Input label='Last Name' placeholder='Type here' />
       <Input label='Position' placeholder='Enter your position' />
       <Input label='Phone Number' placeholder='Enter phone number' />
-      <Input label=' Linkedin Profile' placeholder='Type here' />
+      <Input label='Linkedin Profile' placeholder='Type here' />
 
       <div className=' py-2'>
         <label className='mb-1 block text-lg font-medium text-blue-900'>

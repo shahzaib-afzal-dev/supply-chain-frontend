@@ -455,8 +455,8 @@ const Sidebar = () => {
   ]
   const TaskLinks = [
     { name: "Overview", href: "/tasks/overview", src: overviewIcon },
-    { name: "View Task", href: "/tasks", src: overviewIcon },
-    { name: "Company Task", href: "/tasks/companyTasks", src: networkicon },
+    // { name: "View Task", href: "/tasks", src: overviewIcon },
+    // { name: "Company Task", href: "/tasks/companyTasks", src: networkicon },
     // { name: 'Status', href: '/shipments/status', src: profileicon },
     // { name: 'My Team', href: '/dashboard/my-team', src: teamicon },
     // { name: 'My Company', href: '/dashboard/company', src: companyicon }
@@ -588,7 +588,7 @@ const Sidebar = () => {
                 <div className="mt-2 flex gap-5 space-y-2 pl-4 overflow-y-scroll element">
                   <div className="flex flex-col items-center justify-center pt-3">
                     {/* <Image className='sideBarButtons absolute hidden sm:block xl:left-[60px] xl:top-[32%]' src={scrollLine || "/placeholder.svg"} alt='icon' /> */}
-                    <Image className="" width={3} src={verticalLine || "/placeholder.svg"} alt="icon" />
+                    <Image className="" width={1} src={verticalLine || "/placeholder.svg"} alt="icon" />
                   </div>
                   <div>
                     {TaskLinks.map((link) => (

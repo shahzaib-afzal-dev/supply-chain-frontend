@@ -46,7 +46,7 @@ function OrderWebhookSettings(props: {title:string}) {
                     className='rounded-2xl bg-white text-blue-900'
                     type='submit'
                   >
-                    Cancle
+                    Cancel
                   </Button>
                   <Button className='rounded-3xl' type='submit'>
                     Save Changes
