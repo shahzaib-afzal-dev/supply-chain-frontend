@@ -21,6 +21,156 @@ import ShipmentDetailsModrenViewPage from './ShipmentDetailsModrenViewPage'
 import FileDashboard from './details/modernView/Document'
 import ContainerTracking from './details/classicView/Containers'
 import LogTable from './details/classicView/Logs'
+import { ShipmentItem, ShipmentSection } from './ShipmentStatus'
+
+const transitItems: ShipmentItem[] = [
+  {
+    referenceNumber: 'RHB2412NL',
+    description:
+      'ETD 30-05-2024 NAC 92072 XPR-0108-0063 Knee Pillow Anthra + WhiteX',
+    product: 'Fleece Plaid Sherpa',
+    BrandBrandCountry: 'Nightcare The Netherlands',
+    ProductionStage: 'Completed',
+    ApprovalPending: 'Completed',
+    ProductionOnTimeDelayed: 'Delayed 7 Days',
+    inspactionReport:
+      'Inspection Report Completed CBM Sheet Old Method Not Required',
+    cargoType: '1x40FTHQ',
+    CBM: '56',
+    googledriveproduction: 'https ://drive.google .com/drive/f',
+    googledrivedocument: 'https ://drive.google .com/drive/f',
+    seaFreight: '7135',
+    deposit: '9450',
+    balancevalue: '0',
+    originalValue: '29444.5',
+    PaymentTerm: '20/80% Before Arrival',
+    MaturityDate: ' ',
+    paymentRecieved: 'Received',
+    etd: '22-06-2024',
+    eta: '21-06-2024',
+    dayseta: '=Y44-TODAY()',
+    transitTime: '=X7-Y7',
+    departurePort: 'SHANGHAI',
+    destinationport: 'ROTTERDAM',
+    TrackingLink: '',
+    ShippingLineCarrier: 'one',
+    TelexArranged: 'ARRANGED',
+    ContainerNumber: 'ONEU1208572',
+    BLNumber: 'ONEYSHAE30796600',
+    Vessel: 'HMM COPENHAGEN 014W',
+    UpdatedinERP: '',
+    Scheduledfordelivery: '',
+    Deliveredforstorage: '',
+    DeliveredorHandedoverFinalDestination: '',
+    Deliveryschedulefinaldestinationdatetime: '',
+    Deliveryschedulestorageifapplydatetime: '',
+    Packingslipmade: '',
+    DestinationPaymentReceived: '',
+    invoiceNR: '',
+    bcprocessed: '',
+    expactedProduction: '',
+    ReasonDelay: 'Loading Approval',
+    Marketingpictures: 'N.A.',
+    sampleDispatchReport: 'Old Method'
+  }
+  // {
+  //   referenceNumber: 'RHB2418NL',
+  //   description:
+  //     'ETD 10-05-2024 NAC 92951 XWeighted Blanket V-Package week 31X',
+  //   product: 'Weighted blanket,mattress sample',
+  //   BrandBrandCountry: 'V Pack The Netherlands',
+  //   ProductionStage: 'Completed',
+  //   ApprovalPending: 'Completed',
+  //   ProductionOnTimeDelayed: 'Delayed 7 Days',
+  //   inspactionReport:
+  //     'Inspection Report Completed CBM Sheet Old Method Not Required',
+  //   cargoType: '1x40FTHQ',
+  //   CBM: '56',
+  //   googledriveproduction: 'https ://drive.google .com/drive/f',
+  //   googledrivedocument: 'https ://drive.google .com/drive/f',
+  //   seaFreight: '7135',
+  //   deposit: '9450',
+  //   balancevalue: '0',
+  //   originalValue: '29444.5',
+  //   PaymentTerm: '20/80% Before Arrival',
+  //   MaturityDate: ' ',
+  //   paymentRecieved: 'Received',
+  //   etd: '22-06-2024',
+  //   eta: '21-06-2024',
+  //   dayseta: '=Y44-TODAY()',
+  //   transitTime: '=X7-Y7',
+  //   departurePort: 'SHANGHAI',
+  //   destinationport: 'ROTTERDAM',
+  //   TrackingLink: '',
+  //   ShippingLineCarrier: 'one',
+  //   TelexArranged: 'ARRANGED',
+  //   ContainerNumber: 'ONEU1208572',
+  //   BLNumber: 'ONEYSHAE30796600',
+  //   Vessel: 'HMM COPENHAGEN 014W',
+  //   UpdatedinERP: '',
+  //   Scheduledfordelivery: '',
+  //   Deliveredforstorage: '',
+  //   DeliveredorHandedoverFinalDestination: '',
+  //   Deliveryschedulefinaldestinationdatetime: '',
+  //   Deliveryschedulestorageifapplydatetime: '',
+  //   Packingslipmade: '',
+  //   DestinationPaymentReceived: '',
+  //   invoiceNR: '',
+  //   bcprocessed: '',
+  //   expactedProduction: '',
+  //   ReasonDelay: 'Loading Approval',
+  //   Marketingpictures: 'N.A.',
+  //   sampleDispatchReport: 'Old Method'
+  // },
+  // {
+  //   referenceNumber: 'RHB2415NL',
+  //   description: 'ETD 04-09-2024 NAP 92951 XPrayer Mat Week 4-2025X',
+  //   product: 'bamboo pillow',
+  //   BrandBrandCountry: 'PRO VBI Netherlands',
+  //   ProductionStage: 'Completed',
+  //   ApprovalPending: 'Completed',
+  //   ProductionOnTimeDelayed: 'Delayed 7 Days',
+  //   inspactionReport:
+  //     'Inspection Report Completed CBM Sheet Old Method Not Required',
+  //   cargoType: '1x40FTHQ',
+  //   CBM: '56',
+  //   googledriveproduction: 'https ://drive.google .com/drive/f',
+  //   googledrivedocument: 'https ://drive.google .com/drive/f',
+  //   seaFreight: '7135',
+  //   deposit: '9450',
+  //   balancevalue: '0',
+  //   originalValue: '29444.5',
+  //   PaymentTerm: '20/80% Before Arrival',
+  //   MaturityDate: ' ',
+  //   paymentRecieved: 'Received',
+  //   etd: '22-06-2024',
+  //   eta: '21-06-2024',
+  //   dayseta: '=Y44-TODAY()',
+  //   transitTime: '=X7-Y7',
+  //   departurePort: 'SHANGHAI',
+  //   destinationport: 'ROTTERDAM',
+  //   TrackingLink: '',
+  //   ShippingLineCarrier: 'one',
+  //   TelexArranged: 'ARRANGED',
+  //   ContainerNumber: 'ONEU1208572',
+  //   BLNumber: 'ONEYSHAE30796600',
+  //   Vessel: 'HMM COPENHAGEN 014W',
+  //   UpdatedinERP: '',
+  //   Scheduledfordelivery: '',
+  //   Deliveredforstorage: '',
+  //   DeliveredorHandedoverFinalDestination: '',
+  //   Deliveryschedulefinaldestinationdatetime: '',
+  //   Deliveryschedulestorageifapplydatetime: '',
+  //   Packingslipmade: '',
+  //   DestinationPaymentReceived: '',
+  //   invoiceNR: '',
+  //   bcprocessed: '',
+  //   expactedProduction: '92951 XPrayer Mat Week 4-',
+  //   ReasonDelay: 'Loading Approval',
+  //   Marketingpictures: 'Uploaded for Approval',
+  //   sampleDispatchReport: 'Completed'
+  // }
+]
 
 export default function ShipmentDetailsPage() {
   const [view, setView] = useState('classic')
@@ -40,7 +190,7 @@ export default function ShipmentDetailsPage() {
 
       <div className='mb-6 flex w-fit gap-2 rounded-full bg-white px-2 py-1 shadow-md'>
         <Button
-        variant='secondary'
+          variant='secondary'
           className={`rounded-full ${view == 'classic' ? 'bg-white text-blue-900' : 'bg-[#012F53] text-white hover:bg-blue-950 hover:shadow-lg'}`}
           onClick={() => {
             setView('modren')
@@ -327,21 +477,21 @@ export default function ShipmentDetailsPage() {
             </TabsContent>
             <TabsContent value='Shipment Status' className='mt-6'>
               {/* <ShipmentStatus/> */}
-              <div>Shipment Status</div>
+              <ShipmentSection title='Transit' items={transitItems} />
             </TabsContent>
             <TabsContent value='documents' className='mt-6'>
-              <FileDashboard/>
+              <FileDashboard />
             </TabsContent>
             <TabsContent value='containers' className='mt-6'>
-              <ContainerTracking/>
+              <ContainerTracking />
             </TabsContent>
             <TabsContent value='log' className='mt-6'>
-              <LogTable/>
+              <LogTable />
             </TabsContent>
           </Tabs>
         </>
       ) : (
-        <ShipmentDetailsModrenViewPage/>
+        <ShipmentDetailsModrenViewPage />
       )}
     </div>
   )

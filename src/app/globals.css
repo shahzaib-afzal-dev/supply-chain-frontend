@@ -7,6 +7,44 @@ body,
 :root{
   height: 100vh;
 } */
+.tabBorder{
+  border: 1px solid;
+  border-image-source: linear-gradient(90deg, #FFFFFF 0%, #7E7E7E 52.5%, #D1D1D1 100%);
+}
+.shipmentTabsButton{
+  background: linear-gradient(180deg, #013E6D 100%, #011B30 0%);
+  box-shadow: -0px -7.77px 7.77px 0px #02437680 inset;
+
+  box-shadow: 0px 7.77px 7.77px 0px #01162880 inset;
+  
+}
+.shipmentTabsContainer{
+  background: linear-gradient(180deg, #FFFFFF 0%, #DADADA 100%);
+  box-shadow: 0px 46.87px 93.73px 0px #33333336;
+
+  box-shadow: 0px 13.75px 13.75px 0px #FFFFFF inset;
+  
+  box-shadow: -0px -13.75px 13.75px 0px #D1D1D1 inset;  
+}
+.purchaseorderPopoverRightside{
+  background: linear-gradient(90deg, rgba(239, 239, 255, 0.67) 0%, rgba(237, 247, 255, 0.67) 100%);
+ }
+.createpurchaseOrderPopover{
+  box-shadow: -24px 110.37px 250px 0px #333333BD;
+  background: #FFFFFF;
+}
+.createOrdercardblue{
+  background: #012F53;
+  box-shadow: 0px 31.07px 62.13px 0px #00091108;
+  box-shadow: 0px 19.88px 19.88px 0px #013761 inset;
+  box-shadow: -0px -19.88px 19.88px 0px #012541 inset;
+}
+.createOrdercards{
+  background: #FFFFFF;
+  box-shadow: 14.99px 22.48px 43.57px 0px #3333330D;
+  box-shadow: 0px 10.88px 10.88px 0px #FFFFFF inset;
+  box-shadow: -0px -10.88px 10.88px 0px #ECECEC inset;
+}
 .dashboardFilter{
   background: #D9D9D927;
   box-shadow: -7.43px 7.43px 7.43px 0px #FFFFFF82 inset;

@@ -19,7 +19,7 @@ import {
   TableRow
 } from '@/components/ui/table'
 
-interface ShipmentItem {
+export interface ShipmentItem {
   referenceNumber: string
   description: string
   product: string
@@ -550,7 +550,7 @@ export default function ShipmentStatus() {
 //   )
 // }
 
-function ShipmentSection({
+export function ShipmentSection({
   title,
   items
 }: {
@@ -558,11 +558,11 @@ function ShipmentSection({
   items: ShipmentItem[]
 }) {
   return (
-    <div className='element overflow-x-scroll'>
+    <div className=' overflow-x-scroll'>
       <h2 className='mb-1 mt-4 pl-4 font-bold text-blue-900'>{title}</h2>
       <div className='w-fit rounded-lg'>
         <div className='relative rounded-xl bg-gray-100'>
-          <ScrollArea className='h-[300px] border border-gray-100'>
+          <ScrollArea className='h-fit border border-gray-100'> {/*h-[300px] */}
             <Table>
               <TableHeader className='sideBar sticky top-0 text-white'>
                 <TableRow>
@@ -600,7 +600,7 @@ function ShipmentSection({
                   <TableHead className='whitespace-nowrap py-4 text-sm text-white'>
                     Production On Time/Delayed
                   </TableHead>
-                  <TableHead className='py-4 text-sm text-white'>
+                  <TableHead className='py-4 text-sm text-white whitespace-nowrap'>
                     Expected Production Ready Date if Delayed
                   </TableHead>
                   <TableHead className='whitespace-nowrap py-4 text-sm text-white'>
@@ -876,7 +876,7 @@ function ShipmentSection({
             </Table>
           </ScrollArea>
           {/* Custom Vertical Scrollbar */}
-          <div className='absolute bottom-1 left-0 top-20 w-2'>
+          {/* <div className='absolute bottom-1 left-0 top-20 w-2'>
             <div className='relative h-full w-full'>
               <div className='absolute inset-0 rounded-full bg-gray-200' />
               <div
@@ -886,9 +886,9 @@ function ShipmentSection({
               <div className='absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 rounded-full bg-blue-900' />
               <div className='absolute bottom-0 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-blue-900' />
             </div>
-          </div>
+          </div> */}
           {/* Custom Horizontal Scrollbar */}
-          <div className='absolute bottom-1 left-0 right-1 h-2'>
+          {/* <div className='absolute bottom-1 left-0 right-1 h-2'>
             <div className='relative h-full w-full'>
               <div className='absolute inset-0 rounded-full bg-gray-200' />
               <div
@@ -898,7 +898,7 @@ function ShipmentSection({
               <div className='absolute left-0 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-blue-900 text-white' />
               <div className='absolute right-0 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-blue-900' />
             </div>
-          </div>
+          </div> */}
         </div>
       </div>
     </div>

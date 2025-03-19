@@ -29,6 +29,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
+import { useRouter } from 'next/navigation'
 
 type StatusType =
   | 'ISSUED'
@@ -192,6 +193,7 @@ const avaterData = [
 
 export default function OrdersBoardView() {
   const [activeStatus, setActiveStatus] = useState<StatusType>('ISSUED')
+  const router = useRouter();
 
   const getTypeStyles = (type: string) => {
     switch (type) {
@@ -264,7 +266,7 @@ export default function OrdersBoardView() {
 
       <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
         {productions.map((production, index) => (
-          <Card key={index} className='boardViewCard relative bg-white'>
+          <Card key={index} className='boardViewCard relative bg-white hover:cursor-pointer' onClick={()=>router.push(`/orders`, { scroll: false })}>
             <CardContent className='p-4'>
               <div className='mb-4 flex items-start justify-between'>
                 <div

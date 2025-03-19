@@ -7,6 +7,7 @@ import { useState } from 'react'
 import NLFlag from '@/assets/shipment/overview/flags/NL.svg'
 import GRFlag from '@/assets/shipment/overview/flags/GR.svg'
 import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
+import { useRouter } from 'next/navigation'
 
 const buttonLabels = [
   'ISSUED',
@@ -251,6 +252,7 @@ function ShippingCard({
 }: {
   variant: 'delivered' | 'canceled' | 'overdue' | 'rejected'
 }) {
+  const router = useRouter();
   const variantStyles = {
     delivered:
       'border-l-[#FFDEDE] bg-gray-50 shadow-[0px 3.61px 12.36px 0px #00000012]',
@@ -264,7 +266,7 @@ function ShippingCard({
   }
 
   return (
-    <Card className='rounded-xl'>
+    <Card className='rounded-xl hover:cursor-pointer' onClick={()=>router.push(`/orders`, { scroll: false })}>
       <div
         className={`border-l-8 p-4 ${variantStyles[variant]} space-y-3 rounded-xl`}
       >

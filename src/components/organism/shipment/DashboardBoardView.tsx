@@ -32,6 +32,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
+import { useRouter } from 'next/navigation'
 
 type ShipmentType = 'ALL' | 'OCEAN' | 'RAIL' | 'AIR' | 'LCL' | 'ROAD'
 
@@ -159,6 +160,7 @@ const shipments = [
 ]
 
 export default function DashboardBoardView() {
+  const router = useRouter();
   const [activeType, setActiveType] = useState<ShipmentType>('ALL')
 
   const filteredShipments =
@@ -260,7 +262,7 @@ export default function DashboardBoardView() {
 
       <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
         {filteredShipments.map((shipment, index) => (
-          <Card key={index} className='boardViewCard relative bg-white'>
+          <Card key={index} className='boardViewCard relative bg-white hover:cursor-pointer' onClick={()=>router.push('/shipments/', { scroll: false })}>
             <CardContent className='p-4'>
               <div className='mb-4 flex items-start justify-between'>
                 <div

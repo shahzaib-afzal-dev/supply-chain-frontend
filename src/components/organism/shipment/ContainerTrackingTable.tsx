@@ -50,6 +50,7 @@ import Rail1Svg from '@/assets/shipment/overview/carrier/Rail1.svg'
 import Rail2Svg from '@/assets/shipment/overview/carrier/Rail2.svg'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import SchenkerSvg from '@/assets/shipment/overview/carrier/Rail1.svg'
+import { useRouter } from 'next/navigation'
 
 interface ContainerData {
   id: string
@@ -304,6 +305,7 @@ interface ContainerTrackingTableProps {
 }
 
 export default function ContainerTrackingTable({type}:ContainerTrackingTableProps) {
+  const router = useRouter()
   const handleEdit = (id: number) => {
     console.log(`Edit item ${id}`)
     // Add your edit logic here
@@ -380,7 +382,8 @@ export default function ContainerTrackingTable({type}:ContainerTrackingTableProp
           {containers.map((container, index) => (
             <TableRow
               key={container.id}
-              className={index % 2 === 0 ? 'bg-[#fff1f6]' : 'bg-[#f0f7ff]'}
+              onClick={()=>router.push('/shipments/', { scroll: false })}
+              className={`hover:cursor-pointer ${index % 2 === 0 ? 'bg-[#fff1f6]' : 'bg-[#f0f7ff]'}`}
             >
               <TableCell className='p-2'>
                 <Checkbox className='rounded-sm' />

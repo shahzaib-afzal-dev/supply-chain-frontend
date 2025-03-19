@@ -17,6 +17,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
+import { useRouter } from 'next/navigation'
 // import refreshSvg from '@/assets/refresh.svg'
 // import Image from 'next/image'
 
@@ -240,6 +241,7 @@ const productions = [
 ]
 
 export default function TasksBoardView() {
+  const router = useRouter();
   const getTypeStyles = (type: string) => {
     switch (type) {
       case 'NOOS Productions':
@@ -275,7 +277,8 @@ export default function TasksBoardView() {
         {productions.map(production => (
           <Card
             key={production.id}
-            className='boardViewCard relative bg-white text-blue-950 shadow-sm'
+            className='boardViewCard relative bg-white text-blue-950 shadow-sm hover:cursor-pointer'
+            onClick={() => router.push(`/tasks/1`, { scroll: false })}
           >
             <CardContent className='flex h-full flex-col p-6'>
               <div className='flex h-full flex-col space-y-6'>

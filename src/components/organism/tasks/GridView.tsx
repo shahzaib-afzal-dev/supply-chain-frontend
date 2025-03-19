@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/card'
 import { ChevronDown } from 'lucide-react'
 // import { useState } from 'react'
 import { Avatar, AvatarImage } from '@/components/ui/avatar'
+import { useRouter } from 'next/navigation'
 
 // const productions = [
 //   {
@@ -311,6 +312,7 @@ function ShippingCard({
 }: {
   variant: 'delivered' | 'canceled' | 'overdue' | 'rejected'
 }) {
+  const router = useRouter();
   const variantStyles = {
     delivered:
       'border-l-[#FFDEDE] bg-gray-50 shadow-[0px 3.61px 12.36px 0px #00000012]',
@@ -324,7 +326,7 @@ function ShippingCard({
   }
 
   return (
-    <Card className='rounded-xl'>
+    <Card className='rounded-xl hover:cursor-pointer' onClick={() => router.push(`/tasks/1`, { scroll: false })}>
       <div
         className={`border-l-8 py-3 px-4 ${variantStyles[variant]} space-y-1 rounded-xl`}
       >

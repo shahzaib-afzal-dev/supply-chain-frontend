@@ -16,6 +16,7 @@ import {
   Train
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useRouter } from 'next/navigation'
 
 const buttons = [
   { type: 'all', label: 'All Types', icon: CirclePlus },
@@ -265,6 +266,7 @@ function ShippingCard({
 }: {
   variant: 'delivered' | 'canceled' | 'overdue' | 'rejected'
 }) {
+  const router = useRouter();
   const variantStyles = {
     delivered:
       'border-l-[#FFDEDE] bg-gray-50 shadow-[0px 3.61px 12.36px 0px #00000012]',
@@ -278,7 +280,7 @@ function ShippingCard({
   }
 
   return (
-    <Card className='rounded-xl'>
+    <Card className='rounded-xl hover:cursor-pointer' onClick={()=>router.push('/shipments/', { scroll: false })}>
       <div
         className={`border-l-8 p-4 ${variantStyles[variant]} space-y-3 rounded-xl`}
       >
