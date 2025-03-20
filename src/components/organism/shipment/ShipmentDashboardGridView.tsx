@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useRouter } from 'next/navigation'
+import tabBorderSvg from '@/assets/shipment/overview/tabBorder.svg'
 
 const buttons = [
   { type: 'all', label: 'All Types', icon: CirclePlus },
@@ -32,26 +33,31 @@ export default function ShipmentDashboardGridView() {
   const [activeType, setActiveType] = useState<TransportType>('all')
 
   return (
-    <div className='w-full bg-[#F8F9FE] p-6'>
+    <div className='w-full bg-[#F8F9FE] p-4'>
       <div className='mb-6 justify-between lg:flex lg:items-center'>
         <h2 className='mb-4 text-center text-lg font-semibold text-[#1B2559]'>
           Shipment Status
         </h2>
 
-        <div className='mb-4 flex flex-col gap-2 bg-white p-1 shadow-lg lg:flex-row lg:rounded-full'>
+        <div className='mb-4 flex gap-1 overflow-scroll border element shipmentTabsContainer px-2 shadow-md lg:flex-row lg:rounded-full'>
           {buttons.map(({ type, label, icon: Icon }) => (
+            <div key={type} className={`flex gap-1 pt-1`}>
             <Button
               key={type}
-              className={`rounded-full px-6 ${
+              className={`rounded-full px-4 ${
                 activeType === type
-                  ? 'bg-[#002B49] text-white'
-                  : 'bg-white text-blue-900'
+                  ? 'shipmentTabsButton text-white'
+                  : 'bg-transparent text-blue-900'
               } ${type !== 'road' ? 'border-r' : ''}`}
               onClick={() => setActiveType(type)}
             >
               <Icon className='mr-2 h-4 w-4' />
               {label}
             </Button>
+            {
+              type !=='road'? <Image src={tabBorderSvg} alt='logo'/>: ''
+            }
+            </div>
           ))}
         </div>
       </div>

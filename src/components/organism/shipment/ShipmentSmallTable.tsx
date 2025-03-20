@@ -50,6 +50,7 @@ import Rail2Svg from '@/assets/shipment/overview/carrier/Rail2.svg'
 import DHLSvg from '@/assets/shipment/dhl.svg'
 import dsvSvg from '@/assets/shipment/dsv.svg'
 import SchenkerSvg from '@/assets/shipment/overview/carrier/Rail1.svg'
+import tabBorderSvg from '@/assets/shipment/overview/tabBorder.svg'
 
 import { useState } from 'react'
 import {
@@ -325,20 +326,25 @@ export default function ShipmentSmallTable({
             View Detail
           </Button>
         </div>
-        <div className='element flex flex-col gap-1 overflow-scroll border bg-white px-2 shadow-md md:flex-row md:rounded-full'>
+        <div className='element flex gap-1 overflow-scroll border shipmentTabsContainer px-2 shadow-md md:rounded-full'>
           {buttons.map(({ type, label, icon: Icon }) => (
+            <div key={type} className={`flex gap-1 pt-1`}> {/*px-1 py-1 ${type !== 'road' ? 'border-r border-gray-400' : ''} */}
             <Button
               key={type}
-              className={`rounded-full px-6 ${
+              className={`rounded-full px-4 ${
                 activeType === type
-                  ? 'bg-[#002B49] text-white'
-                  : 'bg-white text-blue-900'
-              } ${type !== 'road' ? 'border-r' : ''}`}
+                  ? 'shipmentTabsButton text-white'
+                  : 'bg-transparent text-blue-900'
+              }  `}
               onClick={() => setActiveType(type)}
             >
               <Icon className='mr-2 h-4 w-4' />
               {label}
             </Button>
+            {
+              type !=='road'? <Image src={tabBorderSvg} alt='logo'/>: ''
+            }
+            </div>
           ))}
         </div>
       </div>

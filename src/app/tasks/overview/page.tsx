@@ -4,6 +4,7 @@ import TasksBoardView from '@/components/organism/tasks/BoardView'
 import TasksGridView from '@/components/organism/tasks/GridView'
 import TaskListViewHeader from '@/components/organism/tasks/ListViewHeader'
 import TaskListViewTable from '@/components/organism/tasks/ListViewTable'
+import { LayoutDashboard, LayoutGrid, List } from 'lucide-react'
 
 const tasks = [
   {
@@ -94,23 +95,26 @@ export default function OverView() {
       <div className='mb-8 flex items-center justify-between'>
         <Tabs defaultValue='List' className='w-full'>
           <div className='mb-8 flex w-full justify-end lg:-mt-16'>
-            <TabsList className='grid w-full grid-cols-3 rounded-sm border bg-gray-50 p-1 shadow-lg lg:w-5/12'>
+            <TabsList className='grid w-full grid-cols-3 text-blue-900 rounded-sm border bg-gray-50 p-1 shadow-lg lg:w-5/12'>
               <TabsTrigger
                 value='List'
-                className='rounded-sm border-r px-6 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
+                className='rounded-sm border-r px-6 flex items-center gap-1 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
               >
+                <List className='h-3 w-3'/>
                 List View
               </TabsTrigger>
               <TabsTrigger
                 value='Grid'
-                className='rounded-sm border-r px-6 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
+                className='rounded-sm border-r px-6 flex items-center gap-1 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
               >
+                <LayoutGrid className='h-3 w-3 fill-current'/>
                 Grid View
               </TabsTrigger>
               <TabsTrigger
                 value='Board'
-                className='rounded-sm px-6 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
+                className='rounded-sm px-6 flex items-center gap-1 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
               >
+                <LayoutDashboard className='h-3 w-3 fill-current'/>
                 Board View
               </TabsTrigger>
             </TabsList>

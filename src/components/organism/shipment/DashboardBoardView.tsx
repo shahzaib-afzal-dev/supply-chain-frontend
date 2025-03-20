@@ -14,7 +14,10 @@ import {
   Eye,
   Pencil,
   Trash2,
-  MoreHorizontal
+  MoreHorizontal,
+  CirclePlus,
+  RefreshCcw,
+  ChartNoAxesGantt
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import NL from '@/assets/shipment/overview/flags/NL.svg'
@@ -33,6 +36,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { useRouter } from 'next/navigation'
+import tabBorderSvg from '@/assets/shipment/overview/tabBorder.svg'
 
 type ShipmentType = 'ALL' | 'OCEAN' | 'RAIL' | 'AIR' | 'LCL' | 'ROAD'
 
@@ -41,6 +45,16 @@ const avaterData = [
   `https://avatar.iran.liara.run/public/13`,
   `https://avatar.iran.liara.run/public/22`
 ]
+
+const buttons = [
+  { type: 'ALL', label: 'All Types', icon: CirclePlus },
+  { type: 'OCEAN', label: 'OCEAN', icon: Ship },
+  { type: 'RAIL', label: 'RAIL', icon: Train },
+  { type: 'AIR', label: 'AIR', icon: Plane },
+  { type: 'LCL', label: 'LCL', icon: RefreshCcw },
+  { type: 'ROAD', label: 'ROAD', icon: ChartNoAxesGantt }
+] as const
+// type TransportType = 'all' | 'ocean' | 'rail' | 'air' | 'lcl' | 'road'
 
 const shipments = [
   {
@@ -160,7 +174,7 @@ const shipments = [
 ]
 
 export default function DashboardBoardView() {
-  const router = useRouter();
+  const router = useRouter()
   const [activeType, setActiveType] = useState<ShipmentType>('ALL')
 
   const filteredShipments =
@@ -204,11 +218,11 @@ export default function DashboardBoardView() {
 
   return (
     <div className='container mx-auto max-w-7xl rounded-xl bg-blue-50 p-4'>
-      <div className='mb-6 justify-between rounded-full lg:flex'>
+      <div className='mb-6 justify-between items-center rounded-full lg:flex'>
         <h2 className='mb-4 text-lg font-semibold text-[#1B2559]'>
           Shipment Status
         </h2>
-        <div className='flex flex-wrap gap-2 rounded-lg bg-white p-1 shadow-lg md:rounded-full'>
+        {/* <div className='flex flex-wrap gap-2 rounded-lg bg-white p-1 shadow-lg md:rounded-full'>
           <Button
             variant={activeType === 'ALL' ? 'default' : 'outline'}
             onClick={() => setActiveType('ALL')}
@@ -257,12 +271,35 @@ export default function DashboardBoardView() {
             <Truck className='h-4 w-4' />
             ROAD
           </Button>
+        </div> */}
+        <div className='element shipmentTabsContainer mb-4 rounded-xl flex gap-1 overflow-scroll border px-2 shadow-md lg:flex-row lg:rounded-full'>
+          {buttons.map(({ type, label, icon: Icon }) => (
+            <div key={type} className={`flex gap-1 pt-1`}>
+              <Button
+                key={type}
+                className={`rounded-full px-4 ${
+                  activeType === type
+                    ? 'shipmentTabsButton text-white'
+                    : 'bg-transparent text-blue-900'
+                } ${type !== 'ROAD' ? 'border-r' : ''}`}
+                onClick={() => setActiveType(type)}
+              >
+                <Icon className='mr-2 h-4 w-4' />
+                {label}
+              </Button>
+              {type !== 'ROAD' ? <Image src={tabBorderSvg} alt='logo' /> : ''}
+            </div>
+          ))}
         </div>
       </div>
 
       <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
         {filteredShipments.map((shipment, index) => (
-          <Card key={index} className='boardViewCard relative bg-white hover:cursor-pointer' onClick={()=>router.push('/shipments/', { scroll: false })}>
+          <Card
+            key={index}
+            className='boardViewCard relative bg-white hover:cursor-pointer'
+            onClick={() => router.push('/shipments/', { scroll: false })}
+          >
             <CardContent className='p-4'>
               <div className='mb-4 flex items-start justify-between'>
                 <div
@@ -310,29 +347,25 @@ export default function DashboardBoardView() {
               <div className='mb-4 grid grid-cols-3 gap-2'>
                 <div>
                   <div className='mb-1 text-xs font-semibold'>REFERENCE 1</div>
-                  <div className='text-xs '>
-                    {shipment.reference1}
-                  </div>
+                  <div className='text-xs'>{shipment.reference1}</div>
                 </div>
                 <div>
                   <div className='mb-1 text-xs font-semibold'>REFERENCE 2</div>
-                  <div className='text-xs'>
-                    {shipment.reference2}
-                  </div>
+                  <div className='text-xs'>{shipment.reference2}</div>
                 </div>
                 <div>
                   <div className='mb-1 text-xs font-semibold'>STATUS</div>
-                  <div className='text-xs flex flex-col'>
+                  <div className='flex flex-col text-xs'>
                     <span
-                      className={`whitespace-nowrap rounded-full px-2 py-1 w-fit text-xs ${
+                      className={`w-fit whitespace-nowrap rounded-full px-2 py-1 text-xs ${
                         shipment.status === 'In Transit'
                           ? 'bg-red-100 text-red-600'
                           : 'bg-green-100 text-green-600'
                       }`}
                     >
-                     • {shipment.status}
+                      • {shipment.status}
                     </span>
-                    <div className='text-xs text-center'>Delivered At Font</div>
+                    <div className='text-center text-xs'>Delivered At Font</div>
                   </div>
                 </div>
               </div>
@@ -346,9 +379,7 @@ export default function DashboardBoardView() {
                   <div className='mb-1 text-xs font-semibold'>
                     {shipment.type === 'AIR' ? 'AIR WAYBILL' : 'CONTAINER Nr'}
                   </div>
-                  <div className='text-xs'>
-                    {shipment.containerNr}
-                  </div>
+                  <div className='text-xs'>{shipment.containerNr}</div>
                 </div>
                 <div className='col-span-2'>
                   <div className='mb-1 text-xs font-semibold'>RECIPIENT</div>

@@ -30,6 +30,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { useRouter } from 'next/navigation'
+import tabBorderSvg from '@/assets/shipment/overview/tabBorder.svg'
 
 type StatusType =
   | 'ISSUED'
@@ -237,11 +238,11 @@ export default function OrdersBoardView() {
 
   return (
     <div className='container mx-auto max-w-7xl rounded-xl bg-blue-50 p-4'>
-      <div className='mb-6 justify-between lg:flex'>
+      <div className='mb-6 justify-between items-center lg:flex'>
         <h2 className='mb-4 text-lg font-semibold text-[#1B2559]'>
           Production Status
         </h2>
-        <div className='flex flex-col flex-wrap gap-2 bg-white p-1 lg:flex-row lg:rounded-full'>
+        <div className='shipmentTabsContainer flex rounded-xl gap-1 overflow-scroll element border px-2 shadow-md lg:flex-row lg:rounded-full'>
           {(
             [
               'ISSUED',
@@ -252,14 +253,22 @@ export default function OrdersBoardView() {
               'CANCELED'
             ] as StatusType[]
           ).map(status => (
-            <Button
+            <div key={status} className={`flex gap-1 py-1`}>
+            <button
               key={status}
-              variant={activeStatus === status ? 'default' : 'outline'}
+              // variant={activeStatus === status ? 'default' : 'outline'}
               onClick={() => setActiveStatus(status)}
-              className={`${activeStatus === status ? 'bg-[#1B2559] text-white' : ''} rounded-full border-none`}
+              // className={`${activeStatus === status ? 'bg-[#1B2559] text-white' : ''} rounded-full border-none`}
+              className={`${
+                activeStatus === status
+                  ? 'shipmentTabsButton text-white'
+                  : 'bg-transparent text-blue-900'
+              } rounded-full px-4 text-sm `}
             >
               {status}
-            </Button>
+            </button>
+            {status !== 'CANCELED' ? <Image src={tabBorderSvg} alt='logo' /> : ''}
+            </div>
           ))}
         </div>
       </div>

@@ -14,6 +14,9 @@ import {
   FileUp,
   Filter,
   Flag,
+  LayoutDashboard,
+  LayoutGrid,
+  List,
   MoreHorizontal,
   Search,
   Share2,
@@ -32,23 +35,26 @@ export default function ShipmentDashboard() {
     <div>
       <Tabs defaultValue='List' className='w-full'>
       <div className="flex justify-end w-full mb-8 lg:-mt-16">
-      <TabsList className='grid w-full grid-cols-3 rounded-sm border bg-gray-50 p-1 shadow-lg lg:w-5/12'>
+      <TabsList className='grid w-full grid-cols-3 text-blue-900 rounded-sm border bg-gray-50 p-1 shadow-lg lg:w-5/12'>
             <TabsTrigger
               value='List'
-              className='rounded-sm border-r px-6 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
+              className='rounded-sm border-r px-6 flex items-center gap-1 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
             >
+              <List className='h-3 w-3'/>
               List View
             </TabsTrigger>
             <TabsTrigger
               value='Grid'
-              className='rounded-sm border-r px-6 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
+              className='rounded-sm border-r px-6 flex items-center gap-1 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
             >
+              <LayoutGrid className='h-3 w-3 fill-current'/>
               Grid View
             </TabsTrigger>
             <TabsTrigger
               value='Board'
-              className='rounded-sm px-6 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
+              className='rounded-sm px-6 flex items-center gap-1 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
             >
+              <LayoutDashboard className='h-3 w-3 fill-current'/>
               Board View
             </TabsTrigger>
           </TabsList>

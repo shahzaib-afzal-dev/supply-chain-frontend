@@ -8,6 +8,7 @@ import NLFlag from '@/assets/shipment/overview/flags/NL.svg'
 import GRFlag from '@/assets/shipment/overview/flags/GR.svg'
 import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
 import { useRouter } from 'next/navigation'
+import tabBorderSvg from '@/assets/shipment/overview/tabBorder.svg'
 
 const buttonLabels = [
   'ISSUED',
@@ -29,19 +30,22 @@ export default function LogisticsStatus() {
           Logistical Status
         </h2>
 
-        <div className='mb-4 flex flex-col lg:flex-row gap-2 lg:rounded-full bg-white p-1 shadow-lg'>
+        <div className='mb-4 lg:flex-row element rounded-xl lg:rounded-full shipmentTabsContainer flex gap-1 overflow-scroll border px-2 shadow-md'>
           {buttonLabels.map((label, index) => (
+            <div key={index} className={`flex gap-1 py-1`}>
             <button
               key={index}
               onClick={() => handleClick(label)}
               className={`${
                 selected === label
-                  ? 'bg-[#1B2559] text-white'
-                  : 'text-[#1B2559] hover:bg-gray-100'
-              } rounded-full px-4 py-1.5 text-sm ${index !== buttonLabels.length - 1 ? 'border-r' : ''}`}
+                  ? 'shipmentTabsButton text-white'
+                  : 'bg-transparent text-blue-900'
+              } rounded-full px-4 text-sm ${index !== buttonLabels.length - 1 ? 'border-r' : ''}`}
             >
               {label}
             </button>
+            {label !== 'CANCELED' ? <Image src={tabBorderSvg} alt='logo'/> : ''}
+            </div>
           ))}
         </div>
       </div>
