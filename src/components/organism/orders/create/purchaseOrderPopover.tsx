@@ -23,7 +23,7 @@ export default function PurchaseOrderPopover() {
 
   return (
     <div className='w-full p-4'>
-      <div className='mx-auto max-w-6xl'>
+      <div className='mx-auto '>{/*max-w-6xl */}
         <div className='mb-4 flex items-center justify-between'>
           <h1 className='flex items-center gap-2 text-2xl font-bold text-[#003366]'>
             Purchase order details
@@ -39,7 +39,7 @@ export default function PurchaseOrderPopover() {
             </PopoverTrigger>
 
             <PopoverContent
-              className='createpurchaseOrderPopover w-[1100px] p-0'
+              className='createpurchaseOrderPopover w-screen p-0'
               align='end'
               side='bottom'
               sideOffset={10}

@@ -396,7 +396,7 @@ import logoutSvg from "@/assets/dashboard/logout.svg"
 // import arrow from "@/assets/dashboard/arrowIcon.svg"
 import verticalLine from "@/assets/dashboard/verticalLine.svg"
 // import scrollLine from '@/assets/dashboard/lineScroll.svg'
-import overviewIcon from "@/assets/dashboard/overview.svg"
+// import overviewIcon from "@/assets/dashboard/overview.svg"
 import { Menu } from "lucide-react"
 
 import { usePathname } from "next/navigation"
@@ -427,17 +427,17 @@ const Sidebar = () => {
   const ordersLinks = [
     // { name: "Orders OverView", href: "/orders/overView", src: ordersicon },
     { name: "Overview", href: "/orders/overView", src: ordersicon },
-    // { name: "Orders Detail", href: "/orders", src: ordersicon },
+    { name: "Create", href: "/orders/create", src: ordersicon },
     
   ]
 
-  const dashboardLinks = [
-    { name: "Overview", href: "/dashboard", src: overviewIcon },
-    // { name: 'My Network', href: '/dashboard/network', src: networkicon },
-    // { name: 'My Profile', href: '/dashboard/profile', src: profileicon },
-    // { name: 'My Team', href: '/dashboard/my-team', src: teamicon },
-    // { name: 'My Company', href: '/dashboard/company', src: companyicon }
-  ]
+  // const dashboardLinks = [
+  //   { name: "Overview", href: "/dashboard", src: overviewIcon },
+  //   // { name: 'My Network', href: '/dashboard/network', src: networkicon },
+  //   // { name: 'My Profile', href: '/dashboard/profile', src: profileicon },
+  //   // { name: 'My Team', href: '/dashboard/my-team', src: teamicon },
+  //   // { name: 'My Company', href: '/dashboard/company', src: companyicon }
+  // ]
 
   const settingsLinks = [
     { name: "My Network", href: "/dashboard/network", src: networkicon },
@@ -453,14 +453,14 @@ const Sidebar = () => {
     { name: "Status", href: "/shipments/status", src: profileicon },
     // { name: 'My Company', href: '/dashboard/company', src: companyicon }
   ]
-  const TaskLinks = [
-    { name: "Overview", href: "/tasks/overview", src: overviewIcon },
-    // { name: "View Task", href: "/tasks", src: overviewIcon },
-    // { name: "Company Task", href: "/tasks/companyTasks", src: networkicon },
-    // { name: 'Status', href: '/shipments/status', src: profileicon },
-    // { name: 'My Team', href: '/dashboard/my-team', src: teamicon },
-    // { name: 'My Company', href: '/dashboard/company', src: companyicon }
-  ]
+  // const TaskLinks = [
+  //   { name: "Overview", href: "/tasks/overview", src: overviewIcon },
+  //   // { name: "View Task", href: "/tasks", src: overviewIcon },
+  //   // { name: "Company Task", href: "/tasks/companyTasks", src: networkicon },
+  //   // { name: 'Status', href: '/shipments/status', src: profileicon },
+  //   // { name: 'My Team', href: '/dashboard/my-team', src: teamicon },
+  //   // { name: 'My Company', href: '/dashboard/company', src: companyicon }
+  // ]
 
   const toggleDashboard = () => setIsDashboardOpen(!isDashboardOpen)
 
@@ -503,7 +503,7 @@ const Sidebar = () => {
         /> */}
         <div className="element h-full overflow-y-auto">
           <div className="mb-4  flex flex-col items-center gap-4 text-center overflow-y-scroll element">
-            <Link href="/dashboard">
+            <Link href={"/dashboard"}>
               <Image className="mb-24 mt-12 flex" src={logo || "/placeholder.svg"} alt="logo" width={130} />
             </Link>
             {/* <p>Menu</p>
@@ -519,28 +519,27 @@ const Sidebar = () => {
                 className={
                   isDashboardOpen
                     ? "sideBarButtons flex cursor-pointer items-center justify-between rounded-2xl px-3 py-3 text-lg"
-                    : "flex cursor-pointer items-center  justify-between rounded-lg pr-3 text-lg"
+                    : "flex  cursor-pointer items-center  justify-between rounded-lg pr-3 text-lg"
                 }
               >
                 {/* <div className='flex w-full items-center justify-between px-2'> */}
 
-                <span className="flex gap-2 px-2">
+                <Link href={'/dashboard'} className="flex gap-2 px-2 ">
                   <Image src={dashboardicon || "/placeholder.svg"} alt="icon" width={15} />
                   Dashboard
-                </span>
-                <span>
+                </Link>
+                {/* <span>
                   {isDashboardOpen ? (
                     <Image src={downArrowIcon || "/placeholder.svg"} alt="icon" width={15} />
                   ) : (
                     <Image src={upArrowIcon || "/placeholder.svg"} alt="img" width={15} />
                   )}
-                </span>
+                </span> */}
                 {/* </div> */}
               </p>
-              {isDashboardOpen && (
+              {/* {isDashboardOpen && (
                 <div className="mt-2 flex gap-5 space-y-2 pl-4">
                   <div className="flex flex-col items-center justify-center pt-3">
-                    {/* <Image className='sideBarButtons absolute hidden sm:block xl:left-[60px] xl:top-[32%]' src={scrollLine || "/placeholder.svg"} alt='icon' /> */}
                     <Image className="" width={1} src={verticalLine || "/placeholder.svg"} alt="icon" />
                   </div>
                   <div>
@@ -556,7 +555,7 @@ const Sidebar = () => {
                     ))}
                   </div>
                 </div>
-              )}
+              )} */}
             </div>
 
             {/* Task with sub-menu */}
@@ -571,23 +570,22 @@ const Sidebar = () => {
               >
                 {/* <div className='flex w-full items-center justify-between px-2'> */}
 
-                <span className="flex gap-2 px-2">
+                <Link href={'/tasks/overview'} className="flex gap-2 px-2">
                   <Image src={taskicon || "/placeholder.svg"} alt="icon" width={15} />
                   Tasks
-                </span>
-                <span>
+                </Link>
+                {/* <span>
                   {isTasksOpen ? (
                     <Image src={downArrowIcon || "/placeholder.svg"} alt="icon" width={15} />
                   ) : (
                     <Image src={upArrowIcon || "/placeholder.svg"} alt="img" width={15} />
                   )}
-                </span>
+                </span> */}
                 {/* </div> */}
               </p>
-              {isTasksOpen && (
+              {/* {isTasksOpen && (
                 <div className="mt-2 flex gap-5 space-y-2 pl-4 overflow-y-scroll element">
                   <div className="flex flex-col items-center justify-center pt-3">
-                    {/* <Image className='sideBarButtons absolute hidden sm:block xl:left-[60px] xl:top-[32%]' src={scrollLine || "/placeholder.svg"} alt='icon' /> */}
                     <Image className="" width={1} src={verticalLine || "/placeholder.svg"} alt="icon" />
                   </div>
                   <div>
@@ -603,7 +601,7 @@ const Sidebar = () => {
                     ))}
                   </div>
                 </div>
-              )}
+              )} */}
             </div>
 
             {/* Oders with sub-menu */}
@@ -635,7 +633,7 @@ const Sidebar = () => {
                 <div className="mt-2 flex gap-5 space-y-2 pl-4">
                   <div className="flex flex-col items-center justify-center pt-3">
                     {/* <Image className='sideBarButtons absolute hidden sm:block xl:left-[60px] xl:top-[32%]' src={scrollLine || "/placeholder.svg"} alt='icon' /> */}
-                    <Image className="" width={1} src={verticalLine || "/placeholder.svg"} alt="icon" />
+                    <Image className="" width={2} src={verticalLine || "/placeholder.svg"} alt="icon" />
                   </div>
                   <div>
                     {ordersLinks.map((link) => (

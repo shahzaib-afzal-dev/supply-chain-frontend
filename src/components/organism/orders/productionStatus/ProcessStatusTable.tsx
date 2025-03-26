@@ -15,7 +15,7 @@ interface ProcessStatusProps {
 export default function ProcessStatus({title}:ProcessStatusProps) {
   const router = useRouter()
   return (
-    <div className="p-1 lg:p-6 max-w-[1200px] mx-auto">
+    <div className="p-1 lg:p-6 w-full mx-auto">
       <div className="flex flex-col lg:flex-row items-center justify-between mb-8">
         <h1 className="text-[#012f53] text-2xl font-bold">{title} Status</h1>
         <Tabs defaultValue="process" className="w-[300px] shadow-lg rounded-full p-1">

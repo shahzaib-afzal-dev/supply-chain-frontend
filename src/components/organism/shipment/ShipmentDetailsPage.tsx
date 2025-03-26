@@ -22,6 +22,7 @@ import FileDashboard from './details/modernView/Document'
 import ContainerTracking from './details/classicView/Containers'
 import LogTable from './details/classicView/Logs'
 import { ShipmentItem, ShipmentSection } from './ShipmentStatus'
+import ShippingParties from './details/classicView/ShippingParties'
 
 const transitItems: ShipmentItem[] = [
   {
@@ -484,6 +485,9 @@ export default function ShipmentDetailsPage() {
             </TabsContent>
             <TabsContent value='containers' className='mt-6'>
               <ContainerTracking />
+            </TabsContent>
+            <TabsContent value='parties' className='mt-6'>
+              <ShippingParties />
             </TabsContent>
             <TabsContent value='log' className='mt-6'>
               <LogTable />
