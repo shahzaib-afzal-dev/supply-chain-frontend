@@ -7,6 +7,28 @@ body,
 :root{
   height: 100vh;
 } */
+.importExportBtn{
+  background: radial-gradient(49.71% 64.1% at 30.95% 19.23%, #E1E1E1 0%, #9DDDAB 45.67%, #38C558 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+  box-shadow: 0px 11px 29.3px -7px #000000C9;
+}
+.itemProcessed{
+  background: linear-gradient(180deg, #FFC22D 100%, #B8741B 0%);
+  box-shadow: 0px 13.73px 27.47px 0px #33200773;
+  box-shadow: 0px 6.1px 6.1px 0px #FFCD2F inset;
+  box-shadow: -0px -6.1px 6.1px 0px #A66818 inset;
+}
+.itemUnderApproval{
+  background: linear-gradient(180deg, #B1AAFF 100%, #6D69BC 0%);
+  box-shadow: 0px 13px 27px 0px #1E1C3373;
+  box-shadow: 0px 8px 13.65px 0px #BEB7FF inset;
+  box-shadow: -0px -13.65px 13.65px 0px #635FAB inset;
+}
+.itemsPending{
+  background: linear-gradient(180deg, #FF8487 100%, #C9595C 0%);
+  box-shadow: 0px 13px 27px 0px #33171773;
+  box-shadow: 0px 11px 15.96px 0px #FF8A8D inset;
+  box-shadow: -0px -15.96px 15.96px 0px #BB5355 inset;
+}
 .tabBorder{
   border: 1px solid;
   border-image-source: linear-gradient(90deg, #FFFFFF 0%, #7E7E7E 52.5%, #D1D1D1 100%);

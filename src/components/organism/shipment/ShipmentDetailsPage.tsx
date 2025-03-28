@@ -21,8 +21,9 @@ import ShipmentDetailsModrenViewPage from './ShipmentDetailsModrenViewPage'
 import FileDashboard from './details/modernView/Document'
 import ContainerTracking from './details/classicView/Containers'
 import LogTable from './details/classicView/Logs'
-import { ShipmentItem, ShipmentSection } from './ShipmentStatus'
+// import { ShipmentItem, ShipmentSection } from './status/ShipmentStatus'
 import ShippingParties from './details/classicView/ShippingParties'
+import { ShipmentSection, type ShipmentItem } from './status/ShipmentStatus'
 
 const transitItems: ShipmentItem[] = [
   {
@@ -175,6 +176,7 @@ const transitItems: ShipmentItem[] = [
 
 export default function ShipmentDetailsPage() {
   const [view, setView] = useState('classic')
+  const [transitData, setTransitData] = useState<ShipmentItem[]>(transitItems)
   return (
     <div className='mx-auto max-w-[1400px] p-4'>
       <div className='mb-6 flex flex-col items-center justify-between gap-2 md:flex-row'>
@@ -478,7 +480,12 @@ export default function ShipmentDetailsPage() {
             </TabsContent>
             <TabsContent value='Shipment Status' className='mt-6'>
               {/* <ShipmentStatus/> */}
-              <ShipmentSection title='Transit' items={transitItems} />
+              {/* <ShipmentSection title='Transit' items={transitItems} onUpdateItems={updatedItems => setTransitItems(updatedItems)} /> */}
+              <ShipmentSection
+                    title="Transit Items"
+                    items={transitData}
+                    onUpdateItems={(updatedItems) => setTransitData(updatedItems)}
+              />
             </TabsContent>
             <TabsContent value='documents' className='mt-6'>
               <FileDashboard />
