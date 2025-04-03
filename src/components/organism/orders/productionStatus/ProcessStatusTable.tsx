@@ -184,10 +184,10 @@ export default function ProcessStatus({ title }: ProcessStatusProps) {
           <thead>
             <tr className='sideBar text-center text-white'>
               <th className='rounded-l-2xl p-4 text-center font-medium'>
-                Created By
+                CREATED BY
               </th>
               <th className='whitespace-nowrap p-4 text-center font-medium'>
-                Assigned To
+                ASSIGNED TO
               </th>
               <th className='whitespace-nowrap p-4 text-center font-medium'>
                 REFERENCE 1
@@ -205,7 +205,7 @@ export default function ProcessStatus({ title }: ProcessStatusProps) {
               <th className='p-4 text-center font-medium'>CARRIER</th>
               <th className='p-4 text-center font-medium'>BRAND</th>
               <th className='rounded-r-2xl p-4 text-center font-medium'>
-                Priority
+                PRIORITY
               </th>
             </tr>
           </thead>
