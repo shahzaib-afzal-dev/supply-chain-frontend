@@ -4,40 +4,46 @@ import LogisticsStatus from '@/components/organism/orders/productionStatus/Logis
 import FiltersHeader from '@/components/organism/orders/FiltersHeader'
 import OrdersBoardView from '@/components/organism/orders/productionStatus/StatusBoardView'
 import { LayoutDashboard, LayoutGrid, List } from 'lucide-react'
+// import Image from 'next/image'
+// import MapImage3 from '@/assets/shipment/MapImage3.png'
 
 export default function OverView() {
   return (
     <div>
       <div className='mb-8 flex items-center justify-between'>
         <Tabs defaultValue='List' className='w-full'>
-        <div className="flex justify-end w-full mb-8 lg:-mt-16">
-          <TabsList className='grid w-full grid-cols-3 rounded-sm border text-blue-900 bg-gray-50 p-1 shadow-lg lg:w-5/12'>
-            <TabsTrigger
-              value='List'
-              className='rounded-sm border-r px-6 flex items-center gap-1 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
-            >
-              <List className='h-3 w-3'/>
-              List View
-            </TabsTrigger>
-            <TabsTrigger
-              value='Grid'
-              className='rounded-sm border-r px-6 flex items-center gap-1 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
-            >
-              <LayoutGrid className='h-3 w-3 fill-current'/>
-              Grid View
-            </TabsTrigger>
-            <TabsTrigger
-              value='Board'
-              className='rounded-sm px-6 flex items-center gap-1 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
-            >
-              <LayoutDashboard className='h-3 w-3 fill-current'/>
-              Board View
-            </TabsTrigger>
-          </TabsList>
+          <div className='mb-8 flex w-full justify-end lg:-mt-16'>
+            <TabsList className='grid w-full grid-cols-3 rounded-sm border bg-gray-50 p-1 text-blue-900 shadow-lg lg:w-5/12'>
+              <TabsTrigger
+                value='List'
+                className='flex items-center gap-1 rounded-sm border-r px-6 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
+              >
+                <List className='h-3 w-3' />
+                List View
+              </TabsTrigger>
+              <TabsTrigger
+                value='Grid'
+                className='flex items-center gap-1 rounded-sm border-r px-6 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
+              >
+                <LayoutGrid className='h-3 w-3 fill-current' />
+                Grid View
+              </TabsTrigger>
+              <TabsTrigger
+                value='Board'
+                className='flex items-center gap-1 rounded-sm px-6 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
+              >
+                <LayoutDashboard className='h-3 w-3 fill-current' />
+                Board View
+              </TabsTrigger>
+            </TabsList>
           </div>
+          {/* <Image src={MapImage3} alt='Map' className='w-full rounded-3xl'/> */}
+
           <TabsContent value='List' className=''>
-            <ProcessStatus title='Process' />
-            <ProcessStatus title='Production' />
+            <FiltersHeader />
+            <ProcessStatus title='Transit' />
+            <ProcessStatus title='Under Production Pre booked Cargo Ready Soon' />
+            <ProcessStatus title='Under Production Not Shipped Yet' />
           </TabsContent>
           <TabsContent value='Grid'>
             <FiltersHeader />
@@ -45,17 +51,13 @@ export default function OverView() {
           </TabsContent>
           <TabsContent value='Board'>
             <FiltersHeader />
-            <OrdersBoardView/>
+            <OrdersBoardView />
           </TabsContent>
         </Tabs>
       </div>
     </div>
   )
 }
-
-
-
-
 
 // 'use client'
 // import {
@@ -211,7 +213,7 @@ export default function OverView() {
 //             </Button>
 
 //             <div className='flex flex-col gap-1 md:flex-row'>
-              
+
 //               <div className='relative'>
 //                 <Edit className='absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
 //                 <Button variant='outline' className='pl-8'>

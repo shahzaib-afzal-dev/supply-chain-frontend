@@ -28,11 +28,11 @@ export default function FiltersHeader() {
     <div>
       <Image src={MapImage3} alt='Map' className='w-full rounded-3xl' />
 
-      <div className='sideBar mb-8 mt-4 w-full rounded-xl'>
+      <div className='sideBar mb-2 mt-4 w-full rounded-xl'>
         {/* Header */}
         <header className='element flex flex-col items-center justify-between gap-2 overflow-x-scroll p-4 sm:flex-row'>
           <div className='flex flex-col items-center gap-4 sm:flex-row'>
-            <div className='relative flex items-center gap-2 rounded-md whitespace-nowrap bg-white p-2 px-3 text-sm text-muted-foreground'>
+            <div className='relative flex items-center gap-2 whitespace-nowrap rounded-md bg-white p-2 px-3 text-sm text-muted-foreground'>
               <AudioLines className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
               <span className='pl-5'>In Order - Dashboard</span>
             </div>
@@ -44,6 +44,24 @@ export default function FiltersHeader() {
                 type='search'
               />
             </div>
+            <Select defaultValue='us'>
+              <SelectTrigger className='w-[150px] rounded-full bg-white'>
+                <SelectValue>
+                  <div className='flex items-center gap-2'>
+                    <Flag className='h-3 w-4 fill-current' />
+                    United State
+                  </div>
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value='us'>
+                  <div className='flex items-center gap-2'>
+                    <Flag className='h-3 w-4 fill-current' />
+                    United State
+                  </div>
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div className='flex flex-col items-center gap-1 sm:flex-row'>
             <div className='flex gap-1'>
@@ -99,7 +117,7 @@ export default function FiltersHeader() {
               <div className='relative'>
                 <Edit className='absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
                 <Button variant='outline' className='pl-8'>
-                  Add Shipments
+                  Add Order
                 </Button>
               </div>
               <Select>
@@ -131,22 +149,13 @@ export default function FiltersHeader() {
                 </SelectContent>
               </Select>
 
-              <Select defaultValue='us'>
+              <Select>
                 <SelectTrigger className='w-[150px] bg-white'>
-                  <SelectValue>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      United State
-                    </div>
-                  </SelectValue>
+                  <SelectValue placeholder='Filter By Priority' />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value='us'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      United State
-                    </div>
-                  </SelectItem>
+                  <SelectItem value='cat1'>Category 1</SelectItem>
+                  <SelectItem value='cat2'>Category 2</SelectItem>
                 </SelectContent>
               </Select>
             </div>
