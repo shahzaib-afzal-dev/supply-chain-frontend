@@ -27,13 +27,15 @@ import {
   // MessageCircle,
   JapaneseYen
 } from 'lucide-react'
-import { LineItemsTable } from './line-items-table'
-import { InvoiceTable } from './invoice-table'
-import PurchaseOrderPopover from './purchaseOrderPopover'
+// import { PurchaseOrderPopovers } from './NewPopover'
 import signalSvg from '@/assets/orders/create/signal.svg'
 import openAmountSvg from '@/assets/orders/create/openAmount.svg'
 import filesvg from '@/assets/orders/create/file.svg'
 import Image from 'next/image'
+import CreateOrdersHeader from './Header'
+import OrdersDataTable from './OrdersDataTable'
+import VendorStatistics from './VandorStatistics'
+import PurchaseOrderPopover from './purchaseOrderPopover'
 
 export default function PurchaseOrderDetails() {
   const [status, setStatus] = useState('Active')
@@ -64,11 +66,12 @@ export default function PurchaseOrderDetails() {
           Create Purchase Order
         </Button> */}
       <PurchaseOrderPopover />
+      {/* <PurchaseOrderPopovers/> use this for updated popup */}
       {/* </div> */}
       <div className='rounded-[30px] bg-blue-50 px-4 py-6'>
         <Card className='mb-8 overflow-hidden rounded-2xl bg-[#003057] text-white'>
           <CardContent className='p-4'>
-            <div className='flex items-center justify-between'>
+            <div className='flex flex-col lg:flex-row gap-3 items-center justify-between'>
               <div className='flex items-center gap-4'>
                 <Avatar className='h-12 w-12 border-2 border-white'>
                   <AvatarImage
@@ -230,7 +233,7 @@ export default function PurchaseOrderDetails() {
                   <p className='text-3xl font-medium'>$1,906</p>
                 </div>
                 <div>
-                  <Button className='rounded-full'>See more</Button>
+                  <Button className='rounded-full text-xs'>See more</Button>
                 </div>
               </div>
             </CardContent>
@@ -272,7 +275,7 @@ export default function PurchaseOrderDetails() {
                   <p className='text-3xl font-medium text-blue-950'>$63,890</p>
                 </div>
                 <div>
-                  <Button className='rounded-full'>See more</Button>
+                  <Button className='rounded-full text-xs'>See more</Button>
                 </div>
               </div>
             </CardContent>
@@ -314,7 +317,7 @@ export default function PurchaseOrderDetails() {
                   <p className='text-3xl font-medium text-blue-950'>$49,422</p>
                 </div>
                 <div>
-                  <Button className='rounded-full'>See more</Button>
+                  <Button className='rounded-full text-xs'>See more</Button>
                 </div>
               </div>
             </CardContent>
@@ -355,15 +358,18 @@ export default function PurchaseOrderDetails() {
                   <p className='text-3xl font-medium text-blue-950'>0</p>
                 </div>
                 <div>
-                  <Button className='rounded-full'>See more</Button>
+                  <Button className='rounded-full text-xs'>See more</Button>
                 </div>
               </div>
             </CardContent>
           </Card>
         </div>
       </div>
-      <LineItemsTable />
-      <InvoiceTable />
+      <CreateOrdersHeader/>
+      <OrdersDataTable/>
+      <VendorStatistics/>
+      {/* <LineItemsTable />
+      <InvoiceTable /> */}
     </div>
   )
 }

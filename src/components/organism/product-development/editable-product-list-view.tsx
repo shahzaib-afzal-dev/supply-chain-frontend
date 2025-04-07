@@ -216,7 +216,7 @@ export default function EditableProductListView({
       </div>
 
       <Table>
-        <TableHeader className="bg-blue-950 text-white">
+        <TableHeader className="sideBar text-white">
           <TableRow>
             <TableHead className="text-white py-5 pl-8 whitespace-nowrap rounded-tl-xl">NAME</TableHead>
             <TableHead className="text-white whitespace-nowrap">ACCOUNTABLE</TableHead>

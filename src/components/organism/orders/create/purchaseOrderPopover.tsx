@@ -24,7 +24,7 @@ export default function PurchaseOrderPopover() {
   return (
     <div className='w-full p-4'>
       <div className='mx-auto '>{/*max-w-6xl */}
-        <div className='mb-4 flex items-center justify-between'>
+        <div className='mb-4 flex flex-col lg:flex-row items-center justify-between'>
           <h1 className='flex items-center gap-2 text-2xl font-bold text-[#003366]'>
             Purchase order details
             <HelpCircle className='h-5 w-5 text-[#003366]' />
