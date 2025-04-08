@@ -382,7 +382,7 @@ import Image from "next/image"
 import logo from "@/assets/logoLight.svg"
 import line from "@/assets/dashboard/line.svg"
 import dashboardicon from "@/assets/dashboard/dashboard.svg"
-import networkicon from "@/assets/dashboard/network.svg"
+// import networkicon from "@/assets/dashboard/network.svg"
 import profileicon from "@/assets/dashboard/profile.svg"
 import teamicon from "@/assets/dashboard/team.svg"
 import metricsicon from "@/assets/dashboard/metrics.svg"
@@ -392,7 +392,7 @@ import ordersicon from "@/assets/dashboard/orders.svg"
 import shipmentsicon from "@/assets/dashboard/shipments.svg"
 import downArrowIcon from "@/assets/dashboard/downArrow.svg"
 import upArrowIcon from "@/assets/dashboard/upArrow.svg"
-import logoutSvg from "@/assets/dashboard/logout.svg"
+// import logoutSvg from "@/assets/dashboard/logout.svg"
 // import arrow from "@/assets/dashboard/arrowIcon.svg"
 import verticalLine from "@/assets/dashboard/verticalLine.svg"
 // import scrollLine from '@/assets/dashboard/lineScroll.svg'
@@ -401,16 +401,16 @@ import { Menu } from "lucide-react"
 
 import { usePathname } from "next/navigation"
 import { Settings } from "lucide-react"
-import useAuth from "@/lib/useAuth";
-import { Button } from "@/components/ui/button"
+// import useAuth from "@/lib/useAuth";
+// import { Button } from "@/components/ui/button"
 
 const Sidebar = () => {
-  const {logout} = useAuth();
+  // const {logout} = useAuth();
   const [isDashboardOpen, setIsDashboardOpen] = useState(false)
   const [isOrdersOpen, setIsOrdersOpen] = useState(false)
   const [isProductOpen, setIsProductOpen] = useState(false)
   const [isShipmentOpen, setIsShipmentOpen] = useState(false)
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+  // const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const [isTasksOpen, setIsTasksOpen] = useState(false)
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const sidebarRef = useRef<HTMLDivElement | null>(null)
@@ -446,12 +446,12 @@ const Sidebar = () => {
   //   // { name: 'My Company', href: '/dashboard/company', src: companyicon }
   // ]
 
-  const settingsLinks = [
-    { name: "My Network", href: "/dashboard/network", src: networkicon },
-    { name: "My Profile", href: "/dashboard/profile", src: profileicon },
-    { name: "My Team", href: "/dashboard/my-team", src: teamicon },
-    { name: "Activity", href: "/dashboard/activity", src: teamicon },
-  ]
+  // const settingsLinks = [
+  //   { name: "My Network", href: "/dashboard/network", src: networkicon },
+  //   { name: "My Profile", href: "/dashboard/profile", src: profileicon },
+  //   { name: "My Team", href: "/dashboard/my-team", src: teamicon },
+  //   { name: "Activity", href: "/dashboard/activity", src: teamicon },
+  // ]
 
   const ShipmentLinks = [
     { name: "Overview", href: "/shipments/dashboard", src: teamicon },
@@ -761,7 +761,7 @@ const Sidebar = () => {
             </div>
 
             {/* Settings with sub-menu */}
-            <div className="pt-3">
+            {/* <div className="pt-3">
               <p
                 onClick={() => setIsSettingsOpen(!isSettingsOpen)}
                 className={
@@ -770,10 +770,8 @@ const Sidebar = () => {
                     : "flex cursor-pointer items-center justify-between rounded-lg pr-3 text-lg"
                 }
               >
-                {/* <div className='flex w-full items-center justify-between px-2'> */}
 
                 <span className="flex items-center gap-2 px-2">
-                  {/* <Image src={shipmentsicon || "/placeholder.svg"} alt='icon' width={15} /> */}
                   <Settings className="h-5 w-5" />
                   Settings
                 </span>
@@ -784,12 +782,10 @@ const Sidebar = () => {
                     <Image src={upArrowIcon || "/placeholder.svg"} alt="img" width={15} />
                   )}
                 </span>
-                {/* </div> */}
               </p>
               {isSettingsOpen && (
                 <div className="mt-2 flex gap-5 space-y-2 pl-4">
                   <div className="flex flex-col items-center justify-center pt-3">
-                    {/* <Image className='sideBarButtons absolute hidden sm:block xl:left-[60px] xl:top-[32%]' src={scrollLine || "/placeholder.svg"} alt='icon' /> */}
                     <Image className="" width={5} src={verticalLine || "/placeholder.svg"} alt="icon" />
                   </div>
                   <div>
@@ -806,15 +802,20 @@ const Sidebar = () => {
                   </div>
                 </div>
               )}
-            </div>
+            </div> */}
           </nav>
-          <div className="xl:mt-28 mt-12 xl:mb-12 mb-80 flex w-full flex-col items-center gap-8">
+          <div className="xl:mt-28 mt-12 xl:mb-12 mb-80 flex w-full flex-col  gap-8">
           {" "}
           <Image src={line || "/placeholder.svg"} alt="line" className="w-full pl-10" />
-          <Button onClick={logout} className="flex gap-2 px-8 text-center text-lg font-semibold hover:shadow-none">
+          {/* <Button onClick={logout} className="flex gap-2 px-8 text-center text-lg font-semibold hover:shadow-none">
             <Image src={logoutSvg || "/placeholder.svg"} alt="icon" width={15} />
             Log Out
-          </Button>
+          </Button> */}
+          <Link href='/dashboard/network' className="flex items-center pl-10 gap-2 px-2">
+                  {/* <Image src={shipmentsicon || "/placeholder.svg"} alt='icon' width={15} /> */}
+                  <Settings className="h-5 w-5" />
+                  Settings
+                </Link>
         </div>
         </div>
         {/* Logout Link */}

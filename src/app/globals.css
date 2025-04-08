@@ -7,6 +7,61 @@ body,
 :root{
   height: 100vh;
 } */
+/* Priority 3 card footer */
+.priority3CardFooter {
+  background: linear-gradient(180deg, #F6FFFF 0%, #B9D0D6 100%);
+  box-shadow: 0px 8.12px 8.12px 0px #FFFFFF inset;
+  box-shadow: 0px -8.12px 8.12px 0px #B0C6CC inset;
+}
+
+/* Priority 4 card footer */
+.priority4CardFooter {
+  background: linear-gradient(180deg, #FFFFFA 0%, #C0D6BB 100%);
+  box-shadow: 0px 8.12px 8.12px 0px #FFFFFF inset;
+  box-shadow: 0px -8.12px 8.12px 0px #B6CCB2 inset;
+}
+
+/* Worked out but prices card footer */
+.workedOutCardFooter {
+  background: linear-gradient(180deg, #ECFFFF 0%, #B1C2D6 100%);
+  box-shadow: 0px 8.12px 8.12px 0px #F5FFFF inset;
+  box-shadow: 0px -8.12px 8.12px 0px #A9B9CC inset;
+}
+
+.ledendaCard1Footer{
+  background: linear-gradient(180deg, #013862 0%, #01243F 100%);
+  box-shadow: 0px 26.53px 53.07px 0px #00091163;
+  box-shadow: 0px 10.73px 10.73px 0px #013B67 inset;
+  box-shadow: -0px -10.73px 10.73px 0px #01213A inset;
+}
+.legendaCardFooter{
+  background: linear-gradient(180deg, #E3E3FF 0%, #B0B0DB 100%);
+  box-shadow: 0px 7.04px 7.04px 0px #EAEAFF inset;
+  box-shadow: -0px -7.04px 7.04px 0px #A9A9D2 inset;
+}
+.priority1cardFooter{
+  background: linear-gradient(180deg, #FFE0FF 0%, #DBB4DF 100%);
+  box-shadow: 0px 6.61px 6.61px 0px #FFE7FF inset;
+  box-shadow: -0px -6.61px 6.61px 0px #D3ADD7 inset;
+}
+.priorityCardHeader{
+  background: #FFDCCD94;
+  /* border: solid #E9E9E9 */
+}
+.priority2CardFooter{
+  background: linear-gradient(180deg, #FFF7E6 0%, #D6B9AC 100%);
+  box-shadow: 0px 8.12px 8.12px 0px #FFFFEE inset;
+  box-shadow: 0px -8.12px 8.12px 0px #CCB0A4 inset;
+}
+.productMenuButton{
+  background: linear-gradient(0deg, #E2E2E2, #E2E2E2),
+  radial-gradient(63.11% 63.11% at 31.97% 19.67%, #FFFFFF 0%, rgba(255, 255, 255, 0) 69.79%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+  box-shadow: 0.95px 1.27px 2.54px 0px #FFFFFFB2 inset;
+  box-shadow: -3.17px -3.8px 5.71px 0px #00000040 inset;
+  box-shadow: 0px 0.63px 0.63px 0px #FFFFFF99 inset;
+  box-shadow: 1.9px 2.85px 2.85px 0px #FFFFFF99 inset;
+  box-shadow: 0px -0.95px 2.54px 0px #FFFFFF40 inset;
+}
 .importExportBtn{
   background: radial-gradient(49.71% 64.1% at 30.95% 19.23%, #E1E1E1 0%, #9DDDAB 45.67%, #38C558 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
   box-shadow: 0px 11px 29.3px -7px #000000C9;

@@ -2,6 +2,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { LayoutDashboard, LayoutGrid, List } from 'lucide-react'
 import ProductDevelopmentHeader from '@/components/organism/product-development/Header'
 import EditableProductListView from '@/components/organism/product-development/editable-product-list-view'
+import ProductBoardView from '@/components/organism/product-development/ProductBoardView'
 
 const products = [
     {
@@ -105,26 +106,14 @@ export default function OverView() {
             <EditableProductListView title='Legenda' initialProducts={products} />
             <EditableProductListView title='Priority 1' initialProducts={products} />
             <EditableProductListView title='Priority 2' initialProducts={products} />
-            {/* <TaskListViewTable tasks={tasks}/>
-            <TaskListViewTable title='EXCEPTIONS' tasks={tasks}/>
-            <TaskListViewTable title='NOTIFICATIONS' tasks={tasks}/> */}
-            {/* <div>Tasks List View Screen</div> */}
-            {/* <ProcessStatus title='Process' />
-            <ProcessStatus title='Production' /> */}
           </TabsContent>
           <TabsContent value='Grid'>
           <ProductDevelopmentHeader/>
-          {/* <FiltersHeader /> */}
-          {/* <TasksGridView/> */}
-            {/* <div>Tasks Grid View </div> */}
-            {/* <FiltersHeader />
-            <LogisticsStatus /> */}
+          
           </TabsContent>
           <TabsContent value='Board'>
           <ProductDevelopmentHeader/>
-            {/* <FiltersHeader /> */}
-            {/* <TasksBoardView /> */}
-            {/* <DashboardBoardView/> */}
+          <ProductBoardView/>
           </TabsContent>
         </Tabs>
       </div>
