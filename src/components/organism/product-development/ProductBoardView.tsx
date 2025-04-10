@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import Image from "next/image"
 import Productsvg from '@/assets/productDevelopment/productImage.svg'
-// import TaskDetailModal from "@/components/task-detail-modal"
+import TaskDetailModal from "@/components/organism/product-development/boardView/TaskDetailModal"
 
 // Update the Task interface to include the new column types
 interface Task {
@@ -55,7 +55,7 @@ interface Task {
         },
         assignee: {
           avatar: "https://avatar.iran.liara.run/public/25",
-          name: "Sameer Ahmed",
+          name: "Stephan Pieters",
           initials: "SA",
         },
         commentCount: 5,
@@ -345,37 +345,42 @@ interface Task {
     // State for modal
     const [isModalOpen, setIsModalOpen] = useState(false)
     const [selectedTask, setSelectedTask] = useState<Task | null>(null)
-    const [draggedTask, setDraggedTask] = useState<Task | null>(null)
+    // const [draggedTask, setDraggedTask] = useState<Task | null>(null)
   
     // Handle card click
     const handleCardClick = (task: Task) => {
       setSelectedTask(task)
       setIsModalOpen(true)
-      console.log(isModalOpen,draggedTask, selectedTask)
+      const updatedTasks = tasks.map((t) => ({
+        ...t,
+        isActive: t.id === task.id,
+      }))
+      setTasks(updatedTasks)
+      // console.log(isModalOpen,draggedTask, selectedTask)
     }
   
     // Handle task update
-    // const handleTaskUpdate = (updatedTask: Task) => {
-    //   console.log("Updating task:", updatedTask)
+    const handleTaskUpdate = (updatedTask: Task) => {
+      console.log("Updating task:", updatedTask)
   
-    //   // Update the tasks array with the updated task
-    //   const newTasks = tasks.map((task) =>
-    //     task.id === updatedTask.id ? { ...updatedTask, content: updatedTask.description || task.content } : task,
-    //   )
+      // Update the tasks array with the updated task
+      const newTasks = tasks.map((task) =>
+        task.id === updatedTask.id ? { ...updatedTask, content: updatedTask.description || task.content } : task,
+      )
   
-    //   console.log("New tasks:", newTasks)
-    //   setTasks(newTasks)
+      console.log("New tasks:", newTasks)
+      setTasks(newTasks)
   
-    //   // Also update the selected task to reflect changes in the modal
-    //   if (selectedTask && selectedTask.id === updatedTask.id) {
-    //     setSelectedTask(updatedTask)
-    //   }
-    // }
+      // Also update the selected task to reflect changes in the modal
+      if (selectedTask && selectedTask.id === updatedTask.id) {
+        setSelectedTask(updatedTask)
+      }
+    }
   
     // Handle drag start
     const handleDragStart = (e: React.DragEvent, task: Task) => {
       e.dataTransfer.setData("taskId", task.id)
-      setDraggedTask(task)
+      // setDraggedTask(task)
     }
   
     // Handle drag over
@@ -400,7 +405,7 @@ interface Task {
       })
   
       setTasks(updatedTasks)
-      setDraggedTask(null)
+      // setDraggedTask(null)
     }
   
     // Handle double click to set active card
@@ -1103,14 +1108,14 @@ interface Task {
         </div>
   
         {/* Task Detail Modal */}
-        {/* {selectedTask && (
+        {selectedTask && (
           <TaskDetailModal
             isOpen={isModalOpen}
             onClose={() => setIsModalOpen(false)}
             task={selectedTask}
             onTaskUpdate={handleTaskUpdate}
           />
-        )} */}
+        )}
       </div>
     )
   }

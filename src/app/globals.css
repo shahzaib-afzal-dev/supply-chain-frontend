@@ -8,6 +8,11 @@ body,
   height: 100vh;
 } */
 /* Priority 3 card footer */
+.insertModal{
+  background: linear-gradient(180deg, #F4F4F4 100%, #D3D3D3 0%);
+  box-shadow: -0px -6.07px 6.07px 0px #F9F9F980 inset;
+  box-shadow: 0px 6.07px 6.07px 0px #CECECE80 inset;
+}
 .priority3CardFooter {
   background: linear-gradient(180deg, #F6FFFF 0%, #B9D0D6 100%);
   box-shadow: 0px 8.12px 8.12px 0px #FFFFFF inset;
