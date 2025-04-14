@@ -243,7 +243,7 @@ export default function ItemsListView({ title = "Pending", tasks = 'Full' }: Lis
             <p className="text-sm text-muted-foreground">Material</p> */}
             
           </div>
-          <div className='flex flex-col gap-1 border shipmentTabsContainer shadow-md  px-2 py-1 md:flex-row md:rounded-full'>
+          <div className='flex gap-1 border shipmentTabsContainer shadow-md  px-2 py-1 w-fit rounded-full'>
             {/* <Button  className="bg-white text-blue-900 border-r px-8">Supplier</Button>
             <Button  className="bg-white text-blue-900 border-r px-8">Attributes</Button>
             <Button className="bg-[#002B49] mr-2 px-8 rounded-full"><CirclePlus/>Material</Button> */}
@@ -273,7 +273,7 @@ export default function ItemsListView({ title = "Pending", tasks = 'Full' }: Lis
           </div>
         </div>
         
-        <div className='flex gap-1 -mt-6 -mb-5 pb-1'>
+        <div className='flex gap-1 md:-mt-6 mt-2 -mb-5 pb-1'>
             <div className={`w-fit rounded-lg  pb-5 ${title=='Pending'? 'itemsPending':title=='UnderApproval'?'itemUnderApproval': 'itemProcessed'} px-4 py-2`}>
                 <span className="font-medium text-white">{title}</span>
             </div>

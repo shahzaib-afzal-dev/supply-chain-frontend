@@ -8,6 +8,49 @@ body,
   height: 100vh;
 } */
 /* Priority 3 card footer */
+.itemGridPending{
+  background: linear-gradient(180deg, #FF888B 0%, #C76668 100%);
+  box-shadow: 0px 20.73px 41.47px 0px #2F181940;
+  box-shadow: 0px 6.91px 6.91px 0px #FF8C90 inset;
+  box-shadow: 0px -6.91px 6.91px 0px #BE6163 inset;
+}
+.itemGridUnderApproval{
+  background: linear-gradient(180deg, #928CEA 0%, #6D69B0 100%);
+  box-shadow: 0px 20.73px 41.47px 0px #1A192A40;
+
+box-shadow: 0px 6.91px 6.91px 0px #9791F2 inset;
+
+box-shadow: 0px -6.91px 6.91px 0px #6864A7 inset;
+
+}
+.itemGridProcessed{
+  background: linear-gradient(180deg, #E69A23 0%, #A26D19 100%);
+  box-shadow: 0px 20.73px 41.47px 0px #281B064B;
+
+box-shadow: 0px 7.19px 7.19px 0px #F0A125 inset;
+
+box-shadow: -0px -7.19px 7.19px 0px #996718 inset;
+
+}
+.prdouctboardviewcardBottom{
+  background: linear-gradient(0deg, #71CD43, #71CD43),
+radial-gradient(65.28% 65.28% at 26.39% 20.83%, rgba(255, 255, 255, 0.413) 0%, rgba(255, 255, 255, 0) 76.6%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
+radial-gradient(92.09% 85.42% at 86.3% 87.5%, rgba(0, 0, 0, 0.23) 0%, rgba(0, 0, 0, 0) 86.18%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+box-shadow: -2.25px -3px 5.25px 0px #FFFFFF26 inset;
+}
+.productBoardNotCompletedstatus{
+  background: linear-gradient(0deg, #A80300, #A80300),
+radial-gradient(65.28% 65.28% at 26.39% 20.83%, rgba(255, 255, 255, 0.413) 0%, rgba(255, 255, 255, 0) 76.6%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
+radial-gradient(92.09% 85.42% at 86.3% 87.5%, rgba(0, 0, 0, 0.23) 0%, rgba(0, 0, 0, 0) 86.18%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+box-shadow: -1.04px -1.39px 2.44px 0px #FFFFFF26 inset;
+
+}
+.productBoardCompletedstatus{
+  background: linear-gradient(0deg, #00A843, #00A843),
+radial-gradient(65.28% 65.28% at 26.39% 20.83%, rgba(255, 255, 255, 0.413) 0%, rgba(255, 255, 255, 0) 76.6%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
+radial-gradient(92.09% 85.42% at 86.3% 87.5%, rgba(0, 0, 0, 0.23) 0%, rgba(0, 0, 0, 0) 86.18%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+box-shadow: -1.04px -1.39px 2.44px 0px #FFFFFF26 inset;
+}
 .insertModal{
   background: linear-gradient(180deg, #F4F4F4 100%, #D3D3D3 0%);
   box-shadow: -0px -6.07px 6.07px 0px #F9F9F980 inset;

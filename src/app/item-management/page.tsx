@@ -1,26 +1,29 @@
 'use client'
 
-import { Button } from '@/components/ui/button'
+// import { Button } from '@/components/ui/button'
+// import {
+//   Select,
+//   SelectContent,
+//   SelectItem,
+//   SelectTrigger,
+//   SelectValue
+// } from '@/components/ui/select'
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '@/components/ui/select'
-import {
-  Download,
-  Upload,
-  Flag,
+  // Download,
+  // Upload,
+  // Flag,
   List,
   LayoutGrid,
   LayoutDashboard
 } from 'lucide-react'
 // import { useState } from 'react'
-import MapImage3 from '@/assets/shipment/MapImage3.png'
-import Image from 'next/image'
+// import MapImage3 from '@/assets/shipment/MapImage3.png'
+// import Image from 'next/image'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import ItemsListView from '@/components/organism/items/ListView'
+import ItemBoardView from '@/components/organism/items/BoardView'
+import ItemManagementHeader from '@/components/organism/items/Header'
+import ItemGridViewCards from '@/components/organism/items/GridView'
 
 // type TransportType = 'Supplier' | 'Attributes' | 'Material'
 
@@ -267,7 +270,7 @@ export default function ItemsManagement() {
             </TabsList>
           </div>
         
-        <Image src={MapImage3} alt='Map' className='w-full mb-2 rounded-3xl' />
+        {/* <Image src={MapImage3} alt='Map' className='w-full mb-2 rounded-3xl' />
         <div className='flex flex-col items-center gap-4 rounded-2xl bg-[#002B49] p-4 md:flex-row'>
           <div className='relative'>
             <input
@@ -339,17 +342,19 @@ export default function ItemsManagement() {
               Export
             </Button>
           </div>
-        </div>
+        </div> */}
+        <ItemManagementHeader/>
         <TabsContent value='List' className='space-y-4 mt-8'>
           <ItemsListView title='Pending' tasks='Full'/>
           <ItemsListView title='UnderApproval' tasks='Half'/>
           <ItemsListView title='Prossed' tasks='Quater'/>
         </TabsContent>
         <TabsContent value='Grid'>
-          
+          <ItemGridViewCards/>
         </TabsContent>
         <TabsContent value='Board'>
           
+          <ItemBoardView/>
         </TabsContent>
         
         </Tabs>
