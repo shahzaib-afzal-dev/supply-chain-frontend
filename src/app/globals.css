@@ -8,6 +8,48 @@ body,
   height: 100vh;
 } */
 /* Priority 3 card footer */
+.vendorProfileData{
+  background: #FFFFFF2C;
+  box-shadow: -1.9px 1.9px 1.9px 0px #D3D3D38B inset;
+
+box-shadow: 0.73px -1.47px 1.9px 0px #D6D6D68B inset;
+
+backdrop-filter: blur(54.49336624145508px)
+
+}
+.vendorProfile{
+  background: #FFFFFF33;
+  box-shadow: -6.85px 6.85px 6.85px 0px #FFFFFF98 inset;
+
+box-shadow: 6.85px -6.85px 6.85px 0px #D6D6D698 inset;
+
+backdrop-filter: blur(205.39999389648438px)
+
+}
+.productWorkOut{
+  background: linear-gradient(180deg, #FFD9FE 0%, #FFB1F9 100%);
+  box-shadow: 0px 19.19px 38.38px 0px #1A192A2E;
+  box-shadow: 0px 6.4px 6.4px 0px #F9A6FF inset;
+  box-shadow: 0px -6.4px 6.4px 0px #DA8AD4 inset;
+}
+.productPriority6{
+  background: linear-gradient(180deg, #99E2ED 0%, #97B3D5 100%);
+  box-shadow: 0px 23.4px 46.8px 0px #2A2E332B;
+box-shadow: 0px 6.24px 6.24px 0px #B2EEEE inset;
+box-shadow: -0px -6.24px 6.24px 0px #9DB9DB inset;
+}
+.productPriority5{
+  background: linear-gradient(180deg, #F6FFF1 0%, #A5F297 100%);
+  box-shadow: 0px 23.4px 46.8px 0px #2E332D25;
+box-shadow: 0px 5.88px 5.88px 0px #DFFDA5 inset;
+box-shadow: -0px -5.88px 5.88px 0px #A5D79C inset;
+}
+.productPriority3{
+  background: linear-gradient(180deg, #EDFFFF 0%, #7DC9DC 100%);
+  box-shadow: 0px 21.63px 43.26px 0px #2C323324;
+box-shadow: 0px 5.38px 5.38px 0px #D7E9E9 inset;
+box-shadow: -0px -5.38px 5.38px 0px #AEDBE7 inset;
+}
 .itemGridPending{
   background: linear-gradient(180deg, #FF888B 0%, #C76668 100%);
   box-shadow: 0px 20.73px 41.47px 0px #2F181940;

@@ -3,6 +3,7 @@ import { LayoutDashboard, LayoutGrid, List } from 'lucide-react'
 import ProductDevelopmentHeader from '@/components/organism/product-development/Header'
 import EditableProductListView from '@/components/organism/product-development/editable-product-list-view'
 import ProductBoardView from '@/components/organism/product-development/ProductBoardView'
+import ProductGridView from '@/components/organism/product-development/ProductGridView'
 
 const products = [
     {
@@ -109,7 +110,7 @@ export default function OverView() {
           </TabsContent>
           <TabsContent value='Grid'>
           <ProductDevelopmentHeader/>
-          
+          <ProductGridView/>
           </TabsContent>
           <TabsContent value='Board'>
           <ProductDevelopmentHeader/>
