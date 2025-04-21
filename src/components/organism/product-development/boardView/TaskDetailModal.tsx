@@ -733,7 +733,7 @@ export default function TaskDetailModal({ isOpen, onClose, task, onTaskUpdate }:
                   </Button>
                 </div>
                 <div className="flex gap-2 pt-2">
-                  <Button variant="outline" className="text-sm">
+                  <Button variant="outline" className="text-sm" onClick={onClose}>
                     Cancel
                   </Button>
                   <Button
