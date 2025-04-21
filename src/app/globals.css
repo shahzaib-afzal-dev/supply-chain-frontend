@@ -8,6 +8,22 @@ body,
   height: 100vh;
 } */
 /* Priority 3 card footer */
+.supplierSelectionBox{
+  background: linear-gradient(185deg, #FEFEFE 0%, #CAD1DC 92.31%);
+  box-shadow: -0.63px 7.21px 7.24px 0px #E7E7E7 inset;
+
+box-shadow: 0.63px -7.21px 7.24px 0px #D4E4EF inset;
+
+}
+.supplierInput{
+  background: #FFFFFF8C;
+
+  box-shadow: -2.58px 2.58px 2.58px 0px #FFFFFF99 inset;
+
+box-shadow: 2.58px -2.58px 2.58px 0px #D6D6D699 inset;
+
+backdrop-filter: blur(77.4000015258789px)
+}
 .vendorProfileData{
   background: #FFFFFF2C;
   box-shadow: -1.9px 1.9px 1.9px 0px #D3D3D38B inset;

@@ -162,11 +162,11 @@ export default function ProductDevelopmentHeader() {
             </div>
 
             <div className='flex gap-2 md:ml-auto'>
-              <Button className='bg-[#E8F5E9] text-blue-900 hover:bg-[#E8F5E9]/90'>
+              <Button className='importExportBtn bg-[#E8F5E9] hover:bg-[#E8F5E9]/90'>
                 <FileDown className='mr-2 h-4 w-4' />
                 Import
               </Button>
-              <Button className='bg-[#E8F5E9] text-blue-900 hover:bg-[#E8F5E9]/90'>
+              <Button className='importExportBtn bg-[#E8F5E9] hover:bg-[#E8F5E9]/90'>
                 <FileUp className='mr-2 h-4 w-4' />
                 Export
               </Button>
