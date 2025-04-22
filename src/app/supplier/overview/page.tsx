@@ -40,7 +40,7 @@ export default function SupplierOnBoarding() {
                     value='company-details'
                     className='whitespace-normal rounded-lg bg-transparent px-2 py-2 text-[#0a2e52] data-[state=active]:whitespace-nowrap data-[state=active]:bg-[#0a2e52] data-[state=active]:text-white'
                   >
-                    Compnay Details
+                    Company Details
                   </TabsTrigger>
                   <TabsTrigger
                     value='address-information'

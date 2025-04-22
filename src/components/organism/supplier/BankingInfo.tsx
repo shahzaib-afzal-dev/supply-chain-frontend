@@ -59,9 +59,9 @@ export default function BankingInfo() {
           <Select defaultValue='us'>
             <SelectTrigger className='supplierSelectionBox w-full rounded-full'>
               <div className='flex items-center gap-2'>
-                <span className='flex h-6 w-6 items-center justify-center overflow-hidden rounded-full'>
+                {/* <span className='flex h-6 w-6 items-center justify-center overflow-hidden rounded-full'>
                   🇺🇸
-                </span>
+                </span> */}
                 <SelectValue placeholder='Select Country' />
               </div>
             </SelectTrigger>
