@@ -23,7 +23,7 @@ export default function PaymentForm() {
                   <SelectValue placeholder="Default(Company Address)" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="default">Default(Company Address)</SelectItem>
+                  <SelectItem value="default">Default(Address)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
