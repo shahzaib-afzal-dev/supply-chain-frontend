@@ -159,7 +159,7 @@ export default function Createorder() {
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
                             readOnly
                           />
-                          <ChevronDown className='absolute right-2 top-2.5 h-4 w-4 text-gray-500' />
+                          <ChevronDown className='absolute right-2 hover:cursor-pointer top-3 h-5 w-5 text-gray-500' />
                         </div>
                       </div>
 
@@ -214,7 +214,7 @@ export default function Createorder() {
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
                             readOnly
                           />
-                          <button className='absolute right-2 top-2.5 text-gray-500'>
+                          <button className='absolute right-2 -top-1.5 text-3xl text-gray-500'>
                             ...
                           </button>
                         </div>
@@ -239,7 +239,7 @@ export default function Createorder() {
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
                             readOnly
                           />
-                          <button className='absolute right-2 top-2.5 text-gray-500'>
+                          <button className='absolute right-2 -top-1.5 text-3xl text-gray-500'>
                             ...
                           </button>
                         </div>
@@ -266,7 +266,7 @@ export default function Createorder() {
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
                             readOnly
                           />
-                          <button className='absolute right-2 top-2.5 text-gray-500'>
+                          <button className='absolute right-2 -top-1.5 text-3xl text-gray-500'>
                             ...
                           </button>
                         </div>
@@ -283,7 +283,7 @@ export default function Createorder() {
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
                             readOnly
                           />
-                          <ChevronDown className='absolute right-2 top-2.5 h-4 w-4 text-gray-500' />
+                          <ChevronDown className='absolute right-2 top-3 h-5 w-5 text-gray-500' />
                         </div>
                       </div>
 
@@ -298,7 +298,7 @@ export default function Createorder() {
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
                             readOnly
                           />
-                          <button className='absolute right-2 top-2.5 text-gray-500'>
+                          <button className='absolute right-2 -top-1.5 text-3xl text-gray-500'>
                             ...
                           </button>
                         </div>
@@ -315,7 +315,7 @@ export default function Createorder() {
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
                             readOnly
                           />
-                          <button className='absolute right-2 top-2.5 text-gray-500'>
+                          <button className='absolute right-2 -top-1.5 text-3xl text-gray-500'>
                             ...
                           </button>
                         </div>
@@ -332,7 +332,7 @@ export default function Createorder() {
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
                             readOnly
                           />
-                          <Calendar className='absolute right-2 top-2.5 h-4 w-4 text-gray-500' />
+                          <Calendar className='absolute right-2 top-3.5 h-4 w-4 text-gray-500' />
                         </div>
                       </div>
 
@@ -347,7 +347,7 @@ export default function Createorder() {
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
                             readOnly
                           />
-                          <Calendar className='absolute right-2 top-2.5 h-4 w-4 text-gray-500' />
+                          <Calendar className='absolute right-2 top-3.5 h-4 w-4 text-gray-500' />
                         </div>
                       </div>
                     </div>
@@ -365,7 +365,7 @@ export default function Createorder() {
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
                             readOnly
                           />
-                          <Calendar className='absolute right-2 top-2.5 h-4 w-4 text-gray-500' />
+                          <Calendar className='absolute right-2 top-3.5 h-4 w-4 text-gray-500' />
                         </div>
                       </div>
 
@@ -410,7 +410,7 @@ export default function Createorder() {
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
                             readOnly
                           />
-                          <Calendar className='absolute right-2 top-2.5 h-4 w-4 text-gray-500' />
+                          <Calendar className='absolute right-2 top-3.5 h-4 w-4 text-gray-500' />
                         </div>
                       </div>
 
@@ -453,7 +453,7 @@ export default function Createorder() {
                             type='text'
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
                           />
-                          <ChevronDown className='absolute right-2 top-2.5 h-4 w-4 text-gray-500' />
+                          <ChevronDown className='absolute right-2 top-3 h-5 w-5 text-gray-500' />
                         </div>
                       </div>
 
@@ -466,7 +466,7 @@ export default function Createorder() {
                             type='text'
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
                           />
-                          <ChevronDown className='absolute right-2 top-2.5 h-4 w-4 text-gray-500' />
+                          <ChevronDown className='absolute right-2 top-3 h-5 w-5 text-gray-500' />
                         </div>
                       </div>
 
