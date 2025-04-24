@@ -25,7 +25,9 @@ import {
   // Building,
   // ShieldCheck,
   // MessageCircle,
-  JapaneseYen
+  JapaneseYen,
+  SquarePen,
+  HelpCircle
 } from 'lucide-react'
 // import { PurchaseOrderPopovers } from './NewPopover'
 import signalSvg from '@/assets/orders/create/signal.svg'
@@ -35,10 +37,13 @@ import Image from 'next/image'
 import CreateOrdersHeader from './Header'
 import OrdersDataTable from './OrdersDataTable'
 import VendorStatistics from './VandorStatistics'
-import PurchaseOrderPopover from './purchaseOrderPopover'
+// import PurchaseOrderPopover from './purchaseOrderPopover'
+// import { PurchaseOrderPopovers } from './NewPopover'
+import { useRouter } from 'next/navigation'
 
 export default function PurchaseOrderDetails() {
   const [status, setStatus] = useState('Active')
+  const router = useRouter()
   // const [contact, setContact] = useState({
   //   name: "John Doe",
   //   accountNumber: "1234567890",
@@ -56,18 +61,20 @@ export default function PurchaseOrderDetails() {
   // }))
   return (
     <div className='mx-auto min-h-screen bg-slate-50 py-3'>
-      {/* <div className="flex justify-between items-center mb-6">
+      <div className="flex justify-between items-center mb-6">
         <div className="flex items-center gap-2">
           <h1 className="text-2xl font-bold text-blue-900">Purchase order details</h1>
           <HelpCircle className="w-5 h-5 text-blue-900" />
-        </div> */}
-      {/* <Button className="bg-[#003057] rounded-full hover:bg-[#00254a]">
-          <SquarePen className="w-4 h-4 mr-2" />
+        </div>
+      <Button className="bg-[#003057] rounded-full hover:bg-[#00254a]" onClick={() =>
+                    router.push(`/orders/create/1`, { scroll: false })
+                  }>
+          <SquarePen   className="w-4 h-4 mr-2" />
           Create Purchase Order
-        </Button> */}
-      <PurchaseOrderPopover />
-      {/* <PurchaseOrderPopovers/> use this for updated popup */}
-      {/* </div> */}
+        </Button>
+      {/* <PurchaseOrderPopover /> */}
+      {/* <PurchaseOrderPopovers/>  */}
+      </div>
       <div className='rounded-[30px] bg-blue-50 px-4 py-6'>
         <Card className='mb-8 overflow-hidden rounded-2xl bg-[#003057] text-white'>
           <CardContent className='p-4'>

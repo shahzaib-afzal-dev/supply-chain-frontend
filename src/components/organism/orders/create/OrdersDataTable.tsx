@@ -1,8 +1,10 @@
 "use client"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { useRouter } from "next/navigation"
 
 export default function OrdersDataTable() {
+  const router = useRouter();
   // Sample data based on the image
   const tableData = [
     {
@@ -185,7 +187,9 @@ export default function OrdersDataTable() {
           </TableHeader>
           <TableBody>
             {tableData.map((row, index) => (
-              <TableRow key={index} className={`${index % 2 === 0 ? "bg-white" : "bg-gray-50"} hover:bg-gray-100`}>
+              <TableRow key={index} className={`hover:cursor-pointer ${index % 2 === 0 ? "bg-white" : "bg-gray-50"} hover:bg-gray-100`} onClick={() =>
+                router.push(`/orders/create/${row.id}`, { scroll: false })
+              }>
                 <TableCell className="sticky left-0 z-10 p-3 bg-inherit">
                   <div className="flex items-center gap-2">
                     <Checkbox id={`checkbox-${index}`} />
