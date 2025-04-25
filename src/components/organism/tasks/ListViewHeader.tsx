@@ -182,11 +182,11 @@ export default function TaskListViewHeader() {
           <button className='h-9 rounded-lg border border-[#10B981] border-opacity-20 bg-[#10B981] bg-opacity-10 px-5 text-sm font-medium text-[#10B981] transition-colors hover:bg-opacity-20'>
             Export
           </button> */}
-          <Button className='bg-[#e3f5e4] text-blue-900 hover:bg-[#E8F5E9]/90'>
+          <Button className=' text-blue-900 importExportBtn'>
             <FileDown className='mr-2 h-4 w-4' />
             Import
           </Button>
-          <Button className='bg-[#e3f5e4] text-blue-900 hover:bg-[#E8F5E9]/90'>
+          <Button className=' text-blue-900 importExportBtn'>
             <FileUp className='mr-2 h-4 w-4' />
             Export
           </Button>

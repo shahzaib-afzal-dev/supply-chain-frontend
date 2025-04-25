@@ -9,15 +9,15 @@ import {
   import {
     AudioLines,
     Bell,
-    Download,
     Edit,
+    FileDown,
+    FileUp,
     Filter,
     Flag,
     MoreHorizontal,
     Search,
     Share2,
     Table2,
-    Upload,
   } from 'lucide-react'
   // import ContainerTrackingTable from './ContainerTrackingTable'
   import MapImage3 from '@/assets/shipment/MapImage3.png'
@@ -93,7 +93,7 @@ export default function ItemManagementHeader() {
 
         {/* Toolbar */}
         <div className='flex flex-col items-center justify-between border-b p-4 sm:flex-row overflow-scroll element'>
-          <div className='flex flex-col items-center gap-4 sm:flex-row'>
+          <div className='flex flex-col w-full items-center gap-4 sm:flex-row'>
             <Button variant='outline' className='gap-2'>
               <Table2 className='h-4 w-4' />
               Select Columns
@@ -172,12 +172,12 @@ export default function ItemManagementHeader() {
               </Button>
             </div> */}
             <div className='flex gap-2 md:ml-auto'>
-                <Button className='bg-[#E8F5E9] importExportBtn hover:bg-[#E8F5E9]/90'>
-                    <Upload className='mr-2 h-4 w-4' />
+                <Button className='text-blue-950 importExportBtn'>
+                    <FileDown className='mr-2 h-4 w-4' />
                     Import
                 </Button>
-                <Button className='bg-[#E8F5E9] importExportBtn hover:bg-[#E8F5E9]/90'>
-                    <Download className='mr-2 h-4 w-4' />
+                <Button className='text-blue-950 importExportBtn'>
+                    <FileUp className='mr-2 h-4 w-4' />
                     Export
                 </Button>
             </div>

@@ -8,6 +8,36 @@ body,
   height: 100vh;
 } */
 /* Priority 3 card footer */
+.productBoardResponBtn{
+  background: linear-gradient(0deg, #3EBB61, #3EBB61),
+  radial-gradient(65.28% 65.28% at 26.39% 20.83%, rgba(255, 255, 255, 0.59) 0%, rgba(255, 255, 255, 0) 69.79%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
+  radial-gradient(92.09% 85.42% at 86.3% 87.5%, rgba(0, 0, 0, 0.23) 0%, rgba(0, 0, 0, 0) 86.18%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+  box-shadow: 0px 1px 5px 0px #FFFFFF99 inset;
+
+box-shadow: 0px -8px 26px 0px #00000087 inset;
+
+box-shadow: 0px 1px 1px 0px #FFFFFF99 inset;
+
+box-shadow: 0px 3px 9px 0px #FFFFFF4D inset;
+
+box-shadow: -3px -3px 9px 0px #FFFFFF40 inset;
+
+
+}
+.productBoardResponBtn2{
+  background: linear-gradient(0deg, #38D2D2, #38D2D2),
+radial-gradient(65.28% 65.28% at 26.39% 20.83%, rgba(255, 255, 255, 0.59) 0%, rgba(255, 255, 255, 0) 69.79%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
+radial-gradient(92.09% 85.42% at 86.3% 87.5%, rgba(0, 0, 0, 0.23) 0%, rgba(0, 0, 0, 0) 86.18%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+box-shadow: -3px -4px 7px 0px #FFFFFF26 inset;
+
+}
+.productTaskGoogleDriveBtn{
+  background: linear-gradient(0deg, #0D0D11, #0D0D11),
+radial-gradient(65.28% 65.28% at 26.39% 20.83%, rgba(255, 255, 255, 0.413) 0%, rgba(255, 255, 255, 0) 76.6%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
+radial-gradient(92.09% 85.42% at 86.3% 87.5%, rgba(0, 0, 0, 0.23) 0%, rgba(0, 0, 0, 0) 86.18%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+box-shadow: -3px -4px 7px 0px #FFFFFF26 inset;
+
+}
 .supplierSelectionBox{
   background: linear-gradient(185deg, #FEFEFE 0%, #CAD1DC 92.31%);
   box-shadow: -0.63px 7.21px 7.24px 0px #E7E7E7 inset;

@@ -93,7 +93,7 @@ export default function ProductDevelopmentHeader() {
 
         {/* Toolbar */}
         <div className='flex flex-col items-center justify-between border-b p-4 sm:flex-row overflow-scroll element'>
-          <div className='flex flex-col items-center gap-4 sm:flex-row'>
+          <div className='flex flex-col items-center w-full gap-4 sm:flex-row'>
             <Button variant='outline' className='gap-2'>
               <Table2 className='h-4 w-4' />
               Select Columns
@@ -103,7 +103,7 @@ export default function ProductDevelopmentHeader() {
             <Button variant='outline' className='pl-8'>
               MultiSearch
             </Button>
-          </div> */}
+            </div> */}
 
             <div className='flex flex-col gap-1 sm:flex-row'>
               <div className='relative'>
@@ -162,11 +162,11 @@ export default function ProductDevelopmentHeader() {
             </div>
 
             <div className='flex gap-2 md:ml-auto'>
-              <Button className='importExportBtn bg-[#E8F5E9] hover:bg-[#E8F5E9]/90'>
+              <Button className='importExportBtn text-blue-950 '>
                 <FileDown className='mr-2 h-4 w-4' />
                 Import
               </Button>
-              <Button className='importExportBtn bg-[#E8F5E9] hover:bg-[#E8F5E9]/90'>
+              <Button className='importExportBtn text-blue-950'>
                 <FileUp className='mr-2 h-4 w-4' />
                 Export
               </Button>

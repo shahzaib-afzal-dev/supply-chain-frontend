@@ -93,7 +93,7 @@ export default function SupplierOnBoardingHeader() {
 
         {/* Toolbar */}
         <div className='element flex flex-col items-center justify-between overflow-scroll border-b p-4 sm:flex-row'>
-          <div className='flex flex-col items-center gap-4 sm:flex-row'>
+          <div className='flex flex-col w-full items-center gap-4 sm:flex-row'>
             <Button variant='outline' className='gap-2'>
               <Table2 className='h-4 w-4' />
               Select Columns
@@ -162,11 +162,11 @@ export default function SupplierOnBoardingHeader() {
             </div>
 
             <div className='flex gap-2 md:ml-auto'>
-              <Button className='importExportBtn bg-[#E8F5E9] hover:bg-[#E8F5E9]/90'>
+              <Button className='importExportBtn text-blue-950'>
                 <FileDown className='mr-2 h-4 w-4' />
                 Import
               </Button>
-              <Button className='importExportBtn bg-[#E8F5E9] hover:bg-[#E8F5E9]/90'>
+              <Button className='importExportBtn text-blue-950'>
                 <FileUp className='mr-2 h-4 w-4' />
                 Export
               </Button>

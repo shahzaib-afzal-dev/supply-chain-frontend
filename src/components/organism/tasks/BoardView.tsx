@@ -268,7 +268,7 @@ export default function TasksBoardView() {
   }
 
   return (
-    <div className='container mx-auto max-w-7xl rounded-xl bg-blue-50 p-4'>
+    <div className='container mx-auto w-full rounded-xl bg-blue-50 p-4'>
       <div className='mb-6'>
         <h2 className='text-xl font-bold text-[#1B2559]'>Task Status</h2>
       </div>

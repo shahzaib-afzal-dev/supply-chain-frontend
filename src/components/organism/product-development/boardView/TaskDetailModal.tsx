@@ -27,13 +27,14 @@ import { Textarea } from "@/components/ui/textarea"
 import Image from "next/image"
 import EmojiPicker from "emoji-picker-react"
 import FileUploadModal from "./FileUploadModal"
-import gDriveSvg from '@/assets/productDevelopment/googleDrive.svg'
-import oDriveSvg from '@/assets/productDevelopment/oneDrive.svg'
+// import gDriveSvg from '@/assets/productDevelopment/googleDrive.svg'
+// import oDriveSvg from '@/assets/productDevelopment/oneDrive.svg'
 import productsvg from '@/assets/productDevelopment/productImage.svg'
 import productsvg2 from '@/assets/productDevelopment/productImage2.svg'
 import productsvg3 from '@/assets/productDevelopment/productImage3.svg'
 import InsertModal from "./InsertModal"
 import MentionSuggestions from "./MentionSuggestions"
+import SharedLinkComponent from "./sharedLink"
 
 interface TaskDetailModalProps {
   isOpen: boolean
@@ -448,7 +449,7 @@ export default function TaskDetailModal({ isOpen, onClose, task, onTaskUpdate }:
           style={{ scrollbarWidth: "thin", scrollbarColor: "#E5E7EB transparent" }}
           onClick={() => setShowComments(false)}
         >
-          <div className="flex gap-3 px-5 pt-4">
+          {/* <div className="flex gap-3 px-5 pt-4">
             <div className="flex gap-1 items-center cursor-pointer">
               <Image src={gDriveSvg} width={24} height={24} alt="Google Drive" />
               <span>Open with Google drive</span>
@@ -457,7 +458,7 @@ export default function TaskDetailModal({ isOpen, onClose, task, onTaskUpdate }:
               <Image src={oDriveSvg} width={24} height={24} alt="One Drive" />
               <span>Open with One drive</span>
             </div>
-          </div>
+          </div> */}
           <div className="p-6">
             {/* Task visibility */}
             <div className="mb-4 flex items-center justify-between">
@@ -479,23 +480,31 @@ export default function TaskDetailModal({ isOpen, onClose, task, onTaskUpdate }:
               />
             </div>
 
+            {/* Shared Link */}
+            <div className="mb-6">
+            <h3 className="mb-2 text-sm font-medium text-gray-700">Shared Link</h3>
+              <SharedLinkComponent/>
+            </div>
+
             {/* Responsible */}
             <div className="mb-6">
               <h3 className="mb-2 text-sm font-medium text-gray-700">Responsible</h3>
               <div className="flex justify-start items-center gap-6 bg-white border rounded-xl p-3">
-                <div className="flex rounded-md border p-2 bg-gray-200">
-                  <div className="flex items-center gap-2">
+                <div className="flex items-center ">
+                  <div className="flex rounded-full border p-2 px-4 items-center gap-2 productBoardResponBtn">
                     <Avatar className="h-6 w-6">
                       <AvatarImage src={localTask.assignee?.avatar || "https://avatar.iran.liara.run/public/25"} />
                       <AvatarFallback>{localTask.assignee?.initials || "SA"}</AvatarFallback>
                     </Avatar>
-                    <span className="text-sm">{localTask.assignee?.name || "Laura Smits"}</span>
-                    <Button variant="ghost" size="icon" className="ml-auto h-6 w-6">
-                      <X className="h-4 w-4" />
-                    </Button>
+                    <span className="text-sm text-white">{localTask.assignee?.name || "Laura Smits"}</span>
+                    
                   </div>
+                  <Button variant="ghost" size="icon" className="ml-auto h-6 w-6">
+                      <X className="h-8 w-8" />
+                    </Button>
                 </div>
-                <div className="rounded-md border p-2 bg-gray-200">
+                
+                <div className="rounded-full border py-2 px-4 productBoardResponBtn2">
                   <div className="flex items-center gap-2 ">
                     <span className="text-sm">Recently assigned</span>
                     <ChevronDown className="h-4 w-4" />
@@ -518,7 +527,7 @@ export default function TaskDetailModal({ isOpen, onClose, task, onTaskUpdate }:
               <h3 className="mb-2 text-sm font-medium text-gray-700">Projects</h3>
               <div className="flex flex-wrap gap-2 bg-white border rounded-xl p-3">
                 {(localTask.projects || ["Product development Prio 2"]).map((project: string, index: number) => (
-                  <div key={index} className="flex items-center gap-1 rounded-md bg-gray-200 px-3 py-1">
+                  <div key={index} className="flex items-center gap-1 rounded-full productBoardResponBtn2 px-3 py-1">
                     <div className="h-2 w-2 rounded-full bg-pink-500"></div>
                     <span className="text-sm">{project}</span>
                     <Button
@@ -531,7 +540,7 @@ export default function TaskDetailModal({ isOpen, onClose, task, onTaskUpdate }:
                     </Button>
                   </div>
                 ))}
-                <Button variant="outline" size="sm" className="flex items-center gap-1 rounded-md bg-gray-200">
+                <Button variant="outline" size="sm" className="flex items-center text-white gap-1 rounded-xl productBoardResponBtn">
                   <span>Add to projects</span>
                   <Plus className="h-4 w-4" />
                 </Button>
@@ -541,8 +550,8 @@ export default function TaskDetailModal({ isOpen, onClose, task, onTaskUpdate }:
             {/* Dependencies */}
             <div className="mb-6">
               <h3 className="mb-2 text-sm font-medium text-gray-700">Dependencies</h3>
-              <div className="p-3 bg-white rounded-xl border">
-                <Button variant="outline" size="sm" className="flex items-center gap-1 rounded-md bg-gray-200">
+              <div className="p-3 bg-white text-white rounded-xl border">
+                <Button variant="outline" size="sm" className="flex productBoardResponBtn items-center gap-1 rounded-xl">
                   <span>Add dependencies</span>
                   <Plus className="h-4 w-4" />
                 </Button>
