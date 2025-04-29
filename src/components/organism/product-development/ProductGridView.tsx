@@ -870,13 +870,14 @@ export default function ProductGridView() {
                         <div className="absolute bottom-0 left-0 right-0 h-2 bg-blue-500 rounded-full translate-y-1 z-20 shadow-md"></div>
                       )}
 
-                      {/* <div className="flex justify-end px-1">
-                        <Button className="bg-green-400 hover:bg-green-500 text-white text-xs h-8 rounded-md">
-                          <Plus className="h-4 w-4 mr-1" /> Add New Line
-                        </Button>
-                      </div> */}
+                      
                     </div>
                   ))}
+                  <div className="flex w-full justify-end px-1">
+                        <Button className={`${column.headerColor} ${column.title === "Legenda" || column.title === "Priority 1" || column.title === "Priority 2" ? "text-white" : "text-blue-950"} w-full  text-xs h-8 rounded-full`}>
+                          <Plus className="h-4 w-4 mr-1" /> Add New Line
+                        </Button>
+                      </div>
                 </div>
               </div>
             </div>
