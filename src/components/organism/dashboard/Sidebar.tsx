@@ -435,6 +435,7 @@ const Sidebar = () => {
   const productLinks = [
     // { name: "Orders OverView", href: "/orders/overView", src: ordersicon },
     { name: "Overview", href: "/product-development/overview", src: ordersicon },
+    { name: "R&D Sampling", href: "/product-development/sampling", src: ordersicon },
     // { name: "Create", href: "/orders/create", src: ordersicon },
     
   ]
@@ -749,7 +750,7 @@ const Sidebar = () => {
                 <div className="mt-2 flex gap-5 space-y-2 pl-4">
                   <div className="flex flex-col items-center justify-center pt-3">
                     {/* <Image className='sideBarButtons absolute hidden sm:block xl:left-[60px] xl:top-[32%]' src={scrollLine || "/placeholder.svg"} alt='icon' /> */}
-                    <Image className="" width={1} src={verticalLine || "/placeholder.svg"} alt="icon" />
+                    <Image className="" width={2} src={verticalLine || "/placeholder.svg"} alt="icon" />
                   </div>
                   <div>
                     {productLinks.map((link) => (

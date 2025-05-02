@@ -65,7 +65,7 @@ export default function SharedLinkPopover() {
         <PopoverTrigger asChild>
           <Button
             variant='ghost'
-            className='rounded-full border-none bg-transparent text-gray-600 hover:bg-transparent '
+            className='rounded-full border-none bg-transparent text-gray-600 hover:bg-transparent ' 
           >
             <MoreVertical className='h-4 w-4' />
           </Button>

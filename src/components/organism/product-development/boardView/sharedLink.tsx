@@ -118,7 +118,7 @@ export default function SharedLinkComponent() {
           {isPopupOpen && (
             <div
               ref={popupRef}
-              className="absolute right-0 top-full mt-1 w-64 bg-white rounded-md shadow-lg border border-gray-200 z-10"
+              className="absolute right-0 top-full mt-1 w-64 bg-[#E3E3E37D] rounded-lg shadow-lg border-2 border-white z-10"
             >
               <div className="flex justify-between items-center p-3 border-b">
                 <span className="text-sm text-gray-600 font-medium">Select Drive</span>

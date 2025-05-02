@@ -491,7 +491,7 @@ export default function TaskDetailModal({ isOpen, onClose, task, onTaskUpdate }:
               <h3 className="mb-2 text-sm font-medium text-gray-700">Responsible</h3>
               <div className="flex justify-start items-center gap-6 bg-white border rounded-xl p-3">
                 <div className="flex items-center ">
-                  <div className="flex rounded-full border p-2 px-4 items-center gap-2 productBoardResponBtn">
+                  <div className="flex rounded-full hover:cursor-pointer border p-2 px-4 items-center gap-2 productBoardResponBtn">
                     <Avatar className="h-6 w-6">
                       <AvatarImage src={localTask.assignee?.avatar || "https://avatar.iran.liara.run/public/25"} />
                       <AvatarFallback>{localTask.assignee?.initials || "SA"}</AvatarFallback>
@@ -499,12 +499,12 @@ export default function TaskDetailModal({ isOpen, onClose, task, onTaskUpdate }:
                     <span className="text-sm text-white">{localTask.assignee?.name || "Laura Smits"}</span>
                     
                   </div>
-                  <Button variant="ghost" size="icon" className="ml-auto h-6 w-6">
+                  <Button variant="ghost" size="icon" className="ml-auto h-6 w-6 hover:cursor-pointer">
                       <X className="h-8 w-8" />
                     </Button>
                 </div>
                 
-                <div className="rounded-full border py-2 px-4 productBoardResponBtn2">
+                <div className="rounded-full border py-2 px-4 productBoardResponBtn2 hover:cursor-pointer">
                   <div className="flex items-center gap-2 ">
                     <span className="text-sm">Recently assigned</span>
                     <ChevronDown className="h-4 w-4" />
