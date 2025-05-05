@@ -1,22 +1,21 @@
-
 'use client'
 
 import type React from 'react'
 
 import { useEffect, useRef, useState } from 'react'
 import {
+  CalendarDays,
+  CloudUpload,
   Ellipsis,
-  HandHelping,
-  MessageCircleMore,
   Plus,
-  Triangle
+  Triangle,
 } from 'lucide-react'
 import { Avatar } from '@/components/ui/avatar'
 import { AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import Image from 'next/image'
-import Productsvg from '@/assets/productDevelopment/productImage.svg'
+// import Productsvg from '@/assets/productDevelopment/productImage.svg'
 import LinkSvg from '@/assets/productDevelopment/Link.svg'
 // import TaskDetailModal from '@/components/organism/product-development/boardView/TaskDetailModal'
 // import SharedLinkPopup from './boardView/SharedLinkPopup'
@@ -117,8 +116,10 @@ export default function SamplingBoardView() {
     },
     {
       id: '2',
-      title: 'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
-      description: 'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
+      title:
+        'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
+      description:
+        'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
       column: 'legenda',
       content: 'Pom Rabbit Fur Blankets with Display packaging',
       number: 12,
@@ -133,8 +134,10 @@ export default function SamplingBoardView() {
     },
     {
       id: '3',
-      title: 'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
-      description: 'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
+      title:
+        'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
+      description:
+        'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
       column: 'legenda',
       content: 'Work Wear Clothes Deadline 04-04-packaging',
       number: 12,
@@ -148,8 +151,10 @@ export default function SamplingBoardView() {
     },
     {
       id: '4',
-      title: 'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
-      description: 'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
+      title:
+        'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
+      description:
+        'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
       column: 'priority1',
       content: 'Work Wear Clothes Deadline 04-04-packaging',
       badge: {
@@ -168,8 +173,10 @@ export default function SamplingBoardView() {
     },
     {
       id: '5',
-      title: 'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
-      description: 'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
+      title:
+        'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
+      description:
+        'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
       column: 'priority1',
       content: 'Work Wear Clothes Deadline 04-04-packaging',
       badge: {
@@ -188,7 +195,8 @@ export default function SamplingBoardView() {
     },
     {
       id: '6',
-      title: 'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
+      title:
+        'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
       description: 'Work Wear Clothes Deadline 04-04-packaging',
       column: 'priority1',
       content: 'Work Wear Clothes Deadline 04-04-packaging',
@@ -203,7 +211,8 @@ export default function SamplingBoardView() {
     },
     {
       id: '7',
-      title: 'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
+      title:
+        'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
       description: 'Work Wear Clothes Deadline 04-04-packaging',
       column: 'priority1',
       content: 'Work Wear Clothes Deadline 04-04-packaging',
@@ -218,7 +227,8 @@ export default function SamplingBoardView() {
     },
     {
       id: '8',
-      title: 'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
+      title:
+        'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
       description: 'Work Wear Clothes Deadline 04-04-packaging',
       column: 'priority2',
       content: 'Work Wear Clothes Deadline 04-04-packaging',
@@ -233,7 +243,8 @@ export default function SamplingBoardView() {
     },
     {
       id: '9',
-      title: 'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
+      title:
+        'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
       description: 'Work Wear Clothes Deadline 04-04-packaging',
       column: 'priority2',
       content: 'Work Wear Clothes Deadline 04-04-packaging',
@@ -253,7 +264,8 @@ export default function SamplingBoardView() {
     },
     {
       id: '10',
-      title: 'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
+      title:
+        'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
       description: 'Work Wear Clothes Deadline 04-04-packaging',
       column: 'priority2',
       content: 'Work Wear Clothes Deadline 04-04-packaging',
@@ -273,7 +285,8 @@ export default function SamplingBoardView() {
     },
     {
       id: '11',
-      title: 'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
+      title:
+        'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
       description: 'Work Wear Clothes Deadline 04-04-packaging',
       column: 'priority2',
       content: 'Work Wear Clothes Deadline 04-04-packaging',
@@ -288,7 +301,8 @@ export default function SamplingBoardView() {
     },
     {
       id: '12',
-      title: 'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
+      title:
+        'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
       description: 'Pom Rabbit Fur Blankets with Display packaging',
       column: 'priority3',
       content: 'Pom Rabbit Fur Blankets with Display packaging',
@@ -303,7 +317,8 @@ export default function SamplingBoardView() {
     },
     {
       id: '13',
-      title: 'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
+      title:
+        'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
       description: 'Pom Rabbit Fur Blankets with Display packaging',
       column: 'priority3',
       content: 'Pom Rabbit Fur Blankets with Display packaging',
@@ -324,7 +339,8 @@ export default function SamplingBoardView() {
     },
     {
       id: '14',
-      title: 'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
+      title:
+        'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
       description: 'Pom Rabbit Fur Blankets with Display packaging',
       column: 'priority4',
       content: 'Pom Rabbit Fur Blankets with Display packaging',
@@ -344,7 +360,8 @@ export default function SamplingBoardView() {
     },
     {
       id: '15',
-      title: 'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
+      title:
+        'RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02 70',
       description: 'Pom Rabbit Fur Blankets with Display packaging',
       column: 'priority4',
       content: 'Pom Rabbit Fur Blankets with Display packaging',
@@ -397,7 +414,7 @@ export default function SamplingBoardView() {
   // const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   // State for modal
-//   const [isModalOpen, setIsModalOpen] = useState(false)
+  //   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedTask, setSelectedTask] = useState<Task | null>(null)
 
   // New states for enhanced drag and drop
@@ -443,24 +460,24 @@ export default function SamplingBoardView() {
   }
 
   // Handle task update
-//   const handleTaskUpdate = (updatedTask: Task) => {
-//     console.log('Updating task:', updatedTask)
+  //   const handleTaskUpdate = (updatedTask: Task) => {
+  //     console.log('Updating task:', updatedTask)
 
-//     // Update the tasks array with the updated task
-//     const newTasks = tasks.map(task =>
-//       task.id === updatedTask.id
-//         ? { ...updatedTask, content: updatedTask.description || task.content }
-//         : task
-//     )
+  //     // Update the tasks array with the updated task
+  //     const newTasks = tasks.map(task =>
+  //       task.id === updatedTask.id
+  //         ? { ...updatedTask, content: updatedTask.description || task.content }
+  //         : task
+  //     )
 
-//     console.log('New tasks:', newTasks)
-//     setTasks(newTasks)
+  //     console.log('New tasks:', newTasks)
+  //     setTasks(newTasks)
 
-//     // Also update the selected task to reflect changes in the modal
-//     if (selectedTask && selectedTask.id === updatedTask.id) {
-//       setSelectedTask(updatedTask)
-//     }
-//   }
+  //     // Also update the selected task to reflect changes in the modal
+  //     if (selectedTask && selectedTask.id === updatedTask.id) {
+  //       setSelectedTask(updatedTask)
+  //     }
+  //   }
 
   // Handle drag start
   const handleDragStart = (e: React.DragEvent, task: Task) => {
@@ -984,24 +1001,26 @@ export default function SamplingBoardView() {
                     >
                       <div className='flex items-start justify-between'>
                         <div className=' '>
-                          <div className='text-sm'>Name</div>
-                          <span className='text-xs'>{task.title}</span>
+                          <div className='text-[12px]'>Name</div>
+                          <span
+                            className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                          >
+                            RFQ RHB Start 07-02-2025 PZ Suitcases <br />
+                            USA and Canada Deadline 21-02 70
+                          </span>
                         </div>
-                        {/* <div className='rounded-full bg-white p-2'>
-                            <Image src={LinkSvg} alt='logo' className='h-4 w-4'/>
-                        </div> */}
                         <div
-                        // ref={menuButtonRef}
-                        //   variant='ghost'
-                        //   size='icon'
-                          className={`rounded-full px-2 py-1 hover:cursor-pointer btn2 ${task.isActive ? 'text-white' : ''}`}
-                        //   onClick={e => {
-                        //     e.stopPropagation()
-                        //     // setIsPopupOpen(true)
-                        //     // Handle more button click
-                        //   }}
+                          // ref={menuButtonRef}
+                          //   variant='ghost'
+                          //   size='icon'
+                          className={`btn2 rounded-full px-2 py-2 hover:cursor-pointer ${task.isActive ? 'text-white' : ''}`}
+                          //   onClick={e => {
+                          //     e.stopPropagation()
+                          //     // setIsPopupOpen(true)
+                          //     // Handle more button click
+                          //   }}
                         >
-                          <Image src={LinkSvg} alt='logo' className='h-6 w-6'/>
+                          <Image src={LinkSvg} alt='logo' className='h-4 w-4' />
                         </div>
                         {/* <SharedLinkPopover/> */}
                       </div>
@@ -1009,59 +1028,76 @@ export default function SamplingBoardView() {
                     <CardContent
                       className={`p-3 pt-2 ${getContentBgColor(task)}`}
                     >
-                      {task.image && (
-                        <div className='my-2'>
-                          <Image
-                            src={Productsvg || '/placeholder.svg'}
-                            alt='Product image'
-                            width={160}
-                            height={80}
-                            className='h-[370px] w-full rounded-md object-cover'
-                          />
+                      <div className='flex items-start justify-between'>
+                        <div className=' '>
+                          <div className='text-[12px]'>Reference 1</div>
+                          <span
+                            className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                          >
+                            ETD 30-05-2024 NAC <br /> 92072 XPR-0108-0063
+                          </span>
                         </div>
-                      )}
-                      <div className='mb-2 text-xs'>{task.content}</div>
-                      {task.badge && (
-                        <div
-                          className={`my-8 w-fit rounded-md bg-${task.badge.bgColor} px-2 py-1 text-xs ${task.badge.color}`}
-                        >
-                          {task.badge.text}
+                      </div>
+                      <div className='flex items-start justify-between'>
+                        <div className=' '>
+                          <div className='text-[12px]'>Reference 2</div>
+                          <span
+                            className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                          >
+                            RHB2412NL
+                          </span>
                         </div>
-                      )}
-                      {task.number && (
-                        <div className='mb-4 text-3xl font-bold'>
-                          {task.number}
+                      </div>
+                      <div className='flex items-center justify-between'>
+                        <div className=''>
+                          <div className='mb-1 text-[12px]'>UPLOAD FILE</div>
+                          <div className='samplingUploadBtn flex w-fit items-center justify-start gap-2 rounded-full px-3 py-1 text-xs text-white hover:cursor-pointer'>
+                            <CloudUpload className='h-4 w-4 text-white' />
+                          </div>
                         </div>
-                      )}
+                        <div className='text-right'>
+                          <div className='mb-1 text-[12px]'>TYPE</div>
+                          <div className='flex items-center rounded-md border-2 border-[#FFA100] bg-gray-200 px-1 py-0.5 text-[10px] text-[#9F6800] hover:bg-amber-300'>
+                            <Triangle className='mr-1 h-2 w-2 fill-current' />
+                            {/* {card.status} */} In Progress
+                          </div>
+                        </div>
+                      </div>
                     </CardContent>
                     <CardFooter
                       className={`${getFooterClass(task)} rounded-b-[28px] p-3 pt-0`}
                     >
                       <div className='flex w-full items-center justify-between px-1 pt-1'>
-                        <Avatar className='h-8 w-8 border bg-slate-300'>
-                          <AvatarImage
-                            src={task.assignee.avatar || '/placeholder.svg'}
-                          />
-                          <AvatarFallback>
-                            {task.assignee.initials}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className='rounded-full shadow-sm'>
-                          <div className='relative w-fit'>
-                            <MessageCircleMore
-                              className={`h-6 w-6 ${task.isActive ? 'text-white' : 'text-black'}`}
+                        <div className='flex items-center gap-2'>
+                          <Avatar className='h-8 w-8 border bg-slate-300'>
+                            <AvatarImage
+                              src={task.assignee.avatar || '/placeholder.svg'}
                             />
-                            <span className='absolute -top-1 right-4 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-xs text-white'>
-                              {task.commentCount}
-                            </span>
+                            <AvatarFallback>
+                              {task.assignee.initials}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <div className='text-[12px]'>Lisa Carolos</div>
+                            <div
+                              className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                            >
+                              Ocean Electronic
+                            </div>
+                          </div>
+                        </div>
+                        <div className='rounded-full shadow-sm'>
+                          <div className='flex items-center gap-2 text-[10px]'>
+                            <CalendarDays className='h-4 w-4' />
+                            23 APR 2024
                           </div>
                         </div>
                       </div>
                     </CardFooter>
                   </Card>
-{/* Popup */}
-{/* <SharedLinkPopup isOpen={isPopupOpen} onClose={() => setIsPopupOpen(false)} anchorRef={menuButtonRef} />                   */}
-  
+                  {/* Popup */}
+                  {/* <SharedLinkPopup isOpen={isPopupOpen} onClose={() => setIsPopupOpen(false)} anchorRef={menuButtonRef} />                   */}
+
                   {/* Bottom drop indicator */}
                   {dragOverTaskId === task.id &&
                     dragOverPosition === 'bottom' && (
@@ -1069,9 +1105,9 @@ export default function SamplingBoardView() {
                     )}
                 </div>
               ))}
-               <div className='flex w-full justify-end px-1'>
+            <div className='flex w-full justify-end px-1'>
               <Button
-                className={`h-8 w-full rounded-full text-xs legendaCardFooter text-[#012F53]`}
+                className={`legendaCardFooter h-8 w-full rounded-full text-xs text-[#012F53]`}
               >
                 <Plus className='mr-1 h-4 w-4' /> Add New Line
               </Button>
@@ -1132,66 +1168,76 @@ export default function SamplingBoardView() {
                     <CardHeader
                       className={`p-3 pb-0 ${getHeaderBgColor(task)} rounded-t-[28px]`}
                     >
-                      <div className='flex items-start justify-between'>
-                        <div className='flex items-center gap-1'>
-                          <HandHelping />
-                          <span className='text-xs'>{task.title}</span>
+                     <div className='flex items-start justify-between'>
+                        <div className=' '>
+                          <div className='text-[12px]'>Name</div>
+                          <span
+                            className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                          >
+                            RFQ RHB Start 07-02-2025 PZ Suitcases <br />
+                            USA and Canada Deadline 21-02 70
+                          </span>
                         </div>
-                        {/* <Button
-                          variant='ghost'
-                          size='icon'
-                          className={`h-6 w-6 ${task.isActive ? 'text-white' : ''}`}
-                          onClick={e => {
-                            e.stopPropagation()
-                            // Handle more button click
-                          }}
+                        <div
+                          // ref={menuButtonRef}
+                          //   variant='ghost'
+                          //   size='icon'
+                          className={`btn2 rounded-full px-2 py-2 hover:cursor-pointer ${task.isActive ? 'text-white' : ''}`}
+                          //   onClick={e => {
+                          //     e.stopPropagation()
+                          //     // setIsPopupOpen(true)
+                          //     // Handle more button click
+                          //   }}
                         >
-                          <MoreVertical className='h-4 w-4' />
-                        </Button> */}
+                          <Image src={LinkSvg} alt='logo' className='h-4 w-4' />
+                        </div>
                         {/* <SharedLinkPopover/> */}
                       </div>
                     </CardHeader>
                     <CardContent
                       className={`p-3 pt-2 ${getContentBgColor(task)}`}
                     >
-                      {task.image && (
-                        <div className='my-2'>
-                          <Image
-                            src={Productsvg || '/placeholder.svg'}
-                            alt='Product image'
-                            width={160}
-                            height={80}
-                            className='h-[370px] w-full rounded-md object-cover'
-                          />
+                     <div className='flex items-start justify-between'>
+                        <div className=' '>
+                          <div className='text-[12px]'>Reference 1</div>
+                          <span
+                            className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                          >
+                            ETD 30-05-2024 NAC <br /> 92072 XPR-0108-0063
+                          </span>
                         </div>
-                      )}
-                      <div className='mb-4 text-xs'>{task.content}</div>
-                      {task.badge && (
-                        <div
-                          className={`my-6 flex w-fit items-center gap-2 rounded-full ${task.badge.bgColor} ${task.badge.color} px-4 py-1 text-sm font-medium`}
-                        >
-                          <Triangle
-                            size={12}
-                            fill={
-                              task.badge.color === 'text-[#AF008F]'
-                                ? '#AF008F'
-                                : '#5E4C2D'
-                            }
-                            stroke='none'
-                          />
-                          {task.badge.text}
+                      </div>
+                      <div className='flex items-start justify-between'>
+                        <div className=' '>
+                          <div className='text-[12px]'>Reference 2</div>
+                          <span
+                            className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                          >
+                            RHB2412NL
+                          </span>
                         </div>
-                      )}
-                      {task.number && (
-                        <div className='mb-4 text-3xl font-bold'>
-                          {task.number}
+                      </div>
+                      <div className='flex items-center justify-between'>
+                        <div className=''>
+                          <div className='mb-1 text-[12px]'>UPLOAD FILE</div>
+                          <div className='samplingUploadBtn flex w-fit items-center justify-start gap-2 rounded-full px-3 py-1 text-xs text-white hover:cursor-pointer'>
+                            <CloudUpload className='h-4 w-4 text-white' />
+                          </div>
                         </div>
-                      )}
+                        <div className='text-right'>
+                          <div className='mb-1 text-[12px]'>TYPE</div>
+                          <div className='flex items-center rounded-md border-2 border-[#FFA100] bg-gray-200 px-1 py-0.5 text-[10px] text-[#9F6800] hover:bg-amber-300'>
+                            <Triangle className='mr-1 h-2 w-2 fill-current' />
+                            {/* {card.status} */} In Progress
+                          </div>
+                        </div>
+                      </div>
                     </CardContent>
                     <CardFooter
                       className={`${getFooterClass(task)} rounded-b-[28px] p-3 pt-0`}
                     >
                       <div className='flex w-full items-center justify-between px-1 pt-1'>
+                        <div className='flex gap-2 items-center'>
                         <Avatar className='h-8 w-8 border bg-slate-300'>
                           <AvatarImage
                             src={task.assignee.avatar || '/placeholder.svg'}
@@ -1200,14 +1246,21 @@ export default function SamplingBoardView() {
                             {task.assignee.initials}
                           </AvatarFallback>
                         </Avatar>
+                        <div>
+                            <div className='text-[12px]'>Lisa Carolos</div>
+                            <div
+                              className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                            >
+                              Ocean Electronic
+                            </div>
+                          </div>
+                          </div>
                         <div className='rounded-full shadow-sm'>
                           <div className='relative w-fit'>
-                            <MessageCircleMore
-                              className={`h-6 w-6 ${task.isActive ? 'text-white' : 'text-black'}`}
-                            />
-                            <span className='absolute -top-1 right-4 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-xs text-white'>
-                              {task.commentCount}
-                            </span>
+                          <div className='flex items-center gap-2 text-[10px]'>
+                            <CalendarDays className='h-4 w-4' />
+                            23 APR 2024
+                          </div>
                           </div>
                         </div>
                       </div>
@@ -1221,9 +1274,9 @@ export default function SamplingBoardView() {
                     )}
                 </div>
               ))}
-              <div className='flex w-full justify-end px-1'>
+            <div className='flex w-full justify-end px-1'>
               <Button
-                className={`h-8 w-full rounded-full text-xs priority1cardFooter text-[#012F53]`}
+                className={`priority1cardFooter h-8 w-full rounded-full text-xs text-[#012F53]`}
               >
                 <Plus className='mr-1 h-4 w-4' /> Add New Line
               </Button>
@@ -1285,81 +1338,96 @@ export default function SamplingBoardView() {
                       className={`p-3 pb-0 ${getHeaderBgColor(task)} rounded-t-[28px]`}
                     >
                       <div className='flex items-start justify-between'>
-                        <div className='flex items-center gap-1'>
-                          <HandHelping />
-                          <span className='text-xs'>{task.title}</span>
+                        <div className=' '>
+                          <div className='text-[12px]'>Name</div>
+                          <span
+                            className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                          >
+                            RFQ RHB Start 07-02-2025 PZ Suitcases <br />
+                            USA and Canada Deadline 21-02 70
+                          </span>
                         </div>
-                        {/* <Button
-                          variant='ghost'
-                          size='icon'
-                          className={`h-6 w-6 ${task.isActive ? 'text-white' : ''}`}
-                          onClick={e => {
-                            e.stopPropagation()
-                            // Handle more button click
-                          }}
+                        <div
+                          // ref={menuButtonRef}
+                          //   variant='ghost'
+                          //   size='icon'
+                          className={`btn2 rounded-full px-2 py-2 hover:cursor-pointer ${task.isActive ? 'text-white' : ''}`}
+                          //   onClick={e => {
+                          //     e.stopPropagation()
+                          //     // setIsPopupOpen(true)
+                          //     // Handle more button click
+                          //   }}
                         >
-                          <MoreVertical className='h-4 w-4' />
-                        </Button> */}
+                          <Image src={LinkSvg} alt='logo' className='h-4 w-4' />
+                        </div>
                         {/* <SharedLinkPopover/> */}
                       </div>
                     </CardHeader>
                     <CardContent
                       className={`p-3 pt-2 ${getContentBgColor(task)}`}
                     >
-                      {task.image && (
-                        <div className='my-2'>
-                          <Image
-                            src={Productsvg || '/placeholder.svg'}
-                            alt='Product image'
-                            width={160}
-                            height={80}
-                            className='h-[370px] w-full rounded-md object-cover'
-                          />
+                      <div className='flex items-start justify-between'>
+                        <div className=' '>
+                          <div className='text-[12px]'>Reference 1</div>
+                          <span
+                            className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                          >
+                            ETD 30-05-2024 NAC <br /> 92072 XPR-0108-0063
+                          </span>
                         </div>
-                      )}
-                      <div className='mb-4 text-xs'>{task.content}</div>
-                      {task.badge && (
-                        <div
-                          className={`my-6 flex w-fit items-center gap-2 rounded-full ${task.badge.bgColor} ${task.badge.color} px-4 py-1 text-sm font-medium`}
-                        >
-                          <Triangle
-                            size={12}
-                            fill={
-                              task.badge.color === 'text-[#AF008F]'
-                                ? '#AF008F'
-                                : '#5E4C2D'
-                            }
-                            stroke='none'
-                          />
-                          {task.badge.text}
+                      </div>
+                      <div className='flex items-start justify-between'>
+                        <div className=' '>
+                          <div className='text-[12px]'>Reference 2</div>
+                          <span
+                            className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                          >
+                            RHB2412NL
+                          </span>
                         </div>
-                      )}
-                      {task.number && (
-                        <div className='mb-4 text-3xl font-bold'>
-                          {task.number}
+                      </div>
+                      <div className='flex items-center justify-between'>
+                        <div className=''>
+                          <div className='mb-1 text-[12px]'>UPLOAD FILE</div>
+                          <div className='samplingUploadBtn flex w-fit items-center justify-start gap-2 rounded-full px-3 py-1 text-xs text-white hover:cursor-pointer'>
+                            <CloudUpload className='h-4 w-4 text-white' />
+                          </div>
                         </div>
-                      )}
+                        <div className='text-right'>
+                          <div className='mb-1 text-[12px]'>TYPE</div>
+                          <div className='flex items-center rounded-md border-2 border-[#FFA100] bg-gray-200 px-1 py-0.5 text-[10px] text-[#9F6800] hover:bg-amber-300'>
+                            <Triangle className='mr-1 h-2 w-2 fill-current' />
+                            {/* {card.status} */} In Progress
+                          </div>
+                        </div>
+                      </div>
                     </CardContent>
                     <CardFooter
                       className={`${getFooterClass(task)} rounded-b-[28px] p-3 pt-0`}
                     >
                       <div className='flex w-full items-center justify-between px-1 pt-1'>
-                        <Avatar className='h-8 w-8 border bg-slate-300'>
-                          <AvatarImage
-                            src={task.assignee.avatar || '/placeholder.svg'}
-                          />
-                          <AvatarFallback>
-                            {task.assignee.initials}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className='rounded-full shadow-sm'>
-                          <div className='relative w-fit'>
-                            <MessageCircleMore
-                              className={`h-6 w-6 ${task.isActive ? 'text-white' : 'text-black'}`}
+                        <div className='flex items-center gap-2'>
+                          <Avatar className='h-8 w-8 border bg-slate-300'>
+                            <AvatarImage
+                              src={task.assignee.avatar || '/placeholder.svg'}
                             />
-                            <span className='absolute -top-1 right-4 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-xs text-white'>
-                              {task.commentCount}
-                            </span>
+                            <AvatarFallback>
+                              {task.assignee.initials}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <div className='text-[12px]'>Lisa Carolos</div>
+                            <div
+                              className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                            >
+                              Ocean Electronic
+                            </div>
+                          </div>
+                        </div>
+                        <div className='rounded-full shadow-sm'>
+                          <div className='flex items-center gap-2 text-[10px]'>
+                            <CalendarDays className='h-4 w-4' />
+                            23 APR 2024
                           </div>
                         </div>
                       </div>
@@ -1373,9 +1441,9 @@ export default function SamplingBoardView() {
                     )}
                 </div>
               ))}
-              <div className='flex w-full justify-end px-1'>
+            <div className='flex w-full justify-end px-1'>
               <Button
-                className={`h-8 w-full rounded-full text-xs priority2CardFooter text-[#012F53]`}
+                className={`priority2CardFooter h-8 w-full rounded-full text-xs text-[#012F53]`}
               >
                 <Plus className='mr-1 h-4 w-4' /> Add New Line
               </Button>
@@ -1437,81 +1505,96 @@ export default function SamplingBoardView() {
                       className={`p-3 pb-0 ${getHeaderBgColor(task)} rounded-t-[28px]`}
                     >
                       <div className='flex items-start justify-between'>
-                        <div className='flex items-center gap-1'>
-                          <HandHelping />
-                          <span className='text-xs'>{task.title}</span>
+                        <div className=' '>
+                          <div className='text-[12px]'>Name</div>
+                          <span
+                            className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                          >
+                            RFQ RHB Start 07-02-2025 PZ Suitcases <br />
+                            USA and Canada Deadline 21-02 70
+                          </span>
                         </div>
-                        {/* <Button
-                          variant='ghost'
-                          size='icon'
-                          className={`h-6 w-6 ${task.isActive ? 'text-white' : ''}`}
-                          onClick={e => {
-                            e.stopPropagation()
-                            // Handle more button click
-                          }}
+                        <div
+                          // ref={menuButtonRef}
+                          //   variant='ghost'
+                          //   size='icon'
+                          className={`btn2 rounded-full px-2 py-2 hover:cursor-pointer ${task.isActive ? 'text-white' : ''}`}
+                          //   onClick={e => {
+                          //     e.stopPropagation()
+                          //     // setIsPopupOpen(true)
+                          //     // Handle more button click
+                          //   }}
                         >
-                          <MoreVertical className='h-4 w-4' />
-                        </Button> */}
+                          <Image src={LinkSvg} alt='logo' className='h-4 w-4' />
+                        </div>
                         {/* <SharedLinkPopover/> */}
                       </div>
                     </CardHeader>
                     <CardContent
                       className={`p-3 pt-2 ${getContentBgColor(task)}`}
                     >
-                      {task.image && (
-                        <div className='my-2'>
-                          <Image
-                            src={Productsvg || '/placeholder.svg'}
-                            alt='Product image'
-                            width={160}
-                            height={80}
-                            className='h-[370px] w-full rounded-md object-cover'
-                          />
+                      <div className='flex items-start justify-between'>
+                        <div className=' '>
+                          <div className='text-[12px]'>Reference 1</div>
+                          <span
+                            className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                          >
+                            ETD 30-05-2024 NAC <br /> 92072 XPR-0108-0063
+                          </span>
                         </div>
-                      )}
-                      <div className='mb-4 text-xs'>{task.content}</div>
-                      {task.badge && (
-                        <div
-                          className={`my-6 flex w-fit items-center gap-2 rounded-full ${task.badge.bgColor} ${task.badge.color} px-4 py-1 text-sm font-medium`}
-                        >
-                          <Triangle
-                            size={12}
-                            fill={
-                              task.badge.color === 'text-[#AF008F]'
-                                ? '#AF008F'
-                                : '#5E4C2D'
-                            }
-                            stroke='none'
-                          />
-                          {task.badge.text}
+                      </div>
+                      <div className='flex items-start justify-between'>
+                        <div className=' '>
+                          <div className='text-[12px]'>Reference 2</div>
+                          <span
+                            className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                          >
+                            RHB2412NL
+                          </span>
                         </div>
-                      )}
-                      {task.number && (
-                        <div className='mb-4 text-3xl font-bold'>
-                          {task.number}
+                      </div>
+                      <div className='flex items-center justify-between'>
+                        <div className=''>
+                          <div className='mb-1 text-[12px]'>UPLOAD FILE</div>
+                          <div className='samplingUploadBtn flex w-fit items-center justify-start gap-2 rounded-full px-3 py-1 text-xs text-white hover:cursor-pointer'>
+                            <CloudUpload className='h-4 w-4 text-white' />
+                          </div>
                         </div>
-                      )}
+                        <div className='text-right'>
+                          <div className='mb-1 text-[12px]'>TYPE</div>
+                          <div className='flex items-center rounded-md border-2 border-[#FFA100] bg-gray-200 px-1 py-0.5 text-[10px] text-[#9F6800] hover:bg-amber-300'>
+                            <Triangle className='mr-1 h-2 w-2 fill-current' />
+                            {/* {card.status} */} In Progress
+                          </div>
+                        </div>
+                      </div>
                     </CardContent>
                     <CardFooter
                       className={`${getFooterClass(task)} rounded-b-[28px] p-3 pt-0`}
                     >
                       <div className='flex w-full items-center justify-between px-1 pt-1'>
-                        <Avatar className='h-8 w-8 border bg-slate-300'>
-                          <AvatarImage
-                            src={task.assignee.avatar || '/placeholder.svg'}
-                          />
-                          <AvatarFallback>
-                            {task.assignee.initials}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className='rounded-full shadow-sm'>
-                          <div className='relative w-fit'>
-                            <MessageCircleMore
-                              className={`h-6 w-6 ${task.isActive ? 'text-white' : 'text-black'}`}
+                        <div className='flex items-center gap-2'>
+                          <Avatar className='h-8 w-8 border bg-slate-300'>
+                            <AvatarImage
+                              src={task.assignee.avatar || '/placeholder.svg'}
                             />
-                            <span className='absolute -top-1 right-4 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-xs text-white'>
-                              {task.commentCount}
-                            </span>
+                            <AvatarFallback>
+                              {task.assignee.initials}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <div className='text-[12px]'>Lisa Carolos</div>
+                            <div
+                              className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                            >
+                              Ocean Electronic
+                            </div>
+                          </div>
+                        </div>
+                        <div className='rounded-full shadow-sm'>
+                          <div className='flex items-center gap-2 text-[10px]'>
+                            <CalendarDays className='h-4 w-4' />
+                            23 APR 2024
                           </div>
                         </div>
                       </div>
@@ -1525,9 +1608,9 @@ export default function SamplingBoardView() {
                     )}
                 </div>
               ))}
-              <div className='flex w-full justify-end px-1'>
+            <div className='flex w-full justify-end px-1'>
               <Button
-                className={`h-8 w-full rounded-full text-xs priority3CardFooter text-[#012F53]`}
+                className={`priority3CardFooter h-8 w-full rounded-full text-xs text-[#012F53]`}
               >
                 <Plus className='mr-1 h-4 w-4' /> Add New Line
               </Button>
@@ -1589,81 +1672,96 @@ export default function SamplingBoardView() {
                       className={`p-3 pb-0 ${getHeaderBgColor(task)} rounded-t-[28px]`}
                     >
                       <div className='flex items-start justify-between'>
-                        <div className='flex items-center gap-1'>
-                          <HandHelping />
-                          <span className='text-xs'>{task.title}</span>
+                        <div className=' '>
+                          <div className='text-[12px]'>Name</div>
+                          <span
+                            className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                          >
+                            RFQ RHB Start 07-02-2025 PZ Suitcases <br />
+                            USA and Canada Deadline 21-02 70
+                          </span>
                         </div>
-                        {/* <Button
-                          variant='ghost'
-                          size='icon'
-                          className={`h-6 w-6 ${task.isActive ? 'text-white' : ''}`}
-                          onClick={e => {
-                            e.stopPropagation()
-                            // Handle more button click
-                          }}
+                        <div
+                          // ref={menuButtonRef}
+                          //   variant='ghost'
+                          //   size='icon'
+                          className={`btn2 rounded-full px-2 py-2 hover:cursor-pointer ${task.isActive ? 'text-white' : ''}`}
+                          //   onClick={e => {
+                          //     e.stopPropagation()
+                          //     // setIsPopupOpen(true)
+                          //     // Handle more button click
+                          //   }}
                         >
-                          <MoreVertical className='h-4 w-4' />
-                        </Button> */}
+                          <Image src={LinkSvg} alt='logo' className='h-4 w-4' />
+                        </div>
                         {/* <SharedLinkPopover/> */}
                       </div>
                     </CardHeader>
                     <CardContent
                       className={`p-3 pt-2 ${getContentBgColor(task)}`}
                     >
-                      {task.image && (
-                        <div className='my-2'>
-                          <Image
-                            src={Productsvg || '/placeholder.svg'}
-                            alt='Product image'
-                            width={160}
-                            height={80}
-                            className='h-[370px] w-full rounded-md object-cover'
-                          />
+                      <div className='flex items-start justify-between'>
+                        <div className=' '>
+                          <div className='text-[12px]'>Reference 1</div>
+                          <span
+                            className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                          >
+                            ETD 30-05-2024 NAC <br /> 92072 XPR-0108-0063
+                          </span>
                         </div>
-                      )}
-                      <div className='mb-4 text-xs'>{task.content}</div>
-                      {task.badge && (
-                        <div
-                          className={`my-6 flex w-fit items-center gap-2 rounded-full ${task.badge.bgColor} ${task.badge.color} px-4 py-1 text-sm font-medium`}
-                        >
-                          <Triangle
-                            size={12}
-                            fill={
-                              task.badge.color === 'text-[#AF008F]'
-                                ? '#AF008F'
-                                : '#5E4C2D'
-                            }
-                            stroke='none'
-                          />
-                          {task.badge.text}
+                      </div>
+                      <div className='flex items-start justify-between'>
+                        <div className=' '>
+                          <div className='text-[12px]'>Reference 2</div>
+                          <span
+                            className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                          >
+                            RHB2412NL
+                          </span>
                         </div>
-                      )}
-                      {task.number && (
-                        <div className='mb-4 text-3xl font-bold'>
-                          {task.number}
+                      </div>
+                      <div className='flex items-center justify-between'>
+                        <div className=''>
+                          <div className='mb-1 text-[12px]'>UPLOAD FILE</div>
+                          <div className='samplingUploadBtn flex w-fit items-center justify-start gap-2 rounded-full px-3 py-1 text-xs text-white hover:cursor-pointer'>
+                            <CloudUpload className='h-4 w-4 text-white' />
+                          </div>
                         </div>
-                      )}
+                        <div className='text-right'>
+                          <div className='mb-1 text-[12px]'>TYPE</div>
+                          <div className='flex items-center rounded-md border-2 border-[#FFA100] bg-gray-200 px-1 py-0.5 text-[10px] text-[#9F6800] hover:bg-amber-300'>
+                            <Triangle className='mr-1 h-2 w-2 fill-current' />
+                            {/* {card.status} */} In Progress
+                          </div>
+                        </div>
+                      </div>
                     </CardContent>
                     <CardFooter
                       className={`${getFooterClass(task)} rounded-b-[28px] p-3 pt-0`}
                     >
                       <div className='flex w-full items-center justify-between px-1 pt-1'>
-                        <Avatar className='h-8 w-8 border bg-slate-300'>
-                          <AvatarImage
-                            src={task.assignee.avatar || '/placeholder.svg'}
-                          />
-                          <AvatarFallback>
-                            {task.assignee.initials}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className='rounded-full shadow-sm'>
-                          <div className='relative w-fit'>
-                            <MessageCircleMore
-                              className={`h-6 w-6 ${task.isActive ? 'text-white' : 'text-black'}`}
+                        <div className='flex items-center gap-2'>
+                          <Avatar className='h-8 w-8 border bg-slate-300'>
+                            <AvatarImage
+                              src={task.assignee.avatar || '/placeholder.svg'}
                             />
-                            <span className='absolute -top-1 right-4 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-xs text-white'>
-                              {task.commentCount}
-                            </span>
+                            <AvatarFallback>
+                              {task.assignee.initials}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <div className='text-[12px]'>Lisa Carolos</div>
+                            <div
+                              className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                            >
+                              Ocean Electronic
+                            </div>
+                          </div>
+                        </div>
+                        <div className='rounded-full shadow-sm'>
+                          <div className='flex items-center gap-2 text-[10px]'>
+                            <CalendarDays className='h-4 w-4' />
+                            23 APR 2024
                           </div>
                         </div>
                       </div>
@@ -1677,9 +1775,9 @@ export default function SamplingBoardView() {
                     )}
                 </div>
               ))}
-              <div className='flex w-full justify-end px-1'>
+            <div className='flex w-full justify-end px-1'>
               <Button
-                className={`h-8 w-full rounded-full text-xs priority4CardFooter text-[#012F53]`}
+                className={`priority4CardFooter h-8 w-full rounded-full text-xs text-[#012F53]`}
               >
                 <Plus className='mr-1 h-4 w-4' /> Add New Line
               </Button>
@@ -1741,81 +1839,96 @@ export default function SamplingBoardView() {
                       className={`p-3 pb-0 ${getHeaderBgColor(task)} rounded-t-[28px]`}
                     >
                       <div className='flex items-start justify-between'>
-                        <div className='flex items-center gap-1'>
-                          <HandHelping />
-                          <span className='text-xs'>{task.title}</span>
+                        <div className=' '>
+                          <div className='text-[12px]'>Name</div>
+                          <span
+                            className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                          >
+                            RFQ RHB Start 07-02-2025 PZ Suitcases <br />
+                            USA and Canada Deadline 21-02 70
+                          </span>
                         </div>
-                        {/* <Button
-                          variant='ghost'
-                          size='icon'
-                          className={`h-6 w-6 ${task.isActive ? 'text-white' : ''}`}
-                          onClick={e => {
-                            e.stopPropagation()
-                            // Handle more button click
-                          }}
+                        <div
+                          // ref={menuButtonRef}
+                          //   variant='ghost'
+                          //   size='icon'
+                          className={`btn2 rounded-full px-2 py-2 hover:cursor-pointer ${task.isActive ? 'text-white' : ''}`}
+                          //   onClick={e => {
+                          //     e.stopPropagation()
+                          //     // setIsPopupOpen(true)
+                          //     // Handle more button click
+                          //   }}
                         >
-                          <MoreVertical className='h-4 w-4' />
-                        </Button> */}
+                          <Image src={LinkSvg} alt='logo' className='h-4 w-4' />
+                        </div>
                         {/* <SharedLinkPopover/> */}
                       </div>
                     </CardHeader>
                     <CardContent
                       className={`p-3 pt-2 ${getContentBgColor(task)}`}
                     >
-                      {task.image && (
-                        <div className='my-2'>
-                          <Image
-                            src={Productsvg || '/placeholder.svg'}
-                            alt='Product image'
-                            width={160}
-                            height={80}
-                            className='h-[370px] w-full rounded-md object-cover'
-                          />
+                      <div className='flex items-start justify-between'>
+                        <div className=' '>
+                          <div className='text-[12px]'>Reference 1</div>
+                          <span
+                            className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                          >
+                            ETD 30-05-2024 NAC <br /> 92072 XPR-0108-0063
+                          </span>
                         </div>
-                      )}
-                      <div className='mb-4 text-xs'>{task.content}</div>
-                      {task.badge && (
-                        <div
-                          className={`my-6 flex w-fit items-center gap-2 rounded-full ${task.badge.bgColor} ${task.badge.color} px-4 py-1 text-sm font-medium`}
-                        >
-                          <Triangle
-                            size={12}
-                            fill={
-                              task.badge.color === 'text-[#AF008F]'
-                                ? '#AF008F'
-                                : '#5E4C2D'
-                            }
-                            stroke='none'
-                          />
-                          {task.badge.text}
+                      </div>
+                      <div className='flex items-start justify-between'>
+                        <div className=' '>
+                          <div className='text-[12px]'>Reference 2</div>
+                          <span
+                            className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                          >
+                            RHB2412NL
+                          </span>
                         </div>
-                      )}
-                      {task.number && (
-                        <div className='mb-4 text-3xl font-bold'>
-                          {task.number}
+                      </div>
+                      <div className='flex items-center justify-between'>
+                        <div className=''>
+                          <div className='mb-1 text-[12px]'>UPLOAD FILE</div>
+                          <div className='samplingUploadBtn flex w-fit items-center justify-start gap-2 rounded-full px-3 py-1 text-xs text-white hover:cursor-pointer'>
+                            <CloudUpload className='h-4 w-4 text-white' />
+                          </div>
                         </div>
-                      )}
+                        <div className='text-right'>
+                          <div className='mb-1 text-[12px]'>TYPE</div>
+                          <div className='flex items-center rounded-md border-2 border-[#FFA100] bg-gray-200 px-1 py-0.5 text-[10px] text-[#9F6800] hover:bg-amber-300'>
+                            <Triangle className='mr-1 h-2 w-2 fill-current' />
+                            {/* {card.status} */} In Progress
+                          </div>
+                        </div>
+                      </div>
                     </CardContent>
                     <CardFooter
                       className={`${getFooterClass(task)} rounded-b-[28px] p-3 pt-0`}
                     >
                       <div className='flex w-full items-center justify-between px-1 pt-1'>
-                        <Avatar className='h-8 w-8 border bg-slate-300'>
-                          <AvatarImage
-                            src={task.assignee.avatar || '/placeholder.svg'}
-                          />
-                          <AvatarFallback>
-                            {task.assignee.initials}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className='rounded-full shadow-sm'>
-                          <div className='relative w-fit'>
-                            <MessageCircleMore
-                              className={`h-6 w-6 ${task.isActive ? 'text-white' : 'text-black'}`}
+                        <div className='flex items-center gap-2'>
+                          <Avatar className='h-8 w-8 border bg-slate-300'>
+                            <AvatarImage
+                              src={task.assignee.avatar || '/placeholder.svg'}
                             />
-                            <span className='absolute -top-1 right-4 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-xs text-white'>
-                              {task.commentCount}
-                            </span>
+                            <AvatarFallback>
+                              {task.assignee.initials}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <div className='text-[12px]'>Lisa Carolos</div>
+                            <div
+                              className={`text-[10px] ${task.isActive ? 'text-gray-200' : 'text-gray-700'}`}
+                            >
+                              Ocean Electronic
+                            </div>
+                          </div>
+                        </div>
+                        <div className='rounded-full shadow-sm'>
+                          <div className='flex items-center gap-2 text-[10px]'>
+                            <CalendarDays className='h-4 w-4' />
+                            23 APR 2024
                           </div>
                         </div>
                       </div>
@@ -1831,7 +1944,7 @@ export default function SamplingBoardView() {
               ))}
             <div className='flex w-full justify-end px-1'>
               <Button
-                className={`h-8 w-full rounded-full workedOutCardFooter text-xs text-[#012F53]`}
+                className={`workedOutCardFooter h-8 w-full rounded-full text-xs text-[#012F53]`}
               >
                 <Plus className='mr-1 h-4 w-4' /> Add New Line
               </Button>

@@ -6,7 +6,7 @@ import ProductDevelopmentHeader from '@/components/organism/product-development/
 // import ProductGridView from '@/components/organism/product-development/ProductGridView'
 import SamplingListView from '@/components/organism/product-development/sampling/ListView'
 import SamplingGridView from '@/components/organism/product-development/sampling/GridView'
-// import SamplingBoardView from '@/components/organism/product-development/sampling/BoardView'
+import SamplingBoardView from '@/components/organism/product-development/sampling/BoardView'
 
 const products = [
     {
@@ -117,7 +117,7 @@ export default function OverView() {
           </TabsContent>
           <TabsContent value='Board'>
           <ProductDevelopmentHeader/>
-          {/* <SamplingBoardView/> */}
+          <SamplingBoardView/>
           </TabsContent>
         </Tabs>
       </div>
