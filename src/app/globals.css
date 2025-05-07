@@ -8,6 +8,20 @@ body,
   height: 100vh;
 } */
 /* Priority 3 card footer */
+.financialcard{
+  background: #FFFFFF1E;
+  border: 3.29px solid #FFFFFF3C;
+  backdrop-filter: blur(43.20866775512695px);
+}
+.financialActiveCard{
+  background: #012F53;
+  box-shadow: 0px 21.93px 43.87px 0px #00091138;
+
+  box-shadow: 0px 9.85px 9.85px 0px #01345C inset;
+  
+  box-shadow: -0px -9.85px 9.85px 0px #012948 inset;
+  
+}
 .btn2{
   background: linear-gradient(0deg, #FDFDFD, #FDFDFD),
 radial-gradient(63.11% 63.11% at 31.97% 19.67%, #FFFFFF 0%, rgba(255, 255, 255, 0) 69.79%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;

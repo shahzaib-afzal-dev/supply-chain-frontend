@@ -1,0 +1,498 @@
+'use client'
+
+import { useState } from 'react'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@/components/ui/table'
+import { Checkbox } from '@/components/ui/checkbox'
+import { MoreVertical, Filter, Edit } from 'lucide-react'
+// import Image from 'next/image'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import Image from 'next/image'
+import NLFlag from '@/assets/shipment/overview/flags/NL.svg'
+import GRFlag from '@/assets/shipment/overview/flags/GR.svg'
+import PKFlag from '@/assets/shipment/overview/flags/Pak.svg'
+import CHFlag from '@/assets/shipment/overview/flags/CH.svg'
+import FRFlag from '@/assets/shipment/overview/flags/FR.svg'
+
+export default function FinancialTable() {
+  const [selectedRows, setSelectedRows] = useState<string[]>([])
+
+  const toggleRow = (id: string) => {
+    if (selectedRows.includes(id)) {
+      setSelectedRows(selectedRows.filter(rowId => rowId !== id))
+    } else {
+      setSelectedRows([...selectedRows, id])
+    }
+  }
+
+  const transactions = [
+    {
+      id: '1',
+      vendor: {
+        name: 'Jack',
+        image: 'https://avatar.iran.liara.run/public/40'
+      },
+      recipient: { name: 'NL', flag: '🇳🇱' },
+      from: 'NL',
+      to: 'GR',
+      fromFlag: NLFlag,
+      toFlag: GRFlag,
+      reference1: { flag: '🇩🇪', code: 'GR' },
+      reference: 'RHB2418NL',
+      reference2: 'ETD 30-05-2024 NAC ',
+      reference3:'9207Z XPR-0108-0063',
+      paymentTerm: '90 DAYS OA',
+      originalAmount: '€ 1000',
+      depositAmount: '€ 200',
+      transferredAmount: { value: '€ 500', status: 'completed' },
+      dueAmount: { value: '€ 0,00', status: 'none' },
+      balanceAmount: '€ 500',
+      maturityDate: '-30'
+    },
+    {
+      id: '2',
+      vendor: {
+        name: 'Luke',
+        image: 'https://avatar.iran.liara.run/public/41'
+      },
+      recipient: { name: 'PK', flag: '🇵🇰' },
+      from: 'PK',
+      to: 'NL',
+      fromFlag: PKFlag,
+      toFlag: NLFlag,
+      reference1: { flag: '🇳🇱', code: 'NL' },
+      reference: 'RHB2418NL',
+      reference2: 'ETD 30-05-2024 NAC ',
+      reference3:'9207Z XPR-0108-0063',
+      paymentTerm: '120 DAYS OA',
+      originalAmount: '€ 2000',
+      depositAmount: '€ 150',
+      transferredAmount: { value: '€ 500', status: 'completed' },
+      dueAmount: { value: '€ 1500', status: 'pending' },
+      balanceAmount: '€ 1500',
+      maturityDate: '-9'
+    },
+    {
+      id: '3',
+      vendor: {
+        name: 'Levi',
+        image: 'https://avatar.iran.liara.run/public/42'
+      },
+      recipient: { name: 'CH', flag: '🇨🇭' },
+      from: 'CH',
+      to: 'NL',
+      fromFlag: CHFlag,
+      toFlag: NLFlag,
+      reference1: { flag: '🇳🇱', code: 'NL' },
+      reference: 'RHB2418NL',
+      reference2: 'ETD 30-05-2024 NAC ',
+      reference3:'9207Z XPR-0108-0063',
+      paymentTerm: 'LC AT SIGHT',
+      paymentTermType: 'LC AT SIGHT',
+      originalAmount: '€ 100.000',
+      depositAmount: 'N.A.',
+      transferredAmount: { value: '€ 20.000', status: 'completed' },
+      dueAmount: { value: '€ 80.000', status: 'pending' },
+      balanceAmount: '€ 80.0',
+      maturityDate: '13'
+    },
+    {
+      id: '4',
+      vendor: { name: 'Max', image: 'https://avatar.iran.liara.run/public/43' },
+      recipient: { name: 'NL', flag: '🇳🇱' },
+      from: 'FR',
+      to: 'NL',
+      fromFlag: FRFlag,
+      toFlag: NLFlag,
+      reference1: { flag: '🇫🇷', code: 'FR' },
+      reference: 'RHB2418NL',
+      reference2: 'ETD 30-05-2024 NAC ',
+      reference3:'9207Z XPR-0108-0063',
+      paymentTerm: 'LC AT SIGHT',
+      paymentTermType: 'LC AT SIGHT',
+      originalAmount: '€ 5.000',
+      depositAmount: '€ 50',
+      transferredAmount: { value: '€ 0,00', status: 'none' },
+      dueAmount: { value: '€ 0,00', status: 'none' },
+      balanceAmount: '€ 5.000',
+      maturityDate: '0'
+    },
+    {
+      id: '5',
+      vendor: {
+        name: 'Noah',
+        image: 'https://avatar.iran.liara.run/public/44'
+      },
+      recipient: { name: 'NL', flag: '🇳🇱' },
+      from: 'PK',
+      to: 'FR',
+      fromFlag: PKFlag,
+      toFlag: FRFlag,
+      reference1: { flag: '🇩🇪', code: 'GR' },
+      reference: 'RHB2418NL',
+      reference2: 'ETD 30-05-2024 NAC ',
+      reference3:'9207Z XPR-0108-0063',
+      paymentTerm: '30% Deposit',
+      paymentTermType: 'LC 120 DAYS',
+      originalAmount: '€ 1000',
+      depositAmount: '€ 200',
+      transferredAmount: { value: '€ 500', status: 'completed' },
+      dueAmount: { value: '€ 1500', status: 'pending' },
+      balanceAmount: '€ 500',
+      maturityDate: '4'
+    },
+    {
+      id: '6',
+      vendor: { name: 'Eli', image: 'https://avatar.iran.liara.run/public/45' },
+      recipient: { name: 'PK', flag: '🇵🇰' },
+      from: 'NL',
+      to: 'PK',
+      fromFlag: NLFlag,
+      toFlag: PKFlag,
+      reference1: { flag: '🇳🇱', code: 'NL' },
+      reference: 'RHB2418NL',
+      reference2: 'ETD 30-05-2024 NAC ',
+      reference3:'9207Z XPR-0108-0063',
+      paymentTerm: '30% Against',
+      paymentTermType: '30% Deposit',
+      originalAmount: '€ 2000',
+      depositAmount: '€ 150',
+      transferredAmount: { value: '€ 500', status: 'completed' },
+      dueAmount: { value: '€ 1500', status: 'pending' },
+      balanceAmount: '€ 1500',
+      maturityDate: '21'
+    },
+    {
+      id: '7',
+      vendor: { name: 'Mia', image: 'https://avatar.iran.liara.run/public/46' },
+      recipient: { name: 'CH', flag: '🇨🇭' },
+      from: 'PK',
+      to: 'NL',
+      fromFlag: PKFlag,
+      toFlag: NLFlag,
+      reference1: { flag: '🇳🇱', code: 'NL' },
+      reference: 'RHB2418NL',
+      reference2: 'ETD 30-05-2024 NAC ',
+      reference3:'9207Z XPR-0108-0063',
+      paymentTerm: '70% Against',
+      paymentTermType: '70% Against',
+      originalAmount: '€ 100.000',
+      depositAmount: 'N.A.',
+      transferredAmount: { value: '€ 20.000', status: 'completed' },
+      dueAmount: { value: '€ 80.000', status: 'pending' },
+      balanceAmount: '€ 80.0',
+      maturityDate: '-52'
+    },
+    {
+      id: '8',
+      vendor: {
+        name: 'Ryan',
+        image: 'https://avatar.iran.liara.run/public/47'
+      },
+      recipient: { name: 'NL', flag: '🇳🇱' },
+      from: 'CH',
+      to: 'PK',
+      fromFlag: CHFlag,
+      toFlag: PKFlag,
+      reference1: { flag: '🇫🇷', code: 'FR' },
+      reference: 'RHB2418NL',
+      reference2: 'ETD 30-05-2024 NAC ',
+      reference3:'9207Z XPR-0108-0063',
+      paymentTerm: '90 DAYS OA',
+      paymentTermType: '90 DAYS OA',
+      originalAmount: '€ 5.000',
+      depositAmount: '€ 50',
+      transferredAmount: { value: '€ 0,00', status: 'none' },
+      dueAmount: { value: '€ 0,00', status: 'none' },
+      balanceAmount: '€ 5.000',
+      maturityDate: '-30'
+    },
+    {
+      id: '9',
+      vendor: {
+        name: 'Lily',
+        image: 'https://avatar.iran.liara.run/public/48'
+      },
+      recipient: { name: 'NL', flag: '🇳🇱' },
+      from: 'GR',
+      to: 'NL',
+      fromFlag: GRFlag,
+      toFlag: NLFlag,
+      reference1: { flag: '🇩🇪', code: 'GR' },
+      reference: 'RHB2418NL',
+      reference2: 'ETD 30-05-2024 NAC ',
+      reference3:'9207Z XPR-0108-0063',
+      paymentTerm: 'LC 120 DAYS',
+      paymentTermType: 'LC 120 DAYS',
+      originalAmount: '€ 1000',
+      depositAmount: '€ 200',
+      transferredAmount: { value: '€ 500', status: 'completed' },
+      dueAmount: { value: '€ 1500', status: 'pending' },
+      balanceAmount: '€ 500',
+      maturityDate: '-9'
+    },
+    {
+      id: '10',
+      vendor: {
+        name: 'Ella',
+        image: 'https://avatar.iran.liara.run/public/49'
+      },
+      recipient: { name: 'PK', flag: '🇵🇰' },
+      from: 'GR',
+      to: 'PK',
+      fromFlag: GRFlag,
+      toFlag: PKFlag,
+      reference1: { flag: '🇳🇱', code: 'NL' },
+      reference: 'RHB2418NL',
+      reference2: 'ETD 30-05-2024 NAC ',
+      reference3:'9207Z XPR-0108-0063',
+      paymentTerm: '70% Against',
+      paymentTermType: '70% Against',
+      originalAmount: '€ 2000',
+      depositAmount: '€ 150',
+      transferredAmount: { value: '€ 500', status: 'completed' },
+      dueAmount: { value: '€ 1500', status: 'pending' },
+      balanceAmount: '€ 1500',
+      maturityDate: '13'
+    },
+    {
+      id: '11',
+      vendor: {
+        name: 'Nora',
+        image: 'https://avatar.iran.liara.run/public/50'
+      },
+      recipient: { name: 'CH', flag: '🇨🇭' },
+      from: 'FR',
+      to: 'NL',
+      fromFlag: FRFlag,
+      toFlag: NLFlag,
+      reference1: { flag: '🇳🇱', code: 'NL' },
+      reference: 'RHB2418NL',
+      reference2: 'ETD 30-05-2024 NAC ',
+      reference3:'9207Z XPR-0108-0063',
+      paymentTerm: '30% Deposit',
+      paymentTermType: '30% Deposit',
+      originalAmount: '€ 100.000',
+      depositAmount: 'N.A.',
+      transferredAmount: { value: '€ 20.000', status: 'completed' },
+      dueAmount: { value: '€ 80.000', status: 'pending' },
+      balanceAmount: '€ 80.0',
+      maturityDate: '0'
+    },
+    {
+      id: '12',
+      vendor: {
+        name: 'Lucy',
+        image: 'https://avatar.iran.liara.run/public/52'
+      },
+      recipient: { name: 'NL', flag: '🇳🇱' },
+      from: 'GR',
+      to: 'FR',
+      fromFlag: GRFlag,
+      toFlag: FRFlag,
+      reference1: { flag: '🇫🇷', code: 'FR' },
+      reference: 'RHB2418NL',
+      reference2: 'ETD 30-05-2024 NAC ',
+      reference3:'9207Z XPR-0108-0063',
+      paymentTerm: '30% Deposit',
+      paymentTermType: '30% Deposit',
+      originalAmount: '€ 5.000',
+      depositAmount: '€ 50',
+      transferredAmount: { value: '€ 0,00', status: 'none' },
+      dueAmount: { value: '€ 0,00', status: 'none' },
+      balanceAmount: '€ 5.000',
+      maturityDate: '21'
+    },
+    {
+      id: '13',
+      vendor: {
+        name: 'Adam',
+        image: 'https://avatar.iran.liara.run/public/51'
+      },
+      recipient: { name: 'NL', flag: '🇳🇱' },
+      from: 'PK',
+      to: 'NL',
+      fromFlag: PKFlag,
+      toFlag: NLFlag,
+      reference1: { flag: '🇩🇪', code: 'GR' },
+      reference: 'RHB2418NL',
+      reference2: 'ETD 30-05-2024 NAC ',
+      reference3:'9207Z XPR-0108-0063',
+      paymentTerm: '90 DAYS OA',
+      paymentTermType: '90 DAYS OA',
+      originalAmount: '€ 1000',
+      depositAmount: '€ 150',
+      transferredAmount: { value: '€ 500', status: 'completed' },
+      dueAmount: { value: '€ 1500', status: 'pending' },
+      balanceAmount: '€ 500',
+      maturityDate: '13'
+    }
+  ]
+
+  return (
+    <div className='w-full'>
+      <div className='overflow-hidden rounded-lg border-0'>
+        <Table>
+          <TableHeader className='sideBar text-white'>
+            <TableRow className='border-0'>
+              <TableHead className='w-[40px] rounded-l-xl py-5 font-medium text-white'>
+                <Edit className='h-4 w-4 text-white' />
+              </TableHead>
+              <TableHead className='font-medium text-white'>Vendor</TableHead>
+              <TableHead className='whitespace-nowrap font-medium text-white'>
+                {/* <div className='ml-4 flex items-center gap-2'> */}
+                RECIPIENT
+                <span className='ml-2 text-red-500'>↑</span>
+                {/* </div> */}
+              </TableHead>
+              <TableHead className='font-medium text-white whitespace-nowrap'>
+                Reference 1
+              </TableHead>
+              <TableHead className='font-medium text-white whitespace-nowrap'>
+                Reference 2
+              </TableHead>
+              <TableHead className='font-medium text-white'>
+                Payment <br /> term
+              </TableHead>
+              <TableHead className='font-medium text-white '>
+                Original Amount
+              </TableHead>
+              <TableHead className='font-medium text-white'>
+                Deposit Amount
+              </TableHead>
+              <TableHead className='font-medium text-white'>
+                Transferred Amount
+              </TableHead>
+              <TableHead className='font-medium text-white'>
+                Due Amount
+              </TableHead>
+              <TableHead className='font-medium text-white'>
+                Balance Amount
+              </TableHead>
+              <TableHead className='font-medium text-white'>
+                Maturity Date
+              </TableHead>
+              <TableHead className='w-[40px] rounded-r-xl font-medium text-white'>
+                <Filter className='h-4 w-4' />
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {transactions.map(transaction => (
+              <TableRow key={transaction.id} className='border-b hover:cursor-pointer hover:bg-blue-50'>
+                <TableCell className='p-2 pl-4'>
+                  <Checkbox
+                    checked={selectedRows.includes(transaction.id)}
+                    onCheckedChange={() => toggleRow(transaction.id)}
+                  />
+                </TableCell>
+                <TableCell className=''>
+                {/* flex items-center gap-2 */}
+                  <div className='flex  items-center gap-2 h-8 w-18 overflow-visible rounded-full'>
+                    {/* <Image
+                      src={transaction.vendor.image || "/placeholder.svg"}
+                      alt={transaction.vendor.name}
+                      fill
+                      className="object-cover"
+                    /> */}
+                    <Avatar className='h-8 w-8'>
+                      <AvatarImage
+                        src={transaction.vendor.image || '/placeholder.svg'}
+                        alt='avatar'
+                      />
+                      <AvatarFallback>
+                        {transaction.vendor.name.charAt(0)}
+                      </AvatarFallback>
+                    </Avatar>
+                  
+                  <span>{transaction.vendor.name}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div className='flex items-center gap-2'>
+                    <div className='flex items-center gap-1 '>
+                      <Image
+                        src={transaction.fromFlag || '/placeholder.svg'}
+                        width={24}
+                        height={16}
+                        alt={`${transaction.from} flag`}
+                        className='rounded'
+                      />
+                      <span className='text-gray-600'>{transaction.from}</span>
+                    </div>
+                    <span className='mx-2 text-gray-400'>→</span>
+                    <div className='flex items-center gap-1 -ml-3'>
+                      <Image
+                        src={transaction.toFlag || '/placeholder.svg'}
+                        width={24}
+                        height={16}
+                        alt={`${transaction.to} flag`}
+                        className='rounded'
+                      />
+                      <span className='text-gray-600'>{transaction.to}</span>
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell className='text-gray-600'>{transaction.reference}</TableCell>
+                <TableCell className='whitespace-nowrap text-gray-600'>
+                    <div>
+                    {transaction.reference2}</div>
+                    <div>
+                    {transaction.reference3}
+                    </div>
+                </TableCell>
+                <TableCell>
+                  <div className='whitespace-nowrap text-xs text-gray-600'>
+                    <div>{transaction.paymentTerm}</div>
+                    {/* {transaction.paymentTermType && (
+                      <div className='text-[#012F53]'>
+                        {transaction.paymentTermType}
+                      </div>
+                    )} */}
+                  </div>
+                </TableCell>
+                <TableCell className='whitespace-nowrap text-center'>
+                  <div className='rounded-full bg-[#9A9A9A36]'>
+                    {transaction.originalAmount}
+                  </div>
+                </TableCell>
+                <TableCell className=' text-center'>
+                <div className='rounded-full bg-[#62CBFF36] text-blue-800'>
+                  {transaction.depositAmount}
+                  </div>
+                </TableCell>
+                <TableCell
+                  className={`text-center `}
+                >
+                  <div className='rounded-full bg-[#00FF1561] text-green-800'>
+                  {transaction.transferredAmount.value}
+                  </div>
+                </TableCell>
+                <TableCell
+                  className={`text-center`}
+                >
+                  <div className='rounded-full bg-[#FF000036] text-red-800 whitespace-nowrap'>
+                  {transaction.dueAmount.value}
+                  </div>
+                </TableCell>
+                <TableCell className='font-bold'>
+                  {transaction.balanceAmount}
+                </TableCell>
+                <TableCell>{transaction.maturityDate}</TableCell>
+                <TableCell>
+                  <MoreVertical className='h-5 w-5 text-gray-500' />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  )
+}

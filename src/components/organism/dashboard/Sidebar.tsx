@@ -409,6 +409,7 @@ const Sidebar = () => {
   const [isDashboardOpen, setIsDashboardOpen] = useState(false)
   const [isOrdersOpen, setIsOrdersOpen] = useState(false)
   const [isProductOpen, setIsProductOpen] = useState(false)
+  const [isFinancialOpen, setIsFinancialOpen] = useState(false)
   const [isSupplierOpen, setIsSupplierOpen] = useState(false)
   const [isShipmentOpen, setIsShipmentOpen] = useState(false)
   // const [isSettingsOpen, setIsSettingsOpen] = useState(false)
@@ -437,6 +438,11 @@ const Sidebar = () => {
     { name: "Overview", href: "/product-development/overview", src: ordersicon },
     { name: "R&D Sampling", href: "/product-development/sampling", src: ordersicon },
     // { name: "Create", href: "/orders/create", src: ordersicon },
+    
+  ]
+  const financialLinks = [
+    // { name: "Orders OverView", href: "/orders/overView", src: ordersicon },
+    { name: "Overview", href: "/financial/overview", src: ordersicon },
     
   ]
   const supplierLinks = [
@@ -754,6 +760,53 @@ const Sidebar = () => {
                   </div>
                   <div>
                     {productLinks.map((link) => (
+                      <Link
+                        className={`flex items-center rounded-xl px-5 ${pathName === link.href ? "sideBarButtons" : ""}`}
+                        key={link.name}
+                        href={link.href}
+                      >
+                        <Image src={link.src || "/placeholder.svg"} alt="img" width={15} />
+                        <p className="mt-1 rounded-xl p-2 text-sm">{link.name}</p>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Financial with sub-menu */}
+            <div className="mb-5 pt-4">
+              <p
+                onClick={() => setIsFinancialOpen(!isFinancialOpen)}
+                className={
+                  isFinancialOpen
+                    ? "sideBarButtons flex cursor-pointer items-center justify-between rounded-2xl px-3 py-3 text-lg"
+                    : "flex cursor-pointer items-center justify-between rounded-lg pr-3 text-lg"
+                }
+              >
+                {/* <div className='flex w-full items-center justify-between px-2'> */}
+
+                <span className="flex gap-2 px-2">
+                  <Image src={ordersicon || "/placeholder.svg"} alt="icon" width={15} />
+                  Financial
+                </span>
+                <span>
+                  {isFinancialOpen ? (
+                    <Image src={downArrowIcon || "/placeholder.svg"} alt="icon" width={15} />
+                  ) : (
+                    <Image src={upArrowIcon || "/placeholder.svg"} alt="img" width={15} />
+                  )}
+                </span>
+                {/* </div> */}
+              </p>
+              {isFinancialOpen && (
+                <div className="mt-2 flex gap-5 space-y-2 pl-4">
+                  <div className="flex flex-col items-center justify-center pt-3">
+                    {/* <Image className='sideBarButtons absolute hidden sm:block xl:left-[60px] xl:top-[32%]' src={scrollLine || "/placeholder.svg"} alt='icon' /> */}
+                    <Image className="" width={1} src={verticalLine || "/placeholder.svg"} alt="icon" />
+                  </div>
+                  <div>
+                    {financialLinks.map((link) => (
                       <Link
                         className={`flex items-center rounded-xl px-5 ${pathName === link.href ? "sideBarButtons" : ""}`}
                         key={link.name}
