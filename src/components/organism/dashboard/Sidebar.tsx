@@ -447,7 +447,7 @@ const Sidebar = () => {
   ]
   const supplierLinks = [
     // { name: "Orders OverView", href: "/orders/overView", src: ordersicon },
-    { name: "Overview", href: "/supplier/overview", src: ordersicon },
+    { name: "Overview", href: "/suppliers/overview", src: ordersicon },
     // { name: "Create", href: "/orders/create", src: ordersicon },
     
   ]
@@ -831,11 +831,9 @@ const Sidebar = () => {
                     : "flex cursor-pointer items-center justify-between rounded-lg pr-3 text-lg"
                 }
               >
-                {/* <div className='flex w-full items-center justify-between px-2'> */}
-
                 <span className="flex gap-2 px-2">
                   <Image src={ordersicon || "/placeholder.svg"} alt="icon" width={15} />
-                  Supplier 
+                  Suppliers 
                 </span>
                 <span>
                   {isSupplierOpen ? (
@@ -844,12 +842,10 @@ const Sidebar = () => {
                     <Image src={upArrowIcon || "/placeholder.svg"} alt="img" width={15} />
                   )}
                 </span>
-                {/* </div> */}
               </p>
               {isSupplierOpen && (
                 <div className="mt-2 flex gap-5 space-y-2 pl-4">
                   <div className="flex flex-col items-center justify-center pt-3">
-                    {/* <Image className='sideBarButtons absolute hidden sm:block xl:left-[60px] xl:top-[32%]' src={scrollLine || "/placeholder.svg"} alt='icon' /> */}
                     <Image className="" width={1} src={verticalLine || "/placeholder.svg"} alt="icon" />
                   </div>
                   <div>

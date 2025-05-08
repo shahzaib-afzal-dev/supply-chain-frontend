@@ -16,7 +16,9 @@ import {
 import Image from 'next/image'
 import { useState } from 'react'
 import logo from '@/assets/dashboard/profileImage.svg'
+import supplierOnboardingSvg from '@/assets/supplierOnboarding.svg'
 import useAuth from '@/lib/useAuth'
+import Link from 'next/link'
 
 export default function ProfileSettings() {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false)
@@ -232,6 +234,37 @@ export default function ProfileSettings() {
                   Connected
                 </span>
               </div>
+            </div>
+          </div>
+
+          {/* Supplier onboarding */}
+          <div className='space-y-4'>
+            <div>
+              <h2 className='text-lg font-semibold'>Supplier onboarding</h2>
+              <p className='text-sm text-muted-foreground'>
+              Manage your current Supplier onboarding accounts
+              </p>
+            </div>
+            <div className='space-y-4'>
+              <Link href={'/financial/overview'}>
+              <div className='flex items-center justify-between rounded-lg border p-4 hover:cursor-pointer'>
+                <div className='flex items-center gap-4'>
+                  <div className='flex h-10 w-10 items-center justify-center rounded-lg border'>
+                    {/* <Signal className='text-orange-400'/> */}
+                    <Image src={supplierOnboardingSvg} alt='supplier' className=''/>
+                  </div>
+                  <div>
+                    <h3 className='font-medium'>Supplier onboarding</h3>
+                    <p className='text-sm text-muted-foreground'>
+                    Navigate the Supplier onboarding
+                    </p>
+                  </div>
+                </div>
+                <span className='rounded-full bg-green-100 px-2.5 py-0.5 text-sm font-medium text-green-600'>
+                  Connected
+                </span>
+              </div>
+              </Link>
             </div>
           </div>
 

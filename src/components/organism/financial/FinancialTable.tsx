@@ -347,7 +347,7 @@ export default function FinancialTable() {
               <TableHead className='font-medium text-white'>Vendor</TableHead>
               <TableHead className='whitespace-nowrap font-medium text-white'>
                 {/* <div className='ml-4 flex items-center gap-2'> */}
-                RECIPIENT
+                Recipient
                 <span className='ml-2 text-red-500'>↑</span>
                 {/* </div> */}
               </TableHead>
@@ -458,30 +458,30 @@ export default function FinancialTable() {
                   </div>
                 </TableCell>
                 <TableCell className='whitespace-nowrap text-center'>
-                  <div className='rounded-full bg-[#9A9A9A36]'>
+                  <div className='rounded-full bg-[#9A9A9A36] px-2'>
                     {transaction.originalAmount}
                   </div>
                 </TableCell>
-                <TableCell className=' text-center'>
-                <div className='rounded-full bg-[#62CBFF36] text-blue-800'>
+                <TableCell className=' text-center whitespace-nowrap'>
+                <div className='rounded-full bg-[#62CBFF36] text-blue-800 px-2'>
                   {transaction.depositAmount}
                   </div>
                 </TableCell>
                 <TableCell
-                  className={`text-center `}
+                  className={`text-center whitespace-nowrap`}
                 >
-                  <div className='rounded-full bg-[#00FF1561] text-green-800'>
+                  <div className='rounded-full bg-[#00FF1561] text-green-800 px-2'>
                   {transaction.transferredAmount.value}
                   </div>
                 </TableCell>
                 <TableCell
-                  className={`text-center`}
+                  className={`text-center whitespace-nowrap`}
                 >
-                  <div className='rounded-full bg-[#FF000036] text-red-800 whitespace-nowrap'>
+                  <div className='rounded-full bg-[#FF000036] text-red-800 whitespace-nowrap px-2'>
                   {transaction.dueAmount.value}
                   </div>
                 </TableCell>
-                <TableCell className='font-bold'>
+                <TableCell className='font-bold whitespace-nowrap'>
                   {transaction.balanceAmount}
                 </TableCell>
                 <TableCell>{transaction.maturityDate}</TableCell>
