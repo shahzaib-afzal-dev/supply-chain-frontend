@@ -72,26 +72,26 @@ export default function EditableSuppliersListView({
   })
 
   // Function to open dialog with default values
-//   const openAddDialog = () => {
-//     setNewSupplier({
-//       vendorId: "1001",
-//       vendor: {
-//         name: "FoamTech Ltd.",
-//         logo: "",
-//       },
-//       contactName: "",
-//       contactEmail: "li@ft.com",
-//       contactPhone: "+49 323 232 ...",
-//       address: "Colton road, Nz",
-//       category: "Colton road, Nz",
-//       country: {
-//         primary: "pk",
-//         secondary: "cn",
-//       },
-//       additionalInfo: "Reliable partner...",
-//     })
-//     setIsDialogOpen(true)
-//   }
+  const openAddDialog = () => {
+    setNewSupplier({
+      vendorId: "1001",
+      vendor: {
+        name: "FoamTech Ltd.",
+        logo: "",
+      },
+      contactName: "",
+      contactEmail: "li@ft.com",
+      contactPhone: "+49 323 232 ...",
+      address: "Colton road, Nz",
+      category: "Colton road, Nz",
+      country: {
+        primary: "pk",
+        secondary: "cn",
+      },
+      additionalInfo: "Reliable partner...",
+    })
+    setIsDialogOpen(true)
+  }
 
   // Function to handle form input changes for new product
   const handleInputChange = (field: string, value: string) => {
@@ -433,7 +433,7 @@ export default function EditableSuppliersListView({
             <TableCell colSpan={8}></TableCell>
             <TableCell colSpan={2} className="p-0">
               <Button
-                // onClick={openAddDialog}
+                onClick={openAddDialog}
                 className="w-full h-12 bg-green-400 hover:bg-green-500 text-white rounded-lg flex items-center justify-center gap-2"
               >
                 <Plus className="h-5 w-5" />

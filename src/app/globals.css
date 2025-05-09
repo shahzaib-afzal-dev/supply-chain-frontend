@@ -8,6 +8,11 @@ body,
   height: 100vh;
 } */
 /* Priority 3 card footer */
+.FinancialExpand{
+  background: linear-gradient(0deg, #001F83, #001F83),
+radial-gradient(65.28% 65.28% at 26.39% 20.83%, rgba(255, 255, 255, 0.59) 0%, rgba(255, 255, 255, 0) 69.79%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+
+}
 .financialcard{
   background: #FFFFFF1E;
   border: 3.29px solid #FFFFFF3C;
