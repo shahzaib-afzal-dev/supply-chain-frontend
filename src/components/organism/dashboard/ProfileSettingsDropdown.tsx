@@ -246,7 +246,7 @@ export default function ProfileSettings() {
               </p>
             </div>
             <div className='space-y-4'>
-              <Link href={'/financial/overview'}>
+              <Link href={'/supplier/overview'}>
               <div className='flex items-center justify-between rounded-lg border p-4 hover:cursor-pointer'>
                 <div className='flex items-center gap-4'>
                   <div className='flex h-10 w-10 items-center justify-center rounded-lg border'>

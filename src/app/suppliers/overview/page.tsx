@@ -8,6 +8,7 @@ import CHsvg from '@/assets/shipment/overview/flags/CH.svg'
 import FRsvg from '@/assets/shipment/overview/flags/FR.svg'
 import GRsvg from '@/assets/shipment/overview/flags/GR.svg'
 import NLsvg from '@/assets/shipment/overview/flags/NL.svg'
+import SuppliersGridView from '@/components/organism/suppliers/GridView'
 
 const suppliers = [
   {
@@ -117,12 +118,9 @@ export default function SupplierDatabase() {
         <EditableSuppliersListView title="Priority 3" initialSuppliers={suppliers} />
           </TabsContent>
           <TabsContent value='Grid'>
-          {/* <ProductDevelopmentHeader/>
-          <ProductGridView/> */}
+          <SuppliersGridView/>
           </TabsContent>
           <TabsContent value='Board'>
-          {/* <ProductDevelopmentHeader/>
-          <ProductBoardView/> */}
           </TabsContent>
         </Tabs>
       </div>
