@@ -23,7 +23,7 @@ export default function ProfileSettingForm() {
       <Input label='Linkedin Profile' placeholder='Type here' />
 
       <div className=' py-2'>
-        <label className='mb-1 block text-lg font-medium text-blue-900'>
+        <label className='mb-1 block text-base font-medium text-blue-900'>
           Picture
         </label>
         <div className=' bg-white px-6 pt-6 pb-2 rounded-2xl'>
@@ -40,7 +40,7 @@ export default function ProfileSettingForm() {
         </div>
       </div>
       <div className='flex flex-col lg:-mt-36 lg:gap-y-2'>
-        <label className='block text-lg font-medium text-blue-900'>
+        <label className='block  font-medium text-[#012F53]'>
           Select Language{' '}
         </label>
         <Select>
@@ -49,13 +49,13 @@ export default function ProfileSettingForm() {
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectLabel>North America</SelectLabel>
-              <SelectItem value='est'>Eastern Standard Time (EST)</SelectItem>
-              <SelectItem value='cst'>Central Standard Time (CST)</SelectItem>
+              {/* <SelectLabel>North America</SelectLabel> */}
+              <SelectItem value='est'>English (US)</SelectItem>
+              <SelectItem value='cst'>English (UK)</SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>
-        <label className='block text-lg font-medium text-blue-900'>
+        <label className='block  font-medium text-[#012F53]'>
           Specify email notification frequency{' '}
         </label>
         <Select>
@@ -70,7 +70,7 @@ export default function ProfileSettingForm() {
             </SelectGroup>
           </SelectContent>
         </Select>
-        <label className='block text-lg font-medium text-blue-900'>
+        <label className='block  font-medium text-[#012F53]'>
           Manage your email notification subscriptions{' '}
         </label>
         <Select>
@@ -88,12 +88,13 @@ export default function ProfileSettingForm() {
       </div>
       <div className='mx-auto mt-4 rounded-2xl bg-white p-1 px-8 text-center sm:col-span-2 sm:rounded-full sm:p-3'>
         <Button
-          className='rounded-2xl bg-white text-lg text-blue-900 sm:mr-12'
+        variant='ghost'
+          className='rounded-2xl bg-white hover:bg-transparent text-blue-900 sm:mr-12'
           type='submit'
         >
           Cancel
         </Button>
-        <Button className='rounded-3xl text-lg xl:px-8 xl:py-8' type='submit'>
+        <Button className='rounded-3xl xl:px-8 xl:py-6' type='submit'>
           Save Changes
         </Button>
       </div>

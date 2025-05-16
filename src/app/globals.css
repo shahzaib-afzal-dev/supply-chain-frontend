@@ -8,6 +8,32 @@ body,
   height: 100vh;
 } */
 /* Priority 3 card footer */
+.profileActivebtn{
+  background: linear-gradient(0deg, #4C43CD, #4C43CD),
+radial-gradient(65.28% 65.28% at 26.39% 20.83%, rgba(255, 255, 255, 0.413) 0%, rgba(255, 255, 255, 0) 76.6%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
+radial-gradient(92.09% 85.42% at 86.3% 87.5%, rgba(0, 0, 0, 0.23) 0%, rgba(0, 0, 0, 0) 86.18%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+box-shadow: -3px -4px 7px 0px #FFFFFF26 inset;
+
+box-shadow: 0px 4px 10.6px 0px #00000040;
+
+}
+.profileSettingBtn{
+  background: linear-gradient(185deg, #FEFEFE 0%, #CAD1DC 92.31%);
+  box-shadow: -0.63px 7.21px 7.24px 0px #E7E7E7 inset;
+  box-shadow: 0.63px -7.21px 7.24px 0px #D4E4EF inset;
+}
+.profileSettingbox{
+  background: #DEDEDE22;
+  box-shadow: -14.89px 14.89px 14.89px 0px #B2B2B221 inset;
+
+box-shadow: -7.44px 7.44px 7.44px 0px #FFFFFF00 inset;
+
+box-shadow: 14.89px -14.89px 14.89px 0px #FFFFFF08 inset;
+
+box-shadow: 7.44px -7.44px 7.44px 0px #B2B2B22B inset;
+
+backdrop-filter: blur(54.34008026123047px)
+}
 .FinancialExpand{
   background: linear-gradient(0deg, #001F83, #001F83),
 radial-gradient(65.28% 65.28% at 26.39% 20.83%, rgba(255, 255, 255, 0.59) 0%, rgba(255, 255, 255, 0) 69.79%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;

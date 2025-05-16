@@ -9,21 +9,21 @@ function SecuritySettings() {
   const [isTwoFactorDropdownOpen, setIsTwoFactorDropdownOpen] = useState(false)
 
   return (
-    <div className='network col-span-12 rounded-3xl sm:mt-12 sm:px-8 sm:py-4 sm:pb-12'>
-      <h2 className='mb-4 p-4 text-2xl font-semibold text-blue-900'>
+    <div className=' col-span-12 rounded-3xl sm:mt-12 sm:px-8 sm:py-4 sm:pb-12'>
+      <h2 className='mb-2 p-4 text-2xl font-semibold text-[#012F53]'>
         Security
       </h2>
 
-      <div className='networkOuter network rounded-3xl border bg-white p-6 shadow-xl lg:px-16 lg:py-12'>
+      <div className='profileSettingbox rounded-3xl border bg-white p-6 shadow-xl lg:px-16 lg:py-14 lg:pb-20'>
         <div className='grid grid-cols-1 md:grid-cols-2 md:gap-8'>
           {/* Password Reset Section */}
-          <div className='rounded-2xl p-6'>
-            <label className='mb-4 block text-lg font-medium text-blue-900'>
+          <div className='rounded-2xl px-6'>
+            <label className='mb-4 block text-lg font-medium text-[#012F53]'>
               Password
             </label>
             <Button
               onClick={() => setIsPasswordDropdownOpen(!isPasswordDropdownOpen)}
-              className='countryDropdown py- flex w-full items-center justify-between rounded-lg bg-gray-100 p-4 text-left text-gray-600'
+              className='flex w-full items-center justify-between rounded-full profileSettingBtn p-6 text-left text-[#62686E]'
             >
               Reset Password
               <span className='float-right'>
@@ -31,7 +31,7 @@ function SecuritySettings() {
               </span>
             </Button>
             {isPasswordDropdownOpen && (
-              <div className='pt-6 rounded-b-3xl bg-white p-4 shadow-md'>
+              <div className='pt-6 rounded-b-3xl bg-transparent p-4 shadow-md'>
                 <Image
                   className='mx-20 mb-3 mt-1 w-12'
                   src={passwordIcon}
@@ -43,7 +43,7 @@ function SecuritySettings() {
                   create a new password.
                 </p>
                 <div className='flex justify-end'>
-                  <Button className='mt-4 w-full rounded-md bg-blue-900 text-white shadow-sm hover:bg-blue-800 sm:w-1/3'>
+                  <Button className='mt-4 w-full rounded-full  bg-[#01233E] text-white shadow-sm hover:bg-blue-950 sm:w-2/5'>
                     Send Recovery Link
                   </Button>
                 </div>
@@ -52,15 +52,15 @@ function SecuritySettings() {
           </div>
 
           {/* Two-Factor Authentication Section */}
-          <div className='rounded-2xl p-6'>
-            <label className='mb-4 block text-lg font-medium text-blue-900'>
+          <div className='rounded-2xl px-6'>
+            <label className='mb-4 block text-lg font-medium text-[#012F53]'>
               Two-factor authentication
             </label>
             <Button
               onClick={() =>
                 setIsTwoFactorDropdownOpen(!isTwoFactorDropdownOpen)
               }
-              className='countryDropdown py- flex w-full items-center justify-between rounded-lg bg-gray-100 p-4 text-left text-gray-600'
+              className=' flex w-full items-center justify-between rounded-full profileSettingBtn p-6 text-left text-[#62686E]'
             >
               Not configured
               <span className='float-right'>
@@ -68,8 +68,8 @@ function SecuritySettings() {
               </span>
             </Button>
             {isTwoFactorDropdownOpen && (
-              <div className='pt-6 rounded-b-3xl bg-white p-4 shadow-md'>
-                <div className='flex items-center justify-center space-x-4 pt-8'>
+              <div className='pt-6 rounded-b-3xl bg-transparent p-4 shadow-md'>
+                <div className='flex items-center text-[#012F53] justify-center space-x-4 pt-8'>
                   <label className='flex items-center'>
                     <input type='checkbox' name='2fa' className='mr-2' />
                     Enable
@@ -82,10 +82,10 @@ function SecuritySettings() {
                 <br />
                 <br />
                 <div className='flex justify-end space-x-2 border-t-2 pt-3'>
-                  <Button className='rounded-md bg-gray-200 px-4 py-2 text-gray-600 shadow-sm hover:bg-gray-300'>
+                  <Button className='rounded-full bg-transparent px-4 py-2 text-gray-600 shadow-sm hover:bg-gray-300'>
                     Cancel
                   </Button>
-                  <Button className='rounded-md bg-blue-900 px-4 py-2 text-white shadow-sm hover:bg-blue-800'>
+                  <Button className='rounded-full bg-[#01233E] px-4 py-2 text-white shadow-sm hover:bg-blue-950'>
                     Setup
                   </Button>
                 </div>

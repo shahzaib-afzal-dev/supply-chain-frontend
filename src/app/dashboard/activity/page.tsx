@@ -1,53 +1,50 @@
 'use client'
 import React from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 
+export default function UserActivity() {
+  // const router = useRouter()
 
-
-export default function MyTeam() {
-  const pathname = usePathname();
   const tabs = [
-    { name: 'Network', href: '/dashboard/network', active: true },
-    { name: 'Team', href: '/dashboard/my-team', active: false },
-    { name: 'Settings', href: '/dashboard/profile', active: false },
-    { name: 'Activity', href: '/dashboard/activity', active: false }
+    { name: 'My Profile', href: '/dashboard/profile', active: false },
+    { name: 'My Network', href: '/dashboard/network', active: false },
+    { name: 'My Team', href: '/dashboard/my-team', active: false },
+    { name: 'Activity', href: '/dashboard/activity', active: true }
   ]
-  
-//   const connections = [
-//     { company: 'Dummy supplier (Royal Home Brands)', code: '40000', contact: 'Default order contact', connected: 'July 5, 2024' },
-//     { company: 'Dummy supplier2 (Royal Home Brands)', code: '543433', contact: 'Default order contact', connected: 'July 5, 2024' },
-//     { company: 'Dummy supplier (Royal Home Brands)', code: '40000', contact: 'Default order contact', connected: 'July 5, 2024' },
-//     { company: 'Dummy supplier2 (Royal Home Brands)', code: '543433', contact: 'Default order contact', connected: 'July 5, 2024' },
-//   ]
-
-return (
-  <div className="md:p-8 network sm:h-screen lg:h-auto rounded-3xl">
-    {/* Tabs */}
-    <div className="md:flex hidden space-x-4 mb-6 ">
-      {tabs.map((tab) => (
-        <Link
-          key={tab.name}
-          href={tab.href}
-          className={`px-12 py-4 rounded-2xl text-md font-semibold ${
-            pathname === tab.href ? 'bg-blue-900 text-white shadow-xl' : 'text-gray-600 hover:text-blue-900'
-          }`}
-        >
-          {tab.name}
-        </Link>
-      ))}
-    </div>
-
-    {/* Connections Section */}
-    <div className=" border networkOuter network shadow-xl rounded-3xl px-2 md:px-16 py-12 ">
+  return (
+    <div className='overflow-scroll rounded-3xl p-3 sm:h-screen lg:h-auto lg:overflow-hidden lg:p-3'>
+      {/* Tabs */}
+      <div className='mb-6 flex flex-col gap-2 lg:gap-0 text-center sm:space-x-2 lg:flex-row'>
+        {tabs.map(tab => (
+          <Link
+            key={tab.name}
+            href={tab.href}
+            className={`text-md rounded-full px-8 py-2 font-semibold ${
+              tab.active
+                ? 'profileActivebtn text-white shadow-xl'
+                : 'rounded-full border text-gray-600 hover:text-blue-900'
+            }`}
+          >
+            {tab.name}
+          </Link>
+        ))}
+      </div>
+          <div className=" border profileSettingbox shadow-xl rounded-3xl px-2 md:px-16 py-12 ">
       
       <div className="overflow-x-auto">
         User Activity
       </div>
 
     </div>
-
-
-  </div>
-)
+      <div className='grid grid-cols-12'>
+        <div className='col-span-12 rounded-lg xl:col-span-9'>
+          {/* <TeamConnectionsTable /> */}
+        </div>
+        <div className='col-span-3'>
+          {/* <ProfileSettingNav /> */}
+          {/* <ProfileCompletion /> */}
+        </div>
+      </div>
+    </div>
+  )
 }
