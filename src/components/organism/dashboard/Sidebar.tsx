@@ -915,7 +915,7 @@ const Sidebar = () => {
             <Image src={logoutSvg || "/placeholder.svg"} alt="icon" width={15} />
             Log Out
           </Button> */}
-          <Link href='/dashboard/network' className="flex items-center pl-10 gap-2 px-2">
+          <Link href='/dashboard/profile' className="flex items-center pl-10 gap-2 px-2">
                   {/* <Image src={shipmentsicon || "/placeholder.svg"} alt='icon' width={15} /> */}
                   <Settings className="h-5 w-5" />
                   Settings
