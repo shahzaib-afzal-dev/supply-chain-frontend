@@ -8,6 +8,11 @@ body,
   height: 100vh;
 } */
 /* Priority 3 card footer */
+.productdevelopmentpopup{
+  background: #D0D9E2;
+border: 2px solid #FFFFFF;
+box-shadow: 0px 4px 63.7px 0px #00000054;
+}
 .profileActivebtn{
   background: linear-gradient(0deg, #4C43CD, #4C43CD),
 radial-gradient(65.28% 65.28% at 26.39% 20.83%, rgba(255, 255, 255, 0.413) 0%, rgba(255, 255, 255, 0) 76.6%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
