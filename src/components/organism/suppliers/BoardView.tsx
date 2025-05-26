@@ -1,16 +1,1001 @@
-'use client'
+// 'use client'
 
-import type React from 'react'
+// import type React from 'react'
 
-import { Tabs, TabsContent } from '@/components/ui/tabs'
-import { ChevronRight, Ellipsis, Plus } from 'lucide-react'
-import { Avatar } from '@/components/ui/avatar'
-import { AvatarImage, AvatarFallback } from '@/components/ui/avatar'
-import { useEffect, useRef, useState } from 'react'
-import Image from 'next/image'
-import paksvg from '@/assets/shipment/overview/flags/Pak.svg'
-import chsvg from '@/assets/shipment/overview/flags/CH.svg'
-import { Button } from '@/components/ui/button'
+// import { Tabs, TabsContent } from '@/components/ui/tabs'
+// import { ChevronRight, Ellipsis, Plus } from 'lucide-react'
+// import { Avatar } from '@/components/ui/avatar'
+// import { AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+// import { useEffect, useRef, useState } from 'react'
+// import Image from 'next/image'
+// import paksvg from '@/assets/shipment/overview/flags/Pak.svg'
+// import chsvg from '@/assets/shipment/overview/flags/CH.svg'
+// import { Button } from '@/components/ui/button'
+
+// // Define column and card types
+// interface CardData {
+//   id: string
+//   bgColor: string
+//   borderColor: string
+//   title: string
+//   date: string
+//   status: string
+//   statusColor: string
+//   avatar: string
+// }
+
+// interface ColumnData {
+//   id: string
+//   title: string
+//   bgColor: string
+//   borderColor: string
+//   cards: CardData[]
+// }
+
+// export default function SuppliersBoardView() {
+//   // State for drag and drop
+//   const [columns, setColumns] = useState<ColumnData[]>([
+//     {
+//       id: 'priority1',
+//       title: 'Priority 1',
+//       bgColor: 'bg-[#f25c54]',
+//       borderColor: 'border-[#f25c54]',
+//       cards: [
+//         {
+//           id: 'noos',
+//           bgColor: 'bg-white',
+//           borderColor: 'border-[#f25c54]',
+//           title: 'NOOS Productions',
+//           date: '23 APR 2024',
+//           status: 'Completed',
+//           statusColor: 'bg-[#71CD43]',
+//           avatar: '/placeholder.svg?height=40&width=40'
+//         },
+//         {
+//           id: 'airfryer',
+//           bgColor: 'bg-white',
+//           borderColor: 'border-[#f25c54]',
+//           title: 'Airfryer Productions',
+//           date: '23 APR 2024',
+//           status: 'Completed',
+//           statusColor: 'bg-[#71CD43]',
+//           avatar: '/placeholder.svg?height=40&width=40'
+//         },
+//         {
+//           id: 'china',
+//           bgColor: 'bg-white',
+//           borderColor: 'border-[#f25c54]',
+//           title: 'China Productions',
+//           date: '16 AUG 2024',
+//           status: 'Not Completed',
+//           statusColor: 'bg-[#71CD43]',
+//           avatar: '/placeholder.svg?height=40&width=40'
+//         }
+//       ]
+//     },
+//     {
+//       id: 'priority2',
+//       title: 'Priority 2',
+//       bgColor: 'bg-[#8a7fde]',
+//       borderColor: 'border-[#8a7fde]',
+//       cards: [
+//         {
+//           id: 'promotion',
+//           bgColor: 'bg-white',
+//           borderColor: 'border-[#8a7fde]',
+//           title: 'Promotion Productions',
+//           date: '14 AUG 2024',
+//           status: 'Not Completed',
+//           statusColor: 'bg-[#2CC1AE]',
+//           avatar: '/placeholder.svg?height=40&width=40'
+//         },
+//         {
+//           id: 'pakistan',
+//           bgColor: 'bg-white',
+//           borderColor: 'border-[#8a7fde]',
+//           title: 'Pakistan Productions',
+//           date: '14 AUG 2024',
+//           status: 'Not Completed',
+//           statusColor: 'bg-[#2CC1AE]',
+//           avatar: '/placeholder.svg?height=40&width=40'
+//         },
+//         {
+//           id: 'suitcases',
+//           bgColor: 'bg-white',
+//           borderColor: 'border-[#8a7fde]',
+//           title: 'Suitcases Productions',
+//           date: '23 APR 2024',
+//           status: 'Completed',
+//           statusColor: 'bg-[#2CC1AE]',
+//           avatar: '/placeholder.svg?height=40&width=40'
+//         }
+//       ]
+//     },
+//     {
+//       id: 'priority3',
+//       title: 'Priority 3',
+//       bgColor: 'bg-[#ffc107]',
+//       borderColor: 'border-[#ffc107]',
+//       cards: [
+//         {
+//           id: 'textile',
+//           bgColor: 'bg-white',
+//           borderColor: 'border-[#ffc107]',
+//           title: 'Home Textile Productions',
+//           date: '09 MAR 2024',
+//           status: 'Completed',
+//           statusColor: 'bg-[#C12C2C]',
+//           avatar: '/placeholder.svg?height=40&width=40'
+//         },
+//         {
+//           id: 'bangladesh',
+//           bgColor: 'bg-white',
+//           borderColor: 'border-[#ffc107]',
+//           title: 'Bangladesh Productions',
+//           date: '23 APR 2024',
+//           status: 'Completed',
+//           statusColor: 'bg-[#C12C2C]',
+//           avatar: '/placeholder.svg?height=40&width=40'
+//         },
+//         {
+//           id: 'candles',
+//           bgColor: 'bg-white',
+//           borderColor: 'border-[#ffc107]',
+//           title: 'Candles Productions',
+//           date: '14 AUG 2024',
+//           status: 'Not Completed',
+//           statusColor: 'bg-[#C12C2C]',
+//           avatar: '/placeholder.svg?height=40&width=40'
+//         }
+//       ]
+//     }
+//   ])
+
+//   // Drag and drop state
+//   const [draggedCard, setDraggedCard] = useState<{
+//     cardId: string
+//     columnId: string
+//     index: number
+//   } | null>(null)
+//   const [dragOverColumn, setDragOverColumn] = useState<string | null>(null)
+//   const [dragOverCardId, setDragOverCardId] = useState<string | null>(null)
+//   const [dragOverPosition, setDragOverPosition] = useState<
+//     'top' | 'bottom' | null
+//   >(null)
+
+//   // Touch drag state
+//   const [touchDragging, setTouchDragging] = useState(false)
+//   const [touchCard, setTouchCard] = useState<HTMLElement | null>(null)
+//   const [touchCardClone, setTouchCardClone] = useState<HTMLElement | null>(null)
+//   const [touchOffset, setTouchOffset] = useState({ x: 0, y: 0 })
+//   //   const [touchPosition, setTouchPosition] = useState({ x: 0, y: 0 })
+//   const [touchSourceColumnId, setTouchSourceColumnId] = useState<string | null>(
+//     null
+//   )
+//   const [touchSourceIndex, setTouchSourceIndex] = useState<number | null>(null)
+//   const touchTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+//   const touchMoveCountRef = useRef(0)
+
+//   // CSS styles for drag and drop
+//   useEffect(() => {
+//     const styleElement = document.createElement('style')
+//     styleElement.textContent = `
+//       .dragging {
+//         box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+//         border: 2px solid #3b82f6;
+//         transform: scale(1.02);
+//         z-index: 50;
+//       }
+      
+//       .card-drop-indicator {
+//         height: 4px;
+//         background-color: #3b82f6;
+//         border-radius: 2px;
+//         margin: 8px 0;
+//         transition: all 0.2s ease;
+//       }
+
+//       .touch-dragging {
+//         position: absolute;
+//         z-index: 100;
+//         pointer-events: none;
+//         opacity: 0.8;
+//         transform: scale(0.95);
+//         transition: none;
+//         box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+//       }
+
+//       .column-highlight {
+//         background-color: rgba(59, 130, 246, 0.1);
+//         border-radius: 8px;
+//         transition: all 0.2s ease;
+//       }
+//     `
+//     document.head.appendChild(styleElement)
+
+//     return () => {
+//       document.head.removeChild(styleElement)
+//     }
+//   }, [])
+
+//   // Clean up touch drag elements on unmount
+//   useEffect(() => {
+//     return () => {
+//       if (touchTimeoutRef.current) {
+//         clearTimeout(touchTimeoutRef.current)
+//       }
+
+//       // Safely remove the clone if it exists and is a child of document.body
+//       if (touchCardClone && document.body.contains(touchCardClone)) {
+//         document.body.removeChild(touchCardClone)
+//       }
+//     }
+//   }, [touchCardClone])
+
+//   // Function to handle drag start
+//   const handleDragStart = (
+//     e: React.DragEvent,
+//     cardId: string,
+//     columnId: string,
+//     index: number
+//   ) => {
+//     // Set the data to be transferred
+//     e.dataTransfer.setData('cardId', cardId)
+//     e.dataTransfer.setData('sourceColumnId', columnId)
+//     e.dataTransfer.setData('sourceIndex', index.toString())
+
+//     // Set the drag effect
+//     e.dataTransfer.effectAllowed = 'move'
+
+//     // Update state to track which card is being dragged
+//     setDraggedCard({ cardId, columnId, index })
+
+//     // Set a timeout to add a class to the dragged element for visual feedback
+//     setTimeout(() => {
+//       const element = document.getElementById(`card-${cardId}`)
+//       if (element) {
+//         element.style.opacity = '0.8'
+//         element.classList.add('dragging')
+//       }
+//     }, 0)
+//   }
+
+//   // Function to handle drag over a column
+//   const handleDragOver = (e: React.DragEvent, columnId: string) => {
+//     e.preventDefault()
+//     setDragOverColumn(columnId)
+//   }
+
+//   // Function to handle drag over a card
+//   const handleDragOverCard = (
+//     e: React.DragEvent,
+//     cardId: string,
+//     columnId: string
+//   ) => {
+//     e.preventDefault()
+//     if (draggedCard?.cardId === cardId) return
+
+//     setDragOverCardId(cardId)
+
+//     // Determine if we're dragging over the top or bottom half of the card
+//     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+//     const y = e.clientY - rect.top
+//     const position = y < rect.height / 2 ? 'top' : 'bottom'
+//     setDragOverPosition(position)
+
+//     // Find all cards in the column and adjust their positions
+//     const column = document.querySelector(`[data-column-id="${columnId}"]`)
+//     if (column) {
+//       const cards = column.querySelectorAll('.draggable-card')
+//       cards.forEach(card => {
+//         const cardElement = card as HTMLElement
+//         const cardId = cardElement.id.replace('card-', '')
+
+//         if (draggedCard && cardId !== draggedCard.cardId) {
+//           // Reset any previous transformations
+//           cardElement.style.transform = 'translateY(0)'
+
+//           // If this is the card we're hovering over, apply transformation
+//           if (cardId === dragOverCardId) {
+//             if (position === 'top') {
+//               cardElement.style.transform = 'translateY(10px)'
+//             }
+//           }
+//         }
+//       })
+//     }
+//   }
+
+//   // Function to handle drag leave
+//   const handleDragLeave = () => {
+//     setDragOverCardId(null)
+//     setDragOverPosition(null)
+
+//     // Reset transformations for all cards
+//     const cards = document.querySelectorAll('.draggable-card')
+//     cards.forEach(card => {
+//       const cardElement = card as HTMLElement
+//       cardElement.style.transform = 'translateY(0)'
+//     })
+//   }
+
+//   // Function to handle drop
+//   const handleDrop = (e: React.DragEvent, targetColumnId: string) => {
+//     e.preventDefault()
+
+//     const cardId = e.dataTransfer.getData('cardId')
+//     const sourceColumnId = e.dataTransfer.getData('sourceColumnId')
+//     // const sourceIndex = Number.parseInt(e.dataTransfer.getData("sourceIndex"))
+
+//     // Move the card from source column to target column
+//     setColumns(prevColumns => {
+//       const newColumns = JSON.parse(JSON.stringify(prevColumns)) as ColumnData[]
+
+//       // Find the source and target columns
+//       const sourceColumnIndex = newColumns.findIndex(
+//         col => col.id === sourceColumnId
+//       )
+//       const targetColumnIndex = newColumns.findIndex(
+//         col => col.id === targetColumnId
+//       )
+
+//       if (sourceColumnIndex === -1 || targetColumnIndex === -1) {
+//         return prevColumns
+//       }
+
+//       // Find the card in the source column
+//       const cardIndex = newColumns[sourceColumnIndex].cards.findIndex(
+//         card => card.id === cardId
+//       )
+
+//       if (cardIndex === -1) {
+//         return prevColumns
+//       }
+
+//       // Remove the card from the source column
+//       const [movedCard] = newColumns[sourceColumnIndex].cards.splice(
+//         cardIndex,
+//         1
+//       )
+
+//       // Update the border color to match the new column
+//       movedCard.borderColor = newColumns[targetColumnIndex].borderColor
+
+//       // If we're dropping on a specific card, find its position
+//       if (dragOverCardId) {
+//         const targetCardIndex = newColumns[targetColumnIndex].cards.findIndex(
+//           card => card.id === dragOverCardId
+//         )
+
+//         if (targetCardIndex !== -1) {
+//           // Insert before or after the target card based on drop position
+//           const insertIndex =
+//             dragOverPosition === 'top' ? targetCardIndex : targetCardIndex + 1
+//           newColumns[targetColumnIndex].cards.splice(insertIndex, 0, movedCard)
+//         } else {
+//           // Fallback: add to the end of the column
+//           newColumns[targetColumnIndex].cards.push(movedCard)
+//         }
+//       } else {
+//         // If not dropping on a specific card, add to the end of the column
+//         newColumns[targetColumnIndex].cards.push(movedCard)
+//       }
+
+//       return newColumns
+//     })
+
+//     // Reset drag states
+//     setDraggedCard(null)
+//     setDragOverColumn(null)
+//     setDragOverCardId(null)
+//     setDragOverPosition(null)
+//   }
+
+//   // Function to handle drag end
+//   const handleDragEnd = () => {
+//     // Reset opacity and transformations for all cards
+//     const cards = document.querySelectorAll('.draggable-card')
+//     cards.forEach(card => {
+//       const cardElement = card as HTMLElement
+//       cardElement.style.opacity = '1'
+//       cardElement.style.transform = 'translateY(0)'
+//       cardElement.classList.remove('dragging')
+//     })
+
+//     // Reset drag states
+//     setDraggedCard(null)
+//     setDragOverColumn(null)
+//     setDragOverCardId(null)
+//     setDragOverPosition(null)
+//   }
+
+//   // Touch event handlers
+//   const handleTouchStart = (
+//     e: React.TouchEvent,
+//     cardId: string,
+//     columnId: string,
+//     index: number
+//   ) => {
+//     const touch = e.touches[0]
+//     const card = e.currentTarget as HTMLElement
+//     const rect = card.getBoundingClientRect()
+
+//     // Store the offset of the touch within the card
+//     setTouchOffset({
+//       x: touch.clientX - rect.left,
+//       y: touch.clientY - rect.top
+//     })
+
+//     // Store source column and index for later use
+//     setTouchSourceColumnId(columnId)
+//     setTouchSourceIndex(index)
+
+//     // Reset touch move counter
+//     touchMoveCountRef.current = 0
+
+//     // Set a timeout to start dragging after a short hold
+//     touchTimeoutRef.current = setTimeout(() => {
+//       setTouchDragging(true)
+//       setDraggedCard({ cardId, columnId, index })
+//       setTouchCard(card)
+
+//       // Create a clone of the card for dragging
+//       const clone = card.cloneNode(true) as HTMLElement
+//       clone.classList.add('touch-dragging')
+//       clone.style.width = `${rect.width}px`
+//       clone.style.left = `${touch.clientX - touchOffset.x}px`
+//       clone.style.top = `${touch.clientY - touchOffset.y}px`
+//       document.body.appendChild(clone)
+//       setTouchCardClone(clone)
+
+//       // Add visual feedback to the original card
+//       card.style.opacity = '0.4'
+//     }, 200) // 200ms hold to start dragging
+//   }
+
+//   const handleTouchMove = (e: React.TouchEvent) => {
+//     // Increment the move counter
+//     touchMoveCountRef.current += 1
+
+//     // If we've moved significantly before the drag starts, cancel the timeout
+//     if (
+//       !touchDragging &&
+//       touchMoveCountRef.current > 5 &&
+//       touchTimeoutRef.current
+//     ) {
+//       clearTimeout(touchTimeoutRef.current)
+//       touchTimeoutRef.current = null
+//       return
+//     }
+
+//     if (!touchDragging || !touchCardClone) return
+
+//     // Prevent scrolling when dragging
+//     e.preventDefault()
+
+//     const touch = e.touches[0]
+//     // setTouchPosition({
+//     //   x: touch.clientX,
+//     //   y: touch.clientY,
+//     // })
+
+//     // Move the clone with the touch
+//     touchCardClone.style.left = `${touch.clientX - touchOffset.x}px`
+//     touchCardClone.style.top = `${touch.clientY - touchOffset.y}px`
+
+//     // Find the element under the touch point (excluding the clone)
+//     const elementsUnderTouch = document.elementsFromPoint(
+//       touch.clientX,
+//       touch.clientY
+//     )
+
+//     // Find if we're over a card or column
+//     let cardElement = null
+//     let columnElement = null
+
+//     for (const element of elementsUnderTouch) {
+//       // Check for draggable card
+//       if (
+//         element.classList.contains('draggable-card') &&
+//         element !== touchCard
+//       ) {
+//         cardElement = element as HTMLElement
+//         break
+//       }
+
+//       // Check for column
+//       if (element.hasAttribute('data-column-id')) {
+//         columnElement = element as HTMLElement
+//         break
+//       }
+//     }
+
+//     // If we didn't find a column directly, look for a parent column
+//     if (!columnElement && cardElement) {
+//       const closestColumn = cardElement.closest(
+//         '[data-column-id]'
+//       ) as HTMLElement
+//       if (closestColumn) {
+//         columnElement = closestColumn
+//       }
+//     }
+
+//     // Reset all states first
+//     setDragOverCardId(null)
+//     setDragOverPosition(null)
+//     setDragOverColumn(null)
+
+//     // Remove highlight from all columns
+//     document.querySelectorAll('[data-column-id]').forEach(col => {
+//       col.classList.remove('column-highlight')
+//     })
+
+//     // If over a card, determine position
+//     if (cardElement) {
+//       const cardId = cardElement.id.replace('card-', '')
+//       const rect = cardElement.getBoundingClientRect()
+//       const position =
+//         touch.clientY < rect.top + rect.height / 2 ? 'top' : 'bottom'
+
+//       setDragOverCardId(cardId)
+//       setDragOverPosition(position)
+
+//       // Find the column this card belongs to
+//       const column = cardElement.closest('[data-column-id]') as HTMLElement
+//       if (column) {
+//         const columnId = column.getAttribute('data-column-id')
+//         setDragOverColumn(columnId)
+//         column.classList.add('column-highlight')
+//       }
+//     }
+//     // If over a column but not a card
+//     else if (columnElement) {
+//       const columnId = columnElement.getAttribute('data-column-id')
+//       setDragOverColumn(columnId)
+//       columnElement.classList.add('column-highlight')
+//     }
+//   }
+
+//   const handleTouchEnd = () => {
+//     // Clear the timeout if touch ends before dragging starts
+//     if (touchTimeoutRef.current) {
+//       clearTimeout(touchTimeoutRef.current)
+//       touchTimeoutRef.current = null
+//     }
+
+//     if (!touchDragging) return
+
+//     // Handle the drop if we have a target column
+//     if (dragOverColumn) {
+//       const targetColumnId = dragOverColumn
+
+//       // Move the card in the state
+//       setColumns(prevColumns => {
+//         const newColumns = JSON.parse(
+//           JSON.stringify(prevColumns)
+//         ) as ColumnData[]
+
+//         // Find the source and target columns
+//         const sourceColumnIndex = newColumns.findIndex(
+//           col => col.id === touchSourceColumnId
+//         )
+//         const targetColumnIndex = newColumns.findIndex(
+//           col => col.id === targetColumnId
+//         )
+
+//         if (
+//           sourceColumnIndex === -1 ||
+//           targetColumnIndex === -1 ||
+//           touchSourceIndex === null
+//         ) {
+//           return prevColumns
+//         }
+
+//         // Find the card in the source column
+//         const cardIndex = touchSourceIndex
+//         if (
+//           cardIndex < 0 ||
+//           cardIndex >= newColumns[sourceColumnIndex].cards.length
+//         ) {
+//           return prevColumns
+//         }
+
+//         // Remove the card from the source column
+//         const [movedCard] = newColumns[sourceColumnIndex].cards.splice(
+//           cardIndex,
+//           1
+//         )
+
+//         // Update the border color to match the new column
+//         movedCard.borderColor = newColumns[targetColumnIndex].borderColor
+
+//         // If we're dropping on a specific card, find its position
+//         if (dragOverCardId) {
+//           const targetCardIndex = newColumns[targetColumnIndex].cards.findIndex(
+//             card => card.id === dragOverCardId
+//           )
+
+//           if (targetCardIndex !== -1) {
+//             // Insert before or after the target card based on drop position
+//             const insertIndex =
+//               dragOverPosition === 'top' ? targetCardIndex : targetCardIndex + 1
+//             newColumns[targetColumnIndex].cards.splice(
+//               insertIndex,
+//               0,
+//               movedCard
+//             )
+//           } else {
+//             // Fallback: add to the end of the column
+//             newColumns[targetColumnIndex].cards.push(movedCard)
+//           }
+//         } else {
+//           // If not dropping on a specific card, add to the end of the column
+//           newColumns[targetColumnIndex].cards.push(movedCard)
+//         }
+
+//         return newColumns
+//       })
+//     }
+
+//     // Clean up
+//     if (touchCard) {
+//       touchCard.style.opacity = '1'
+//     }
+
+//     // Safely remove the clone if it exists and is a child of document.body
+//     if (touchCardClone && document.body.contains(touchCardClone)) {
+//       document.body.removeChild(touchCardClone)
+//       setTouchCardClone(null)
+//     }
+
+//     // Remove highlight from all columns
+//     document.querySelectorAll('[data-column-id]').forEach(col => {
+//       col.classList.remove('column-highlight')
+//     })
+
+//     // Reset all states
+//     setTouchDragging(false)
+//     setTouchCard(null)
+//     setDraggedCard(null)
+//     setDragOverColumn(null)
+//     setDragOverCardId(null)
+//     setDragOverPosition(null)
+//     setTouchSourceColumnId(null)
+//     setTouchSourceIndex(null)
+
+//     // Reset transformations for all cards
+//     const cards = document.querySelectorAll('.draggable-card')
+//     cards.forEach(card => {
+//       const cardElement = card as HTMLElement
+//       cardElement.style.transform = 'translateY(0)'
+//       cardElement.classList.remove('dragging')
+//     })
+//   }
+
+//   return (
+//     <div className='min-h-screen bg-[#f5f9fc] p-2'>
+//       <div className='mx-auto max-w-7xl'>
+//         <div className='mb-2 overflow-hidden border-none'>
+//           <Tabs defaultValue='material' className='w-full'>
+//             <TabsContent value='material' className='p-0'>
+//               <div className='grid grid-cols-1 gap-6 p-1 md:grid-cols-3 md:p-6'>
+//                 {columns.map(column => (
+//                   <div
+//                     key={column.id}
+//                     data-column-id={column.id}
+//                     onDragOver={e => handleDragOver(e, column.id)}
+//                     onDrop={e => handleDrop(e, column.id)}
+//                     className={`${dragOverColumn === column.id ? 'column-highlight' : ''}`}
+//                   >
+//                     <div
+//                       className={`ml-2 w-fit rounded-t-[20px] ${column.bgColor} px-4 py-2 font-medium text-white`}
+//                     >
+//                       {column.title}
+//                     </div>
+
+//                     {column.cards.map((card, cardIndex) => (
+//                       <Card
+//                         key={card.id}
+//                         id={card.id}
+//                         bgColor={card.bgColor}
+//                         borderColor={card.borderColor}
+//                         title={card.title}
+//                         date={card.date}
+//                         status={card.status}
+//                         statusColor={card.statusColor}
+//                         avatar={card.avatar}
+//                         index={cardIndex}
+//                         columnId={column.id}
+//                         onDragStart={handleDragStart}
+//                         onDragOver={handleDragOverCard}
+//                         onDragLeave={handleDragLeave}
+//                         onDragEnd={handleDragEnd}
+//                         onTouchStart={handleTouchStart}
+//                         onTouchMove={handleTouchMove}
+//                         onTouchEnd={handleTouchEnd}
+//                         isDragging={draggedCard?.cardId === card.id}
+//                         isOver={dragOverCardId === card.id}
+//                         overPosition={dragOverPosition}
+//                       />
+//                     ))}
+//                     <div className='mt-4 flex w-full justify-end px-1'>
+//                       <Button
+//                         className={`${column.title == 'Priority 1' ? 'itemGridPending' : column.title == 'Priority 2' ? 'itemGridUnderApproval' : 'itemGridProcessed'} h-8 w-full rounded-full text-xs`}
+//                       >
+//                         <Plus className='mr-1 h-4 w-4' /> Add New Line
+//                       </Button>
+//                     </div>
+//                   </div>
+//                 ))}
+//               </div>
+//             </TabsContent>
+//           </Tabs>
+//         </div>
+//       </div>
+//     </div>
+//   )
+// }
+
+// interface CardProps {
+//   id: string
+//   bgColor: string
+//   borderColor: string
+//   title: string
+//   date: string
+//   status: string
+//   statusColor: string
+//   avatar: string
+//   index: number
+//   columnId: string
+//   onDragStart: (
+//     e: React.DragEvent,
+//     cardId: string,
+//     columnId: string,
+//     index: number
+//   ) => void
+//   onDragOver: (e: React.DragEvent, cardId: string, columnId: string) => void
+//   onDragLeave: () => void
+//   onDragEnd: () => void
+//   onTouchStart: (
+//     e: React.TouchEvent,
+//     cardId: string,
+//     columnId: string,
+//     index: number
+//   ) => void
+//   onTouchMove: (e: React.TouchEvent) => void
+//   onTouchEnd: (e: React.TouchEvent) => void
+//   isDragging: boolean
+//   isOver: boolean
+//   overPosition: 'top' | 'bottom' | null
+// }
+
+// function Card({
+//   id,
+//   bgColor,
+//   borderColor,
+//   title,
+//   date,
+//   statusColor,
+//   index,
+//   columnId,
+//   onDragStart,
+//   onDragOver,
+//   onDragLeave,
+//   onDragEnd,
+//   onTouchStart,
+//   onTouchMove,
+//   onTouchEnd,
+//   isDragging,
+//   isOver,
+//   overPosition
+// }: CardProps) {
+//   const getTypeStyles = (type: string) => {
+//     switch (type) {
+//       case 'NOOS Productions':
+//         return 'bg-[#EEF1FF] text-[#4B57B9]'
+//       case 'Promotion Productions':
+//         return 'bg-[#FFF8E6] text-[#B99B4B]'
+//       case 'Home Textile Productions':
+//         return 'bg-[#FFE6F7] text-[#B94B99]'
+//       case 'Airfryer Productions':
+//         return 'bg-[#E6FFF8] text-[#4BB99B]'
+//       case 'Pakistan Productions':
+//         return 'bg-[#F1FFE6] text-[#4BB94B]'
+//       case 'Bangladesh Productions':
+//         return 'bg-[#EEF1FF] text-[#4B57B9]'
+//       case 'China Productions':
+//         return 'bg-[#FFE6E6] text-[#B94B4B]'
+//       case 'Suitcases Productions':
+//         return 'bg-[#EEF1FF] text-[#4B57B9]'
+//       case 'Candles Productions':
+//         return 'bg-[#FFE6F7] text-[#B94B99]'
+//       default:
+//         return 'bg-[#EEF1FF] text-[#4B57B9]'
+//     }
+//   }
+
+//   return (
+//     <>
+//       {isOver && overPosition === 'top' && (
+//         <div className='card-drop-indicator'></div>
+//       )}
+//       <div
+//         id={`card-${id}`}
+//         className={`${bgColor} border-l-[7px] border-opacity-80 ${borderColor} draggable-card relative mb-4 rounded-lg px-2 py-4 md:p-4 ${isDragging ? 'dragging' : ''}`}
+//         draggable
+//         onDragStart={e => onDragStart(e, id, columnId, index)}
+//         onDragOver={e => onDragOver(e, id, columnId)}
+//         onDragLeave={onDragLeave}
+//         onDragEnd={onDragEnd}
+//         onTouchStart={e => onTouchStart(e, id, columnId, index)}
+//         onTouchMove={onTouchMove}
+//         onTouchEnd={onTouchEnd}
+//       >
+//         <div className='absolute right-2 top-2 cursor-pointer rounded-full bg-white p-1 shadow-sm'>
+//           {/* <svg
+//             xmlns='http://www.w3.org/2000/svg'
+//             width='16'
+//             height='16'
+//             viewBox='0 0 24 24'
+//             fill='none'
+//             stroke='currentColor'
+//             strokeWidth='2'
+//             strokeLinecap='round'
+//             strokeLinejoin='round'
+//             className='text-gray-400'
+//           >
+//             <circle cx='12' cy='12' r='1' />
+//             <circle cx='12' cy='5' r='1' />
+//             <circle cx='12' cy='19' r='1' />
+//           </svg> */}
+//           <Ellipsis className='h-4 w-4 text-gray-600' />
+//         </div>
+
+//         <div
+//           className={`mb-2 w-fit rounded-full px-3 py-1 text-xs font-medium ${getTypeStyles(title)}`}
+//         >
+//           {title}
+//         </div>
+
+//         <div className='mb-2 grid grid-cols-3 gap-2 text-xs'>
+//           <div>
+//             <div className='font-semibold text-gray-700'>VENDOR ID</div>
+//             <div className='text-gray-600'>1001</div>
+//           </div>
+//           <div>
+//             <div className='font-semibold text-gray-700'>CONTACT</div>
+//             <div className='text-gray-600'>+49 323 232 ...</div>
+//           </div>
+//           <div>
+//             <div className='font-semibold text-gray-700'>
+//               ADDITIONAL INFORMATION
+//             </div>
+//             <div className='text-gray-600'>Reliable partner...</div>
+//           </div>
+//         </div>
+
+//         <div className='mb-2 grid grid-cols-3 gap-2 text-xs'>
+//           <div>
+//             <div className='font-semibold text-gray-700'>VENDOR NAME</div>
+//             <div className='flex items-center gap-1 text-gray-600'>
+//               <Avatar className='h-6 w-6'>
+//                 <AvatarImage
+//                   src='https://avatar.iran.liara.run/public/33'
+//                   alt='avatar'
+//                 />
+//                 <AvatarFallback>{'Laura'.charAt(0)}</AvatarFallback>
+//               </Avatar>
+//               Laura Smits
+//             </div>
+//           </div>
+//           <div>
+//             <div className='font-semibold text-gray-700'>ADDRESS</div>
+//             <div className='text-gray-600'>Colton road, Nz</div>
+//           </div>
+//           <div>
+//             <div className='relative'>
+//               <div className='font-semibold text-gray-700'>COUNTRY</div>
+//               <div className='flex items-center gap-1'>
+//                 <Image src={paksvg} alt='Pakistan' width={18} height={18} />
+//                 <ChevronRight className='h-4 w-4' />
+//                 <Image src={chsvg} alt='China' width={18} height={18} />
+//               </div>
+//             </div>
+//           </div>
+//         </div>
+
+//         <div className='mb-4 grid grid-cols-3 gap-2 text-xs'>
+//           <div>
+//             <div className='font-semibold text-gray-700'>VENDOR EMAIL</div>
+//             <div className='text-gray-600'>li@ft.com</div>
+//           </div>
+//           <div className='col-span-2'>
+//             <div className='font-semibold text-gray-700'>CATEGORY</div>
+//             <div className='text-gray-600'>Colton </div>
+//           </div>
+//         </div>
+
+//         <div className='mt-2 flex items-center justify-between border-t pt-2'>
+//           <div
+//             className={`flex ${statusColor} items-center rounded-full px-2 py-1`}
+//           >
+//             <Avatar className='h-6 w-6 border bg-slate-300'>
+//               <AvatarImage src='https://avatar.iran.liara.run/public/25' />
+//               <AvatarFallback>A</AvatarFallback>
+//             </Avatar>
+//             <span
+//               className={`rounded-full px-1 py-0.5 text-xs text-white md:px-2`}
+//             >
+//               95 out of 100 Completed
+//             </span>
+//           </div>
+//           <div className='flex items-center'>
+//             <svg
+//               xmlns='http://www.w3.org/2000/svg'
+//               width='16'
+//               height='16'
+//               viewBox='0 0 24 24'
+//               fill='none'
+//               stroke='currentColor'
+//               strokeWidth='2'
+//               strokeLinecap='round'
+//               strokeLinejoin='round'
+//               className='mr-1 text-blue-500'
+//             >
+//               <rect x='3' y='4' width='18' height='18' rx='2' ry='2' />
+//               <line x1='16' y1='2' x2='16' y2='6' />
+//               <line x1='8' y1='2' x2='8' y2='6' />
+//               <line x1='3' y1='10' x2='21' y2='10' />
+//             </svg>
+//             <span className='text-xs font-medium'>{date}</span>
+//           </div>
+//         </div>
+//       </div>
+//       {isOver && overPosition === 'bottom' && (
+//         <div className='card-drop-indicator'></div>
+//       )}
+//     </>
+//   )
+// }
+
+
+
+
+"use client"
+
+import type React from "react"
+
+import { Tabs, TabsContent } from "@/components/ui/tabs"
+import { ChevronRight, Ellipsis, Plus, X } from "lucide-react"
+import { Avatar } from "@/components/ui/avatar"
+import { AvatarImage, AvatarFallback } from "@/components/ui/avatar"
+import { useEffect, useRef, useState } from "react"
+import Image from "next/image"
+import paksvg from "@/assets/shipment/overview/flags/Pak.svg"
+import chsvg from "@/assets/shipment/overview/flags/CH.svg"
+import { Button } from "@/components/ui/button"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Label } from "@/components/ui/label"
+
+// Define supplier interface
+interface Supplier {
+  id: string
+  vendorId: string
+  vendor: {
+    name: string
+    logo: string
+  }
+  contactName: string
+  contactEmail: string
+  contactPhone: string
+  address: string
+  category: string
+  country: {
+    primary: string
+    secondary: string
+  }
+  additionalInfo: string
+}
 
 // Define column and card types
 interface CardData {
@@ -36,119 +1021,119 @@ export default function SuppliersBoardView() {
   // State for drag and drop
   const [columns, setColumns] = useState<ColumnData[]>([
     {
-      id: 'priority1',
-      title: 'Priority 1',
-      bgColor: 'bg-[#f25c54]',
-      borderColor: 'border-[#f25c54]',
+      id: "priority1",
+      title: "Priority 1",
+      bgColor: "bg-[#f25c54]",
+      borderColor: "border-[#f25c54]",
       cards: [
         {
-          id: 'noos',
-          bgColor: 'bg-white',
-          borderColor: 'border-[#f25c54]',
-          title: 'NOOS Productions',
-          date: '23 APR 2024',
-          status: 'Completed',
-          statusColor: 'bg-[#71CD43]',
-          avatar: '/placeholder.svg?height=40&width=40'
+          id: "noos",
+          bgColor: "bg-white",
+          borderColor: "border-[#f25c54]",
+          title: "NOOS Productions",
+          date: "23 APR 2024",
+          status: "Completed",
+          statusColor: "bg-[#71CD43]",
+          avatar: "/placeholder.svg?height=40&width=40",
         },
         {
-          id: 'airfryer',
-          bgColor: 'bg-white',
-          borderColor: 'border-[#f25c54]',
-          title: 'Airfryer Productions',
-          date: '23 APR 2024',
-          status: 'Completed',
-          statusColor: 'bg-[#71CD43]',
-          avatar: '/placeholder.svg?height=40&width=40'
+          id: "airfryer",
+          bgColor: "bg-white",
+          borderColor: "border-[#f25c54]",
+          title: "Airfryer Productions",
+          date: "23 APR 2024",
+          status: "Completed",
+          statusColor: "bg-[#71CD43]",
+          avatar: "/placeholder.svg?height=40&width=40",
         },
         {
-          id: 'china',
-          bgColor: 'bg-white',
-          borderColor: 'border-[#f25c54]',
-          title: 'China Productions',
-          date: '16 AUG 2024',
-          status: 'Not Completed',
-          statusColor: 'bg-[#71CD43]',
-          avatar: '/placeholder.svg?height=40&width=40'
-        }
-      ]
+          id: "china",
+          bgColor: "bg-white",
+          borderColor: "border-[#f25c54]",
+          title: "China Productions",
+          date: "16 AUG 2024",
+          status: "Not Completed",
+          statusColor: "bg-[#71CD43]",
+          avatar: "/placeholder.svg?height=40&width=40",
+        },
+      ],
     },
     {
-      id: 'priority2',
-      title: 'Priority 2',
-      bgColor: 'bg-[#8a7fde]',
-      borderColor: 'border-[#8a7fde]',
+      id: "priority2",
+      title: "Priority 2",
+      bgColor: "bg-[#8a7fde]",
+      borderColor: "border-[#8a7fde]",
       cards: [
         {
-          id: 'promotion',
-          bgColor: 'bg-white',
-          borderColor: 'border-[#8a7fde]',
-          title: 'Promotion Productions',
-          date: '14 AUG 2024',
-          status: 'Not Completed',
-          statusColor: 'bg-[#2CC1AE]',
-          avatar: '/placeholder.svg?height=40&width=40'
+          id: "promotion",
+          bgColor: "bg-white",
+          borderColor: "border-[#8a7fde]",
+          title: "Promotion Productions",
+          date: "14 AUG 2024",
+          status: "Not Completed",
+          statusColor: "bg-[#2CC1AE]",
+          avatar: "/placeholder.svg?height=40&width=40",
         },
         {
-          id: 'pakistan',
-          bgColor: 'bg-white',
-          borderColor: 'border-[#8a7fde]',
-          title: 'Pakistan Productions',
-          date: '14 AUG 2024',
-          status: 'Not Completed',
-          statusColor: 'bg-[#2CC1AE]',
-          avatar: '/placeholder.svg?height=40&width=40'
+          id: "pakistan",
+          bgColor: "bg-white",
+          borderColor: "border-[#8a7fde]",
+          title: "Pakistan Productions",
+          date: "14 AUG 2024",
+          status: "Not Completed",
+          statusColor: "bg-[#2CC1AE]",
+          avatar: "/placeholder.svg?height=40&width=40",
         },
         {
-          id: 'suitcases',
-          bgColor: 'bg-white',
-          borderColor: 'border-[#8a7fde]',
-          title: 'Suitcases Productions',
-          date: '23 APR 2024',
-          status: 'Completed',
-          statusColor: 'bg-[#2CC1AE]',
-          avatar: '/placeholder.svg?height=40&width=40'
-        }
-      ]
+          id: "suitcases",
+          bgColor: "bg-white",
+          borderColor: "border-[#8a7fde]",
+          title: "Suitcases Productions",
+          date: "23 APR 2024",
+          status: "Completed",
+          statusColor: "bg-[#2CC1AE]",
+          avatar: "/placeholder.svg?height=40&width=40",
+        },
+      ],
     },
     {
-      id: 'priority3',
-      title: 'Priority 3',
-      bgColor: 'bg-[#ffc107]',
-      borderColor: 'border-[#ffc107]',
+      id: "priority3",
+      title: "Priority 3",
+      bgColor: "bg-[#ffc107]",
+      borderColor: "border-[#ffc107]",
       cards: [
         {
-          id: 'textile',
-          bgColor: 'bg-white',
-          borderColor: 'border-[#ffc107]',
-          title: 'Home Textile Productions',
-          date: '09 MAR 2024',
-          status: 'Completed',
-          statusColor: 'bg-[#C12C2C]',
-          avatar: '/placeholder.svg?height=40&width=40'
+          id: "textile",
+          bgColor: "bg-white",
+          borderColor: "border-[#ffc107]",
+          title: "Home Textile Productions",
+          date: "09 MAR 2024",
+          status: "Completed",
+          statusColor: "bg-[#C12C2C]",
+          avatar: "/placeholder.svg?height=40&width=40",
         },
         {
-          id: 'bangladesh',
-          bgColor: 'bg-white',
-          borderColor: 'border-[#ffc107]',
-          title: 'Bangladesh Productions',
-          date: '23 APR 2024',
-          status: 'Completed',
-          statusColor: 'bg-[#C12C2C]',
-          avatar: '/placeholder.svg?height=40&width=40'
+          id: "bangladesh",
+          bgColor: "bg-white",
+          borderColor: "border-[#ffc107]",
+          title: "Bangladesh Productions",
+          date: "23 APR 2024",
+          status: "Completed",
+          statusColor: "bg-[#C12C2C]",
+          avatar: "/placeholder.svg?height=40&width=40",
         },
         {
-          id: 'candles',
-          bgColor: 'bg-white',
-          borderColor: 'border-[#ffc107]',
-          title: 'Candles Productions',
-          date: '14 AUG 2024',
-          status: 'Not Completed',
-          statusColor: 'bg-[#C12C2C]',
-          avatar: '/placeholder.svg?height=40&width=40'
-        }
-      ]
-    }
+          id: "candles",
+          bgColor: "bg-white",
+          borderColor: "border-[#ffc107]",
+          title: "Candles Productions",
+          date: "14 AUG 2024",
+          status: "Not Completed",
+          statusColor: "bg-[#C12C2C]",
+          avatar: "/placeholder.svg?height=40&width=40",
+        },
+      ],
+    },
   ])
 
   // Drag and drop state
@@ -159,26 +1144,43 @@ export default function SuppliersBoardView() {
   } | null>(null)
   const [dragOverColumn, setDragOverColumn] = useState<string | null>(null)
   const [dragOverCardId, setDragOverCardId] = useState<string | null>(null)
-  const [dragOverPosition, setDragOverPosition] = useState<
-    'top' | 'bottom' | null
-  >(null)
+  const [dragOverPosition, setDragOverPosition] = useState<"top" | "bottom" | null>(null)
 
   // Touch drag state
   const [touchDragging, setTouchDragging] = useState(false)
   const [touchCard, setTouchCard] = useState<HTMLElement | null>(null)
   const [touchCardClone, setTouchCardClone] = useState<HTMLElement | null>(null)
   const [touchOffset, setTouchOffset] = useState({ x: 0, y: 0 })
-  //   const [touchPosition, setTouchPosition] = useState({ x: 0, y: 0 })
-  const [touchSourceColumnId, setTouchSourceColumnId] = useState<string | null>(
-    null
-  )
+  const [touchSourceColumnId, setTouchSourceColumnId] = useState<string | null>(null)
   const [touchSourceIndex, setTouchSourceIndex] = useState<number | null>(null)
   const touchTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const touchMoveCountRef = useRef(0)
 
+  // State for popover and new supplier
+  const [activePopoverColumn, setActivePopoverColumn] = useState<string | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [newSupplier, setNewSupplier] = useState<Supplier>({
+    id: "",
+    vendorId: "1001",
+    vendor: {
+      name: "FoamTech Ltd.",
+      logo: "",
+    },
+    contactName: "",
+    contactEmail: "li@ft.com",
+    contactPhone: "+49 323 232 ...",
+    address: "Colton road, Nz",
+    category: "Electronics",
+    country: {
+      primary: paksvg,
+      secondary: chsvg,
+    },
+    additionalInfo: "Reliable partner...",
+  })
+
   // CSS styles for drag and drop
   useEffect(() => {
-    const styleElement = document.createElement('style')
+    const styleElement = document.createElement("style")
     styleElement.textContent = `
       .dragging {
         box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
@@ -232,20 +1234,118 @@ export default function SuppliersBoardView() {
     }
   }, [touchCardClone])
 
+  // Function to handle form input changes for new supplier
+  const handleInputChange = (field: string, value: string) => {
+    if (field === "vendor.name") {
+      setNewSupplier({
+        ...newSupplier,
+        vendor: {
+          ...newSupplier.vendor,
+          name: value,
+          logo: value ? `https://avatar.iran.liara.run/public/${value.length + 30}` : "",
+        },
+      })
+    } else if (field === "country.primary") {
+      setNewSupplier({
+        ...newSupplier,
+        country: {
+          ...newSupplier.country,
+          primary: value,
+        },
+      })
+    } else if (field === "country.secondary") {
+      setNewSupplier({
+        ...newSupplier,
+        country: {
+          ...newSupplier.country,
+          secondary: value,
+        },
+      })
+    } else {
+      setNewSupplier({
+        ...newSupplier,
+        [field]: value,
+      })
+    }
+  }
+
+  // Function to add the new supplier
+  const addNewSupplier = () => {
+    if (!newSupplier.vendor.name || !newSupplier.contactName) {
+      return
+    }
+
+    setIsSubmitting(true)
+
+    // Create a new card from the supplier data
+    const newCard: CardData = {
+      id: `card${Date.now()}`,
+      bgColor: "bg-white",
+      borderColor: columns.find((col) => col.id === activePopoverColumn)?.borderColor || "border-gray-300",
+      title: `${newSupplier.vendor.name} Productions`,
+      date: new Date()
+        .toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+        .replace(/,/, "")
+        .toUpperCase(),
+      status: "In Progress",
+      statusColor: "bg-[#71CD43]",
+      avatar: newSupplier.vendor.logo || `https://avatar.iran.liara.run/public/${Math.floor(Math.random() * 50) + 30}`,
+    }
+
+    // Add the new card to the active column
+    if (activePopoverColumn) {
+      setColumns((prevColumns) => {
+        const newColumns = [...prevColumns]
+        const columnIndex = newColumns.findIndex((col) => col.id === activePopoverColumn)
+
+        if (columnIndex !== -1) {
+          newColumns[columnIndex] = {
+            ...newColumns[columnIndex],
+            cards: [...newColumns[columnIndex].cards, newCard],
+          }
+        }
+
+        return newColumns
+      })
+    }
+
+    // Reset form and states
+    setIsSubmitting(false)
+    setActivePopoverColumn(null)
+  }
+
+  // Function to open popover for a specific column
+  const openAddPopover = (columnId: string) => {
+    setActivePopoverColumn(columnId)
+    setNewSupplier({
+      id: "",
+      vendorId: "1001",
+      vendor: {
+        name: "FoamTech Ltd.",
+        logo: "",
+      },
+      contactName: "",
+      contactEmail: "li@ft.com",
+      contactPhone: "+49 323 232 ...",
+      address: "Colton road, Nz",
+      category: "Electronics",
+      country: {
+        primary: paksvg,
+        secondary: chsvg,
+      },
+      additionalInfo: "Reliable partner...",
+    })
+  }
+
   // Function to handle drag start
-  const handleDragStart = (
-    e: React.DragEvent,
-    cardId: string,
-    columnId: string,
-    index: number
-  ) => {
+  const handleDragStart = (e: React.DragEvent, cardId: string, columnId: string, index: number) => {
     // Set the data to be transferred
-    e.dataTransfer.setData('cardId', cardId)
-    e.dataTransfer.setData('sourceColumnId', columnId)
-    e.dataTransfer.setData('sourceIndex', index.toString())
+    e.dataTransfer.setData("cardId", cardId)
+    e.dataTransfer.setData("sourceColumnId", columnId)
+    e.dataTransfer.setData("sourceIndex", index.toString())
 
     // Set the drag effect
-    e.dataTransfer.effectAllowed = 'move'
+    e.dataTransfer.effectAllowed = "move"
 
     // Update state to track which card is being dragged
     setDraggedCard({ cardId, columnId, index })
@@ -254,8 +1354,8 @@ export default function SuppliersBoardView() {
     setTimeout(() => {
       const element = document.getElementById(`card-${cardId}`)
       if (element) {
-        element.style.opacity = '0.8'
-        element.classList.add('dragging')
+        element.style.opacity = "0.8"
+        element.classList.add("dragging")
       }
     }, 0)
   }
@@ -267,11 +1367,7 @@ export default function SuppliersBoardView() {
   }
 
   // Function to handle drag over a card
-  const handleDragOverCard = (
-    e: React.DragEvent,
-    cardId: string,
-    columnId: string
-  ) => {
+  const handleDragOverCard = (e: React.DragEvent, cardId: string, columnId: string) => {
     e.preventDefault()
     if (draggedCard?.cardId === cardId) return
 
@@ -280,25 +1376,25 @@ export default function SuppliersBoardView() {
     // Determine if we're dragging over the top or bottom half of the card
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
     const y = e.clientY - rect.top
-    const position = y < rect.height / 2 ? 'top' : 'bottom'
+    const position = y < rect.height / 2 ? "top" : "bottom"
     setDragOverPosition(position)
 
     // Find all cards in the column and adjust their positions
     const column = document.querySelector(`[data-column-id="${columnId}"]`)
     if (column) {
-      const cards = column.querySelectorAll('.draggable-card')
-      cards.forEach(card => {
+      const cards = column.querySelectorAll(".draggable-card")
+      cards.forEach((card) => {
         const cardElement = card as HTMLElement
-        const cardId = cardElement.id.replace('card-', '')
+        const cardId = cardElement.id.replace("card-", "")
 
         if (draggedCard && cardId !== draggedCard.cardId) {
           // Reset any previous transformations
-          cardElement.style.transform = 'translateY(0)'
+          cardElement.style.transform = "translateY(0)"
 
           // If this is the card we're hovering over, apply transformation
           if (cardId === dragOverCardId) {
-            if (position === 'top') {
-              cardElement.style.transform = 'translateY(10px)'
+            if (position === "top") {
+              cardElement.style.transform = "translateY(10px)"
             }
           }
         }
@@ -312,10 +1408,10 @@ export default function SuppliersBoardView() {
     setDragOverPosition(null)
 
     // Reset transformations for all cards
-    const cards = document.querySelectorAll('.draggable-card')
-    cards.forEach(card => {
+    const cards = document.querySelectorAll(".draggable-card")
+    cards.forEach((card) => {
       const cardElement = card as HTMLElement
-      cardElement.style.transform = 'translateY(0)'
+      cardElement.style.transform = "translateY(0)"
     })
   }
 
@@ -323,54 +1419,41 @@ export default function SuppliersBoardView() {
   const handleDrop = (e: React.DragEvent, targetColumnId: string) => {
     e.preventDefault()
 
-    const cardId = e.dataTransfer.getData('cardId')
-    const sourceColumnId = e.dataTransfer.getData('sourceColumnId')
-    // const sourceIndex = Number.parseInt(e.dataTransfer.getData("sourceIndex"))
+    const cardId = e.dataTransfer.getData("cardId")
+    const sourceColumnId = e.dataTransfer.getData("sourceColumnId")
 
     // Move the card from source column to target column
-    setColumns(prevColumns => {
+    setColumns((prevColumns) => {
       const newColumns = JSON.parse(JSON.stringify(prevColumns)) as ColumnData[]
 
       // Find the source and target columns
-      const sourceColumnIndex = newColumns.findIndex(
-        col => col.id === sourceColumnId
-      )
-      const targetColumnIndex = newColumns.findIndex(
-        col => col.id === targetColumnId
-      )
+      const sourceColumnIndex = newColumns.findIndex((col) => col.id === sourceColumnId)
+      const targetColumnIndex = newColumns.findIndex((col) => col.id === targetColumnId)
 
       if (sourceColumnIndex === -1 || targetColumnIndex === -1) {
         return prevColumns
       }
 
       // Find the card in the source column
-      const cardIndex = newColumns[sourceColumnIndex].cards.findIndex(
-        card => card.id === cardId
-      )
+      const cardIndex = newColumns[sourceColumnIndex].cards.findIndex((card) => card.id === cardId)
 
       if (cardIndex === -1) {
         return prevColumns
       }
 
       // Remove the card from the source column
-      const [movedCard] = newColumns[sourceColumnIndex].cards.splice(
-        cardIndex,
-        1
-      )
+      const [movedCard] = newColumns[sourceColumnIndex].cards.splice(cardIndex, 1)
 
       // Update the border color to match the new column
       movedCard.borderColor = newColumns[targetColumnIndex].borderColor
 
       // If we're dropping on a specific card, find its position
       if (dragOverCardId) {
-        const targetCardIndex = newColumns[targetColumnIndex].cards.findIndex(
-          card => card.id === dragOverCardId
-        )
+        const targetCardIndex = newColumns[targetColumnIndex].cards.findIndex((card) => card.id === dragOverCardId)
 
         if (targetCardIndex !== -1) {
           // Insert before or after the target card based on drop position
-          const insertIndex =
-            dragOverPosition === 'top' ? targetCardIndex : targetCardIndex + 1
+          const insertIndex = dragOverPosition === "top" ? targetCardIndex : targetCardIndex + 1
           newColumns[targetColumnIndex].cards.splice(insertIndex, 0, movedCard)
         } else {
           // Fallback: add to the end of the column
@@ -394,12 +1477,12 @@ export default function SuppliersBoardView() {
   // Function to handle drag end
   const handleDragEnd = () => {
     // Reset opacity and transformations for all cards
-    const cards = document.querySelectorAll('.draggable-card')
-    cards.forEach(card => {
+    const cards = document.querySelectorAll(".draggable-card")
+    cards.forEach((card) => {
       const cardElement = card as HTMLElement
-      cardElement.style.opacity = '1'
-      cardElement.style.transform = 'translateY(0)'
-      cardElement.classList.remove('dragging')
+      cardElement.style.opacity = "1"
+      cardElement.style.transform = "translateY(0)"
+      cardElement.classList.remove("dragging")
     })
 
     // Reset drag states
@@ -410,12 +1493,7 @@ export default function SuppliersBoardView() {
   }
 
   // Touch event handlers
-  const handleTouchStart = (
-    e: React.TouchEvent,
-    cardId: string,
-    columnId: string,
-    index: number
-  ) => {
+  const handleTouchStart = (e: React.TouchEvent, cardId: string, columnId: string, index: number) => {
     const touch = e.touches[0]
     const card = e.currentTarget as HTMLElement
     const rect = card.getBoundingClientRect()
@@ -423,7 +1501,7 @@ export default function SuppliersBoardView() {
     // Store the offset of the touch within the card
     setTouchOffset({
       x: touch.clientX - rect.left,
-      y: touch.clientY - rect.top
+      y: touch.clientY - rect.top,
     })
 
     // Store source column and index for later use
@@ -441,7 +1519,7 @@ export default function SuppliersBoardView() {
 
       // Create a clone of the card for dragging
       const clone = card.cloneNode(true) as HTMLElement
-      clone.classList.add('touch-dragging')
+      clone.classList.add("touch-dragging")
       clone.style.width = `${rect.width}px`
       clone.style.left = `${touch.clientX - touchOffset.x}px`
       clone.style.top = `${touch.clientY - touchOffset.y}px`
@@ -449,7 +1527,7 @@ export default function SuppliersBoardView() {
       setTouchCardClone(clone)
 
       // Add visual feedback to the original card
-      card.style.opacity = '0.4'
+      card.style.opacity = "0.4"
     }, 200) // 200ms hold to start dragging
   }
 
@@ -458,11 +1536,7 @@ export default function SuppliersBoardView() {
     touchMoveCountRef.current += 1
 
     // If we've moved significantly before the drag starts, cancel the timeout
-    if (
-      !touchDragging &&
-      touchMoveCountRef.current > 5 &&
-      touchTimeoutRef.current
-    ) {
+    if (!touchDragging && touchMoveCountRef.current > 5 && touchTimeoutRef.current) {
       clearTimeout(touchTimeoutRef.current)
       touchTimeoutRef.current = null
       return
@@ -474,20 +1548,13 @@ export default function SuppliersBoardView() {
     e.preventDefault()
 
     const touch = e.touches[0]
-    // setTouchPosition({
-    //   x: touch.clientX,
-    //   y: touch.clientY,
-    // })
 
     // Move the clone with the touch
     touchCardClone.style.left = `${touch.clientX - touchOffset.x}px`
     touchCardClone.style.top = `${touch.clientY - touchOffset.y}px`
 
     // Find the element under the touch point (excluding the clone)
-    const elementsUnderTouch = document.elementsFromPoint(
-      touch.clientX,
-      touch.clientY
-    )
+    const elementsUnderTouch = document.elementsFromPoint(touch.clientX, touch.clientY)
 
     // Find if we're over a card or column
     let cardElement = null
@@ -495,16 +1562,13 @@ export default function SuppliersBoardView() {
 
     for (const element of elementsUnderTouch) {
       // Check for draggable card
-      if (
-        element.classList.contains('draggable-card') &&
-        element !== touchCard
-      ) {
+      if (element.classList.contains("draggable-card") && element !== touchCard) {
         cardElement = element as HTMLElement
         break
       }
 
       // Check for column
-      if (element.hasAttribute('data-column-id')) {
+      if (element.hasAttribute("data-column-id")) {
         columnElement = element as HTMLElement
         break
       }
@@ -512,9 +1576,7 @@ export default function SuppliersBoardView() {
 
     // If we didn't find a column directly, look for a parent column
     if (!columnElement && cardElement) {
-      const closestColumn = cardElement.closest(
-        '[data-column-id]'
-      ) as HTMLElement
+      const closestColumn = cardElement.closest("[data-column-id]") as HTMLElement
       if (closestColumn) {
         columnElement = closestColumn
       }
@@ -526,33 +1588,32 @@ export default function SuppliersBoardView() {
     setDragOverColumn(null)
 
     // Remove highlight from all columns
-    document.querySelectorAll('[data-column-id]').forEach(col => {
-      col.classList.remove('column-highlight')
+    document.querySelectorAll("[data-column-id]").forEach((col) => {
+      col.classList.remove("column-highlight")
     })
 
     // If over a card, determine position
     if (cardElement) {
-      const cardId = cardElement.id.replace('card-', '')
+      const cardId = cardElement.id.replace("card-", "")
       const rect = cardElement.getBoundingClientRect()
-      const position =
-        touch.clientY < rect.top + rect.height / 2 ? 'top' : 'bottom'
+      const position = touch.clientY < rect.top + rect.height / 2 ? "top" : "bottom"
 
       setDragOverCardId(cardId)
       setDragOverPosition(position)
 
       // Find the column this card belongs to
-      const column = cardElement.closest('[data-column-id]') as HTMLElement
+      const column = cardElement.closest("[data-column-id]") as HTMLElement
       if (column) {
-        const columnId = column.getAttribute('data-column-id')
+        const columnId = column.getAttribute("data-column-id")
         setDragOverColumn(columnId)
-        column.classList.add('column-highlight')
+        column.classList.add("column-highlight")
       }
     }
     // If over a column but not a card
     else if (columnElement) {
-      const columnId = columnElement.getAttribute('data-column-id')
+      const columnId = columnElement.getAttribute("data-column-id")
       setDragOverColumn(columnId)
-      columnElement.classList.add('column-highlight')
+      columnElement.classList.add("column-highlight")
     }
   }
 
@@ -570,60 +1631,37 @@ export default function SuppliersBoardView() {
       const targetColumnId = dragOverColumn
 
       // Move the card in the state
-      setColumns(prevColumns => {
-        const newColumns = JSON.parse(
-          JSON.stringify(prevColumns)
-        ) as ColumnData[]
+      setColumns((prevColumns) => {
+        const newColumns = JSON.parse(JSON.stringify(prevColumns)) as ColumnData[]
 
         // Find the source and target columns
-        const sourceColumnIndex = newColumns.findIndex(
-          col => col.id === touchSourceColumnId
-        )
-        const targetColumnIndex = newColumns.findIndex(
-          col => col.id === targetColumnId
-        )
+        const sourceColumnIndex = newColumns.findIndex((col) => col.id === touchSourceColumnId)
+        const targetColumnIndex = newColumns.findIndex((col) => col.id === targetColumnId)
 
-        if (
-          sourceColumnIndex === -1 ||
-          targetColumnIndex === -1 ||
-          touchSourceIndex === null
-        ) {
+        if (sourceColumnIndex === -1 || targetColumnIndex === -1 || touchSourceIndex === null) {
           return prevColumns
         }
 
         // Find the card in the source column
         const cardIndex = touchSourceIndex
-        if (
-          cardIndex < 0 ||
-          cardIndex >= newColumns[sourceColumnIndex].cards.length
-        ) {
+        if (cardIndex < 0 || cardIndex >= newColumns[sourceColumnIndex].cards.length) {
           return prevColumns
         }
 
         // Remove the card from the source column
-        const [movedCard] = newColumns[sourceColumnIndex].cards.splice(
-          cardIndex,
-          1
-        )
+        const [movedCard] = newColumns[sourceColumnIndex].cards.splice(cardIndex, 1)
 
         // Update the border color to match the new column
         movedCard.borderColor = newColumns[targetColumnIndex].borderColor
 
         // If we're dropping on a specific card, find its position
         if (dragOverCardId) {
-          const targetCardIndex = newColumns[targetColumnIndex].cards.findIndex(
-            card => card.id === dragOverCardId
-          )
+          const targetCardIndex = newColumns[targetColumnIndex].cards.findIndex((card) => card.id === dragOverCardId)
 
           if (targetCardIndex !== -1) {
             // Insert before or after the target card based on drop position
-            const insertIndex =
-              dragOverPosition === 'top' ? targetCardIndex : targetCardIndex + 1
-            newColumns[targetColumnIndex].cards.splice(
-              insertIndex,
-              0,
-              movedCard
-            )
+            const insertIndex = dragOverPosition === "top" ? targetCardIndex : targetCardIndex + 1
+            newColumns[targetColumnIndex].cards.splice(insertIndex, 0, movedCard)
           } else {
             // Fallback: add to the end of the column
             newColumns[targetColumnIndex].cards.push(movedCard)
@@ -639,7 +1677,7 @@ export default function SuppliersBoardView() {
 
     // Clean up
     if (touchCard) {
-      touchCard.style.opacity = '1'
+      touchCard.style.opacity = "1"
     }
 
     // Safely remove the clone if it exists and is a child of document.body
@@ -649,8 +1687,8 @@ export default function SuppliersBoardView() {
     }
 
     // Remove highlight from all columns
-    document.querySelectorAll('[data-column-id]').forEach(col => {
-      col.classList.remove('column-highlight')
+    document.querySelectorAll("[data-column-id]").forEach((col) => {
+      col.classList.remove("column-highlight")
     })
 
     // Reset all states
@@ -664,32 +1702,30 @@ export default function SuppliersBoardView() {
     setTouchSourceIndex(null)
 
     // Reset transformations for all cards
-    const cards = document.querySelectorAll('.draggable-card')
-    cards.forEach(card => {
+    const cards = document.querySelectorAll(".draggable-card")
+    cards.forEach((card) => {
       const cardElement = card as HTMLElement
-      cardElement.style.transform = 'translateY(0)'
-      cardElement.classList.remove('dragging')
+      cardElement.style.transform = "translateY(0)"
+      cardElement.classList.remove("dragging")
     })
   }
 
   return (
-    <div className='min-h-screen bg-[#f5f9fc] p-2'>
-      <div className='mx-auto max-w-7xl'>
-        <div className='mb-2 overflow-hidden border-none'>
-          <Tabs defaultValue='material' className='w-full'>
-            <TabsContent value='material' className='p-0'>
-              <div className='grid grid-cols-1 gap-6 p-1 md:grid-cols-3 md:p-6'>
-                {columns.map(column => (
+    <div className="min-h-screen bg-[#f5f9fc] p-2">
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-2 overflow-hidden border-none">
+          <Tabs defaultValue="material" className="w-full">
+            <TabsContent value="material" className="p-0">
+              <div className="grid grid-cols-1 gap-6 p-1 md:grid-cols-3 md:p-6">
+                {columns.map((column) => (
                   <div
                     key={column.id}
                     data-column-id={column.id}
-                    onDragOver={e => handleDragOver(e, column.id)}
-                    onDrop={e => handleDrop(e, column.id)}
-                    className={`${dragOverColumn === column.id ? 'column-highlight' : ''}`}
+                    onDragOver={(e) => handleDragOver(e, column.id)}
+                    onDrop={(e) => handleDrop(e, column.id)}
+                    className={`${dragOverColumn === column.id ? "column-highlight" : ""}`}
                   >
-                    <div
-                      className={`ml-2 w-fit rounded-t-[20px] ${column.bgColor} px-4 py-2 font-medium text-white`}
-                    >
+                    <div className={`ml-2 w-fit rounded-t-[20px] ${column.bgColor} px-4 py-2 font-medium text-white`}>
                       {column.title}
                     </div>
 
@@ -718,12 +1754,188 @@ export default function SuppliersBoardView() {
                         overPosition={dragOverPosition}
                       />
                     ))}
-                    <div className='mt-4 flex w-full justify-end px-1'>
-                      <Button
-                        className={`${column.title == 'Priority 1' ? 'itemGridPending' : column.title == 'Priority 2' ? 'itemGridUnderApproval' : 'itemGridProcessed'} h-8 w-full rounded-full text-xs`}
+                    <div className="mt-4 flex w-full justify-end px-1">
+                      <Popover
+                        open={activePopoverColumn === column.id}
+                        onOpenChange={(open) => {
+                          if (!open && !isSubmitting) {
+                            setActivePopoverColumn(null)
+                          }
+                        }}
                       >
-                        <Plus className='mr-1 h-4 w-4' /> Add New Line
-                      </Button>
+                        <PopoverTrigger asChild>
+                          <Button
+                            onClick={() => openAddPopover(column.id)}
+                            className={`${column.title == "Priority 1" ? "itemGridPending" : column.title == "Priority 2" ? "itemGridUnderApproval" : "itemGridProcessed"} h-8 w-full rounded-full text-xs`}
+                          >
+                            <Plus className="mr-1 h-4 w-4" /> Add New Line
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent 
+                        className='element productdevelopmentpopup overflow-y-scroll min-h-52 w-[400px] h-[500px] rounded-xl border-2 border-white p-2 shadow-lg md:w-[500px]'
+                  align='end'
+                        >
+                          <div className="flex flex-col space-y-4 px-4">
+                            <div className="flex items-center justify-between">
+                              <h3 className="font-medium text-lg">Add New Supplier</h3>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => setActivePopoverColumn(null)}
+                                className="h-6 w-6 rounded-full p-0"
+                              >
+                                <X className="h-4 w-4" />
+                              </Button>
+                            </div>
+
+                            <p className="text-sm text-gray-500">Fill in the details for the new supplier.</p>
+
+                            <div className="grid gap-3">
+                              <div className="space-y-1">
+                                <Label htmlFor="vendorId" className="text-right text-sm">
+                                  Vendor ID
+                                </Label>
+                                <div className="col-span-3">
+                                  <input
+                                    id="vendorId"
+                                    type="text"
+                                    value={newSupplier.vendorId}
+                                    onChange={(e) => handleInputChange("vendorId", e.target.value)}
+                                    className="w-full p-2 border rounded text-sm"
+                                    placeholder="1001"
+                                  />
+                                </div>
+                              </div>
+
+                              <div className="space-y-1">
+                                <Label htmlFor="vendor" className="text-right text-sm">
+                                  Vendor
+                                </Label>
+                                <div className="col-span-3">
+                                  <input
+                                    id="vendor"
+                                    type="text"
+                                    value={newSupplier.vendor.name}
+                                    onChange={(e) => handleInputChange("vendor.name", e.target.value)}
+                                    className="w-full p-2 border rounded text-sm"
+                                    placeholder="FoamTech Ltd."
+                                  />
+                                </div>
+                              </div>
+
+                              <div className="space-y-1">
+                                <Label htmlFor="contactName" className="text-right text-sm">
+                                  Contact Name
+                                </Label>
+                                <div className="col-span-3">
+                                  <input
+                                    id="contactName"
+                                    type="text"
+                                    value={newSupplier.contactName}
+                                    onChange={(e) => handleInputChange("contactName", e.target.value)}
+                                    className="w-full p-2 border rounded text-sm"
+                                    placeholder="Laura Smits"
+                                  />
+                                </div>
+                              </div>
+
+                              <div className="space-y-1">
+                                <Label htmlFor="contactEmail" className="text-right text-sm">
+                                  Contact Email
+                                </Label>
+                                <div className="col-span-3">
+                                  <input
+                                    id="contactEmail"
+                                    type="email"
+                                    value={newSupplier.contactEmail}
+                                    onChange={(e) => handleInputChange("contactEmail", e.target.value)}
+                                    className="w-full p-2 border rounded text-sm"
+                                    placeholder="li@ft.com"
+                                  />
+                                </div>
+                              </div>
+
+                              <div className="space-y-1">
+                                <Label htmlFor="contactPhone" className="text-right text-sm">
+                                  Contact Phone
+                                </Label>
+                                <div className="col-span-3">
+                                  <input
+                                    id="contactPhone"
+                                    type="text"
+                                    value={newSupplier.contactPhone}
+                                    onChange={(e) => handleInputChange("contactPhone", e.target.value)}
+                                    className="w-full p-2 border rounded text-sm"
+                                    placeholder="+49 323 232 ..."
+                                  />
+                                </div>
+                              </div>
+
+                              <div className="space-y-1">
+                                <Label htmlFor="address" className="text-right text-sm">
+                                  Address
+                                </Label>
+                                <div className="col-span-3">
+                                  <input
+                                    id="address"
+                                    type="text"
+                                    value={newSupplier.address}
+                                    onChange={(e) => handleInputChange("address", e.target.value)}
+                                    className="w-full p-2 border rounded text-sm"
+                                    placeholder="Colton road, Nz"
+                                  />
+                                </div>
+                              </div>
+
+                              <div className="space-y-1">
+                                <Label htmlFor="category" className="text-right text-sm">
+                                  Category
+                                </Label>
+                                <div className="col-span-3">
+                                  <input
+                                    id="category"
+                                    type="text"
+                                    value={newSupplier.category}
+                                    onChange={(e) => handleInputChange("category", e.target.value)}
+                                    className="w-full p-2 border rounded text-sm"
+                                    placeholder="Electronics"
+                                  />
+                                </div>
+                              </div>
+
+                              <div className="space-y-1">
+                                <Label htmlFor="additionalInfo" className="text-right text-sm">
+                                  Additional Info
+                                </Label>
+                                <div className="col-span-3">
+                                  <input
+                                    id="additionalInfo"
+                                    type="text"
+                                    value={newSupplier.additionalInfo}
+                                    onChange={(e) => handleInputChange("additionalInfo", e.target.value)}
+                                    className="w-full p-2 border rounded text-sm"
+                                    placeholder="Reliable partner..."
+                                  />
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="flex justify-end gap-2 pt-2">
+                              <Button className="text-blue-950 bg-transparent rounded-full" size="sm" onClick={() => setActivePopoverColumn(null)}>
+                                Cancel
+                              </Button>
+                              <Button
+                                size="sm"
+                                onClick={addNewSupplier}
+                                disabled={isSubmitting}
+                                className='rounded-full sideBar'
+                              >
+                                {isSubmitting ? "Saving..." : "Save Supplier"}
+                              </Button>
+                            </div>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
                     </div>
                   </div>
                 ))}
@@ -747,26 +1959,16 @@ interface CardProps {
   avatar: string
   index: number
   columnId: string
-  onDragStart: (
-    e: React.DragEvent,
-    cardId: string,
-    columnId: string,
-    index: number
-  ) => void
+  onDragStart: (e: React.DragEvent, cardId: string, columnId: string, index: number) => void
   onDragOver: (e: React.DragEvent, cardId: string, columnId: string) => void
   onDragLeave: () => void
   onDragEnd: () => void
-  onTouchStart: (
-    e: React.TouchEvent,
-    cardId: string,
-    columnId: string,
-    index: number
-  ) => void
+  onTouchStart: (e: React.TouchEvent, cardId: string, columnId: string, index: number) => void
   onTouchMove: (e: React.TouchEvent) => void
   onTouchEnd: (e: React.TouchEvent) => void
   isDragging: boolean
   isOver: boolean
-  overPosition: 'top' | 'bottom' | null
+  overPosition: "top" | "bottom" | null
 }
 
 function Card({
@@ -787,173 +1989,138 @@ function Card({
   onTouchEnd,
   isDragging,
   isOver,
-  overPosition
+  overPosition,
 }: CardProps) {
   const getTypeStyles = (type: string) => {
     switch (type) {
-      case 'NOOS Productions':
-        return 'bg-[#EEF1FF] text-[#4B57B9]'
-      case 'Promotion Productions':
-        return 'bg-[#FFF8E6] text-[#B99B4B]'
-      case 'Home Textile Productions':
-        return 'bg-[#FFE6F7] text-[#B94B99]'
-      case 'Airfryer Productions':
-        return 'bg-[#E6FFF8] text-[#4BB99B]'
-      case 'Pakistan Productions':
-        return 'bg-[#F1FFE6] text-[#4BB94B]'
-      case 'Bangladesh Productions':
-        return 'bg-[#EEF1FF] text-[#4B57B9]'
-      case 'China Productions':
-        return 'bg-[#FFE6E6] text-[#B94B4B]'
-      case 'Suitcases Productions':
-        return 'bg-[#EEF1FF] text-[#4B57B9]'
-      case 'Candles Productions':
-        return 'bg-[#FFE6F7] text-[#B94B99]'
+      case "NOOS Productions":
+        return "bg-[#EEF1FF] text-[#4B57B9]"
+      case "Promotion Productions":
+        return "bg-[#FFF8E6] text-[#B99B4B]"
+      case "Home Textile Productions":
+        return "bg-[#FFE6F7] text-[#B94B99]"
+      case "Airfryer Productions":
+        return "bg-[#E6FFF8] text-[#4BB99B]"
+      case "Pakistan Productions":
+        return "bg-[#F1FFE6] text-[#4BB94B]"
+      case "Bangladesh Productions":
+        return "bg-[#EEF1FF] text-[#4B57B9]"
+      case "China Productions":
+        return "bg-[#FFE6E6] text-[#B94B4B]"
+      case "Suitcases Productions":
+        return "bg-[#EEF1FF] text-[#4B57B9]"
+      case "Candles Productions":
+        return "bg-[#FFE6F7] text-[#B94B99]"
       default:
-        return 'bg-[#EEF1FF] text-[#4B57B9]'
+        return "bg-[#EEF1FF] text-[#4B57B9]"
     }
   }
 
   return (
     <>
-      {isOver && overPosition === 'top' && (
-        <div className='card-drop-indicator'></div>
-      )}
+      {isOver && overPosition === "top" && <div className="card-drop-indicator"></div>}
       <div
         id={`card-${id}`}
-        className={`${bgColor} border-l-[7px] border-opacity-80 ${borderColor} draggable-card relative mb-4 rounded-lg px-2 py-4 md:p-4 ${isDragging ? 'dragging' : ''}`}
+        className={`${bgColor} border-l-[7px] border-opacity-80 ${borderColor} draggable-card relative mb-4 rounded-lg px-2 py-4 md:p-4 ${isDragging ? "dragging" : ""}`}
         draggable
-        onDragStart={e => onDragStart(e, id, columnId, index)}
-        onDragOver={e => onDragOver(e, id, columnId)}
+        onDragStart={(e) => onDragStart(e, id, columnId, index)}
+        onDragOver={(e) => onDragOver(e, id, columnId)}
         onDragLeave={onDragLeave}
         onDragEnd={onDragEnd}
-        onTouchStart={e => onTouchStart(e, id, columnId, index)}
+        onTouchStart={(e) => onTouchStart(e, id, columnId, index)}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
       >
-        <div className='absolute right-2 top-2 cursor-pointer rounded-full bg-white p-1 shadow-sm'>
-          {/* <svg
-            xmlns='http://www.w3.org/2000/svg'
-            width='16'
-            height='16'
-            viewBox='0 0 24 24'
-            fill='none'
-            stroke='currentColor'
-            strokeWidth='2'
-            strokeLinecap='round'
-            strokeLinejoin='round'
-            className='text-gray-400'
-          >
-            <circle cx='12' cy='12' r='1' />
-            <circle cx='12' cy='5' r='1' />
-            <circle cx='12' cy='19' r='1' />
-          </svg> */}
-          <Ellipsis className='h-4 w-4 text-gray-600' />
+        <div className="absolute right-2 top-2 cursor-pointer rounded-full bg-white p-1 shadow-sm">
+          <Ellipsis className="h-4 w-4 text-gray-600" />
         </div>
 
-        <div
-          className={`mb-2 w-fit rounded-full px-3 py-1 text-xs font-medium ${getTypeStyles(title)}`}
-        >
-          {title}
-        </div>
+        <div className={`mb-2 w-fit rounded-full px-3 py-1 text-xs font-medium ${getTypeStyles(title)}`}>{title}</div>
 
-        <div className='mb-2 grid grid-cols-3 gap-2 text-xs'>
+        <div className="mb-2 grid grid-cols-3 gap-2 text-xs">
           <div>
-            <div className='font-semibold text-gray-700'>VENDOR ID</div>
-            <div className='text-gray-600'>1001</div>
+            <div className="font-semibold text-gray-700">VENDOR ID</div>
+            <div className="text-gray-600">1001</div>
           </div>
           <div>
-            <div className='font-semibold text-gray-700'>CONTACT</div>
-            <div className='text-gray-600'>+49 323 232 ...</div>
+            <div className="font-semibold text-gray-700">CONTACT</div>
+            <div className="text-gray-600">+49 323 232 ...</div>
           </div>
           <div>
-            <div className='font-semibold text-gray-700'>
-              ADDITIONAL INFORMATION
-            </div>
-            <div className='text-gray-600'>Reliable partner...</div>
+            <div className="font-semibold text-gray-700">ADDITIONAL INFORMATION</div>
+            <div className="text-gray-600">Reliable partner...</div>
           </div>
         </div>
 
-        <div className='mb-2 grid grid-cols-3 gap-2 text-xs'>
+        <div className="mb-2 grid grid-cols-3 gap-2 text-xs">
           <div>
-            <div className='font-semibold text-gray-700'>VENDOR NAME</div>
-            <div className='flex items-center gap-1 text-gray-600'>
-              <Avatar className='h-6 w-6'>
-                <AvatarImage
-                  src='https://avatar.iran.liara.run/public/33'
-                  alt='avatar'
-                />
-                <AvatarFallback>{'Laura'.charAt(0)}</AvatarFallback>
+            <div className="font-semibold text-gray-700">VENDOR NAME</div>
+            <div className="flex items-center gap-1 text-gray-600">
+              <Avatar className="h-6 w-6">
+                <AvatarImage src="https://avatar.iran.liara.run/public/33" alt="avatar" />
+                <AvatarFallback>{"Laura".charAt(0)}</AvatarFallback>
               </Avatar>
               Laura Smits
             </div>
           </div>
           <div>
-            <div className='font-semibold text-gray-700'>ADDRESS</div>
-            <div className='text-gray-600'>Colton road, Nz</div>
+            <div className="font-semibold text-gray-700">ADDRESS</div>
+            <div className="text-gray-600">Colton road, Nz</div>
           </div>
           <div>
-            <div className='relative'>
-              <div className='font-semibold text-gray-700'>COUNTRY</div>
-              <div className='flex items-center gap-1'>
-                <Image src={paksvg} alt='Pakistan' width={18} height={18} />
-                <ChevronRight className='h-4 w-4' />
-                <Image src={chsvg} alt='China' width={18} height={18} />
+            <div className="relative">
+              <div className="font-semibold text-gray-700">COUNTRY</div>
+              <div className="flex items-center gap-1">
+                <Image src={paksvg || "/placeholder.svg"} alt="Pakistan" width={18} height={18} />
+                <ChevronRight className="h-4 w-4" />
+                <Image src={chsvg || "/placeholder.svg"} alt="China" width={18} height={18} />
               </div>
             </div>
           </div>
         </div>
 
-        <div className='mb-4 grid grid-cols-3 gap-2 text-xs'>
+        <div className="mb-4 grid grid-cols-3 gap-2 text-xs">
           <div>
-            <div className='font-semibold text-gray-700'>VENDOR EMAIL</div>
-            <div className='text-gray-600'>li@ft.com</div>
+            <div className="font-semibold text-gray-700">VENDOR EMAIL</div>
+            <div className="text-gray-600">li@ft.com</div>
           </div>
-          <div className='col-span-2'>
-            <div className='font-semibold text-gray-700'>CATEGORY</div>
-            <div className='text-gray-600'>Colton </div>
+          <div className="col-span-2">
+            <div className="font-semibold text-gray-700">CATEGORY</div>
+            <div className="text-gray-600">Colton </div>
           </div>
         </div>
 
-        <div className='mt-2 flex items-center justify-between border-t pt-2'>
-          <div
-            className={`flex ${statusColor} items-center rounded-full px-2 py-1`}
-          >
-            <Avatar className='h-6 w-6 border bg-slate-300'>
-              <AvatarImage src='https://avatar.iran.liara.run/public/25' />
+        <div className="mt-2 flex items-center justify-between border-t pt-2">
+          <div className={`flex ${statusColor} items-center rounded-full px-2 py-1`}>
+            <Avatar className="h-6 w-6 border bg-slate-300">
+              <AvatarImage src="https://avatar.iran.liara.run/public/25" />
               <AvatarFallback>A</AvatarFallback>
             </Avatar>
-            <span
-              className={`rounded-full px-1 py-0.5 text-xs text-white md:px-2`}
-            >
-              95 out of 100 Completed
-            </span>
+            <span className={`rounded-full px-1 py-0.5 text-xs text-white md:px-2`}>95 out of 100 Completed</span>
           </div>
-          <div className='flex items-center'>
+          <div className="flex items-center">
             <svg
-              xmlns='http://www.w3.org/2000/svg'
-              width='16'
-              height='16'
-              viewBox='0 0 24 24'
-              fill='none'
-              stroke='currentColor'
-              strokeWidth='2'
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              className='mr-1 text-blue-500'
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="mr-1 text-blue-500"
             >
-              <rect x='3' y='4' width='18' height='18' rx='2' ry='2' />
-              <line x1='16' y1='2' x2='16' y2='6' />
-              <line x1='8' y1='2' x2='8' y2='6' />
-              <line x1='3' y1='10' x2='21' y2='10' />
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
             </svg>
-            <span className='text-xs font-medium'>{date}</span>
+            <span className="text-xs font-medium">{date}</span>
           </div>
         </div>
       </div>
-      {isOver && overPosition === 'bottom' && (
-        <div className='card-drop-indicator'></div>
-      )}
+      {isOver && overPosition === "bottom" && <div className="card-drop-indicator"></div>}
     </>
   )
 }
