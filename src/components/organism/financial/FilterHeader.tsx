@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button'
 import {
   AudioLines,
   Bell,
-  Calendar,
   ChevronDown,
   ChevronRight,
   Edit,
@@ -19,7 +18,6 @@ import {
   Filter,
   Flag,
   GripVertical,
-  MapPin,
   // Flag,
   MoreHorizontal,
   Plus,
@@ -38,6 +36,9 @@ import Image from 'next/image'
 import { Label } from '@/components/ui/label'
 import { useState } from 'react'
 import HorizrontalLine from '@/assets/supplier/horizontalLine.svg'
+import googlesvg from '@/assets/productDevelopment/googleDrive.svg'
+import onesvg from '@/assets/productDevelopment/oneDrive.svg'
+import dropboxsvg from '@/assets/productDevelopment/dropbox.svg'
 
 export default function FinancialFilterHeader() {
   const [columns, setColumns] = useState([
@@ -57,10 +58,10 @@ export default function FinancialFilterHeader() {
   // const [isPopoverOpen, setIsPopoverOpen] = useState(false)
   const [isColumnPopoverOpen, setIsColumnPopoverOpen] = useState(false)
   const [activeFilters, setActiveFilters] = useState([
-    { id: 'address', name: 'By Address' },
-    { id: 'contact', name: 'By Contact' },
-    { id: 'id', name: 'By ID' },
-    { id: 'country', name: 'By Country' }
+    { id: 'Vendor', name: 'Vendor' },
+    { id: 'Reference-1', name: 'Reference 1' },
+    { id: 'Reference-2', name: 'Reference 2' },
+    { id: 'PaymentTerm', name: 'Payment term' }
   ])
   const [activePaymentFilters, setPaymentFilters] = useState([
     { id: 'dueAmount', name: 'Due Amount' },
@@ -71,6 +72,11 @@ export default function FinancialFilterHeader() {
     { id: 'Jack', name: 'Jack' },
     { id: 'Luke', name: ' Luke' },
     { id: 'Levi', name: 'Levi' }
+  ])
+  const [activeMaturityFilters, setMaturityFilters] = useState([
+    { id: '-30 ', name: '-30' },
+    { id: '-9', name: ' -9' },
+    { id: '13', name: '13' }
   ])
   const toggleColumnVisibility = (columnId: string) => {
     setColumns(
@@ -101,6 +107,13 @@ export default function FinancialFilterHeader() {
 
   const clearAllFilters = () => {
     setActiveFilters([])
+  }
+    const removeMaturotyFilter = (filterId: string) => {
+    setMaturityFilters(activeMaturityFilters.filter(filter => filter.id !== filterId))
+  }
+
+  const clearAllMaturityFilters = () => {
+    setMaturityFilters([])
   }
   const removePaymentFilter = (filterId: string) => {
     setPaymentFilters(
@@ -144,12 +157,205 @@ export default function FinancialFilterHeader() {
                 type='search'
               />
             </div>
-            <div className='relative'>
+            {/* <div className='relative'>
               <Edit className='absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2' />
               <Button variant='outline' className='pl-8'>
                 Add Financial
               </Button>
-            </div>
+            </div> */}
+            <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant='outline'>
+                    <Edit className='mr-1 h-4 w-4' />
+                    Add Financial
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  className='productdevelopmentpopup overflow-y-scroll h-fit md:h-[600px] w-80 p-0 text-[#012F53] md:w-96'
+                  align='center'
+                >
+                  <div className='p-4'>
+                    <div className='mb-6 flex items-center justify-between'>
+                      <h3 className='font-semibold'>Add Financial</h3>
+                      <Button
+                        variant='link'
+                        className='h-auto p-0 text-sm text-blue-950'
+                      >
+                        <X className='h-4 w-4'/>
+                      </Button>
+                    </div>
+
+                    <div className='space-y-4'>
+                      {/* Filter By Name */}
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Vendor
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Name'
+                        />
+                      </div>
+                      <div className='flex justify-between'>
+                        <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Recipient
+                        </Label>
+                        <Select defaultValue='us'>
+                          <SelectTrigger className='rounded-lg bg-white'>
+                            <SelectValue>
+                              {/* <div className='flex items-center gap-2'>
+                                <Flag className='h-4 w-4 fill-current' />
+                                United State
+                              </div> */}
+                            </SelectValue>
+                            {/* <ChevronDown className="h-4 w-4" /> */}
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value='us'>
+                              <div className='flex items-center gap-2'>
+                                <Flag className='h-4 w-4 fill-current' />
+                                United State
+                              </div>
+                            </SelectItem>
+                            <SelectItem value='uk'>
+                              <div className='flex items-center gap-2'>
+                                <Flag className='h-4 w-4 fill-current' />
+                                United Kingdom
+                              </div>
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Recipient
+                        </Label>
+                        <Select defaultValue='us'>
+                          <SelectTrigger className='rounded-lg bg-white'>
+                            <SelectValue>
+                              {/* <div className='flex items-center gap-2'>
+                                <Flag className='h-4 w-4 fill-current' />
+                                United
+                              </div> */}
+                            </SelectValue>
+                            {/* <ChevronDown className="h-4 w-4" /> */}
+                          </SelectTrigger>
+                          <SelectContent>
+                             <SelectItem value='us'>
+                              <div className='flex items-center gap-2'>
+                                <Flag className='h-4 w-4 fill-current' />
+                                United State
+                              </div>
+                            </SelectItem>
+                            <SelectItem value='ch'>
+                              <div className='flex items-center gap-2'>
+                                <Flag className='h-4 w-4 fill-current' />
+                                China
+                              </div>
+                            </SelectItem>
+                            <SelectItem value='uk'>
+                              <div className='flex items-center gap-2'>
+                                <Flag className='h-4 w-4 fill-current' />
+                                United Kingdom
+                              </div>
+                            </SelectItem>
+                           
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Reference 1
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Reference 1'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Reference 2
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Reference 2'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Payment term
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Payment term'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Original Amount
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Original Amount'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Deposit Amount
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Deposit Amount'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Transfered Amount
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Transfered Amount'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Due Amount
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Due Amount'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Balance Amount
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Balance Amount'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Maturity Date
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Maturity Date'
+                        />
+                      </div>
+                      {/* Action Buttons */}
+                      <div className='flex items-center  justify-between pt-6'>
+                        <Button className='sideBar w-full rounded-lg px-6 py-2 text-white'>
+                          Save & Continue
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
           </div>
           <div className='flex flex-col items-center gap-1 sm:flex-row'>
             <div className='flex gap-1'>
@@ -206,102 +412,27 @@ export default function FinancialFilterHeader() {
 
                     <div className='space-y-4'>
                       {/* Filter By Name */}
-                      <div>
+                                            <div>
                         <Label className='mb-2 block text-sm font-medium'>
-                          Filter By Name
+                          Vendor
                         </Label>
-                        <Select>
-                          <SelectTrigger className='rounded-lg bg-white'>
-                            <SelectValue placeholder='Select' />
-                            {/* <ChevronDown className="h-4 w-4" /> */}
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value='name1'>
-                              Supplier Name 1
-                            </SelectItem>
-                            <SelectItem value='name2'>
-                              Supplier Name 2
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Name'
+                        />
                       </div>
-
-                      {/* Filter By ID */}
-                      <div>
+                      <div className='flex justify-between'>
+                        <div>
                         <Label className='mb-2 block text-sm font-medium'>
-                          Filter By ID
-                        </Label>
-                        <Select>
-                          <SelectTrigger className='rounded-lg bg-white'>
-                            <SelectValue placeholder='Select' />
-                            {/* <ChevronDown className="h-4 w-4" /> */}
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value='id1'>ID-001</SelectItem>
-                            <SelectItem value='id2'>ID-002</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      {/* Filter By Contact */}
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Filter By Contact
-                        </Label>
-                        <Select>
-                          <SelectTrigger className='rounded-lg bg-white'>
-                            <SelectValue placeholder='Select' />
-                            {/* <ChevronDown className="h-4 w-4" /> */}
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value='contact1'>Contact 1</SelectItem>
-                            <SelectItem value='contact2'>Contact 2</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      {/* Filter By Address */}
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Filter By Address
-                        </Label>
-                        <div className='relative'>
-                          <MapPin className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
-                          <input
-                            className='w-full rounded-lg bg-white p-2 pl-10'
-                            placeholder='Address'
-                          />
-                          <ChevronDown className='absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
-                        </div>
-                      </div>
-
-                      {/* Filter By Date */}
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Filter By Date
-                        </Label>
-                        <div className='relative'>
-                          <Calendar className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
-                          <input
-                            className='w-full rounded-lg bg-white p-2 pl-10'
-                            placeholder='23 Jan, 2025'
-                          />
-                          <ChevronDown className='absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
-                        </div>
-                      </div>
-
-                      {/* Filter By Country */}
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Filter By Country
+                          Recipient
                         </Label>
                         <Select defaultValue='us'>
                           <SelectTrigger className='rounded-lg bg-white'>
                             <SelectValue>
-                              <div className='flex items-center gap-2'>
+                              {/* <div className='flex items-center gap-2'>
                                 <Flag className='h-4 w-4 fill-current' />
                                 United State
-                              </div>
+                              </div> */}
                             </SelectValue>
                             {/* <ChevronDown className="h-4 w-4" /> */}
                           </SelectTrigger>
@@ -321,6 +452,81 @@ export default function FinancialFilterHeader() {
                           </SelectContent>
                         </Select>
                       </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Recipient
+                        </Label>
+                        <Select defaultValue='us'>
+                          <SelectTrigger className='rounded-lg bg-white'>
+                            <SelectValue>
+                              {/* <div className='flex items-center gap-2'>
+                                <Flag className='h-4 w-4 fill-current' />
+                                United
+                              </div> */}
+                            </SelectValue>
+                            {/* <ChevronDown className="h-4 w-4" /> */}
+                          </SelectTrigger>
+                          <SelectContent>
+                             <SelectItem value='us'>
+                              <div className='flex items-center gap-2'>
+                                <Flag className='h-4 w-4 fill-current' />
+                                United State
+                              </div>
+                            </SelectItem>
+                            <SelectItem value='ch'>
+                              <div className='flex items-center gap-2'>
+                                <Flag className='h-4 w-4 fill-current' />
+                                China
+                              </div>
+                            </SelectItem>
+                            <SelectItem value='uk'>
+                              <div className='flex items-center gap-2'>
+                                <Flag className='h-4 w-4 fill-current' />
+                                United Kingdom
+                              </div>
+                            </SelectItem>
+                           
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Reference 1
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Reference 1'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Reference 2
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Reference 2'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Payment term
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Payment term'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Original Amount
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Original Amount'
+                        />
+                      </div>
+
                       {/* Active Filters */}
                       {activeFilters.length > 0 && (
                         <div className='border-t border-gray-300 pt-1'>
@@ -376,10 +582,90 @@ export default function FinancialFilterHeader() {
                   </div>
                 </PopoverContent>
               </Popover>
-              <Button variant='outline'>
+              {/* <Button variant='outline'>
                 <Share2 className='mr-2 h-4 w-4' />
                 Share
-              </Button>
+              </Button> */}
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant='outline'>
+                    <Share2 className="mr-2 h-4 w-4" />
+                    share
+                    {/* <ChevronDown className='h-4 w-4' /> */}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  className='productdevelopmentpopup w-80 p-0 text-[#012F53] '
+                  align='end'
+                >
+                  <div className='p-4'>
+                    <div className='mb-6 flex items-center justify-between'>
+                      <h3 className='font-semibold'>Share Drive Links</h3>
+                      <Button
+                        variant='link'
+                        className='h-auto p-0 text-sm text-blue-950'
+                      >
+                        <X />
+                      </Button>
+                    </div>
+
+                    <div className='space-y-4'>
+                      {/* Filter By Name */}
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Select Drive
+                        </Label>
+                        <Select defaultValue='google'>
+                          <SelectTrigger className='rounded-lg bg-white'>
+                            <SelectValue>
+                              {/* <div className='flex items-center gap-2'>
+                                <Flag className='h-4 w-4 fill-current' />
+                                United State
+                              </div> */}
+                            </SelectValue>
+                            {/* <ChevronDown className="h-4 w-4" /> */}
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value='google'>
+                              <div className='flex items-center gap-2'>
+                                {/* <Flag className='h-4 w-4 fill-current' /> */}
+                                <Image src={googlesvg} alt='' className='w-4 h-4'/>
+                                Google Drive
+                              </div>
+                            </SelectItem>
+                            <SelectItem value='one'>
+                              <div className='flex items-center gap-2'>
+                                <Image src={onesvg} alt='' className='w-4 h-4'/>
+                                One Drive
+                              </div>
+                            </SelectItem>
+                            <SelectItem value='drop'>
+                              <div className='flex items-center gap-2'>
+                                <Image src={dropboxsvg} alt='' className='w-4 h-4'/>
+                                Dropbox
+                              </div>
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <Image
+                            src={HorizrontalLine}
+                            alt=''
+                            className=' h-1 w-full text-gray-800'
+                          />
+
+                      {/* Action Buttons */}
+                      <div className='flex items-center justify-end gap-2  pt-2'>
+                      
+                        <Button className='sideBar rounded-full w-full px-4 py-2 text-white'>
+                          Save & Continue
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
               <Button size='icon' variant='outline'>
                 <MoreHorizontal className='h-4 w-4' />
               </Button>
@@ -762,25 +1048,7 @@ export default function FinancialFilterHeader() {
                   </div>
                 </PopoverContent>
               </Popover>
-              {/* <Select>
-                <SelectTrigger className='w-fit bg-white'>
-                  <SelectValue placeholder='Filter By Recipient' />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='brand1'>Recipient 1</SelectItem>
-                  <SelectItem value='brand2'>Recipient 2</SelectItem>
-                </SelectContent>
-              </Select> */}
 
-              {/* <Select>
-                <SelectTrigger className='w-fit bg-white'>
-                  <SelectValue placeholder='Filter By Payment term' />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='cat1'>Payment term 1</SelectItem>
-                  <SelectItem value='cat2'>Payment term 2</SelectItem>
-                </SelectContent>
-              </Select> */}
               <Popover>
                 <PopoverTrigger asChild>
                   <Button variant='outline'>
@@ -952,24 +1220,110 @@ export default function FinancialFilterHeader() {
                 </PopoverContent>
               </Popover>
 
-              <Select defaultValue='us'>
-                <SelectTrigger className='w-[150px] bg-white'>
-                  <SelectValue>
-                    <div className='flex items-center gap-2'>
-                      {/* <Flag className='h-3 w-4 fill-current' /> */}
-                      Maturity Date
+              
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant='outline'>
+                    {/* <Filter className="mr-2 h-4 w-4" /> */}
+                    Filters by Maturity Date
+                    <ChevronDown className='h-4 w-4' />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  className='productdevelopmentpopup w-80 p-0 text-[#012F53] md:w-96'
+                  align='center'
+                >
+                  <div className='p-4'>
+                    <div className='mb-6 flex items-center justify-between'>
+                      <h3 className='font-semibold'>Filters by Maturity Date</h3>
+                      <Button
+                        variant='link'
+                        className='h-auto p-0 text-sm text-blue-950'
+                      >
+                        <X />
+                      </Button>
                     </div>
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='us'>
-                    <div className='flex items-center gap-2'>
-                      {/* <Flag className='h-3 w-4 fill-current' /> */}
-                      Maturity Date 1
+
+                    <div className='space-y-4'>
+                      {/* Filter By Name */}
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Select Maturity Date
+                        </Label>
+                        <Select>
+                          <SelectTrigger className='rounded-lg bg-white'>
+                            <SelectValue placeholder='Select' />
+                            {/* <ChevronDown className="h-4 w-4" /> */}
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value='name1'>
+                              10
+                            </SelectItem>
+                            <SelectItem value='name2'>
+                              12
+                            </SelectItem>
+                            <SelectItem value='name3'>
+                              14
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Active Filters */}
+                      {activeMaturityFilters.length > 0 && (
+                        <div className='border-t border-gray-300 pt-1'>
+                          <Image
+                            src={HorizrontalLine}
+                            alt=''
+                            className='mb-4 h-1 w-full text-gray-800'
+                          />
+                          <Label className='mb-3 block text-sm font-medium'>
+                            Active Filters
+                          </Label>
+                          <div className='flex flex-wrap gap-2'>
+                            {activeMaturityFilters.map(filter => (
+                              <div
+                                key={filter.id}
+                                className='flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-700'
+                              >
+                                <span>{filter.name}</span>
+                                <Button
+                                  variant='ghost'
+                                  size='icon'
+                                  className='h-4 w-4 rounded-full hover:bg-blue-200'
+                                  onClick={() => removeMaturotyFilter(filter.id)}
+                                >
+                                  <X className='h-3 w-3' />
+                                </Button>
+                              </div>
+                            ))}
+                          </div>
+                          <Image
+                            src={HorizrontalLine}
+                            alt=''
+                            className='mt-4 h-1 w-full text-gray-800'
+                          />
+                        </div>
+                      )}
+
+                      {/* Action Buttons */}
+                      <div className='flex items-center justify-between pt-6'>
+                        <Button
+                          variant='link'
+                          className='flex h-auto items-center gap-1 p-0 text-sm text-red-600'
+                          onClick={clearAllMaturityFilters}
+                        >
+                          <Trash2 className='h-4 w-4' />
+                          Clear All Filters
+                        </Button>
+                        <Button className='sideBar rounded-lg px-6 py-2 text-white'>
+                          Apply Filters
+                        </Button>
+                      </div>
                     </div>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+                  </div>
+                </PopoverContent>
+              </Popover>
             </div>
 
             <div className='flex gap-2 md:ml-auto'>
