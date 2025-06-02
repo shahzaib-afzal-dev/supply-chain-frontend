@@ -13,8 +13,7 @@ import {
   ChevronDown,
   ChevronRight,
   Edit,
-  FileDown,
-  FileUp,
+  Equal,
   Filter,
   Flag,
   GripVertical,
@@ -39,6 +38,9 @@ import HorizrontalLine from '@/assets/supplier/horizontalLine.svg'
 import googlesvg from '@/assets/productDevelopment/googleDrive.svg'
 import onesvg from '@/assets/productDevelopment/oneDrive.svg'
 import dropboxsvg from '@/assets/productDevelopment/dropbox.svg'
+import { Checkbox } from '@/components/ui/checkbox'
+import ImportButton from '../Import'
+import ExportButton from '../Export'
 
 export default function FinancialFilterHeader() {
   const [columns, setColumns] = useState([
@@ -666,9 +668,106 @@ export default function FinancialFilterHeader() {
                   </div>
                 </PopoverContent>
               </Popover>
-              <Button size='icon' variant='outline'>
+              {/* <Button size='icon' variant='outline'>
                 <MoreHorizontal className='h-4 w-4' />
-              </Button>
+              </Button> */}
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant='outline'>
+                    <MoreHorizontal className='h-4 w-4' />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  className='productdevelopmentpopup w-80 p-0 text-[#012F53] '
+                  align='end'
+                >
+                  <div className='p-4'>
+                    <div className='mb-6 flex items-center justify-between'>
+                      <h3 className='font-semibold'>Customize</h3>
+                      <Button
+                        variant='link'
+                        className='h-auto p-0 text-sm text-blue-950'
+                      >
+                        <X />
+                      </Button>
+                    </div>
+
+                    <div className='space-y-4'>
+                      {/* Filter By Name */}
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          TITLE
+                        </Label>
+                        <input
+                          className='w-full rounded-xl bg-white p-2 pl-4'
+                          placeholder='My Reminders'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          SHOW TAB
+                        </Label>
+                        {
+                          ['By Events','With Dates','Assigned by Me','By Type','By Location','By Status','By Amount']
+                          .map((val,index)=> <div key={index} className='flex gap-2 items-center'>
+                          <Equal className='w-4 h-4'/>
+                          <Checkbox className='w-4 h-4' title='By Events'/>
+                          <Label className='text-sm'>
+                            {val}
+                           </Label>
+                        </div>
+                          )
+                        }
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          SHOW BY REFERENCES
+                        </Label>
+                        {
+                          ['By Reference 1','By Reference 2']
+                          .map((val,index)=> <div key={index} className='flex gap-2 items-center'>
+                          <Equal className='w-4 h-4'/>
+                          <Checkbox className='w-4 h-4' title='By Events'/>
+                          <Label className='text-sm'>
+                            {val}
+                           </Label>
+                        </div>
+                          )
+                        }
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          SHOW BY AMOUNTS
+                        </Label>
+                        {
+                          ['By Original Amount','By Deposit Amount','By Transfered Amount','By Due Amount','By Balance Amount']
+                          .map((val,index)=> <div key={index} className='flex gap-2 items-center'>
+                          <Equal className='w-4 h-4'/>
+                          <Checkbox className='w-4 h-4' title='By Events'/>
+                          <Label className='text-sm'>
+                            {val}
+                           </Label>
+                        </div>
+                          )
+                        }
+                      </div>
+
+                      <Image
+                            src={HorizrontalLine}
+                            alt=''
+                            className=' h-1 w-full text-gray-800'
+                          />
+
+                      {/* Action Buttons */}
+                      <div className='flex items-center justify-end pt-0'>
+                        <Button className='sideBar rounded-full w-full px-4 py-2 text-white'>
+                          Save & Continue
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
             </div>
           </div>
         </header>
@@ -1327,14 +1426,16 @@ export default function FinancialFilterHeader() {
             </div>
 
             <div className='flex gap-2 md:ml-auto'>
-              <Button className='importExportBtn text-blue-950'>
+              {/* <Button className='importExportBtn text-blue-950'>
                 <FileDown className='mr-2 h-4 w-4' />
                 Import
-              </Button>
-              <Button className='importExportBtn text-blue-950'>
+              </Button> */}
+              <ImportButton/>
+              <ExportButton/>
+              {/* <Button className='importExportBtn text-blue-950'>
                 <FileUp className='mr-2 h-4 w-4' />
                 Export
-              </Button>
+              </Button> */}
             </div>
             {/* <div className='relative'>
             <FileSymlink className='absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-950 text-muted-foreground' />
