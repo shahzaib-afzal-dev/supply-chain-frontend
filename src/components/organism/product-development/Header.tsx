@@ -31,7 +31,11 @@ import {
 // import ContainerTrackingTable from './ContainerTrackingTable'
 import MapImage3 from '@/assets/shipment/MapImage3.png'
 import Image from 'next/image'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger
+} from '@/components/ui/popover'
 import { Label } from '@/components/ui/label'
 // import { Calendar } from '@/components/ui/calendar'
 import { useState } from 'react'
@@ -39,31 +43,45 @@ import HorizrontalLine from '@/assets/supplier/horizontalLine.svg'
 import googlesvg from '@/assets/productDevelopment/googleDrive.svg'
 import onesvg from '@/assets/productDevelopment/oneDrive.svg'
 import dropboxsvg from '@/assets/productDevelopment/dropbox.svg'
+import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
+import MearskSvg from '@/assets/shipment/overview/carrier/Mearsk.svg'
+import CmaSvg from '@/assets/shipment/overview/carrier/Cma.svg'
+import CoscoSvg from '@/assets/shipment/overview/carrier/Cosco.svg'
+import kimSvg from '@/assets/shipment/overview/carrier/kim.svg'
 
 export default function ProductDevelopmentHeader() {
-    const [activeFilters, setActiveFilters] = useState([
-      { id: 'address', name: 'By Address' },
-      { id: 'contact', name: 'By Contact' },
-      { id: 'id', name: 'By ID' },
-      { id: 'country', name: 'By Country' }
-    ])
-    const [columns, setColumns] = useState([
-        // { id: "vendor-id", name: "Vendor ID", visible: true },
-        { id: 'name', name: 'Name', visible: true },
-        { id: 'Accountable', name: 'Accountable', visible: true },
-        { id: 'reference-1', name: 'Reference 1', visible: true },
-        { id: 'reference-2', name: 'Reference 2', visible: true },
-        // { id: 'payment term', name: 'Payment term', visible: true },
-        // { id: 'original-amount', name: 'Original Amount', visible: true },
-        // { id: 'deposit-amount', name: 'Deposit Amount', visible: true },
-        // { id: 'transfered-amount', name: 'Transfered Amount', visible: true },
-        // { id: 'due-amount', name: 'Due Amount', visible: true }
-      ])
-      const [newColumnName, setNewColumnName] = useState('')
-      const [showAddInput, setShowAddInput] = useState(false)
-      // const [isPopoverOpen, setIsPopoverOpen] = useState(false)
-      const [isColumnPopoverOpen, setIsColumnPopoverOpen] = useState(false)
-      const toggleColumnVisibility = (columnId: string) => {
+  const [activeFilters, setActiveFilters] = useState([
+    { id: 'address', name: 'By Address' },
+    { id: 'contact', name: 'By Contact' },
+    { id: 'id', name: 'By ID' },
+    { id: 'country', name: 'By Country' }
+  ])
+  const [columns, setColumns] = useState([
+    // { id: "vendor-id", name: "Vendor ID", visible: true },
+    { id: 'name', name: 'Name', visible: true },
+    { id: 'Accountable', name: 'Accountable', visible: true },
+    { id: 'Vervaldatum', name: 'Vervaldatum', visible: true },
+    { id: 'Type', name: 'Type', visible: true },
+    { id: 'reference-1', name: 'Reference 1', visible: true },
+    { id: 'reference-2', name: 'Reference 2', visible: true }
+  ])
+  const [newColumnName, setNewColumnName] = useState('')
+  const [showAddInput, setShowAddInput] = useState(false)
+  const [isPopoverOpen, setIsPopoverOpen] = useState(false)
+  const [isCarrierPopoverOpen, setIsCarrierPopoverOpen] = useState(false)
+  const [isETAPopoverOpen, setIsETAPopoverOpen] = useState(false)
+  const [isPODPopoverOpen, setIsPODPopoverOpen] = useState(false)
+  const [isColumnPopoverOpen, setIsColumnPopoverOpen] = useState(false)
+    const [activeMaturityFilters, setMaturityFilters] = useState([
+    { id: 'one', name: OneSvg },
+    { id: 'mearsk', name: MearskSvg },
+    { id: 'cma', name: CmaSvg },
+    { id: 'cosco', name: CoscoSvg },
+    { id: 'kim', name: kimSvg },
+    
+  ])
+  
+  const toggleColumnVisibility = (columnId: string) => {
     setColumns(
       columns.map(col =>
         col.id === columnId ? { ...col, visible: !col.visible } : col
@@ -87,12 +105,19 @@ export default function ProductDevelopmentHeader() {
     setColumns(columns.filter(col => col.id !== columnId))
   }
 
-      const removeFilter = (filterId: string) => {
+  const removeFilter = (filterId: string) => {
     setActiveFilters(activeFilters.filter(filter => filter.id !== filterId))
   }
 
   const clearAllFilters = () => {
     setActiveFilters([])
+  }
+      const removeMaturotyFilter = (filterId: string) => {
+    setMaturityFilters(activeMaturityFilters.filter(filter => filter.id !== filterId))
+  }
+
+  const clearAllMaturityFilters = () => {
+    setMaturityFilters([])
   }
   return (
     <div>
@@ -347,13 +372,13 @@ export default function ProductDevelopmentHeader() {
               <Popover>
                 <PopoverTrigger asChild>
                   <Button variant='outline'>
-                    <Share2 className="mr-2 h-4 w-4" />
+                    <Share2 className='mr-2 h-4 w-4' />
                     share
                     {/* <ChevronDown className='h-4 w-4' /> */}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
-                  className='productdevelopmentpopup w-80 p-0 text-[#012F53] '
+                  className='productdevelopmentpopup w-80 p-0 text-[#012F53]'
                   align='end'
                 >
                   <div className='p-4'>
@@ -387,19 +412,31 @@ export default function ProductDevelopmentHeader() {
                             <SelectItem value='google'>
                               <div className='flex items-center gap-2'>
                                 {/* <Flag className='h-4 w-4 fill-current' /> */}
-                                <Image src={googlesvg} alt='' className='w-4 h-4'/>
+                                <Image
+                                  src={googlesvg}
+                                  alt=''
+                                  className='h-4 w-4'
+                                />
                                 Google Drive
                               </div>
                             </SelectItem>
                             <SelectItem value='one'>
                               <div className='flex items-center gap-2'>
-                                <Image src={onesvg} alt='' className='w-4 h-4'/>
+                                <Image
+                                  src={onesvg}
+                                  alt=''
+                                  className='h-4 w-4'
+                                />
                                 One Drive
                               </div>
                             </SelectItem>
                             <SelectItem value='drop'>
                               <div className='flex items-center gap-2'>
-                                <Image src={dropboxsvg} alt='' className='w-4 h-4'/>
+                                <Image
+                                  src={dropboxsvg}
+                                  alt=''
+                                  className='h-4 w-4'
+                                />
                                 Dropbox
                               </div>
                             </SelectItem>
@@ -408,15 +445,14 @@ export default function ProductDevelopmentHeader() {
                       </div>
 
                       <Image
-                            src={HorizrontalLine}
-                            alt=''
-                            className=' h-1 w-full text-gray-800'
-                          />
+                        src={HorizrontalLine}
+                        alt=''
+                        className='h-1 w-full text-gray-800'
+                      />
 
                       {/* Action Buttons */}
-                      <div className='flex items-center justify-end gap-2  pt-2'>
-                      
-                        <Button className='sideBar rounded-full w-full px-4 py-2 text-white'>
+                      <div className='flex items-center justify-end gap-2 pt-2'>
+                        <Button className='sideBar w-full rounded-full px-4 py-2 text-white'>
                           Save & Continue
                         </Button>
                       </div>
@@ -590,40 +626,432 @@ export default function ProductDevelopmentHeader() {
             </Popover>
 
             <div className='flex flex-col gap-1 sm:flex-row'>
-              <div className='relative'>
+              {/* <div className='relative'>
                 <Edit className='absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
                 <Button variant='outline' className='pl-8'>
                   Add Product
                 </Button>
-              </div>
-              <Select>
-                <SelectTrigger className='w-[150px] bg-white'>
-                  <SelectValue placeholder='Filter By Carrier' />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='cat1'>Category 1</SelectItem>
-                  <SelectItem value='cat2'>Category 2</SelectItem>
-                </SelectContent>
-              </Select>
-              <Select>
-                <SelectTrigger className='w-[140px] bg-white'>
-                  <SelectValue placeholder='Filter By ETA' />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='brand1'>Brand 1</SelectItem>
-                  <SelectItem value='brand2'>Brand 2</SelectItem>
-                </SelectContent>
-              </Select>
+              </div> */}
+              <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
+                <PopoverTrigger asChild>
+                  <Button variant='outline'>
+                    <Edit className='mr-1 h-4 w-4' />
+                    Add Product
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  className='productdevelopmentpopup h-fit w-80 overflow-y-scroll p-0 text-[#012F53] md:h-[600px] md:w-96'
+                  align='center'
+                >
+                  <div className='p-4'>
+                    <div className='mb-6 flex items-center justify-between'>
+                      <h3 className='font-semibold'>Add Product</h3>
+                      <Button
+                        variant='link'
+                        className='h-auto p-0 text-sm text-blue-950'
+                        onClick={() => setIsPopoverOpen(false)}
+                      >
+                        <X className='h-4 w-4' />
+                      </Button>
+                    </div>
 
-              <Select>
-                <SelectTrigger className='w-[140px] bg-white'>
-                  <SelectValue placeholder='Filter By POD' />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='cat1'>Category 1</SelectItem>
-                  <SelectItem value='cat2'>Category 2</SelectItem>
-                </SelectContent>
-              </Select>
+                    <div className='space-y-4'>
+                      {/* Filter By Name */}
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Name
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Name'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Reference 1
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Reference 1'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Reference 2
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Reference 2'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Accountable
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Accountable'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Vervaldatum
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Vervaldatum'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Type
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Type'
+                        />
+                      </div>
+                      <Image
+                        src={HorizrontalLine}
+                        alt=''
+                        className='h-1 w-full text-gray-800'
+                      />
+                      {/* Action Buttons */}
+                      <div className='flex items-center justify-between pt-0'>
+                        <Button
+                          className='sideBar w-full rounded-lg px-6 py-2 text-white'
+                          onClick={() => setIsPopoverOpen(false)}
+                        >
+                          Save & Continue
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
+
+              <Popover open={isCarrierPopoverOpen} onOpenChange={setIsCarrierPopoverOpen}>
+                <PopoverTrigger asChild>
+                  <Button variant='outline'>
+                    {/* <Filter className="mr-2 h-4 w-4" /> */}
+                    Filter By Carrier
+                    <ChevronDown className='h-4 w-4' />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  className='productdevelopmentpopup w-80 p-0 text-[#012F53] md:w-96'
+                  align='center'
+                >
+                  <div className='p-4'>
+                    <div className='mb-6 flex items-center justify-between'>
+                      <h3 className='font-semibold'>
+                        Filter By Carrier
+                      </h3>
+                      <Button
+                        variant='link'
+                        className='h-auto p-0 text-sm text-blue-950'
+                        onClick={()=>setIsCarrierPopoverOpen(false)}
+                      >
+                        <X />
+                      </Button>
+                    </div>
+
+                    <div className='space-y-4'>
+                      {/* Filter By Name */}
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Select CARRIER
+                        </Label>
+                        <Select>
+                          <SelectTrigger className='rounded-lg bg-white'>
+                            <SelectValue placeholder='Select' />
+                            {/* <ChevronDown className="h-4 w-4" /> */}
+                          </SelectTrigger>
+                          <SelectContent>
+                            {activeMaturityFilters.map((item,index)=> <SelectItem key={index} value={item.id}><Image src={item.name} alt='img'/></SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Active Filters */}
+                      {activeMaturityFilters.length > 0 && (
+                        <div className='border-t border-gray-300 pt-1'>
+                          <Image
+                            src={HorizrontalLine}
+                            alt=''
+                            className='mb-4 h-1 w-full text-gray-800'
+                          />
+                          <Label className='mb-3 block text-sm font-medium'>
+                            Active Filters
+                          </Label>
+                          <div className='flex flex-wrap gap-2'>
+                            {activeMaturityFilters.map(filter => (
+                              <div
+                                key={filter.id}
+                                className='flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-700'
+                              >
+                                <span><Image src={filter.name} alt=''/></span>
+                                <Button
+                                  variant='ghost'
+                                  size='icon'
+                                  className='h-4 w-4 rounded-full hover:bg-blue-200'
+                                  onClick={() =>
+                                    removeMaturotyFilter(filter.id)
+                                  }
+                                >
+                                  <X className='h-3 w-3' />
+                                </Button>
+                              </div>
+                            ))}
+                          </div>
+                          <Image
+                            src={HorizrontalLine}
+                            alt=''
+                            className='mt-4 h-1 w-full text-gray-800'
+                          />
+                        </div>
+                      )}
+
+                      {/* Action Buttons */}
+                      <div className='flex items-center justify-between pt-6'>
+                        <Button
+                          variant='link'
+                          className='flex h-auto items-center gap-1 p-0 text-sm text-red-600'
+                          onClick={clearAllMaturityFilters}
+                        >
+                          <Trash2 className='h-4 w-4' />
+                          Clear All Filters
+                        </Button>
+                        <Button className='sideBar rounded-lg px-6 py-2 text-white' onClick={()=>setIsCarrierPopoverOpen(false)}>
+                          Apply Filters
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
+              <Popover open={isETAPopoverOpen} onOpenChange={setIsETAPopoverOpen}>
+                <PopoverTrigger asChild>
+                  <Button variant='outline'>
+                    {/* <Filter className="mr-2 h-4 w-4" /> */}
+                    Filter by ETA
+                    <ChevronDown className='h-4 w-4' />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  className='productdevelopmentpopup w-80 p-0 text-[#012F53] md:w-96'
+                  align='center'
+                >
+                  <div className='p-4'>
+                    <div className='mb-6 flex items-center justify-between'>
+                      <h3 className='font-semibold'>
+                        Filter by ETA
+                      </h3>
+                      <Button
+                        variant='link'
+                        className='h-auto p-0 text-sm text-blue-950'
+                        onClick={()=>setIsETAPopoverOpen(false)}
+                      >
+                        <X />
+                      </Button>
+                    </div>
+
+                    <div className='space-y-4'>
+                      <div className='flex justify-between'>
+                        <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Sender
+                        </Label>
+                        <Select defaultValue='us'>
+                          <SelectTrigger className='rounded-lg bg-white'>
+                            <SelectValue>
+                            </SelectValue>
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value='us'>
+                              <div className='flex items-center gap-2'>
+                                DE, Frankfurt
+                              </div>
+                            </SelectItem>
+                            <SelectItem value='uk'>
+                              <div className='flex items-center gap-2'>
+                                NL, Rotterdam
+                              </div>
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Recipient
+                        </Label>
+                        <Select defaultValue='us'>
+                          <SelectTrigger className='rounded-lg bg-white'>
+                            <SelectValue>
+                            </SelectValue>
+                          </SelectTrigger>
+                          <SelectContent>
+                             <SelectItem value='us'>
+                              <div className='flex items-center gap-2'>
+                               NL, Rotterdam
+                              </div>
+                            </SelectItem>
+                            <SelectItem value='ch'>
+                              <div className='flex items-center gap-2'>
+                                DE, Frankfurt
+                              </div>
+                            </SelectItem>
+                            <SelectItem value='uk'>
+                              <div className='flex items-center gap-2'>
+                                United Kingdom
+                              </div>
+                            </SelectItem>
+                           
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      </div>
+
+                      {/* Active Filters */}
+                      {activeMaturityFilters.length > 0 && (
+                        <div className='border-t border-gray-300 pt-1'>
+                          <Image
+                            src={HorizrontalLine}
+                            alt=''
+                            className='mt-4 h-1 w-full text-gray-800'
+                          />
+                        </div>
+                      )}
+
+                      {/* Action Buttons */}
+                      <div className='flex items-center justify-between pt-6'>
+                        <Button
+                          variant='link'
+                          className='flex h-auto items-center gap-1 p-0 text-sm text-red-600'
+                          onClick={clearAllMaturityFilters}
+                        >
+                          <Trash2 className='h-4 w-4' />
+                          Clear All Filters
+                        </Button>
+                        <Button className='sideBar rounded-lg px-6 py-2 text-white' onClick={()=>setIsETAPopoverOpen(false)}>
+                          Apply Filters
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
+              <Popover open={isPODPopoverOpen} onOpenChange={setIsPODPopoverOpen}>
+                <PopoverTrigger asChild>
+                  <Button variant='outline'>
+                    {/* <Filter className="mr-2 h-4 w-4" /> */}
+                    Filter by POD
+                    <ChevronDown className='h-4 w-4' />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  className='productdevelopmentpopup w-80 p-0 text-[#012F53] md:w-96'
+                  align='center'
+                >
+                  <div className='p-4'>
+                    <div className='mb-6 flex items-center justify-between'>
+                      <h3 className='font-semibold'>
+                        Filter by POD
+                      </h3>
+                      <Button
+                        variant='link'
+                        className='h-auto p-0 text-sm text-blue-950'
+                        onClick={()=>setIsPODPopoverOpen(false)}
+                      >
+                        <X />
+                      </Button>
+                    </div>
+
+                    <div className='space-y-4'>
+                      <div className='flex justify-between'>
+                        <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Sender
+                        </Label>
+                        <Select defaultValue='us'>
+                          <SelectTrigger className='rounded-lg bg-white'>
+                            <SelectValue>
+                            </SelectValue>
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value='us'>
+                              <div className='flex items-center gap-2'>
+                                DE, Frankfurt
+                              </div>
+                            </SelectItem>
+                            <SelectItem value='uk'>
+                              <div className='flex items-center gap-2'>
+                                NL, Rotterdam
+                              </div>
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Recipient
+                        </Label>
+                        <Select defaultValue='us'>
+                          <SelectTrigger className='rounded-lg bg-white'>
+                            <SelectValue>
+                            </SelectValue>
+                          </SelectTrigger>
+                          <SelectContent>
+                             <SelectItem value='us'>
+                              <div className='flex items-center gap-2'>
+                               NL, Rotterdam
+                              </div>
+                            </SelectItem>
+                            <SelectItem value='ch'>
+                              <div className='flex items-center gap-2'>
+                                DE, Frankfurt
+                              </div>
+                            </SelectItem>
+                            <SelectItem value='uk'>
+                              <div className='flex items-center gap-2'>
+                                United Kingdom
+                              </div>
+                            </SelectItem>
+                           
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      </div>
+
+                      {/* Active Filters */}
+                      {activeMaturityFilters.length > 0 && (
+                        <div className='border-t border-gray-300 pt-1'>
+                          <Image
+                            src={HorizrontalLine}
+                            alt=''
+                            className='mt-4 h-1 w-full text-gray-800'
+                          />
+                        </div>
+                      )}
+
+                      {/* Action Buttons */}
+                      <div className='flex items-center justify-between pt-6'>
+                        <Button
+                          variant='link'
+                          className='flex h-auto items-center gap-1 p-0 text-sm text-red-600'
+                          onClick={clearAllMaturityFilters}
+                        >
+                          <Trash2 className='h-4 w-4' />
+                          Clear All Filters
+                        </Button>
+                        <Button className='sideBar rounded-lg px-6 py-2 text-white' onClick={()=>setIsPODPopoverOpen(false)}>
+                          Apply Filters
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
 
               <Select defaultValue='us'>
                 <SelectTrigger className='w-[150px] bg-white'>
@@ -635,37 +1063,37 @@ export default function ProductDevelopmentHeader() {
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent className='productdevelopmentpopup'>
-                <SelectItem value='us'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-3 w-4 fill-current' />
-                    United State
-                  </div>
-                </SelectItem>
-                <SelectItem value='ch'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-3 w-4 fill-current' />
-                    China
-                  </div>
-                </SelectItem>
-                <SelectItem value='ca'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-3 w-4 fill-current' />
-                    Canada
-                  </div>
-                </SelectItem>
-                <SelectItem value='gr'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-3 w-4 fill-current' />
-                    Germany
-                  </div>
-                </SelectItem>
-                <SelectItem value='uk'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-3 w-4 fill-current' />
-                    United Kingdom
-                  </div>
-                </SelectItem>
-              </SelectContent>
+                  <SelectItem value='us'>
+                    <div className='flex items-center gap-2'>
+                      <Flag className='h-3 w-4 fill-current' />
+                      United State
+                    </div>
+                  </SelectItem>
+                  <SelectItem value='ch'>
+                    <div className='flex items-center gap-2'>
+                      <Flag className='h-3 w-4 fill-current' />
+                      China
+                    </div>
+                  </SelectItem>
+                  <SelectItem value='ca'>
+                    <div className='flex items-center gap-2'>
+                      <Flag className='h-3 w-4 fill-current' />
+                      Canada
+                    </div>
+                  </SelectItem>
+                  <SelectItem value='gr'>
+                    <div className='flex items-center gap-2'>
+                      <Flag className='h-3 w-4 fill-current' />
+                      Germany
+                    </div>
+                  </SelectItem>
+                  <SelectItem value='uk'>
+                    <div className='flex items-center gap-2'>
+                      <Flag className='h-3 w-4 fill-current' />
+                      United Kingdom
+                    </div>
+                  </SelectItem>
+                </SelectContent>
               </Select>
             </div>
 
