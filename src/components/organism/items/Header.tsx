@@ -486,7 +486,7 @@ export default function ItemManagementHeader() {
                         />
                       </div>
                       <div>
-                        <Label className='mb-2 block text-sm font-medium'>
+                        <Label className='mb-2 block text-sm font-bold'>
                           SHOW TAB
                         </Label>
                         {[
@@ -495,7 +495,8 @@ export default function ItemManagementHeader() {
                           'Assigned by Me',
                           'By Type',
                           'By Location',
-                          'By Name'
+                          'By Name',
+                          'By Status'
                         ].map((val, index) => (
                           <div key={index} className='flex items-center gap-2'>
                             <Equal className='h-4 w-4' />
@@ -505,10 +506,10 @@ export default function ItemManagementHeader() {
                         ))}
                       </div>
                       <div>
-                        <Label className='mb-2 block text-sm font-medium'>
+                        <Label className='mb-2 block text-sm font-bold'>
                           SHOW BY REFERENCES
                         </Label>
-                        {['By Reference 1', 'By Reference 2'].map(
+                        {['By Material', 'By Attributes', 'By Supplier'].map(
                           (val, index) => (
                             <div
                               key={index}
@@ -522,14 +523,14 @@ export default function ItemManagementHeader() {
                         )}
                       </div>
                       <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          SHOW BY AMOUNTS
+                        <Label className='mb-2 block text-sm font-bold'>
+                          SHOW BY Columns
                         </Label>
                         {[
-                          'By Name',
-                          'By accountable',
-                          'By Vervaldatum',
-                          'By Type'
+                          'By MATNR',
+                          'By LAEDA',
+                          'By ACTIONS',
+                          'By LVORM'
                         ].map((val, index) => (
                           <div key={index} className='flex items-center gap-2'>
                             <Equal className='h-4 w-4' />
