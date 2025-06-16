@@ -1,5 +1,5 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import FiltersHeader from '@/components/organism/orders/FiltersHeader'
+import FiltersHeader from '@/components/organism/tasks/FilterHeader'
 import TasksBoardView from '@/components/organism/tasks/BoardView'
 import TasksGridView from '@/components/organism/tasks/GridView'
 import TaskListViewHeader from '@/components/organism/tasks/ListViewHeader'

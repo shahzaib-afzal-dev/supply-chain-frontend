@@ -63,16 +63,17 @@ export default function FiltersHeader() {
     { id: 'Assigned', name: 'Assigned By', visible: true },
     { id: 'Reference1', name: 'Reference 1', visible: true },
     { id: 'Reference2', name: 'Reference 2', visible: true },
-    { id: 'TaskTyoe', name: 'Task Type', visible: true },
-    { id: 'CreatedAt', name: 'Created At', visible: true },
-    { id: 'Date', name: 'Due Date', visible: true },
-    { id: 'Priority', name: 'Priority', visible: true }
+    { id: 'status', name: 'Status', visible: true },
+    { id: 'ETD/POL', name: 'ETD/POL', visible: true },
+    { id: 'RECIPIENT', name: 'RECIPIENT', visible: true },
+    { id: 'CARRIER', name: 'CARRIER', visible: true },
+    { id: 'Brand', name: 'Brand', visible: true }
   ])
   const [activeFilters, setActiveFilters] = useState([
     { id: 'REFERENCE1', name: 'REFERENCE 1' },
     { id: 'REFERENCE2', name: 'REFERENCE 2' },
-    { id: 'CONTAINER', name: 'CONTAINER Nr' },
-    { id: 'STATUS', name: 'STATUS' }
+    { id: 'CARRIER', name: 'CARRIER' },
+    { id: 'Brand', name: 'Brand' }
   ])
   const [activeMaturityFilters, setMaturityFilters] = useState([
       { id: 'one', name: OneSvg },
@@ -232,11 +233,11 @@ export default function FiltersHeader() {
                       {/* Filter By Name */}
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
-                          Select Type
+                          Created By
                         </Label>
                         <Select>
                           <SelectTrigger className='rounded-lg bg-white'>
-                            <SelectValue placeholder='Select' />
+                            <SelectValue placeholder='All Types' />
                             {/* <ChevronDown className="h-4 w-4" /> */}
                           </SelectTrigger>
                           <SelectContent>
@@ -270,20 +271,20 @@ export default function FiltersHeader() {
                       </div>
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
-                          CONTAINER Nr
+                          Status
                         </Label>
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter CONTAINER Nr'
+                          placeholder='Enter Status'
                         />
                       </div>
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
-                          BL NUMBER
+                          RECIPIENT
                         </Label>
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter BL NUMBER'
+                          placeholder='Enter RECIPIENT'
                         />
                       </div>
                       <div>
@@ -293,6 +294,24 @@ export default function FiltersHeader() {
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter STATUS'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          CARRIER
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter CARRIER'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Brand
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Brand'
                         />
                       </div>
 
@@ -489,11 +508,11 @@ export default function FiltersHeader() {
                     {[
                       'By Events',
                       'With Dates',
-                      'Assigned by Me',
+                      'Assigned to',
                       'By Type',
                       'By Location',
-                      'By REFERENCE 1',
-                      'By REFERENCE 2'
+                      'By Status',
+                      'By Created At'
                     ].map((val, index) => (
                       <div key={index} className='flex items-center gap-2'>
                         <Equal className='h-4 w-4' />
@@ -501,12 +520,12 @@ export default function FiltersHeader() {
                         <Label className='text-sm'>{val}</Label>
                       </div>
                     ))}
-                  </div>
+                  </div>NC
                   <div>
                     <Label className='mb-2 block text-sm font-bold'>
                       SHOW BY REFERENCES
                     </Label>
-                    {['By Material', 'By CONTAINER Nr', 'By BL NUMBER'].map(
+                    {['By Reference 1', 'By Reference 2'].map(
                       (val, index) => (
                         <div key={index} className='flex items-center gap-2'>
                           <Equal className='h-4 w-4' />
@@ -518,13 +537,13 @@ export default function FiltersHeader() {
                   </div>
                   <div>
                     <Label className='mb-2 block text-sm font-bold'>
-                      SHOW BY Columns
+                      SHOW BY AMOUNTS
                     </Label>
                     {[
-                      'By ETD/POL',
-                      'By ETA/POD',
                       'By RECIPIENT',
-                      'By CARRIER'
+                      'By CARRIER',
+                      'By Brand',
+                      'By Priority'
                     ].map((val, index) => (
                       <div key={index} className='flex items-center gap-2'>
                         <Equal className='h-4 w-4' />
@@ -704,7 +723,7 @@ export default function FiltersHeader() {
                 <PopoverTrigger asChild>
                   <Button variant='outline'>
                     <PenSquare className='mr-1 h-4 w-4' />
-                    Add Task
+                    Add Order
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
@@ -713,7 +732,7 @@ export default function FiltersHeader() {
                 >
                   <div className='p-4'>
                     <div className='mb-6 flex items-center justify-between'>
-                      <h3 className='font-semibold'>Add Task</h3>
+                      <h3 className='font-semibold'>Add Order</h3>
                       <Button
                         variant='link'
                         className='h-auto p-0 text-sm text-blue-950'
@@ -763,29 +782,20 @@ export default function FiltersHeader() {
                       </div>
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
-                          Task Type
+                          Status
                         </Label>
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Task Type'
+                          placeholder='Enter Status'
                         />
                       </div>
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
-                          Created At
+                          RECIPIENT
                         </Label>
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Created At'
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Due Date
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Due Date'
+                          placeholder='Enter RECIPIENT'
                         />
                       </div>
                       <div>
@@ -795,6 +805,24 @@ export default function FiltersHeader() {
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter Priority'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          CARRIER
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter CARRIER'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Brand
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Brand'
                         />
                       </div>
                       <Image
