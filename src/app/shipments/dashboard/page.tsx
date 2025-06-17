@@ -713,12 +713,6 @@ export default function ShipmentDashboard() {
               </Popover>
 
               <div className='flex flex-col gap-1 sm:flex-row'>
-                {/* <div className='relative'>
-                <Edit className='absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
-                <Button variant='outline' className='pl-8'>
-                  Add Shipments
-                </Button>
-              </div> */}
                 <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
                   <PopoverTrigger asChild>
                     <Button variant='outline'>
