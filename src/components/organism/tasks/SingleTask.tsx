@@ -1,4 +1,5 @@
-import React from 'react'
+'use client'
+import React, { useState } from 'react'
 // import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from '@/components/ui/button'
 // import { Input } from "@/components/ui/input"
@@ -10,11 +11,22 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table'
-import { ThumbsUp, ThumbsDown } from 'lucide-react'
+import { ThumbsUp, ThumbsDown, Trash2, X } from 'lucide-react'
 import Image from 'next/image'
 import profileImage from '@/assets/dashboard/tasks/avatar.svg'
 import { Search, Share2, Filter } from 'lucide-react'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger
+} from '@/components/ui/popover'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import HorizrontalLine from '@/assets/supplier/horizontalLine.svg'
+// import googlesvg from '@/assets/productDevelopment/googleDrive.svg'
+// import onesvg from '@/assets/productDevelopment/oneDrive.svg'
+// import dropboxsvg from '@/assets/productDevelopment/dropbox.svg'
 
 interface OrderLineDetail {
   item: string
@@ -41,6 +53,21 @@ interface Task {
 }
 
 export default function SingleTask() {
+    // const [isSharePopoverOpen, setIsSharePopoverOpen] = useState(false)
+    const [activeFilters, setActiveFilters] = useState([
+      { id: 'SupplierItem', name: 'Supplier Item' },
+      { id: 'TaskType', name: 'Task Type' },
+      { id: 'Price', name: 'Price' },
+      { id: 'GrossDiscount', name: 'Gross Discount' }
+    ])
+    const removeFilter = (filterId: string) => {
+    setActiveFilters(activeFilters.filter(filter => filter.id !== filterId))
+  }
+
+  const clearAllFilters = () => {
+    setActiveFilters([])
+  }
+
   const tasks: Task[] = [
     {
       id: '98000000000002',
@@ -155,11 +182,161 @@ export default function SingleTask() {
                   <Share2 className='mr-2 h-5 w-5' />
                   Share
                 </Button>
-
-                <Button className='lg:flex-1 rounded-full sideBar py-6 text-white hover:bg-[#002b5c] px-6'>
+                
+                <Popover>
+                <PopoverTrigger asChild>
+                  <Button className='lg:flex-1 rounded-full sideBar py-6 text-white hover:bg-[#002b5c] px-6'>
                   <Filter className='mr-2 h-5 w-5 fill-white' />
                   Filter
-                </Button>
+                </Button> 
+                </PopoverTrigger>
+                <PopoverContent
+                  className='productdevelopmentpopup w-80 p-0 text-[#012F53] md:w-96'
+                  align='end'
+                >
+                  <div className='p-4'>
+                    <div className='mb-6 flex items-center justify-between'>
+                      <h3 className='font-semibold'>Advanced Filters</h3>
+                      <Button
+                        variant='link'
+                        className='h-auto p-0 text-sm text-blue-600'
+                      >
+                        + Add More Filters
+                      </Button>
+                    </div>
+
+                    <div className='space-y-4'>
+                      {/* Filter By Name */}
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Select Item
+                        </Label>
+                        <Select>
+                          <SelectTrigger className='rounded-lg bg-white'>
+                            <SelectValue placeholder='Select' />
+                            {/* <ChevronDown className="h-4 w-4" /> */}
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value='name1'>
+                              Supplier Name 1
+                            </SelectItem>
+                            <SelectItem value='name2'>
+                              Supplier Name 2
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Supplier Item
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Supplier Item'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Quantity
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Quantity'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Delivery
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Delivery'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Gross Discount
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Gross Discount'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Price
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Price'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Task Type
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Task Type'
+                        />
+                      </div>
+
+                      {/* Active Filters */}
+                      {activeFilters.length > 0 && (
+                        <div className='border-t border-gray-300 pt-1'>
+                          <Image
+                            src={HorizrontalLine}
+                            alt=''
+                            className='mb-4 h-1 w-full text-gray-800'
+                          />
+                          <Label className='mb-3 block text-sm font-medium'>
+                            Active Filters
+                          </Label>
+                          <div className='flex flex-wrap gap-2'>
+                            {activeFilters.map(filter => (
+                              <div
+                                key={filter.id}
+                                className='flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-700'
+                              >
+                                <span>{filter.name}</span>
+                                <Button
+                                  variant='ghost'
+                                  size='icon'
+                                  className='h-4 w-4 rounded-full hover:bg-blue-200'
+                                  onClick={() => removeFilter(filter.id)}
+                                >
+                                  <X className='h-3 w-3' />
+                                </Button>
+                              </div>
+                            ))}
+                          </div>
+                          <Image
+                            src={HorizrontalLine}
+                            alt=''
+                            className='mt-4 h-1 w-full text-gray-800'
+                          />
+                        </div>
+                      )}
+
+                      {/* Action Buttons */}
+                      <div className='flex items-center justify-between pt-6'>
+                        <Button
+                          variant='link'
+                          className='flex h-auto items-center gap-1 p-0 text-sm text-red-600'
+                          onClick={clearAllFilters}
+                        >
+                          <Trash2 className='h-4 w-4' />
+                          Clear All Filters
+                        </Button>
+                        <Button className='sideBar rounded-lg px-6 py-2 text-white'>
+                          Apply Filters
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
               </div>
             </div>
             <div className='mt-4 rounded-3xl bg-white p-2 lg:p-8'>
