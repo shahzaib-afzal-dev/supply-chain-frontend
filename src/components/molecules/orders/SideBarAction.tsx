@@ -3,14 +3,15 @@
 import type React from "react"
 
 import { useState, useRef } from "react"
-import { Paperclip, MoreHorizontal, Repeat2, HousePlus } from "lucide-react"
+import { Paperclip, MoreHorizontal, Repeat2 } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { ToastContainer, toast } from "react-toastify"
 import "react-toastify/dist/ReactToastify.css"
+import AddLable from "./AddLable"
 
 export default function ActionsMenu() {
   const [showStatusOptions, setShowStatusOptions] = useState(false)
-  const [showLabelOptions, setShowLabelOptions] = useState(false)
+  // const [showLabelOptions, setShowLabelOptions] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Handle file attachment
@@ -38,22 +39,22 @@ export default function ActionsMenu() {
     { label: "Cancelled", value: "cancelled" },
   ]
 
-  // Label options
-  const labels = [
-    { label: "Important", value: "important", color: "bg-red-500" },
-    { label: "Personal", value: "personal", color: "bg-blue-500" },
-    { label: "Work", value: "work", color: "bg-green-500" },
-    { label: "Urgent", value: "urgent", color: "bg-orange-500" },
-  ]
+  // // Label options
+  // const labels = [
+  //   { label: "Important", value: "important", color: "bg-red-500" },
+  //   { label: "Personal", value: "personal", color: "bg-blue-500" },
+  //   { label: "Work", value: "work", color: "bg-green-500" },
+  //   { label: "Urgent", value: "urgent", color: "bg-orange-500" },
+  // ]
 
   const updateStatus = (status: string) => {
     toast.info(`Status updated to "${status}"`)
   }
 
-  const addLabel = (label: string) => {
-    setShowLabelOptions(false)
-    toast.success(`Label "${label}" added successfully`)
-  }
+  // const addLabel = (label: string) => {
+  //   setShowLabelOptions(false)
+  //   toast.success(`Label "${label}" added successfully`)
+  // }
 
   return (
     <div className=" ">
@@ -94,7 +95,8 @@ export default function ActionsMenu() {
 
           {/* Add Labels */}
           <div className="w-full">
-            <DropdownMenu open={showLabelOptions} onOpenChange={setShowLabelOptions}>
+            <AddLable/>
+            {/* <DropdownMenu open={showLabelOptions} onOpenChange={setShowLabelOptions}>
               <DropdownMenuTrigger asChild>
                 <button className="flex flex-col items-center justify-center w-full space-y-2 hover:bg-gray-50 py-2 rounded-md transition-colors">
                   <div className="w-8 h-8 rounded-full flex items-center justify-center text-[#0a3a6a]">
@@ -115,7 +117,7 @@ export default function ActionsMenu() {
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
-            </DropdownMenu>
+            </DropdownMenu> */}
           </div>
 
           {/* Resend */}
