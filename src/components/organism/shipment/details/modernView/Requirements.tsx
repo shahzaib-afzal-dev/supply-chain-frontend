@@ -10,7 +10,7 @@ export default function RequirementsFAQ() {
   const [isExpanded, setIsExpanded] = useState(true)
 
   return (
-    <div className="max-w-7xl mx-auto p-4 bg-[#f8fafc]">
+    <div className="p-4 bg-[#f8fafc]">
       <div className="space-y-1 mb-4">
         <h1 className="text-lg font-medium text-[#0a3d62]">Requirements</h1>
         <p className="text-[#0a3d62] text-sm">Step by step guides to get started using our digital services.</p>

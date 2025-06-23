@@ -353,7 +353,6 @@ export default function ItemsManagement() {
           <ItemGridViewCards/>
         </TabsContent>
         <TabsContent value='Board'>
-          
           <ItemBoardView/>
         </TabsContent>
         

@@ -151,7 +151,8 @@ const logs = [
 
 export default function LogTable() {
   return (
-    <div className="container mx-auto ">
+    // container
+    <div className="mx-auto ">
       <h1 className="text-2xl font-bold mb-6 text-blue-900">Log</h1>
       <div className="rounded-lg overflow-hidden border border-border">
         <Table>

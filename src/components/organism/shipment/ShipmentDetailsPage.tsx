@@ -178,7 +178,8 @@ export default function ShipmentDetailsPage() {
   const [view, setView] = useState('classic')
   const [transitData, setTransitData] = useState<ShipmentItem[]>(transitItems)
   return (
-    <div className='mx-auto max-w-[1400px] p-4'>
+    // max-w-[1400px]
+    <div className='mx-auto  p-4'>
       <div className='mb-6 flex flex-col items-center justify-between gap-2 md:flex-row'>
         <h1 className='text-2xl font-semibold text-blue-900'>
           Shipment details

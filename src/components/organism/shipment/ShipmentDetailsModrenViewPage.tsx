@@ -34,7 +34,7 @@ export default function ShipmentDetailsModrenViewPage() {
       </div> */}
       <StatusBar currentStep={currentSteps} />
       <Orderdetail currentStep={currentSteps} />
-      <div className='mx-auto max-w-[1400px]'>
+      <div className='mx-auto '>
         <div className='sideBar mb-4 flex flex-col items-center justify-between rounded-2xl px-6 py-4 text-white md:flex-row'>
           <div className='flex flex-col items-center gap-4 md:flex-row'>
             <div>

@@ -144,7 +144,7 @@ export default function PurchaseOrdersTable() {
   ]
 
   return (
-    <div className='gray-50 w-full rounded-3xl p-8 shadow-sm'>
+    <div className='gray-50 w-full rounded-3xl py-8 shadow-sm'>
       <Table>
         <TableHeader>
           <TableRow className='bg-white/50'>

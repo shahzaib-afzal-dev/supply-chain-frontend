@@ -3,11 +3,12 @@
 import type React from "react"
 
 import { useState, useRef } from "react"
-import { Paperclip, MoreHorizontal, Repeat2 } from "lucide-react"
+import { MoreHorizontal, Repeat2 } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { ToastContainer, toast } from "react-toastify"
 import "react-toastify/dist/ReactToastify.css"
 import AddLable from "./AddLable"
+import AttachFile from "@/components/organism/orders/AttachFile"
 
 export default function ActionsMenu() {
   const [showStatusOptions, setShowStatusOptions] = useState(false)
@@ -15,9 +16,9 @@ export default function ActionsMenu() {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Handle file attachment
-  const handleAttachFile = () => {
-    fileInputRef.current?.click()
-  }
+  // const handleAttachFile = () => {
+  //   fileInputRef.current?.click()
+  // }
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files
@@ -83,7 +84,7 @@ export default function ActionsMenu() {
           <input type="file" ref={fileInputRef} className="hidden" onChange={handleFileChange} />
 
           {/* Attach File */}
-          <button
+          {/* <button
             className="flex flex-col items-center justify-center w-full space-y-2 hover:bg-gray-50 py-2 rounded-md transition-colors"
             onClick={handleAttachFile}
           >
@@ -91,7 +92,8 @@ export default function ActionsMenu() {
               <Paperclip className="w-5 h-5" />
             </div>
             <span className="text-[#0a3a6a] text-xs ">Attach File</span>
-          </button>
+          </button> */}
+          <AttachFile/>
 
           {/* Add Labels */}
           <div className="w-full">
