@@ -1712,7 +1712,7 @@ export default function SuppliersBoardView() {
 
   return (
     <div className="min-h-screen bg-[#f5f9fc] p-2">
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto max-w-auto">
         <div className="mb-2 overflow-hidden border-none">
           <Tabs defaultValue="material" className="w-full">
             <TabsContent value="material" className="p-0">

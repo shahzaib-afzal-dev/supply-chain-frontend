@@ -708,7 +708,7 @@ export default function FinancialFilterHeader() {
                           SHOW TAB
                         </Label>
                         {
-                          ['By Events','With Dates','Assigned by Me','By Type','By Location','By Status','By Amount']
+                          ['By Events','With Dates','Assigned by Me','By Type','By Location','By Quarterly','By Monthly']
                           .map((val,index)=> <div key={index} className='flex gap-2 items-center'>
                           <Equal className='w-4 h-4'/>
                           <Checkbox className='w-4 h-4' title='By Events'/>

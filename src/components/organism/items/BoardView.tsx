@@ -21,7 +21,7 @@ export default function ItemBoardView() {
 
   return (
     <div className='min-h-screen bg-[#f5f9fc] p-2'>
-      <div className='mx-auto max-w-7xl'>
+      <div className='mx-auto w-auto'>
         <div className='flex flex-col items-center justify-between px-6 md:flex-row md:items-center'>
           <h2 className='mb-4 text-xl font-semibold text-[#0a4b7c]'>
             Item Management
