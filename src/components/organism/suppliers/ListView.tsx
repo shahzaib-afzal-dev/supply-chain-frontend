@@ -561,6 +561,7 @@ import Image from "next/image"
 import pksvg from "@/assets/shipment/overview/flags/Pak.svg"
 import CHsvg from "@/assets/shipment/overview/flags/CH.svg"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { useRouter } from "next/navigation"
 
 export interface SupplierItem {
   vendorId: string
@@ -597,6 +598,7 @@ export default function EditableSuppliersListView({
   const [isPopoverOpen, setIsPopoverOpen] = useState(false)
   const [editingIndex, setEditingIndex] = useState<number | null>(null)
   const [editingSupplier, setEditingSupplier] = useState<SupplierItem | null>(null)
+  const router = useRouter()
 
   // Form state for new product
   const [newSupplier, setNewSupplier] = useState<SupplierItem>({
@@ -790,6 +792,7 @@ export default function EditableSuppliersListView({
                   e.preventDefault()
                   startEditing(index)
                 }}
+                onClick={() => router.push(`/suppliers/detail`, { scroll: false })}
               >
                 <TableCell>
                   {editingIndex === index && editingSupplier ? (

@@ -898,6 +898,7 @@ import paksvg from "@/assets/shipment/overview/flags/Pak.svg"
 import Chsvg from "@/assets/shipment/overview/flags/CH.svg"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Label } from "@/components/ui/label"
+import { useRouter } from "next/navigation"
 
 const dragStyles = `
   .dragging {
@@ -979,6 +980,7 @@ type ColumnType = {
 
 export default function SuppliersGridView() {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
+  const router = useRouter()
 
   // Initial columns data with unique IDs for each column and card
   const initialColumns: ColumnType[] = [
@@ -1704,6 +1706,7 @@ export default function SuppliersGridView() {
                       onTouchStart={(e) => handleTouchStart(e, card.id, column.id, index)}
                       onTouchMove={handleTouchMove}
                       onTouchEnd={handleTouchEnd}
+                      onClick={() => router.push(`/suppliers/detail`, { scroll: false })}
                     >
                       {/* Top drop indicator */}
                       {dragOverCardId === card.id && dragOverPosition === "top" && (

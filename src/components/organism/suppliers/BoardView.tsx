@@ -976,6 +976,7 @@ import chsvg from "@/assets/shipment/overview/flags/CH.svg"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Label } from "@/components/ui/label"
+import { useRouter } from "next/navigation"
 
 // Define supplier interface
 interface Supplier {
@@ -1991,6 +1992,7 @@ function Card({
   isOver,
   overPosition,
 }: CardProps) {
+  const router = useRouter()
   const getTypeStyles = (type: string) => {
     switch (type) {
       case "NOOS Productions":
@@ -2030,6 +2032,7 @@ function Card({
         onTouchStart={(e) => onTouchStart(e, id, columnId, index)}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
+        onClick={() => router.push(`/suppliers/detail`, { scroll: false })}
       >
         <div className="absolute right-2 top-2 cursor-pointer rounded-full bg-white p-1 shadow-sm">
           <Ellipsis className="h-4 w-4 text-gray-600" />
