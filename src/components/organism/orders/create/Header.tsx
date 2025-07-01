@@ -1,4 +1,5 @@
-import React from 'react'
+'use client'
+import React, { useState } from 'react'
 import {
   Select,
   SelectContent,
@@ -10,17 +11,67 @@ import { Button } from '@/components/ui/button'
 import {
   AudioLines,
   Bell,
-  Download,
+  ChevronDown,
+  Equal,
   Filter,
   Flag,
   MoreHorizontal,
   Search,
   Share2,
   SquarePen,
-  Upload
+  Trash2,
+  X
 } from 'lucide-react'
+import ImportButton from '../../Import'
+import ExportButton from '../../Export'
+import { Label } from '@/components/ui/label'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import Image from 'next/image'
+import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
+import MearskSvg from '@/assets/shipment/overview/carrier/Mearsk.svg'
+import CmaSvg from '@/assets/shipment/overview/carrier/Cma.svg'
+import CoscoSvg from '@/assets/shipment/overview/carrier/Cosco.svg'
+import kimSvg from '@/assets/shipment/overview/carrier/kim.svg'
+import HorizrontalLine from '@/assets/supplier/horizontalLine.svg'
+import { Checkbox } from '@/components/ui/checkbox'
+import googlesvg from '@/assets/productDevelopment/googleDrive.svg'
+import onesvg from '@/assets/productDevelopment/oneDrive.svg'
+import dropboxsvg from '@/assets/productDevelopment/dropbox.svg'
 
 export default function CreateOrdersHeader() {
+    const [isPODPopoverOpen, setIsPODPopoverOpen] = useState(false)
+      const [isSharePopoverOpen, setIsSharePopoverOpen] = useState(false)
+      const [isMenuPopoverOpen, setIsMenuPopoverOpen] = useState(false)
+      const [activeMaturityFilters, setMaturityFilters] = useState([
+          { id: 'one', name: OneSvg },
+          { id: 'mearsk', name: MearskSvg },
+          { id: 'cma', name: CmaSvg },
+          { id: 'cosco', name: CoscoSvg },
+          { id: 'kim', name: kimSvg }
+        ])
+          const [activeFilters, setActiveFilters] = useState([
+            { id: 'REFERENCE1', name: 'REFERENCE 1' },
+            { id: 'REFERENCE2', name: 'REFERENCE 2' },
+            { id: 'CARRIER', name: 'CARRIER' },
+            { id: 'Brand', name: 'Brand' }
+          ])
+    
+    //   const removeMaturotyFilter = (filterId: string) => {
+    //   setMaturityFilters(
+    //     activeMaturityFilters.filter(filter => filter.id !== filterId)
+    //   )
+    // }
+  
+    const clearAllMaturityFilters = () => {
+      setMaturityFilters([])
+    }
+    const removeFilter = (filterId: string) => {
+    setActiveFilters(activeFilters.filter(filter => filter.id !== filterId))
+  }
+
+  const clearAllFilters = () => {
+    setActiveFilters([])
+  }
   return (
     <div>
       {/* <Image src={MapImage3} alt='Map' className='w-full rounded-3xl' /> */}
@@ -29,7 +80,7 @@ export default function CreateOrdersHeader() {
         {/* Header */}
         <header className='element flex flex-col items-center justify-between gap-2 overflow-x-scroll p-4 sm:flex-row'>
           <div className='flex flex-col items-center gap-4 sm:flex-row'>
-            <div className='relative flex items-center gap-2 rounded-md whitespace-nowrap bg-white p-2 px-3 text-sm text-muted-foreground'>
+            <div className='relative flex items-center gap-2 whitespace-nowrap rounded-md bg-white p-2 px-3 text-sm text-muted-foreground'>
               <AudioLines className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
               <span className='pl-5'>Purchase Order Detail</span>
             </div>
@@ -51,7 +102,7 @@ export default function CreateOrdersHeader() {
                 <SelectTrigger className='w-[130px]'>
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className='productdevelopmentpopup'>
                   <SelectItem value='50'>50 Per Page</SelectItem>
                   <SelectItem value='100'>100 Per Page</SelectItem>
                   <SelectItem value='200'>200 Per Page</SelectItem>
@@ -61,7 +112,7 @@ export default function CreateOrdersHeader() {
                 <SelectTrigger className='w-[100px]'>
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className='productdevelopmentpopup'>
                   <SelectItem value='1'>1 Page</SelectItem>
                   <SelectItem value='2'>2 Page</SelectItem>
                   <SelectItem value='3'>3 Page</SelectItem>
@@ -69,34 +120,386 @@ export default function CreateOrdersHeader() {
               </Select>
             </div>
             <div className='flex gap-1'>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant='outline'>
+                    <Filter className='mr-2 h-4 w-4' />
+                    Filter
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  className='productdevelopmentpopup w-80 p-0 text-[#012F53] md:w-96'
+                  align='center'
+                >
+                  <div className='p-4'>
+                    <div className='mb-6 flex items-center justify-between'>
+                      <h3 className='font-semibold'>Advanced Filters</h3>
+                      <Button
+                        variant='link'
+                        className='h-auto p-0 text-sm text-blue-600'
+                      >
+                        + Add More Filters
+                      </Button>
+                    </div>
+
+                    <div className='space-y-4'>
+                      {/* Filter By Name */}
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Created By
+                        </Label>
+                        <Select>
+                          <SelectTrigger className='rounded-lg bg-white'>
+                            <SelectValue placeholder='All Types' />
+                            {/* <ChevronDown className="h-4 w-4" /> */}
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value='name1'>
+                              Supplier Name 1
+                            </SelectItem>
+                            <SelectItem value='name2'>
+                              Supplier Name 2
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Reference 1
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Reference 1'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Reference 2
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Reference 2'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Status
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Status'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          RECIPIENT
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter RECIPIENT'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          STATUS
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter STATUS'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          CARRIER
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter CARRIER'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Brand
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Brand'
+                        />
+                      </div>
+
+                      {/* Active Filters */}
+                      {activeFilters.length > 0 && (
+                        <div className='border-t border-gray-300 pt-1'>
+                          <Image
+                            src={HorizrontalLine}
+                            alt=''
+                            className='mb-4 h-1 w-full text-gray-800'
+                          />
+                          <Label className='mb-3 block text-sm font-medium'>
+                            Active Filters
+                          </Label>
+                          <div className='flex flex-wrap gap-2'>
+                            {activeFilters.map(filter => (
+                              <div
+                                key={filter.id}
+                                className='flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-700'
+                              >
+                                <span>{filter.name}</span>
+                                <Button
+                                  variant='ghost'
+                                  size='icon'
+                                  className='h-4 w-4 rounded-full hover:bg-blue-200'
+                                  onClick={() => removeFilter(filter.id)}
+                                >
+                                  <X className='h-3 w-3' />
+                                </Button>
+                              </div>
+                            ))}
+                          </div>
+                          <Image
+                            src={HorizrontalLine}
+                            alt=''
+                            className='mt-4 h-1 w-full text-gray-800'
+                          />
+                        </div>
+                      )}
+
+                      {/* Action Buttons */}
+                      <div className='flex items-center justify-between pt-6'>
+                        <Button
+                          variant='link'
+                          className='flex h-auto items-center gap-1 p-0 text-sm text-red-600'
+                          onClick={clearAllFilters}
+                        >
+                          <Trash2 className='h-4 w-4' />
+                          Clear All Filters
+                        </Button>
+                        <Button className='sideBar rounded-lg px-6 py-2 text-white'>
+                          Apply Filters
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
+              <Popover
+                open={isSharePopoverOpen}
+                onOpenChange={setIsSharePopoverOpen}
+              >
+                <PopoverTrigger asChild>
+                  <Button variant='outline'>
+                    <Share2 className='mr-2 h-4 w-4' />
+                    share
+                    {/* <ChevronDown className='h-4 w-4' /> */}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  className='productdevelopmentpopup w-80 p-0 text-[#012F53]'
+                  align='end'
+                >
+                  <div className='p-4'>
+                    <div className='mb-6 flex items-center justify-between'>
+                      <h3 className='font-semibold'>Share Drive Links</h3>
+                      <Button
+                        variant='link'
+                        className='h-auto p-0 text-sm text-blue-950'
+                        onClick={() => setIsSharePopoverOpen(false)}
+                      >
+                        <X />
+                      </Button>
+                    </div>
+
+                    <div className='space-y-4'>
+                      {/* Filter By Name */}
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Select Drive
+                        </Label>
+                        <Select defaultValue='google'>
+                          <SelectTrigger className='rounded-lg bg-white'>
+                            <SelectValue>
+                              {/* <div className='flex items-center gap-2'>
+                                          <Flag className='h-4 w-4 fill-current' />
+                                          United State
+                                        </div> */}
+                            </SelectValue>
+                            {/* <ChevronDown className="h-4 w-4" /> */}
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value='google'>
+                              <div className='flex items-center gap-2'>
+                                {/* <Flag className='h-4 w-4 fill-current' /> */}
+                                <Image
+                                  src={googlesvg}
+                                  alt=''
+                                  className='h-4 w-4'
+                                />
+                                Google Drive
+                              </div>
+                            </SelectItem>
+                            <SelectItem value='one'>
+                              <div className='flex items-center gap-2'>
+                                <Image
+                                  src={onesvg}
+                                  alt=''
+                                  className='h-4 w-4'
+                                />
+                                One Drive
+                              </div>
+                            </SelectItem>
+                            <SelectItem value='drop'>
+                              <div className='flex items-center gap-2'>
+                                <Image
+                                  src={dropboxsvg}
+                                  alt=''
+                                  className='h-4 w-4'
+                                />
+                                Dropbox
+                              </div>
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <Image
+                        src={HorizrontalLine}
+                        alt=''
+                        className='h-1 w-full text-gray-800'
+                      />
+
+                      {/* Action Buttons */}
+                      <div
+                        className='flex items-center justify-end gap-2 pt-2'
+                        onClick={() => setIsSharePopoverOpen(false)}
+                      >
+                        <Button className='sideBar w-full rounded-full px-4 py-2 text-white'>
+                          Save & Continue
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
+              <Popover open={isMenuPopoverOpen} onOpenChange={setIsMenuPopoverOpen}>
+            <PopoverTrigger asChild>
               <Button variant='outline'>
-                <Filter className='mr-2 h-4 w-4' />
-                Filter
-              </Button>
-              <Button variant='outline'>
-                <Share2 className='mr-2 h-4 w-4' />
-                Share
-              </Button>
-              <Button size='icon' variant='outline'>
                 <MoreHorizontal className='h-4 w-4' />
               </Button>
+            </PopoverTrigger>
+            <PopoverContent
+              className='productdevelopmentpopup w-80 p-0 text-[#012F53]'
+              align='end'
+            >
+              <div className='p-4'>
+                <div className='mb-6 flex items-center justify-between'>
+                  <h3 className='font-semibold'>Customize</h3>
+                  <Button
+                    variant='link'
+                    className='h-auto p-0 text-sm text-blue-950'
+                    onClick={() => setIsMenuPopoverOpen(false)}
+                  >
+                    <X />
+                  </Button>
+                </div>
+
+                <div className='space-y-4'>
+                  {/* Filter By Name */}
+                  <div>
+                    <Label className='mb-2 block text-sm font-medium'>
+                      TITLE
+                    </Label>
+                    <input
+                      className='w-full rounded-lg bg-gray-100 p-2 pl-4'
+                      placeholder='My Reminders'
+                    />
+                  </div>
+                  <div>
+                    <Label className='mb-2 block text-sm font-bold'>
+                      SHOW TAB
+                    </Label>
+                    {[
+                      'By Events',
+                      'With Dates',
+                      'Assigned to',
+                      'By Type',
+                      'By Location',
+                      'By Status',
+                      'By Created At'
+                    ].map((val, index) => (
+                      <div key={index} className='flex items-center gap-2'>
+                        <Equal className='h-4 w-4' />
+                        <Checkbox className='h-4 w-4' title='By Events' />
+                        <Label className='text-sm'>{val}</Label>
+                      </div>
+                    ))}
+                  </div>NC
+                  <div>
+                    <Label className='mb-2 block text-sm font-bold'>
+                      SHOW BY REFERENCES
+                    </Label>
+                    {['By Reference 1', 'By Reference 2'].map(
+                      (val, index) => (
+                        <div key={index} className='flex items-center gap-2'>
+                          <Equal className='h-4 w-4' />
+                          <Checkbox className='h-4 w-4' title='By Events' />
+                          <Label className='text-sm'>{val}</Label>
+                        </div>
+                      )
+                    )}
+                  </div>
+                  <div>
+                    <Label className='mb-2 block text-sm font-bold'>
+                      SHOW BY AMOUNTS
+                    </Label>
+                    {[
+                      'By RECIPIENT',
+                      'By CARRIER',
+                      'By Brand',
+                      'By Priority'
+                    ].map((val, index) => (
+                      <div key={index} className='flex items-center gap-2'>
+                        <Equal className='h-4 w-4' />
+                        <Checkbox className='h-4 w-4' title='By Events' />
+                        <Label className='text-sm'>{val}</Label>
+                      </div>
+                    ))}
+                  </div>
+
+                  <Image
+                    src={HorizrontalLine}
+                    alt=''
+                    className='h-1 w-full text-gray-800'
+                  />
+
+                  {/* Action Buttons */}
+                  <div className='flex items-center justify-end pt-0'>
+                    <Button
+                      className='sideBar w-full rounded-full px-4 py-2 text-white'
+                      onClick={() => setIsMenuPopoverOpen(false)}
+                    >
+                      Save & Continue
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
             </div>
           </div>
         </header>
 
         {/* Toolbar */}
         <div className='element flex flex-col items-center justify-between overflow-x-scroll border-b p-4 sm:flex-row'>
-          <div className='flex flex-col items-center gap-4 w-full sm:flex-row'>
+          <div className='flex w-full flex-col items-center gap-4 sm:flex-row'>
             <Button variant='outline' className='gap-2'>
               <SquarePen className='h-4 w-4' />
               Purchase New Order
             </Button>
             <div className='flex flex-col gap-3 sm:flex-row'>
               {/* <div className='relative'> */}
-                {/* <Edit className='absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' /> */}
-                <Button variant='outline'>
-                  Delete
-                </Button>
+              {/* <Edit className='absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' /> */}
+              <Button variant='outline'>Delete</Button>
               {/* </div> */}
               <Select>
                 <SelectTrigger className='w-[90px] bg-white'>
@@ -107,41 +510,153 @@ export default function CreateOrdersHeader() {
                   <SelectItem value='cat2'>Home 2</SelectItem>
                 </SelectContent>
               </Select>
-              <Select>
-                <SelectTrigger className='w-[140px] bg-white'>
-                  <SelectValue placeholder='Filter By OPD' />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='brand1'>OPD 1</SelectItem>
-                  <SelectItem value='brand2'>OPD 2</SelectItem>
-                </SelectContent>
-              </Select>
-{/* 
-              <Select>
-                <SelectTrigger className='w-[140px] bg-white'>
-                  <SelectValue placeholder='Filter By POD' />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='cat1'>Category 1</SelectItem>
-                  <SelectItem value='cat2'>Category 2</SelectItem>
-                </SelectContent>
-              </Select> */}
+              <Popover
+                open={isPODPopoverOpen}
+                onOpenChange={setIsPODPopoverOpen}
+              >
+                <PopoverTrigger asChild>
+                  <Button variant='outline'>
+                    {/* <Filter className="mr-2 h-4 w-4" /> */}
+                    Filter by POD
+                    <ChevronDown className='h-4 w-4' />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  className='productdevelopmentpopup w-80 p-0 text-[#012F53] md:w-96'
+                  align='center'
+                >
+                  <div className='p-4'>
+                    <div className='mb-6 flex items-center justify-between'>
+                      <h3 className='font-semibold'>Filter by POD</h3>
+                      <Button
+                        variant='link'
+                        className='h-auto p-0 text-sm text-blue-950'
+                        onClick={() => setIsPODPopoverOpen(false)}
+                      >
+                        <X />
+                      </Button>
+                    </div>
+
+                    <div className='space-y-4'>
+                      <div className='flex justify-between'>
+                        <div>
+                          <Label className='mb-2 block text-sm font-medium'>
+                            Sender
+                          </Label>
+                          <Select defaultValue='us'>
+                            <SelectTrigger className='rounded-lg bg-white'>
+                              <SelectValue></SelectValue>
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value='us'>
+                                <div className='flex items-center gap-2'>
+                                  DE, Frankfurt
+                                </div>
+                              </SelectItem>
+                              <SelectItem value='uk'>
+                                <div className='flex items-center gap-2'>
+                                  NL, Rotterdam
+                                </div>
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label className='mb-2 block text-sm font-medium'>
+                            Recipient
+                          </Label>
+                          <Select defaultValue='us'>
+                            <SelectTrigger className='rounded-lg bg-white'>
+                              <SelectValue></SelectValue>
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value='us'>
+                                <div className='flex items-center gap-2'>
+                                  NL, Rotterdam
+                                </div>
+                              </SelectItem>
+                              <SelectItem value='ch'>
+                                <div className='flex items-center gap-2'>
+                                  DE, Frankfurt
+                                </div>
+                              </SelectItem>
+                              <SelectItem value='uk'>
+                                <div className='flex items-center gap-2'>
+                                  United Kingdom
+                                </div>
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+
+                      {/* Active Filters */}
+                      {activeMaturityFilters.length > 0 && (
+                        <div className='border-t border-gray-300 pt-1'>
+                          <Image
+                            src={HorizrontalLine}
+                            alt=''
+                            className='mt-4 h-1 w-full text-gray-800'
+                          />
+                        </div>
+                      )}
+
+                      {/* Action Buttons */}
+                      <div className='flex items-center justify-between pt-6'>
+                        <Button
+                          variant='link'
+                          className='flex h-auto items-center gap-1 p-0 text-sm text-red-600'
+                          onClick={clearAllMaturityFilters}
+                        >
+                          <Trash2 className='h-4 w-4' />
+                          Clear All Filters
+                        </Button>
+                        <Button
+                          className='sideBar rounded-lg px-6 py-2 text-white'
+                          onClick={() => setIsPODPopoverOpen(false)}
+                        >
+                          Apply Filters
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
               <Select></Select>
 
               <Select defaultValue='us'>
                 <SelectTrigger className='w-[150px] bg-white'>
-                  <SelectValue>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      United State
-                    </div>
-                  </SelectValue>
+                  <SelectValue></SelectValue>
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className='productdevelopmentpopup'>
                   <SelectItem value='us'>
                     <div className='flex items-center gap-2'>
                       <Flag className='h-3 w-4 fill-current' />
                       United State
+                    </div>
+                  </SelectItem>
+                  <SelectItem value='ch'>
+                    <div className='flex items-center gap-2'>
+                      <Flag className='h-3 w-4 fill-current' />
+                      China
+                    </div>
+                  </SelectItem>
+                  <SelectItem value='ca'>
+                    <div className='flex items-center gap-2'>
+                      <Flag className='h-3 w-4 fill-current' />
+                      Canada
+                    </div>
+                  </SelectItem>
+                  <SelectItem value='gr'>
+                    <div className='flex items-center gap-2'>
+                      <Flag className='h-3 w-4 fill-current' />
+                      Germany
+                    </div>
+                  </SelectItem>
+                  <SelectItem value='uk'>
+                    <div className='flex items-center gap-2'>
+                      <Flag className='h-3 w-4 fill-current' />
+                      United Kingdom
                     </div>
                   </SelectItem>
                 </SelectContent>
@@ -149,14 +664,8 @@ export default function CreateOrdersHeader() {
             </div>
 
             <div className='flex gap-2 md:ml-auto'>
-            <Button className='bg-[#E8F5E9] importExportBtn hover:bg-[#E8F5E9]/90'>
-              <Upload className='mr-2 h-4 w-4' />
-              Import
-            </Button>
-            <Button className='bg-[#E8F5E9] importExportBtn hover:bg-[#E8F5E9]/90'>
-              <Download className='mr-2 h-4 w-4' />
-              Export
-            </Button>
+              <ImportButton />
+              <ExportButton />
             </div>
           </div>
         </div>
