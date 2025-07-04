@@ -1,7 +1,6 @@
 'use client'
 import {
   Search,
-  Plus,
   MoreVertical,
   Container,
   Clock,
@@ -50,6 +49,7 @@ import ExportButton from '@/components/organism/Export'
 import googlesvg from '@/assets/productDevelopment/googleDrive.svg'
 import onesvg from '@/assets/productDevelopment/oneDrive.svg'
 import dropboxsvg from '@/assets/productDevelopment/dropbox.svg'
+import TrackContainerPopover from '@/components/organism/items/details/TrackButtonPropover'
 
 interface Container {
   id: string
@@ -154,10 +154,11 @@ export default function ContainerTracking() {
         <h1 className='text-2xl font-semibold text-blue-900'>
           Containers View
         </h1>
-        <Button className='rounded-full px-6'>
+        <TrackContainerPopover/>
+        {/* <Button className='rounded-full px-6'>
           <Plus className='mr-2 h-4 w-4 rounded-full border' />
           Track a container
-        </Button>
+        </Button> */}
       </div>
 
       <div className='sideBar flex flex-col gap-10 rounded-2xl p-4 md:flex-row md:items-center md:justify-between'>
