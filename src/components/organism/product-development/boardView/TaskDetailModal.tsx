@@ -474,7 +474,7 @@ export default function TaskDetailModal({ isOpen, onClose, task, onTaskUpdate }:
             <div className="mb-6">
               <input
                 className="border-none bg-[#EEEEEE] p-0 text-lg w-full font-medium text-blue-800 focus-visible:ring-0"
-                value={localTask.title || ""}
+                value={localTask?.title || ""}
                 onChange={handleTitleChange}
                 placeholder="Task title"
               />
@@ -493,10 +493,10 @@ export default function TaskDetailModal({ isOpen, onClose, task, onTaskUpdate }:
                 <div className="flex items-center ">
                   <div className="flex rounded-full hover:cursor-pointer border p-2 px-4 items-center gap-2 productBoardResponBtn">
                     <Avatar className="h-6 w-6">
-                      <AvatarImage src={localTask.assignee?.avatar || "https://avatar.iran.liara.run/public/25"} />
-                      <AvatarFallback>{localTask.assignee?.initials || "SA"}</AvatarFallback>
+                      <AvatarImage src={localTask?.assignee?.avatar || "https://avatar.iran.liara.run/public/25"} />
+                      <AvatarFallback>{localTask?.assignee?.initials || "SA"}</AvatarFallback>
                     </Avatar>
-                    <span className="text-sm text-white">{localTask.assignee?.name || "Laura Smits"}</span>
+                    <span className="text-sm text-white">{localTask?.assignee?.name || "Laura Smits"}</span>
                     
                   </div>
                   <Button variant="ghost" size="icon" className="ml-auto h-6 w-6 hover:cursor-pointer">
@@ -526,7 +526,7 @@ export default function TaskDetailModal({ isOpen, onClose, task, onTaskUpdate }:
             <div className="mb-6">
               <h3 className="mb-2 text-sm font-medium text-gray-700">Projects</h3>
               <div className="flex flex-wrap gap-2 bg-white border rounded-xl p-3">
-                {(localTask.projects || ["Product development Prio 2"]).map((project: string, index: number) => (
+                {(localTask?.projects || ["Product development Prio 2"]).map((project: string, index: number) => (
                   <div key={index} className="flex items-center gap-1 rounded-full productBoardResponBtn2 px-3 py-1">
                     <div className="h-2 w-2 rounded-full bg-pink-500"></div>
                     <span className="text-sm">{project}</span>
@@ -585,7 +585,7 @@ export default function TaskDetailModal({ isOpen, onClose, task, onTaskUpdate }:
               <Textarea
                 placeholder="What is this task about?"
                 className="min-h-[50px] resize-none rounded-xl"
-                value={localTask.description || ""}
+                value={localTask?.description || ""}
                 onChange={handleDescriptionChange}
               />
             </div>
