@@ -217,7 +217,7 @@ export default function DashboardBoardView() {
   }
 
   return (
-    <div className='container mx-auto max-w-7xl rounded-xl bg-blue-50 p-4'>
+    <div className='container mx-auto rounded-xl bg-blue-50 p-4'>
       <div className='mb-6 justify-between items-center rounded-full lg:flex'>
         <h2 className='mb-4 text-lg font-semibold text-[#1B2559]'>
           Shipment Status
