@@ -8,7 +8,6 @@ import {
 import { Button } from '@/components/ui/button'
 import {
   AudioLines,
-  Bell,
   ChevronDown,
   ChevronRight,
   Edit,
@@ -46,6 +45,7 @@ import googlesvg from '@/assets/productDevelopment/googleDrive.svg'
 import onesvg from '@/assets/productDevelopment/oneDrive.svg'
 import dropboxsvg from '@/assets/productDevelopment/dropbox.svg'
 import { Checkbox } from '@/components/ui/checkbox'
+import BellNotificationPopover from '../BellNotification'
 
 export default function ItemManagementHeader() {
   const [isColumnPopoverOpen, setIsColumnPopoverOpen] = useState(false)
@@ -145,9 +145,7 @@ export default function ItemManagementHeader() {
           </div>
           <div className='flex flex-col items-center gap-1 sm:flex-row'>
             <div className='flex gap-1'>
-              <Button size='icon' variant='outline'>
-                <Bell className='h-5 w-5' />
-              </Button>
+              <BellNotificationPopover/>
               <Select defaultValue='100'>
                 <SelectTrigger className='w-[130px]'>
                   <SelectValue />

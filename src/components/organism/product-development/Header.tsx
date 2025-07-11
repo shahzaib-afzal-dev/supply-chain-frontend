@@ -9,7 +9,6 @@ import {
 import { Button } from '@/components/ui/button'
 import {
   AudioLines,
-  Bell,
   ChevronDown,
   ChevronRight,
   Edit,
@@ -48,6 +47,7 @@ import kimSvg from '@/assets/shipment/overview/carrier/kim.svg'
 import { Checkbox } from '@/components/ui/checkbox'
 import ImportButton from '../Import'
 import ExportButton from '../Export'
+import BellNotificationPopover from '../BellNotification'
 
 export default function ProductDevelopmentHeader() {
   const [activeFilters, setActiveFilters] = useState([
@@ -148,9 +148,7 @@ export default function ProductDevelopmentHeader() {
           </div>
           <div className='flex flex-col items-center gap-1 sm:flex-row'>
             <div className='flex gap-1'>
-              <Button size='icon' variant='outline'>
-                <Bell className='h-5 w-5' />
-              </Button>
+              <BellNotificationPopover/>
               <Select defaultValue='100'>
                 <SelectTrigger className='w-[130px]'>
                   <SelectValue />

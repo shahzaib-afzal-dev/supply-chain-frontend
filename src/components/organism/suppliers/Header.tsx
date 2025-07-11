@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button'
 import {
   // AlertTriangle,
   AudioLines,
-  Bell,
   Calendar,
   ChevronDown,
   ChevronRight,
@@ -44,6 +43,7 @@ import HorizrontalLine from '@/assets/supplier/horizontalLine.svg'
 import googlesvg from '@/assets/productDevelopment/googleDrive.svg'
 import onesvg from '@/assets/productDevelopment/oneDrive.svg'
 import dropboxsvg from '@/assets/productDevelopment/dropbox.svg'
+import BellNotificationPopover from '../BellNotification'
 
 export default function SupplierDatabaseHeader() {
   const [columns, setColumns] = useState([
@@ -167,9 +167,7 @@ export default function SupplierDatabaseHeader() {
           </div>
           <div className='flex flex-col items-center gap-1 sm:flex-row'>
             <div className='flex gap-1'>
-              <Button size='icon' variant='outline'>
-                <Bell className='h-5 w-5' />
-              </Button>
+              <BellNotificationPopover/>
               <Select defaultValue='100'>
                 <SelectTrigger className='w-[130px]'>
                   <SelectValue />

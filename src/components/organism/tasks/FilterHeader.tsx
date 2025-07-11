@@ -10,7 +10,6 @@ import {
 import { Button } from '@/components/ui/button'
 import {
   AudioLines,
-  Bell,
   ChevronDown,
   ChevronRight,
   Equal,
@@ -46,6 +45,7 @@ import MearskSvg from '@/assets/shipment/overview/carrier/Mearsk.svg'
 import CmaSvg from '@/assets/shipment/overview/carrier/Cma.svg'
 import CoscoSvg from '@/assets/shipment/overview/carrier/Cosco.svg'
 import kimSvg from '@/assets/shipment/overview/carrier/kim.svg'
+import BellNotificationPopover from '../BellNotification'
 
 export default function FiltersHeader() {
   const [isPopoverOpen, setIsPopoverOpen] = useState(false)
@@ -181,9 +181,10 @@ export default function FiltersHeader() {
           </div>
           <div className='flex flex-col items-center gap-1 sm:flex-row'>
             <div className='flex gap-1'>
-              <Button size='icon' variant='outline'>
+              {/* <Button size='icon' variant='outline'>
                 <Bell className='h-5 w-5' />
-              </Button>
+              </Button> */}
+              <BellNotificationPopover/>
               <Select defaultValue='100'>
                 <SelectTrigger className='w-[130px]'>
                   <SelectValue />
