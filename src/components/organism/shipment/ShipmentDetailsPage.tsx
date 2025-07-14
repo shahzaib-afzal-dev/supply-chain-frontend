@@ -24,6 +24,7 @@ import LogTable from './details/classicView/Logs'
 // import { ShipmentItem, ShipmentSection } from './status/ShipmentStatus'
 import ShippingParties from './details/classicView/ShippingParties'
 import { ShipmentSection, type ShipmentItem } from './status/ShipmentStatus'
+import ChargesAndInvoice from './details/classicView/ChargesInvoice'
 
 const transitItems: ShipmentItem[] = [
   {
@@ -496,6 +497,9 @@ export default function ShipmentDetailsPage() {
             </TabsContent>
             <TabsContent value='parties' className='mt-6'>
               <ShippingParties />
+            </TabsContent>
+            <TabsContent value='charges' className='mt-6'>
+              <ChargesAndInvoice />
             </TabsContent>
             <TabsContent value='log' className='mt-6'>
               <LogTable />

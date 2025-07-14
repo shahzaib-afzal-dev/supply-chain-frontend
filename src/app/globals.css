@@ -8,6 +8,16 @@ body,
   height: 100vh;
 } */
 /* Priority 3 card footer */
+.selectbtnwithShadow{
+  background: #FFFFFF;
+
+  box-shadow: 7.92px 6.64px 20.67px 0px #3333331C;
+
+box-shadow: 4.03px 3.38px 5.26px 0px #FFFFFF inset;
+
+box-shadow: -4.03px -3.38px 5.26px 0px #D7D7D7 inset;
+
+}
 .productdevelopmentpopup{
   background: #D0D9E2;
 border: 2px solid #FFFFFF;
