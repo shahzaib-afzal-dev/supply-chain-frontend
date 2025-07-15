@@ -4,6 +4,7 @@ import { Fragment, useState } from 'react'
 import {
   Calendar,
   ChevronDown,
+  Edit3,
   Info,
   Maximize2,
   Minimize2,
@@ -31,8 +32,18 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger
+} from '@/components/ui/popover'
+import Image from 'next/image'
+import { Checkbox } from '@/components/ui/checkbox'
+import HorizrontalLine from '@/assets/supplier/horizontalLine.svg'
 
 export default function Createorder() {
+  const [selectedAddress, setSelectedAddress] = useState('default')
+
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [showDetails, setShowDetails] = useState(true)
 
@@ -73,6 +84,15 @@ export default function Createorder() {
       city: 'Zeewolde-west'
     }
   ]
+  const city = [
+    { id: 'default', label: 'Miami', hasEdit: true },
+    { id: 'vendor', label: 'Jacksonville', hasEdit: false },
+    { id: 'finance', label: 'Tampa', hasEdit: false },
+    { id: 'external', label: 'Orlando', hasEdit: false }
+  ]
+  const handleAddressChange = (addressId: string) => {
+    setSelectedAddress(addressId)
+  }
 
   return (
     <div className='relative'>
@@ -159,7 +179,7 @@ export default function Createorder() {
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
                             readOnly
                           />
-                          <ChevronDown className='absolute right-2 hover:cursor-pointer top-3 h-5 w-5 text-gray-500' />
+                          <ChevronDown className='absolute right-2 top-3 h-5 w-5 text-gray-500 hover:cursor-pointer' />
                         </div>
                       </div>
 
@@ -214,7 +234,7 @@ export default function Createorder() {
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
                             readOnly
                           />
-                          <button className='absolute right-2 -top-1.5 text-3xl text-gray-500'>
+                          <button className='absolute -top-1.5 right-2 text-3xl text-gray-500'>
                             ...
                           </button>
                         </div>
@@ -233,6 +253,97 @@ export default function Createorder() {
                       <div className='space-y-1'>
                         <label className='text-sm text-[#002b49]'>City</label>
                         <div className='relative'>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant='outline'
+                              className='w-full justify-between bg-gray-100 text-left font-normal'
+                            >
+                              <span className='text-gray-700'></span>
+                              <ChevronDown className='h-4 w-4 text-gray-500' />
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent
+                            className='productdevelopmentpopup w-64 p-0'
+                            align='end'
+                          >
+                            <div className='p-4 '>
+                              <h3 className='mb-2 text-lg font-semibold text-[#003057]'>
+                                Select City
+                              </h3>
+                              <Image
+                                src={HorizrontalLine}
+                                alt=''
+                                className='mb-2 h-1 w-full text-gray-800'
+                              />
+                              <div className='relative py-2'>
+                                <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
+                                <input
+                                  className='rounded-lg p-2 pl-9 bg-gray-100 w-full'
+                                  placeholder='Search City'
+                                  type='search'
+                                />
+                              </div>
+                              <div className='space-y-3 px-1'>
+                                {city.map(city => (
+                                  <div
+                                    key={city.id}
+                                    className='flex items-center justify-between'
+                                  >
+                                    <div className='flex items-center space-x-3'>
+                                      <Checkbox
+                                        id={city.id}
+                                        checked={selectedAddress === city.id}
+                                        onCheckedChange={() =>
+                                          handleAddressChange(city.id)
+                                        }
+                                        className='data-[state=checked]:border-blue-950 data-[state=checked]:bg-blue-950'
+                                      />
+                                      <label
+                                        htmlFor={city.id}
+                                        className={`cursor-pointer text-sm ${
+                                          selectedAddress === city.id
+                                            ? 'font-medium text-blue-950'
+                                            : 'text-gray-600'
+                                        }`}
+                                      >
+                                        {city.label}
+                                      </label>
+                                    </div>
+                                    {city.hasEdit &&
+                                      selectedAddress === city.id && (
+                                        <Button
+                                          variant='ghost'
+                                          size='sm'
+                                          className='h-8 w-8 p-0 text-gray-400 hover:text-gray-600'
+                                        >
+                                          <Edit3 className='h-4 w-4' />
+                                        </Button>
+                                      )}
+                                  </div>
+                                ))}
+                              </div>
+
+                              {/* <div className='mt-6 flex justify-end space-x-2 border-t pt-4'>
+                                <Button
+                                  variant='ghost'
+                                  // onClick={handleCancel}
+                                  className='text-gray-500 hover:text-gray-700'
+                                >
+                                  Cancel
+                                </Button>
+                                <Button
+                                  // onClick={handleDone}
+                                  className='sideBar text-white hover:bg-blue-950'
+                                >
+                                  Done
+                                </Button>
+                              </div> */}
+                            </div>
+                          </PopoverContent>
+                        </Popover>
+                        </div>
+                        {/* <div className='relative'>
                           <input
                             type='text'
                             value='Miami'
@@ -242,7 +353,7 @@ export default function Createorder() {
                           <button className='absolute right-2 -top-1.5 text-3xl text-gray-500'>
                             ...
                           </button>
-                        </div>
+                        </div> */}
                       </div>
 
                       <div className='space-y-1'>
@@ -266,7 +377,7 @@ export default function Createorder() {
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
                             readOnly
                           />
-                          <button className='absolute right-2 -top-1.5 text-3xl text-gray-500'>
+                          <button className='absolute -top-1.5 right-2 text-3xl text-gray-500'>
                             ...
                           </button>
                         </div>
@@ -298,7 +409,7 @@ export default function Createorder() {
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
                             readOnly
                           />
-                          <button className='absolute right-2 -top-1.5 text-3xl text-gray-500'>
+                          <button className='absolute -top-1.5 right-2 text-3xl text-gray-500'>
                             ...
                           </button>
                         </div>
@@ -315,7 +426,7 @@ export default function Createorder() {
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
                             readOnly
                           />
-                          <button className='absolute right-2 -top-1.5 text-3xl text-gray-500'>
+                          <button className='absolute -top-1.5 right-2 text-3xl text-gray-500'>
                             ...
                           </button>
                         </div>
@@ -492,158 +603,6 @@ export default function Createorder() {
                     </div>
                   </div>
                 )}
-
-                {/* Bottom Tabs table and tools */}
-                {/* <div className='mt-6'>
-                  <div className='w-full rounded-xl bg-[#002b49] p-2'>
-                    <div className='flex space-x-1 overflow-x-auto'>
-                      <Button className='whitespace-nowrap rounded-xl bg-white px-6 py-2 text-[#002b49] hover:bg-white/80 hover:text-blue-950'>
-                        Lines
-                      </Button>
-                      <Button className='whitespace-nowrap rounded-xl px-6 py-2 text-white hover:bg-white/80 hover:text-blue-950'>
-                        Manage
-                      </Button>
-                      <Button className='whitespace-nowrap rounded-xl px-6 py-2 text-white hover:bg-white/80 hover:text-blue-950'>
-                        More options
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className='mt-4 overflow-x-auto rounded border border-gray-200'>
-                    <table className='w-full min-w-[600px]'>
-                      <thead>
-                        <tr className='bg-gray-50 text-sm text-[#002b49]'>
-                          <th className='w-8 border-b border-r border-gray-200 p-2'></th>
-                          <th className='border-b border-r border-gray-200 p-2 text-left'>
-                            Type
-                          </th>
-                          <th className='border-b border-r border-gray-200 p-2 text-left'>
-                            No
-                          </th>
-                          <th className='border-b border-r border-gray-200 p-2 text-left'>
-                            Description
-                          </th>
-                          <th className='border-b border-r border-gray-200 p-2 text-left'>
-                            Location Code
-                          </th>
-                          <th className='border-b border-gray-200 p-2 text-left'>
-                            Bin Code
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td className='border-r border-gray-200 p-2 text-center'>
-                            →
-                          </td>
-                          <td className='border-r border-gray-200 p-2'>Item</td>
-                          <td className='relative border-r border-gray-200 p-2'>
-                            1908-S
-                            <button className='absolute right-2 top-2.5 text-gray-500'>
-                              :
-                            </button>
-                          </td>
-                          <td className='border-r border-gray-200 p-2'>
-                            Blue armless
-                          </td>
-                          <td className='border-r border-gray-200 p-2'></td>
-                          <td className='p-2'></td>
-                        </tr>
-                        <tr>
-                          <td className='border-r border-gray-200 p-2'></td>
-                          <td className='border-r border-gray-200 p-2'></td>
-                          <td className='border-r border-gray-200 p-2'></td>
-                          <td className='border-r border-gray-200 p-2'></td>
-                          <td className='border-r border-gray-200 p-2'></td>
-                          <td className='p-2'></td>
-                        </tr>
-                        <tr>
-                          <td className='border-r border-gray-200 p-2'></td>
-                          <td className='border-r border-gray-200 p-2'></td>
-                          <td className='border-r border-gray-200 p-2'></td>
-                          <td className='border-r border-gray-200 p-2'></td>
-                          <td className='border-r border-gray-200 p-2'></td>
-                          <td className='p-2'></td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-
-                  
-                  <div className='mt-8 space-y-2'>
-                    <div className='flex items-center justify-between'>
-                      <label className='text-sm text-[#002b49]'>
-                        Subtotal Excl. Tax (USD)
-                      </label>
-                      <input
-                        type='text'
-                        value='0.00'
-                        className='w-24 rounded border border-gray-200 bg-gray-100 p-2 text-right'
-                        readOnly
-                      />
-                    </div>
-
-                    <div className='flex items-center justify-between'>
-                      <label className='text-sm text-[#002b49]'>
-                        Inv. Discount Amount (USD)
-                      </label>
-                      <input
-                        type='text'
-                        value='0.00'
-                        className='w-24 rounded border border-gray-200 bg-gray-100 p-2 text-right'
-                        readOnly
-                      />
-                    </div>
-
-                    <div className='flex items-center justify-between'>
-                      <label className='text-sm text-[#002b49]'>
-                        Invoice Discount %
-                      </label>
-                      <input
-                        type='text'
-                        value='0'
-                        className='w-24 rounded border border-gray-200 bg-gray-100 p-2 text-right'
-                        readOnly
-                      />
-                    </div>
-
-                    <div className='flex items-center justify-between'>
-                      <label className='text-sm text-[#002b49]'>
-                        Total Excl. Tax (USD)
-                      </label>
-                      <input
-                        type='text'
-                        value='0.00'
-                        className='w-24 rounded border border-gray-200 bg-gray-100 p-2 text-right'
-                        readOnly
-                      />
-                    </div>
-
-                    <div className='flex items-center justify-between'>
-                      <label className='text-sm text-[#002b49]'>
-                        Total Tax (USD)
-                      </label>
-                      <input
-                        type='text'
-                        value='0.00'
-                        className='w-24 rounded border border-gray-200 bg-gray-100 p-2 text-right'
-                        readOnly
-                      />
-                    </div>
-
-                    <div className='flex items-center justify-between'>
-                      <label className='text-sm text-[#002b49]'>
-                        Total Incl. Tax (USD)
-                      </label>
-                      <input
-                        type='text'
-                        value='0'
-                        className='w-24 rounded border border-gray-200 bg-gray-100 p-2 text-right'
-                        readOnly
-                      />
-                    </div>
-                  </div>
-                </div> */}
               </div>
 
               {/* Right Sidebar */}
@@ -807,47 +766,38 @@ export default function Createorder() {
                     <TableHead className='whitespace-nowrap p-2 text-left text-xs font-medium text-gray-600'>
                       City
                     </TableHead>
-                    {/* <TableHead className='whitespace-nowrap border border-gray-200 p-2 text-left text-xs font-medium text-gray-600'>
-                      unit cost
-                    </TableHead>
-                    <TableHead className='whitespace-nowrap border border-gray-200 p-2 text-left text-xs font-medium text-gray-600'>
-                      vendor item no.
-                    </TableHead>
-                    <TableHead className='whitespace-nowrap border border-gray-200 p-2 text-left text-xs font-medium text-gray-600'>
-                      vendor no.
-                    </TableHead> */}
                   </TableRow>
                 </TableHeader>
 
                 <TableBody>
                   {vendorData.map((vendor, index) => (
                     <Fragment key={index}>
-                    <TableRow
-                      key={index}
-                      className='bg-[#EEEEEE] hover:bg-[#e5f0ff] hover:cursor-pointer'
-                    >
-                      <TableCell className='rounded-l-xl  px-2 py-3 text-sm'>
-                        {vendor.id}
-                      </TableCell>
-                      <TableCell className='  px-2 py-3 text-sm'>
-                        {vendor.name}
-                      </TableCell>
-                      <TableCell className='  px-2 py-3 text-sm'>
-                        {/* You can add an <a> tag here if needed */}
-                        {vendor.locationCode}
-                      </TableCell>
-                      <TableCell className='  px-2 py-3 text-sm'>
-                        {vendor.address}
-                      </TableCell>
-                      <TableCell className='rounded-r-xl  px-2 py-3 text-sm'>
-                        {vendor.city}
-                      </TableCell>
-                    </TableRow>
-                    {/* Spacer Row */}
-                    <tr>
-                    <td colSpan={8} className='h-2 bg-transparent'></td>
-                  </tr>
-                  </Fragment>
+                      <TableRow
+                        key={index}
+                        className='bg-[#EEEEEE] hover:cursor-pointer hover:bg-[#e5f0ff]'
+                      >
+                        <TableCell className='rounded-l-xl px-2 py-3 text-sm'>
+                          {vendor.id}
+                        </TableCell>
+                        <TableCell className='px-2 py-3 text-sm'>
+                          {vendor.name}
+                        </TableCell>
+                        <TableCell className='px-2 py-3 text-sm'>
+                          {/* You can add an <a> tag here if needed */}
+                          {vendor.locationCode}
+                        </TableCell>
+                        <TableCell className='px-2 py-3 text-sm'>
+                          {vendor.address}
+                        </TableCell>
+                        <TableCell className='rounded-r-xl px-2 py-3 text-sm'>
+                          {vendor.city}
+                        </TableCell>
+                      </TableRow>
+                      {/* Spacer Row */}
+                      <tr>
+                        <td colSpan={8} className='h-2 bg-transparent'></td>
+                      </tr>
+                    </Fragment>
                   ))}
                 </TableBody>
               </Table>
@@ -870,91 +820,3 @@ export default function Createorder() {
     </div>
   )
 }
-
-
-{/* <TableBody>
-                  <TableRow className='bg-white hover:bg-[#e5f0ff]'>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      106039
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      Evergreen Line
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      Centrale Markt 5
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      Zeewolde-west
-                    </TableCell>
-                  </TableRow>
-                  <TableRow className='bg-white hover:bg-[#e5f0ff]'>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      106038
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      Dick Vijn logistiek BV
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                     
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      Parellaan 2
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      Hoofddorp
-                    </TableCell>
-                  </TableRow>
-                  <TableRow className='bg-white hover:bg-[#e5f0ff]'>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                    106039
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                    Eurobox Self Storage Hoofddorp
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                    Columbus 5
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                    Nieuw-Vennep
-                    </TableCell>
-                  </TableRow>
-                  <TableRow className='bg-white hover:bg-[#e5f0ff]'>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                    106039
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                    Eurobox Self Storage Hoofddorp
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                    Frankweg 20
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      Zeewolde-west
-                    </TableCell>
-                  </TableRow>
-                  <TableRow className='bg-white hover:bg-[#e5f0ff]'>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                    106039
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      Evergreen Line
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      Centrale Markt 5
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      Zeewolde-west
-                    </TableCell>
-                  </TableRow>
-                </TableBody> */}

@@ -16,6 +16,7 @@ import { useState } from 'react'
 import pksvg from '@/assets/shipment/overview/flags/Pak.svg'
 import CHsvg from '@/assets/shipment/overview/flags/CH.svg'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import MenuPopover from '../MenuPopover'
 
 interface Vendor {
   vendorId: string
@@ -193,9 +194,12 @@ export default function SupplierDetailTable() {
                 </div>
               </TableCell>
               <TableCell>
-                <button className='rounded p-1 hover:bg-gray-100'>
+                <MenuPopover trigger={
+                  <button className='rounded p-1 hover:bg-gray-100'>
                   <MoreVertical className='h-4 w-4 text-gray-400' />
                 </button>
+                }/>
+                
               </TableCell>
             </TableRow>
           ))}

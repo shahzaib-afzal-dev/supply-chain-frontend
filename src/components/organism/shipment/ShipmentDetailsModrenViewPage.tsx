@@ -22,6 +22,14 @@ import ModernViewSummery from './ModernViewSummery'
 import ModernViewTimeline from './details/modernView/Timeline'
 import FileDashboard from './details/modernView/Document'
 import RequirementsFAQ from './details/modernView/Requirements'
+import SharePopover from '@/components/molecules/orders/create/SharePopover'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger
+} from '@/components/ui/popover'
+import MenuPopover from '../MenuPopover'
+import AttachFile from '../orders/AttachFile'
 
 export default function ShipmentDetailsModrenViewPage() {
   // const [currentSteps, setCurrentSetp] = useState(3)
@@ -34,7 +42,7 @@ export default function ShipmentDetailsModrenViewPage() {
       </div> */}
       <StatusBar currentStep={currentSteps} />
       <Orderdetail currentStep={currentSteps} />
-      <div className='mx-auto '>
+      <div className='mx-auto'>
         <div className='sideBar mb-4 flex flex-col items-center justify-between rounded-2xl px-6 py-4 text-white md:flex-row'>
           <div className='flex flex-col items-center gap-4 md:flex-row'>
             <div>
@@ -50,7 +58,9 @@ export default function ShipmentDetailsModrenViewPage() {
             <div className='flex -space-x-1'>
               {[1, 2, 3, 4, 5, 6].map(i => (
                 <Avatar key={i} className='h-6 w-6 border-2 border-blue-900'>
-                  <AvatarImage src={`https://avatar.iran.liara.run/public/2${i}`} />
+                  <AvatarImage
+                    src={`https://avatar.iran.liara.run/public/2${i}`}
+                  />
                   <AvatarFallback>U{i}</AvatarFallback>
                 </Avatar>
               ))}
@@ -66,30 +76,97 @@ export default function ShipmentDetailsModrenViewPage() {
                 <ChevronDown className='ml-2 h-4 w-4' />
               </Button>
               <div className='h-4 w-px bg-gray-600' />
-              <Button
-                variant='ghost'
-                size='icon'
-                className='bg-white text-blue-900'
-              >
-                <MessageSquareMore className='h-4 w-4' />
-              </Button>
-              <Button
-                variant='ghost'
-                size='icon'
-                className='bg-white text-blue-900'
-              >
-                <List className='h-4 w-4' />
-              </Button>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    className='bg-white text-blue-900'
+                  >
+                    <MessageSquareMore className='h-4 w-4' />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  className='productdevelopmentpopup w-80 p-6'
+                  align='end'
+                >
+                  <div className='flex flex-col items-center space-y-4 text-center'>
+                    {/* Icon */}
+                    <div className='flex h-16 w-16 items-center justify-center rounded-full bg-slate-800'>
+                      <MessageSquareMore className='h-8 w-8 fill-white text-white' />
+                    </div>
+
+                    {/* Title */}
+                    <h3 className='text-lg font-semibold text-gray-900'>
+                      Comments
+                    </h3>
+
+                    {/* Description */}
+                    <p className='text-sm leading-relaxed text-gray-500'>
+                      This section includes all of your created comments.
+                    </p>
+                    <div className='h-px w-full bg-gray-200' />
+                    {/* Add Comment Button */}
+                    <Button className='w-full rounded-full bg-gradient-to-r from-blue-500 to-purple-600 py-2.5 font-medium text-white hover:from-blue-600 hover:to-purple-700'>
+                      Add Comment
+                    </Button>
+                  </div>
+                </PopoverContent>
+              </Popover>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    className='bg-white text-blue-900'
+                  >
+                    <List className='h-4 w-4' />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  className='productdevelopmentpopup w-80 p-6'
+                  align='end'
+                >
+                  <div className='flex flex-col items-center space-y-4 text-center'>
+                    {/* Icon */}
+                    <div className='flex h-16 w-16 items-center justify-center rounded-full bg-slate-800'>
+                      <List className='h-8 w-8 fill-white text-white' />
+                    </div>
+
+                    {/* Title */}
+                    <h3 className='text-lg font-semibold text-gray-900'>
+                      Menu
+                    </h3>
+
+                    {/* Description */}
+                    <p className='text-sm leading-relaxed text-gray-500'>
+                      These are some additional actions that you can perform
+                      with shipments.
+                    </p>
+                    <div className='h-px w-full bg-gray-200' />
+                    {/* Add Comment Button */}
+                    <Button className='w-full rounded-full bg-gradient-to-r from-blue-500 to-purple-600 py-2.5 font-medium text-white hover:from-blue-600 hover:to-purple-700'>
+                      Add Comment
+                    </Button>
+                  </div>
+                </PopoverContent>
+              </Popover>
             </div>
 
             <div className='flex gap-1'>
-              <Button
-                variant='ghost'
-                size='icon'
-                className='bg-white text-blue-900'
-              >
-                <Share2 className='h-4 w-4' />
-              </Button>
+              <SharePopover
+                trigger={
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    className='bg-white text-blue-900'
+                  >
+                    <Share2 className='h-4 w-4' />
+                  </Button>
+                }
+                align='start'
+              />
+              <AttachFile trigger={
               <Button
                 variant='ghost'
                 size='icon'
@@ -97,6 +174,8 @@ export default function ShipmentDetailsModrenViewPage() {
               >
                 <StickyNote className='h-4 w-4' />
               </Button>
+              }/>
+              
               <Button
                 variant='ghost'
                 size='icon'
@@ -104,19 +183,23 @@ export default function ShipmentDetailsModrenViewPage() {
               >
                 <ChartNoAxesGantt className='h-4 w-4' />
               </Button>
-              <Button
-                variant='ghost'
-                size='icon'
-                className='bg-white text-blue-900'
-              >
-                <MoreVertical className='h-4 w-4' />
-              </Button>
+              <MenuPopover
+                trigger={
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    className='bg-white text-blue-900'
+                  >
+                    <MoreVertical className='h-4 w-4' />
+                  </Button>
+                }
+              />
             </div>
           </div>
         </div>
         <div className='mb-4 rounded-2xl bg-gradient-to-r from-blue-50 to-purple-50 p-4'>
           <div className='mb-4 text-sm text-gray-500'>Booking# 0523423543</div>
-          <div className='mb-8 flex flex-col md:flex-row gap-12 md:gap-0 justify-between'>
+          <div className='mb-8 flex flex-col justify-between gap-12 md:flex-row md:gap-0'>
             <div className='flex items-center gap-4 md:gap-16'>
               <div className='flex items-center gap-0 md:gap-8'>
                 {['Las Condes', 'San Antonio', 'Long Beach', 'Azusa'].map(
@@ -137,7 +220,7 @@ export default function ShipmentDetailsModrenViewPage() {
                 <div className='text-center text-sm text-gray-500'>
                   Dry Containers
                 </div>
-                <div className='mt-4 flex flex-col md:flex-row gap-4'>
+                <div className='mt-4 flex flex-col gap-4 md:flex-row'>
                   <div className='text-center'>
                     <div className='flex'>
                       <div className='sideBar h-4 w-6' />
@@ -171,7 +254,7 @@ export default function ShipmentDetailsModrenViewPage() {
           </div>
         </div>
         <Tabs defaultValue='tracking'>
-          <TabsList className='sideBar h-auto w-full justify-start flex-col md:flex-row rounded-2xl p-4 text-white'>
+          <TabsList className='sideBar h-auto w-full flex-col justify-start rounded-2xl p-4 text-white md:flex-row'>
             {[
               'Summary',
               'Requirements',
@@ -191,12 +274,9 @@ export default function ShipmentDetailsModrenViewPage() {
               </TabsTrigger>
             ))}
           </TabsList>
-          <TabsContent
-            value='tracking'
-            className=''
-          >
-            <div className='space-y-6 mt-2 rounded-2xl bg-gradient-to-r from-blue-50 to-purple-50 p-4 md:pb-24'>
-              <div className='flex flex-col rounded-2xl md:flex-row md:w-fit gap-4 md:rounded-full bg-white p-2'>
+          <TabsContent value='tracking' className=''>
+            <div className='mt-2 space-y-6 rounded-2xl bg-gradient-to-r from-blue-50 to-purple-50 p-4 md:pb-24'>
+              <div className='flex flex-col gap-4 rounded-2xl bg-white p-2 md:w-fit md:flex-row md:rounded-full'>
                 <Button className='rounded-full'>Per Shipment</Button>
                 <Button className='rounded-full bg-white text-blue-900'>
                   Per Container
@@ -216,22 +296,22 @@ export default function ShipmentDetailsModrenViewPage() {
 
               <ShippingTimeline />
             </div>
-            <PurchaseOrdersTable/>
+            <PurchaseOrdersTable />
           </TabsContent>
           <TabsContent value='plan'>
-            <ModrenViewPlan/>
+            <ModrenViewPlan />
           </TabsContent>
           <TabsContent value='summary'>
-            <ModernViewSummery/>
+            <ModernViewSummery />
           </TabsContent>
           <TabsContent value='timeline'>
-            <ModernViewTimeline/>
+            <ModernViewTimeline />
           </TabsContent>
           <TabsContent value='documents'>
-            <FileDashboard/>
+            <FileDashboard />
           </TabsContent>
           <TabsContent value='requirements'>
-            <RequirementsFAQ/>
+            <RequirementsFAQ />
           </TabsContent>
         </Tabs>
       </div>

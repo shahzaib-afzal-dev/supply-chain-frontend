@@ -16,7 +16,6 @@ import {
   FileText,
   Trash2,
   RefreshCcw,
-  Paperclip
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import Image from 'next/image'
@@ -24,7 +23,12 @@ import Exportsvg from '@/assets/export.svg'
 
 type UploadStatus = 'idle' | 'dragging' | 'uploading' | 'success' | 'error'
 
-export default function AttachFile() {
+interface AttachTrigger{
+    trigger: React.ReactNode,
+    align?: "start" | "center" | "end"
+}
+
+export default function AttachFile({trigger, align="end"}:AttachTrigger) {
   const [isOpen, setIsOpen] = useState(false)
   //   const [url, setUrl] = useState('')
   const [file, setFile] = useState<File | null>(null)
@@ -128,16 +132,11 @@ export default function AttachFile() {
     <div className='justify-cente flex'>
       <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
-          <button className='flex w-full flex-col items-center justify-center space-y-2 rounded-md py-2 transition-colors hover:bg-gray-50'>
-            <div className='flex h-8 w-8 items-center justify-center rounded-full text-[#0a3a6a]'>
-              <Paperclip className='h-5 w-5' />
-            </div>
-            <span className='text-xs text-[#0a3a6a]'>Attach File</span>
-          </button>
+          {trigger}
         </PopoverTrigger>
         <PopoverContent
           className='productdevelopmentpopup w-96 p-0'
-          align='start'
+          align={align}
         >
           <div className='w-full px-6 py-3 pb-4'>
             <div className='flex w-full items-center justify-between'>

@@ -1,14 +1,19 @@
-"use client"
+'use client'
 
-import type React from "react"
+import type React from 'react'
 
-import { useState, useRef } from "react"
-import { MoreHorizontal, Repeat2 } from "lucide-react"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { ToastContainer, toast } from "react-toastify"
-import "react-toastify/dist/ReactToastify.css"
-import AddLable from "./AddLable"
-import AttachFile from "@/components/organism/orders/AttachFile"
+import { useState, useRef } from 'react'
+import { MoreHorizontal, Paperclip, Repeat2 } from 'lucide-react'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
+import { ToastContainer, toast } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
+import AddLable from './AddLable'
+import AttachFile from '@/components/organism/orders/AttachFile'
 
 export default function ActionsMenu() {
   const [showStatusOptions, setShowStatusOptions] = useState(false)
@@ -29,15 +34,15 @@ export default function ActionsMenu() {
 
   // Handle resend action
   const handleResend = () => {
-    toast.success("Message resent successfully")
+    toast.success('Message resent successfully')
   }
 
   // Status options
   const statuses = [
-    { label: "Pending", value: "pending" },
-    { label: "In Progress", value: "in-progress" },
-    { label: "Completed", value: "completed" },
-    { label: "Cancelled", value: "cancelled" },
+    { label: 'Pending', value: 'pending' },
+    { label: 'In Progress', value: 'in-progress' },
+    { label: 'Completed', value: 'completed' },
+    { label: 'Cancelled', value: 'cancelled' }
   ]
 
   // // Label options
@@ -58,10 +63,10 @@ export default function ActionsMenu() {
   // }
 
   return (
-    <div className=" ">
+    <div className=' '>
       {/* Toast Container */}
       <ToastContainer
-        position="top-right"
+        position='top-right'
         autoClose={3000}
         hideProgressBar={false}
         newestOnTop
@@ -70,18 +75,23 @@ export default function ActionsMenu() {
         pauseOnFocusLoss
         draggable
         pauseOnHover
-        theme="light"
+        theme='light'
       />
 
-      <div className="flex flex-col items-center ">
-        <div className="w-full text-center">
-          <h3 className="text-xl font-medium text-[#0a3a6a]">Actions</h3>
-          <p className="text-xs text-gray-500 mt-1">No Actions Available</p>
+      <div className='flex flex-col items-center'>
+        <div className='w-full text-center'>
+          <h3 className='text-xl font-medium text-[#0a3a6a]'>Actions</h3>
+          <p className='mt-1 text-xs text-gray-500'>No Actions Available</p>
         </div>
 
-        <div className="w-full flex flex-col items-center space-y-4">
+        <div className='flex w-full flex-col items-center space-y-4'>
           {/* Hidden file input */}
-          <input type="file" ref={fileInputRef} className="hidden" onChange={handleFileChange} />
+          <input
+            type='file'
+            ref={fileInputRef}
+            className='hidden'
+            onChange={handleFileChange}
+          />
 
           {/* Attach File */}
           {/* <button
@@ -93,11 +103,20 @@ export default function ActionsMenu() {
             </div>
             <span className="text-[#0a3a6a] text-xs ">Attach File</span>
           </button> */}
-          <AttachFile/>
+          <AttachFile
+            trigger={
+              <button className='flex w-full flex-col items-center justify-center space-y-2 rounded-md py-2 transition-colors hover:bg-gray-50'>
+                <div className='flex h-8 w-8 items-center justify-center rounded-full text-[#0a3a6a]'>
+                  <Paperclip className='h-5 w-5' />
+                </div>
+                <span className='text-xs text-[#0a3a6a]'>Attach File</span>
+              </button>
+            }
+          />
 
           {/* Add Labels */}
-          <div className="w-full">
-            <AddLable/>
+          <div className='w-full'>
+            <AddLable />
             {/* <DropdownMenu open={showLabelOptions} onOpenChange={setShowLabelOptions}>
               <DropdownMenuTrigger asChild>
                 <button className="flex flex-col items-center justify-center w-full space-y-2 hover:bg-gray-50 py-2 rounded-md transition-colors">
@@ -124,29 +143,35 @@ export default function ActionsMenu() {
 
           {/* Resend */}
           <button
-            className="flex flex-col items-center justify-center w-full space-y-2 hover:bg-gray-50 py-2 rounded-md transition-colors"
+            className='flex w-full flex-col items-center justify-center space-y-2 rounded-md py-2 transition-colors hover:bg-gray-50'
             onClick={handleResend}
           >
-            <div className="w-8 h-8 rounded-full flex items-center justify-center text-[#0a3a6a]">
-              <Repeat2 className="w-5 h-5" />
+            <div className='flex h-8 w-8 items-center justify-center rounded-full text-[#0a3a6a]'>
+              <Repeat2 className='h-5 w-5' />
             </div>
-            <span className="text-[#0a3a6a] text-xs">Resend</span>
+            <span className='text-xs text-[#0a3a6a]'>Resend</span>
           </button>
 
           {/* Update Status */}
-          <div className="w-full">
-            <DropdownMenu open={showStatusOptions} onOpenChange={setShowStatusOptions}>
+          <div className='w-full'>
+            <DropdownMenu
+              open={showStatusOptions}
+              onOpenChange={setShowStatusOptions}
+            >
               <DropdownMenuTrigger asChild>
-                <button className="flex flex-col items-center justify-center w-full space-y-2 hover:bg-gray-50 py-2 rounded-md transition-colors">
-                  <div className="w-8 h-8 rounded-full flex items-center justify-center text-[#0a3a6a]">
-                    <MoreHorizontal className="w-5 h-5" />
+                <button className='flex w-full flex-col items-center justify-center space-y-2 rounded-md py-2 transition-colors hover:bg-gray-50'>
+                  <div className='flex h-8 w-8 items-center justify-center rounded-full text-[#0a3a6a]'>
+                    <MoreHorizontal className='h-5 w-5' />
                   </div>
-                  <span className="text-[#0a3a6a] text-xs">Update Status</span>
+                  <span className='text-xs text-[#0a3a6a]'>Update Status</span>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="center" className="w-48">
-                {statuses.map((status) => (
-                  <DropdownMenuItem key={status.value} onClick={() => updateStatus(status.label)}>
+              <DropdownMenuContent align='center' className='w-48'>
+                {statuses.map(status => (
+                  <DropdownMenuItem
+                    key={status.value}
+                    onClick={() => updateStatus(status.label)}
+                  >
                     {status.label}
                   </DropdownMenuItem>
                 ))}
@@ -158,4 +183,3 @@ export default function ActionsMenu() {
     </div>
   )
 }
-

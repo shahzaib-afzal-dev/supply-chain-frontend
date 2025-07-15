@@ -9,7 +9,14 @@ import {
   PopoverContent,
   PopoverTrigger
 } from '@/components/ui/popover'
-import { MoreVertical, JapaneseYen, SquarePen, HelpCircle, X, Equal } from 'lucide-react'
+import {
+  MoreVertical,
+  JapaneseYen,
+  SquarePen,
+  HelpCircle,
+  X,
+  Equal
+} from 'lucide-react'
 import signalSvg from '@/assets/orders/create/signal.svg'
 import openAmountSvg from '@/assets/orders/create/openAmount.svg'
 import filesvg from '@/assets/orders/create/file.svg'
@@ -65,10 +72,10 @@ export default function PurchaseOrderDetails() {
                 </div>
               </div>
               <div className='flex gap-2'>
-                <ManageContactPopover/>
+                <ManageContactPopover />
 
-                <StatusPopover/>
-                
+                <StatusPopover />
+
                 <Popover
                   open={isMenuPopoverOpen}
                   onOpenChange={setIsMenuPopoverOpen}
@@ -182,7 +189,18 @@ export default function PurchaseOrderDetails() {
                 <Image src={openAmountSvg} alt='svg' className='h-8 w-8' />
                 {/* <h3 className="font-semibold">Vendor to</h3> */}
               </div>
-              <SharePopover />
+              <SharePopover
+                trigger={
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    className='h-8 w-8 text-gray-400'
+                  >
+                    <MoreVertical className='h-5 w-5' />
+                  </Button>
+                }
+                align='end'
+              />
             </div>
             <CardContent className='p-4 pt-0'>
               <div className='flex flex-col gap-12'>
@@ -210,7 +228,18 @@ export default function PurchaseOrderDetails() {
                 <Image src={signalSvg} alt='signal svg' className='h-8 w-8' />
                 {/* <h3 className="font-semibold text-[#003057]">Ship to</h3> */}
               </div>
-              <SharePopover />
+              <SharePopover
+                trigger={
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    className='h-8 w-8 text-gray-400'
+                  >
+                    <MoreVertical className='h-5 w-5' />
+                  </Button>
+                }
+                align='end'
+              />
             </div>
             <CardContent className='p-4 pt-0'>
               <div className='flex flex-col gap-12'>
@@ -238,7 +267,18 @@ export default function PurchaseOrderDetails() {
                 <Image src={filesvg} alt='signal svg' className='h-8 w-8' />
                 {/* <h3 className="font-semibold text-[#003057]">Vendor from</h3> */}
               </div>
-              <SharePopover />
+              <SharePopover
+                trigger={
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    className='h-8 w-8 text-gray-400'
+                  >
+                    <MoreVertical className='h-5 w-5' />
+                  </Button>
+                }
+                align='end'
+              />
             </div>
             <CardContent className='p-4 pt-0'>
               <div className='flex flex-col gap-12'>
@@ -265,7 +305,18 @@ export default function PurchaseOrderDetails() {
                 <JapaneseYen className='h-8 w-8 fill-current p-1 text-white' />
                 {/* <h3 className='font-semibold text-[#003057]'>Status</h3> */}
               </div>
-              <SharePopover />
+              <SharePopover
+                trigger={
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    className='h-8 w-8 text-gray-400'
+                  >
+                    <MoreVertical className='h-5 w-5' />
+                  </Button>
+                }
+                align='end'
+              />
             </div>
             <CardContent className='p-4 pt-0'>
               <div className='flex flex-col gap-12'>
