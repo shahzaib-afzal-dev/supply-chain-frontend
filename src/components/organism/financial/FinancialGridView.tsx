@@ -16,6 +16,7 @@ import Image from "next/image"
 import NLFlag from "@/assets/shipment/overview/flags/NL.svg"
 import GRFlag from "@/assets/shipment/overview/flags/GR.svg"
 import tabBorderSvg from "@/assets/shipment/overview/tabBorder.svg"
+import MenuPopover from "../MenuPopover"
 
 const dragStyles = `
   .dragging {
@@ -1392,8 +1393,10 @@ export default function FinancialGridView() {
                     <div className={`flex h-5 w-5 items-center justify-center rounded bg-[#906EC3] text-white`}>
                       <Plus />
                     </div>
-                    <div className="productMenuButton flex h-6 w-6 items-center justify-center rounded-full">
-                      <Ellipsis className="h-4 w-4" />
+                    <div className="productMenuButton flex h-6 w-6 items-center justify-center rounded-full hover:cursor-pointer">
+                      <MenuPopover trigger={
+                        <Ellipsis className="h-4 w-4" />
+                      }/>
                     </div>
                   </div>
                 </div>

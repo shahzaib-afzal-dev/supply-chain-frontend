@@ -1,6 +1,8 @@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
-import { Star, AlertCircle, Trash2, Edit } from "lucide-react"
+import { AlertCircle, Trash2, Edit } from "lucide-react"
+import Image from "next/image"
+import FavSvg from "@/assets/fav.svg"
 
 interface MenuTrigger{
     trigger: React.ReactNode,
@@ -13,11 +15,12 @@ export default function MenuPopover({trigger, align="end"}: MenuTrigger) {
         <PopoverTrigger asChild>
           {trigger}
         </PopoverTrigger>
-        <PopoverContent className="w-48 p-1 productdevelopmentpopup" align={align}>
+        <PopoverContent className="w-48 p-1 productdevelopmentpopup rounded-2xl" align={align}>
           <div className="space-y-1">
             {/* Add to favorites */}
             <button className="flex items-center gap-3 w-full px-3 py-2 text-sm text-left hover:bg-gray-50 rounded-sm transition-colors">
-              <Star className="h-4 w-4 text-orange-500 fill-orange-500" />
+              {/* <Star className="h-4 w-4 text-orange-500 fill-orange-500" /> */}
+              <Image src={FavSvg} alt="fav svg"/>
               <span className="text-gray-700">Add to favorites</span>
             </button>
 

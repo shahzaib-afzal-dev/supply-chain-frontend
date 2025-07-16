@@ -6,9 +6,6 @@ import { Avatar, AvatarImage } from '@/components/ui/avatar'
 import {
   Calendar,
   ChevronRight,
-  Eye,
-  Pencil,
-  Trash2,
   MoreHorizontal
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -23,14 +20,9 @@ import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
 import MearskSvg from '@/assets/shipment/overview/carrier/Mearsk.svg'
 import DHLSvg from '@/assets/shipment/dhl.svg'
 import Image from 'next/image'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
 import { useRouter } from 'next/navigation'
 import tabBorderSvg from '@/assets/shipment/overview/tabBorder.svg'
+import MenuPopover from '../../MenuPopover'
 
 type StatusType =
   | 'ISSUED'
@@ -194,7 +186,7 @@ const avaterData = [
 
 export default function OrdersBoardView() {
   const [activeStatus, setActiveStatus] = useState<StatusType>('ISSUED')
-  const router = useRouter();
+  const router = useRouter()
 
   const getTypeStyles = (type: string) => {
     switch (type) {
@@ -221,28 +213,28 @@ export default function OrdersBoardView() {
     }
   }
 
-  const handleEdit = (id: number) => {
-    console.log(`Edit item ${id}`)
-    // Add your edit logic here
-  }
+  // const handleEdit = (id: number) => {
+  //   console.log(`Edit item ${id}`)
+  //   // Add your edit logic here
+  // }
 
-  const handleDelete = (id: number) => {
-    console.log(`Delete item ${id}`)
-    // Add your delete logic here
-  }
+  // const handleDelete = (id: number) => {
+  //   console.log(`Delete item ${id}`)
+  //   // Add your delete logic here
+  // }
 
-  const handleView = (id: number) => {
-    console.log(`View item ${id}`)
-    // Add your view logic here
-  }
+  // const handleView = (id: number) => {
+  //   console.log(`View item ${id}`)
+  //   // Add your view logic here
+  // }
 
   return (
     <div className='container mx-auto rounded-xl bg-blue-50 p-4'>
-      <div className='mb-6 justify-between items-center lg:flex'>
+      <div className='mb-6 items-center justify-between lg:flex'>
         <h2 className='mb-4 text-lg font-semibold text-[#1B2559]'>
           Production Status
         </h2>
-        <div className='shipmentTabsContainer flex rounded-xl gap-1 overflow-scroll element border px-2 shadow-md lg:flex-row lg:rounded-full'>
+        <div className='shipmentTabsContainer element flex gap-1 overflow-scroll rounded-xl border px-2 shadow-md lg:flex-row lg:rounded-full'>
           {(
             [
               'ISSUED',
@@ -254,20 +246,24 @@ export default function OrdersBoardView() {
             ] as StatusType[]
           ).map(status => (
             <div key={status} className={`flex gap-1 py-1`}>
-            <button
-              key={status}
-              // variant={activeStatus === status ? 'default' : 'outline'}
-              onClick={() => setActiveStatus(status)}
-              // className={`${activeStatus === status ? 'bg-[#1B2559] text-white' : ''} rounded-full border-none`}
-              className={`${
-                activeStatus === status
-                  ? 'shipmentTabsButton text-white'
-                  : 'bg-transparent text-blue-900'
-              } rounded-full px-4 text-sm `}
-            >
-              {status}
-            </button>
-            {status !== 'CANCELED' ? <Image src={tabBorderSvg} alt='logo' /> : ''}
+              <button
+                key={status}
+                // variant={activeStatus === status ? 'default' : 'outline'}
+                onClick={() => setActiveStatus(status)}
+                // className={`${activeStatus === status ? 'bg-[#1B2559] text-white' : ''} rounded-full border-none`}
+                className={`${
+                  activeStatus === status
+                    ? 'shipmentTabsButton text-white'
+                    : 'bg-transparent text-blue-900'
+                } rounded-full px-4 text-sm`}
+              >
+                {status}
+              </button>
+              {status !== 'CANCELED' ? (
+                <Image src={tabBorderSvg} alt='logo' />
+              ) : (
+                ''
+              )}
             </div>
           ))}
         </div>
@@ -275,7 +271,11 @@ export default function OrdersBoardView() {
 
       <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
         {productions.map((production, index) => (
-          <Card key={index} className='boardViewCard relative bg-white hover:cursor-pointer' onClick={()=>router.push(`/orders`, { scroll: false })}>
+          <Card
+            key={index}
+            className='boardViewCard relative bg-white hover:cursor-pointer'
+            onClick={() => router.push(`/orders`, { scroll: false })}
+          >
             <CardContent className='p-4'>
               <div className='mb-4 flex items-start justify-between'>
                 <div
@@ -283,63 +283,31 @@ export default function OrdersBoardView() {
                 >
                   {production.type}
                 </div>
-                {/* <button className="text-gray-500 hover:text-gray-700">
-                  <MoreVertical className="h-5 w-5" />
-                </button> */}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
+                <MenuPopover
+                  trigger={
                     <Button variant='ghost' size='icon' className='h-8 w-8'>
                       <MoreHorizontal className='h-4 w-4' />
                       <span className='sr-only'>Open menu</span>
                     </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align='end'>
-                    <DropdownMenuItem
-                      className='cursor-pointer'
-                      onClick={() => handleView(+production.id)}
-                    >
-                      <Eye className='mr-2 h-4 w-4' />
-                      <span>View</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      className='cursor-pointer'
-                      onClick={() => handleEdit(+production.id)}
-                    >
-                      <Pencil className='mr-2 h-4 w-4' />
-                      <span>Edit</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      className='cursor-pointer'
-                      onClick={() => handleDelete(+production.id)}
-                    >
-                      <Trash2 className='mr-2 h-4 w-4' />
-                      <span>Delete</span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                  }
+                />
               </div>
 
               <div className='mb-4 grid grid-cols-3 gap-2'>
                 <div>
                   <div className='mb-1 text-xs font-medium'>REFERENCE 1</div>
-                  <div className='text-xs '>
-                    {production.reference1}
-                  </div>
+                  <div className='text-xs'>{production.reference1}</div>
                 </div>
                 <div className='col-span-2'>
                   <div className='mb-1 text-xs font-medium'>REFERENCE 2</div>
-                  <div className='text-xs '>
-                    {production.reference2}
-                  </div>
+                  <div className='text-xs'>{production.reference2}</div>
                 </div>
               </div>
 
               <div className='mb-4 grid grid-cols-3 gap-2'>
                 <div>
                   <div className='mb-1 text-xs font-medium'>PROMOTION</div>
-                  <div className='text-xs '>
-                    {production.promotion}
-                  </div>
+                  <div className='text-xs'>{production.promotion}</div>
                 </div>
                 <div>
                   <div className='mb-1 text-xs font-medium'>RECIPIENT</div>

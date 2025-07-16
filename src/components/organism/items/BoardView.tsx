@@ -4,13 +4,14 @@ import type React from "react"
 
 import { useState, useEffect, useRef } from "react"
 import { Tabs, TabsContent } from "@/components/ui/tabs"
-import { CirclePlus } from "lucide-react"
+import { CirclePlus, EllipsisVertical } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Image from "next/image"
 import tabBorderSvg from "@/assets/shipment/overview/tabBorder.svg"
 import { Avatar } from "@/components/ui/avatar"
 import { AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import TaskDetailModal from "@/components/organism/product-development/boardView/TaskDetailModal"
+import MenuPopover from "../MenuPopover"
 
 type TransportType = "Supplier" | "Attributes" | "Material"
 
@@ -897,22 +898,12 @@ function Card({
       )}
 
       <div className="absolute right-2 top-2 cursor-pointer rounded-full bg-white p-1 shadow-sm">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={isActive ? "text-gray-600" : "text-gray-400"}
-        >
-          <circle cx="12" cy="12" r="1" />
-          <circle cx="12" cy="5" r="1" />
-          <circle cx="12" cy="19" r="1" />
-        </svg>
+        <MenuPopover trigger={
+          <Button className="bg-transparent text-blue-950">
+            <EllipsisVertical/>
+          </Button>
+        }
+        />
       </div>
 
       <div

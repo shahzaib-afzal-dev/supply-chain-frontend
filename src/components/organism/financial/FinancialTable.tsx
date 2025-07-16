@@ -541,6 +541,7 @@ import PKFlag from "@/assets/shipment/overview/flags/Pak.svg"
 import CHFlag from "@/assets/shipment/overview/flags/CH.svg"
 import FRFlag from "@/assets/shipment/overview/flags/FR.svg"
 import TaskDetailModal from "../product-development/boardView/TaskDetailModal"
+import MenuPopover from "../MenuPopover"
 
 interface Task {
   id: string
@@ -1056,7 +1057,9 @@ export default function FinancialTable() {
                 <TableCell className="whitespace-nowrap font-bold">{transaction.balanceAmount}</TableCell>
                 <TableCell>{transaction.maturityDate}</TableCell>
                 <TableCell>
-                  <MoreVertical className="h-5 w-5 text-gray-500" />
+                  <MenuPopover trigger={
+                    <MoreVertical className="h-5 w-5 text-gray-500" />
+                  }/>
                 </TableCell>
               </TableRow>
             ))}

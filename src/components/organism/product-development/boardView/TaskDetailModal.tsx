@@ -35,6 +35,9 @@ import productsvg3 from '@/assets/productDevelopment/productImage3.svg'
 import InsertModal from "./InsertModal"
 import MentionSuggestions from "./MentionSuggestions"
 import SharedLinkComponent from "./sharedLink"
+import SharePopover from "@/components/molecules/orders/create/SharePopover"
+import MenuPopover from "../../MenuPopover"
+import AttachFile from "../../orders/AttachFile"
 
 interface TaskDetailModalProps {
   isOpen: boolean
@@ -77,7 +80,7 @@ export default function TaskDetailModal({ isOpen, onClose, task, onTaskUpdate }:
   const [attachments, setAttachments] = useState<Attachment[]>([])
   const emojiPickerRef = useRef<HTMLDivElement>(null)
   const smileButtonRef = useRef<HTMLButtonElement>(null)
-  const paperclipButtonRef = useRef<HTMLButtonElement>(null)
+  // const paperclipButtonRef = useRef<HTMLButtonElement>(null)
   const [showInsertModal, setShowInsertModal] = useState(false)
 
     // Mention suggestions state
@@ -418,24 +421,30 @@ export default function TaskDetailModal({ isOpen, onClose, task, onTaskUpdate }:
             <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-500">
               <ThumbsUp className="h-5 w-5" />
             </Button>
-            <Button
+            <AttachFile trigger={
+              <Button
               variant="ghost"
               size="icon"
               className="h-8 w-8 text-gray-500"
-              onClick={() => setShowFileUploadModal(true)}
-              ref={paperclipButtonRef}
+              // onClick={() => setShowFileUploadModal(true)}
+              // ref={paperclipButtonRef}
             >
               <Paperclip className="h-5 w-5" />
             </Button>
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-500">
+            }/>
+            <SharePopover trigger={
+              <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-500">
               <LinkIcon className="h-5 w-5" />
             </Button>
+            }/>
             <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-500">
               <Maximize2 className="h-5 w-5" />
             </Button>
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-500">
+            <MenuPopover trigger={
+              <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-500">
               <MoreHorizontal className="h-5 w-5" />
             </Button>
+            }/>
             <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-500" onClick={onClose}>
               <ChevronRight className="h-5 w-5" />
             </Button>

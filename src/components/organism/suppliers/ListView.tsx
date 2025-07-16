@@ -4,13 +4,14 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { Check, Plus, X } from "lucide-react"
+import { Check, EllipsisVertical, Plus, X } from "lucide-react"
 import { Label } from "@/components/ui/label"
 import Image from "next/image"
 import pksvg from "@/assets/shipment/overview/flags/Pak.svg"
 import CHsvg from "@/assets/shipment/overview/flags/CH.svg"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useRouter } from "next/navigation"
+import MenuPopover from "../MenuPopover"
 
 export interface SupplierItem {
   vendorId: string
@@ -392,31 +393,12 @@ export default function EditableSuppliersListView({
                       </button>
                     </div>
                   ) : (
+                    <MenuPopover trigger={
                     <Button variant="ghost" size="icon">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path
-                          d="M12 13C12.5523 13 13 12.5523 13 12C13 11.4477 12.5523 11 12 11C11.4477 11 11 11.4477 11 12C11 12.5523 11.4477 13 12 13Z"
-                          stroke="#000000"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M12 6C12.5523 6 13 5.55228 13 5C13 4.44772 12.5523 4 12 4C11.4477 4 11 4.44772 11 5C11 5.55228 11.4477 6 12 6Z"
-                          stroke="#000000"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M12 20C12.5523 20 13 19.5523 13 19C13 18.4477 12.5523 18 12 18C11.4477 18 11 18.4477 11 19C11 19.5523 11.4477 20 12 20Z"
-                          stroke="#000000"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
+                      <EllipsisVertical className="h-4 w-4 text-gray-600" />
                     </Button>
+                    }
+                    />
                   )}
                 </TableCell>
               </TableRow>

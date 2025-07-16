@@ -11,9 +11,6 @@ import {
   Truck,
   Package2,
   ChevronRight,
-  Eye,
-  Pencil,
-  Trash2,
   MoreHorizontal,
   CirclePlus,
   RefreshCcw,
@@ -29,14 +26,9 @@ import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
 import QatarSvg from '@/assets/shipment/overview/carrier/Emerits.svg'
 import KimSvg from '@/assets/shipment/overview/carrier/Cma.svg'
 import Image from 'next/image'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
 import { useRouter } from 'next/navigation'
 import tabBorderSvg from '@/assets/shipment/overview/tabBorder.svg'
+import MenuPopover from '../MenuPopover'
 
 type ShipmentType = 'ALL' | 'OCEAN' | 'RAIL' | 'AIR' | 'LCL' | 'ROAD'
 
@@ -201,20 +193,20 @@ export default function DashboardBoardView() {
     }
   }
 
-  const handleEdit = (id: number) => {
-    console.log(`Edit item ${id}`)
-    // Add your edit logic here
-  }
+  // const handleEdit = (id: number) => {
+  //   console.log(`Edit item ${id}`)
+  //   // Add your edit logic here
+  // }
 
-  const handleDelete = (id: number) => {
-    console.log(`Delete item ${id}`)
-    // Add your delete logic here
-  }
+  // const handleDelete = (id: number) => {
+  //   console.log(`Delete item ${id}`)
+  //   // Add your delete logic here
+  // }
 
-  const handleView = (id: number) => {
-    console.log(`View item ${id}`)
-    // Add your view logic here
-  }
+  // const handleView = (id: number) => {
+  //   console.log(`View item ${id}`)
+  //   // Add your view logic here
+  // }
 
   return (
     <div className='container mx-auto rounded-xl bg-blue-50 p-4'>
@@ -222,56 +214,6 @@ export default function DashboardBoardView() {
         <h2 className='mb-4 text-lg font-semibold text-[#1B2559]'>
           Shipment Status
         </h2>
-        {/* <div className='flex flex-wrap gap-2 rounded-lg bg-white p-1 shadow-lg md:rounded-full'>
-          <Button
-            variant={activeType === 'ALL' ? 'default' : 'outline'}
-            onClick={() => setActiveType('ALL')}
-            className='flex items-center gap-2 rounded-full border-r border-none'
-          >
-            <Package2 className='h-4 w-4' />
-            ALL TYPES
-          </Button>
-          <Button
-            variant={activeType === 'OCEAN' ? 'default' : 'outline'}
-            onClick={() => setActiveType('OCEAN')}
-            className='flex items-center gap-2 rounded-full border-none'
-          >
-            <Ship className='h-4 w-4' />
-            OCEAN
-          </Button>
-          <Button
-            variant={activeType === 'RAIL' ? 'default' : 'outline'}
-            onClick={() => setActiveType('RAIL')}
-            className='flex items-center gap-2 rounded-full border-none'
-          >
-            <Train className='h-4 w-4' />
-            RAIL
-          </Button>
-          <Button
-            variant={activeType === 'AIR' ? 'default' : 'outline'}
-            onClick={() => setActiveType('AIR')}
-            className='flex items-center gap-2 rounded-full border-none'
-          >
-            <Plane className='h-4 w-4' />
-            AIR
-          </Button>
-          <Button
-            variant={activeType === 'LCL' ? 'default' : 'outline'}
-            onClick={() => setActiveType('LCL')}
-            className='flex items-center gap-2 rounded-full border-none'
-          >
-            <Package2 className='h-4 w-4' />
-            LCL
-          </Button>
-          <Button
-            variant={activeType === 'ROAD' ? 'default' : 'outline'}
-            onClick={() => setActiveType('ROAD')}
-            className='flex items-center gap-2 rounded-full border-none'
-          >
-            <Truck className='h-4 w-4' />
-            ROAD
-          </Button>
-        </div> */}
         <div className='element shipmentTabsContainer mb-4 rounded-xl flex gap-1 overflow-scroll border px-2 shadow-md lg:flex-row lg:rounded-full'>
           {buttons.map(({ type, label, icon: Icon }) => (
             <div key={type} className={`flex gap-1 pt-1`}>
@@ -308,40 +250,12 @@ export default function DashboardBoardView() {
                   <shipment.icon className='h-4 w-4' />
                   {shipment.type === 'ALL' ? 'ALL Types' : shipment.type}
                 </div>
-                {/* <button className="text-gray-500 hover:text-gray-700">
-                  <MoreVertical className="h-5 w-5" />
-                </button> */}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant='ghost' size='icon' className='h-8 w-8'>
+                <MenuPopover trigger={
+                  <Button variant='ghost' size='icon' className='h-8 w-8'>
                       <MoreHorizontal className='h-4 w-4' />
                       <span className='sr-only'>Open menu</span>
                     </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align='end'>
-                    <DropdownMenuItem
-                      className='cursor-pointer'
-                      onClick={() => handleView(+shipment.id)}
-                    >
-                      <Eye className='mr-2 h-4 w-4' />
-                      <span>View</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      className='cursor-pointer'
-                      onClick={() => handleEdit(+shipment.id)}
-                    >
-                      <Pencil className='mr-2 h-4 w-4' />
-                      <span>Edit</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      className='cursor-pointer'
-                      onClick={() => handleDelete(+shipment.id)}
-                    >
-                      <Trash2 className='mr-2 h-4 w-4' />
-                      <span>Delete</span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                }/>
               </div>
 
               <div className='mb-4 grid grid-cols-3 gap-2'>

@@ -899,6 +899,7 @@ import Chsvg from "@/assets/shipment/overview/flags/CH.svg"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Label } from "@/components/ui/label"
 import { useRouter } from "next/navigation"
+import MenuPopover from "../MenuPopover"
 
 const dragStyles = `
   .dragging {
@@ -1680,8 +1681,10 @@ export default function SuppliersGridView() {
                   <div className={`flex h-5 w-5 items-center justify-center rounded bg-[#906EC3] text-white`}>
                     <Plus />
                   </div>
-                  <div className="productMenuButton flex h-6 w-6 items-center justify-center rounded-full">
-                    <Ellipsis className="h-4 w-4" />
+                  <div className="productMenuButton flex h-6 w-6 items-center justify-center rounded-full hover:cursor-pointer">
+                    <MenuPopover trigger={
+                      <Ellipsis className="h-4 w-4" />
+                    }/>
                   </div>
                 </div>
               </div>

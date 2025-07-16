@@ -50,6 +50,7 @@ import googlesvg from '@/assets/productDevelopment/googleDrive.svg'
 import onesvg from '@/assets/productDevelopment/oneDrive.svg'
 import dropboxsvg from '@/assets/productDevelopment/dropbox.svg'
 import TrackContainerPopover from '@/components/organism/items/details/TrackButtonPropover'
+import MenuPopover from '@/components/organism/MenuPopover'
 
 interface Container {
   id: string
@@ -706,9 +707,11 @@ export default function ContainerTracking() {
                         </div>
                       </PopoverContent>
                     </Popover>
-                    <Button variant='ghost' size='icon'>
+                    <MenuPopover trigger={
+                      <Button variant='ghost' size='icon'>
                       <MoreVertical className='h-4 w-4' />
                     </Button>
+                    }/>
                   </div>
                 </TableCell>
               </TableRow>

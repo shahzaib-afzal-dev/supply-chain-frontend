@@ -4,20 +4,12 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Avatar, AvatarImage } from '@/components/ui/avatar'
 import {
   Calendar,
-  Eye,
-  Pencil,
-  Trash2,
   MoreHorizontal,
   ChevronDown
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
 import { useRouter } from 'next/navigation'
+import MenuPopover from '../MenuPopover'
 // import refreshSvg from '@/assets/refresh.svg'
 // import Image from 'next/image'
 
@@ -288,28 +280,12 @@ export default function TasksBoardView() {
                   >
                     {production.type}
                   </div>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant='ghost' size='icon' className='h-8 w-8'>
+                  <MenuPopover trigger={
+                    <Button variant='ghost' size='icon' className='h-8 w-8'>
                         <MoreHorizontal className='h-4 w-4' />
-                        <span className='sr-only'>Open menu</span>
                       </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align='end'>
-                      <DropdownMenuItem>
-                        <Eye className='mr-2 h-4 w-4' />
-                        <span>View</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem>
-                        <Pencil className='mr-2 h-4 w-4' />
-                        <span>Edit</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem>
-                        <Trash2 className='mr-2 h-4 w-4' />
-                        <span>Delete</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  }/>
+                 
                 </div>
 
                 <div className='flex-grow space-y-4'>
