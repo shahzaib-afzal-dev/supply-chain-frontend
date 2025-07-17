@@ -35,9 +35,10 @@ import productsvg3 from '@/assets/productDevelopment/productImage3.svg'
 import InsertModal from "./InsertModal"
 import MentionSuggestions from "./MentionSuggestions"
 import SharedLinkComponent from "./sharedLink"
-import SharePopover from "@/components/molecules/orders/create/SharePopover"
+// import SharePopover from "@/components/molecules/orders/create/SharePopover"
 import MenuPopover from "../../MenuPopover"
 import AttachFile from "../../orders/AttachFile"
+import SharePopoverInput from "@/components/molecules/orders/create/SharePopoverInput"
 
 interface TaskDetailModalProps {
   isOpen: boolean
@@ -432,7 +433,7 @@ export default function TaskDetailModal({ isOpen, onClose, task, onTaskUpdate }:
               <Paperclip className="h-5 w-5" />
             </Button>
             }/>
-            <SharePopover trigger={
+            <SharePopoverInput trigger={
               <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-500">
               <LinkIcon className="h-5 w-5" />
             </Button>

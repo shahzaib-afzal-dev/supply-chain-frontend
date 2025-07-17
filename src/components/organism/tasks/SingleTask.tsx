@@ -24,10 +24,11 @@ import {
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import HorizrontalLine from '@/assets/supplier/horizontalLine.svg'
-import googlesvg from '@/assets/productDevelopment/googleDrive.svg'
-import onesvg from '@/assets/productDevelopment/oneDrive.svg'
-import dropboxsvg from '@/assets/productDevelopment/dropbox.svg'
+// import googlesvg from '@/assets/productDevelopment/googleDrive.svg'
+// import onesvg from '@/assets/productDevelopment/oneDrive.svg'
+// import dropboxsvg from '@/assets/productDevelopment/dropbox.svg'
 import SearchPopover from './popovers/SearchPopover'
+import SharedLinkComponent from '../product-development/boardView/sharedLink'
 
 interface OrderLineDetail {
   item: string
@@ -188,7 +189,7 @@ export default function SingleTask() {
                 </Button> 
                 </PopoverTrigger>
                 <PopoverContent
-                  className='productdevelopmentpopup w-80 p-0 text-[#012F53] md:w-96'
+                  className='productdevelopmentpopup w-80 p-0 text-[#012F53] md:w-[590px]'
                   align='end'
                 >
                   <div className='p-4'>
@@ -205,56 +206,7 @@ export default function SingleTask() {
 
                     <div className='space-y-4'>
                       {/* Filter By Name */}
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Select Drive
-                        </Label>
-                        <Select defaultValue='google'>
-                          <SelectTrigger className='rounded-lg bg-white'>
-                            <SelectValue>
-                              {/* <div className='flex items-center gap-2'>
-                                <Flag className='h-4 w-4 fill-current' />
-                                United State
-                              </div> */}
-                            </SelectValue>
-                            {/* <ChevronDown className="h-4 w-4" /> */}
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value='google'>
-                              <div className='flex items-center gap-2'>
-                                {/* <Flag className='h-4 w-4 fill-current' /> */}
-                                <Image
-                                  src={googlesvg}
-                                  alt=''
-                                  className='h-4 w-4'
-                                />
-                                Google Drive
-                              </div>
-                            </SelectItem>
-                            <SelectItem value='one'>
-                              <div className='flex items-center gap-2'>
-                                <Image
-                                  src={onesvg}
-                                  alt=''
-                                  className='h-4 w-4'
-                                />
-                                One Drive
-                              </div>
-                            </SelectItem>
-                            <SelectItem value='drop'>
-                              <div className='flex items-center gap-2'>
-                                <Image
-                                  src={dropboxsvg}
-                                  alt=''
-                                  className='h-4 w-4'
-                                />
-                                Dropbox
-                              </div>
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-
+                      <SharedLinkComponent/>
                       <Image
                         src={HorizrontalLine}
                         alt=''

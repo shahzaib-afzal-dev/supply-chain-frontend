@@ -74,7 +74,7 @@ export default function SharedLinkComponent() {
 
   return (
     <div className="">
-      <div className="border  rounded-xl flex items-center py-1 px-1 bg-white">
+      <div className="border  rounded-xl flex flex-col md:flex-row items-center py-1 px-1 bg-white">
         <div className="flex items-center flex-1 px-3 py-2">
           <svg
             className="w-5 h-5 text-gray-400 mr-2"
@@ -118,7 +118,7 @@ export default function SharedLinkComponent() {
           {isPopupOpen && (
             <div
               ref={popupRef}
-              className="absolute right-0 top-full mt-1 w-64 bg-[#E3E3E37D] rounded-lg shadow-lg border-2 border-white z-10"
+              className="absolute -right-10 md:right-0 top-full mt-1 w-64 bg-[#E3E3E37D] rounded-lg shadow-lg border-2 border-white z-10"
             >
               <div className="flex justify-between items-center p-3 border-b">
                 <span className="text-sm text-gray-600 font-medium">Select Drive</span>
