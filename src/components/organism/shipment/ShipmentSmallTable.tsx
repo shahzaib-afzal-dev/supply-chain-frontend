@@ -15,8 +15,6 @@ import {
   RefreshCcw,
   Ship,
   Train,
-  Pencil,
-  Trash2,
   TramFront,
   Kanban,
   Container
@@ -53,12 +51,7 @@ import SchenkerSvg from '@/assets/shipment/overview/carrier/Rail1.svg'
 import tabBorderSvg from '@/assets/shipment/overview/tabBorder.svg'
 
 import { useState } from 'react'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
+import MenuPopover from '../MenuPopover'
 
 interface ContainerData {
   id: string
@@ -298,20 +291,20 @@ export default function ShipmentSmallTable({
     { type: 'lcl', label: 'LCL', icon: RefreshCcw },
     { type: 'road', label: 'Road', icon: ChartNoAxesGantt }
   ] as const
-  const handleEdit = (id: number) => {
-    console.log(`Edit item ${id}`)
-    // Add your edit logic here
-  }
+  // const handleEdit = (id: number) => {
+  //   console.log(`Edit item ${id}`)
+  //   // Add your edit logic here
+  // }
 
-  const handleDelete = (id: number) => {
-    console.log(`Delete item ${id}`)
-    // Add your delete logic here
-  }
+  // const handleDelete = (id: number) => {
+  //   console.log(`Delete item ${id}`)
+  //   // Add your delete logic here
+  // }
 
-  const handleView = (id: number) => {
-    console.log(`View item ${id}`)
-    // Add your view logic here
-  }
+  // const handleView = (id: number) => {
+  //   console.log(`View item ${id}`)
+  //   // Add your view logic here
+  // }
   return (
     <div className='mb-12'>
       <div className='mb-4 mt-4 items-center justify-between md:flex'>
@@ -568,40 +561,12 @@ export default function ShipmentSmallTable({
                 </TableCell>
 
                 <TableCell className='p-2'>
-                  {/* <Button variant='ghost' size='icon' className='h-8 w-8'>
-                  <MoreVertical className='h-4 w-4' />
-                </Button> */}
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant='ghost' size='icon' className='h-8 w-8'>
+                  <MenuPopover trigger={
+                    <Button variant='ghost' size='icon' className='h-8 w-8'>
                         <MoreVertical className='h-4 w-4' />
                         <span className='sr-only'>Open menu</span>
                       </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align='end'>
-                      <DropdownMenuItem
-                        className='cursor-pointer'
-                        onClick={() => handleView(+container.id)}
-                      >
-                        <Eye className='mr-2 h-4 w-4' />
-                        <span>View</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        className='cursor-pointer'
-                        onClick={() => handleEdit(+container.id)}
-                      >
-                        <Pencil className='mr-2 h-4 w-4' />
-                        <span>Edit</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        className='cursor-pointer'
-                        onClick={() => handleDelete(+container.id)}
-                      >
-                        <Trash2 className='mr-2 h-4 w-4' />
-                        <span>Delete</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  }/>
                 </TableCell>
               </TableRow>
             ))}

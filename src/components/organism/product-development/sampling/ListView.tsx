@@ -28,6 +28,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
+import MenuPopover from '../../MenuPopover'
 
 export interface ProductItem {
   name: string
@@ -505,7 +506,9 @@ export default function SamplingListView({
                 </TableCell>
                 <TableCell>
                   <div className='simpleBtn flex w-fit justify-end rounded-full'>
-                    <Ellipsis className='h-4 w-4 text-blue-950' />
+                    <MenuPopover trigger={
+                      <Ellipsis className='h-4 w-4 text-blue-950' />
+                    }/>
                   </div>
                 </TableCell>
               </TableRow>
@@ -582,112 +585,6 @@ export default function SamplingListView({
                         </SelectContent>
                       </Select>
                     </div>
-                    {/* <div className='space-y-1'>
-                                  <Label
-                                    htmlFor='destinationCountry'
-                                    className='text-sm font-medium text-[#012F53]'
-                                  >
-                                    Destination Country
-                                  </Label>
-                                  <Select
-                                    defaultValue={newProduct.country}
-                                    onValueChange={value =>
-                                      handleInputChange('country', value)
-                                    }
-                                  >
-                                    <SelectTrigger className='profileSettingBtn w-full rounded-full'>
-                                      <div className='flex items-center gap-2'>
-                                        <SelectValue placeholder='Select country' />
-                                      </div>
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value='USA'>
-                                        <div className='flex items-center gap-2'>
-                                          <span>🇺🇸</span>
-                                          <span>United State</span>
-                                        </div>
-                                      </SelectItem>
-                                      <SelectItem value='Canada'>
-                                        <div className='flex items-center gap-2'>
-                                          <span>🇨🇦</span>
-                                          <span>Canada</span>
-                                        </div>
-                                      </SelectItem>
-                                      <SelectItem value='United Kingdom'>
-                                        <div className='flex items-center gap-2'>
-                                          <span>🇬🇧</span>
-                                          <span>United Kingdom</span>
-                                        </div>
-                                      </SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                </div>
-                                <div className='space-y-1'>
-                                  <Label
-                                    htmlFor='brand'
-                                    className='text-sm font-medium text-[#012F53]'
-                                  >
-                                    Brand
-                                  </Label>
-                                  <input
-                                    id='brand'
-                                    type='text'
-                                    value={newProduct.brand}
-                                    onChange={e =>
-                                      handleInputChange('brand', e.target.value)
-                                    }
-                                    className='w-full rounded-lg border bg-white p-2'
-                                    placeholder='Enter Brand'
-                                  />
-                                </div>
-                                <div className='grid grid-cols-2 gap-4'>
-                                  <div className='space-y-1'>
-                                    <Label
-                                      htmlFor='originalSamples'
-                                      className='text-sm font-medium text-[#012F53]'
-                                    >
-                                      Original Samples Available
-                                    </Label>
-                                    <Select
-                                      defaultValue={newProduct.originalSamples}
-                                      onValueChange={value =>
-                                        handleInputChange('originalSamples', value)
-                                      }
-                                    >
-                                      <SelectTrigger className='profileSettingBtn w-full rounded-full'>
-                                        <SelectValue placeholder='Select' />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        <SelectItem value='Yes'>Yes</SelectItem>
-                                        <SelectItem value='No'>No</SelectItem>
-                                      </SelectContent>
-                                    </Select>
-                                  </div>
-            
-                                  <div className='space-y-1'>
-                                    <Label
-                                      htmlFor='retailOrOnline'
-                                      className='text-sm font-medium text-[#012F53]'
-                                    >
-                                      Retail or Online
-                                    </Label>
-                                    <Select
-                                      defaultValue={newProduct.retailOrOnline}
-                                      onValueChange={value =>
-                                        handleInputChange('retailOrOnline', value)
-                                      }
-                                    >
-                                      <SelectTrigger className='profileSettingBtn w-full rounded-full'>
-                                        <SelectValue placeholder='Select' />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        <SelectItem value='Online'>Online</SelectItem>
-                                        <SelectItem value='Retail'>Retail</SelectItem>
-                                        <SelectItem value='Both'>Both</SelectItem>
-                                      </SelectContent>
-                                    </Select>
-                                  </div>
-                                </div> */}
                     <div className='space-y-1'>
                       <Label
                         htmlFor='accountable'
@@ -810,104 +707,6 @@ export default function SamplingListView({
           </TableRow>
         </TableBody>
       </Table>
-
-      {/* Add Product Dialog */}
-      {/* <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="sm:max-w-[500px]">
-          <DialogHeader>
-            <DialogTitle>Add New Product</DialogTitle>
-            <DialogDescription>
-              Fill in the details for the new product line. Click save when you are done.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="name" className="text-right">
-                Name
-              </Label>
-              <div className="col-span-3">
-                <input
-                  id="name"
-                  type="text"
-                  value={newProduct.name}
-                  onChange={(e) => handleInputChange("name", e.target.value)}
-                  className="w-full p-2 border rounded"
-                  placeholder="RFQ RHB Start..."
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="accountable" className="text-right">
-                Accountable
-              </Label>
-              <div className="col-span-3">
-                <input
-                  id="accountable"
-                  type="text"
-                  value={newProduct.accountable.name}
-                  onChange={(e) => handleInputChange("accountable.name", e.target.value)}
-                  className="w-full p-2 border rounded"
-                  placeholder="Person name"
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="status" className="text-right">
-                Status
-              </Label>
-              <div className="col-span-3">
-                <select
-                  id="status"
-                  value={newProduct.type.status}
-                  onChange={(e) => handleInputChange("type.status", e.target.value)}
-                  className="w-full p-2 border rounded"
-                >
-                  <option value="">Select status</option>
-                  <option value="InProgress">InProgress</option>
-                  <option value="Pending">Pending</option>
-                  <option value="Completed">Completed</option>
-                </select>
-              </div>
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="reference1" className="text-right">
-                Reference 1
-              </Label>
-              <div className="col-span-3">
-                <input
-                  id="reference1"
-                  type="text"
-                  value={newProduct.reference1}
-                  onChange={(e) => handleInputChange("reference1", e.target.value)}
-                  className="w-full p-2 border rounded"
-                  placeholder="RHB2412NL"
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="etd" className="text-right">
-                ETD Date
-              </Label>
-              <div className="col-span-3">
-                <input
-                  id="etd"
-                  type="text"
-                  value={newProduct.reference2.etd}
-                  onChange={(e) => handleInputChange("reference2.etd", e.target.value)}
-                  className="w-full p-2 border rounded"
-                  placeholder="DD-MM-YYYY"
-                />
-              </div>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={addNewProduct}>Save Product</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog> */}
     </div>
   )
 }
