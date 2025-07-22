@@ -1,19 +1,18 @@
-"use client"
+'use client'
 
-import type React from "react"
+import type React from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { Tabs, TabsContent } from '@/components/ui/tabs'
+import { CirclePlus, EllipsisVertical } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import Image from 'next/image'
+import tabBorderSvg from '@/assets/shipment/overview/tabBorder.svg'
+import { Avatar } from '@/components/ui/avatar'
+import { AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+import TaskDetailModal from '@/components/organism/product-development/boardView/TaskDetailModal'
+import MenuPopover from '../MenuPopover'
 
-import { useState, useEffect, useRef } from "react"
-import { Tabs, TabsContent } from "@/components/ui/tabs"
-import { CirclePlus, EllipsisVertical } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import Image from "next/image"
-import tabBorderSvg from "@/assets/shipment/overview/tabBorder.svg"
-import { Avatar } from "@/components/ui/avatar"
-import { AvatarImage, AvatarFallback } from "@/components/ui/avatar"
-import TaskDetailModal from "@/components/organism/product-development/boardView/TaskDetailModal"
-import MenuPopover from "../MenuPopover"
-
-type TransportType = "Supplier" | "Attributes" | "Material"
+type TransportType = 'Supplier' | 'Attributes' | 'Material'
 
 // Define card data structure
 interface CardData {
@@ -23,7 +22,7 @@ interface CardData {
   status: string
   statusColor: string
   avatar: string
-  column: "pending" | "underApproval" | "processed"
+  column: 'pending' | 'underApproval' | 'processed'
   isActive?: boolean
   matne: string
   mtart: string
@@ -90,195 +89,203 @@ const dragStyles = `
 `
 
 export default function ItemBoardView() {
-  const [activeType, setActiveType] = useState<TransportType>("Material")
+  const [activeType, setActiveType] = useState<TransportType>('Material')
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedTask, setSelectedTask] = useState<Task | null>(null)
 
   // Drag and drop states
-  const [draggedCard, setDraggedCard] = useState<{ cardId: string; columnId: string; index: number } | null>(null)
+  const [draggedCard, setDraggedCard] = useState<{
+    cardId: string
+    columnId: string
+    index: number
+  } | null>(null)
   const [dragOverColumn, setDragOverColumn] = useState<string | null>(null)
   const [dragOverCardId, setDragOverCardId] = useState<string | null>(null)
-  const [dragOverPosition, setDragOverPosition] = useState<"top" | "bottom" | null>(null)
+  const [dragOverPosition, setDragOverPosition] = useState<
+    'top' | 'bottom' | null
+  >(null)
 
   // Touch drag states
   const [touchDragging, setTouchDragging] = useState(false)
   const [touchOffset, setTouchOffset] = useState({ x: 0, y: 0 })
   const [touchCard, setTouchCard] = useState<HTMLElement | null>(null)
   const [touchCardClone, setTouchCardClone] = useState<HTMLElement | null>(null)
-  const [touchSourceColumnId, setTouchSourceColumnId] = useState<string | null>(null)
+  const [touchSourceColumnId, setTouchSourceColumnId] = useState<string | null>(
+    null
+  )
   const [touchSourceIndex, setTouchSourceIndex] = useState<number | null>(null)
   const touchTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const touchMoveCountRef = useRef<number>(0)
 
   const [cardsData, setCardsData] = useState<CardData[]>([
     {
-      id: "card1",
-      title: "NOOS Productions",
-      date: "23 APR 2024",
-      status: "Completed",
-      statusColor: "bg-[#71CD43]",
-      avatar: "/placeholder.svg?height=40&width=40",
-      column: "pending",
+      id: 'card1',
+      title: 'NOOS Productions',
+      date: '23 APR 2024',
+      status: 'Completed',
+      statusColor: 'bg-[#71CD43]',
+      avatar: '/placeholder.svg?height=40&width=40',
+      column: 'pending',
       isActive: false,
-      matne: "000000000538E",
-      mtart: "ZCHAD4",
-      brgew: "0.01",
-      laeda: "10/09/2024",
-      matxl: "ZCHAD4",
-      lvorm: "FMAA",
-      meins: "PCS",
-      completionRate: "95 out of 100 Completed",
+      matne: '000000000538E',
+      mtart: 'ZCHAD4',
+      brgew: '0.01',
+      laeda: '10/09/2024',
+      matxl: 'ZCHAD4',
+      lvorm: 'FMAA',
+      meins: 'PCS',
+      completionRate: '95 out of 100 Completed'
     },
     {
-      id: "card2",
-      title: "Airfryer Productions",
-      date: "23 APR 2024",
-      status: "Completed",
-      statusColor: "bg-[#71CD43]",
-      avatar: "/placeholder.svg?height=40&width=40",
-      column: "pending",
+      id: 'card2',
+      title: 'Airfryer Productions',
+      date: '23 APR 2024',
+      status: 'Completed',
+      statusColor: 'bg-[#71CD43]',
+      avatar: '/placeholder.svg?height=40&width=40',
+      column: 'pending',
       isActive: false,
-      matne: "000000000539E",
-      mtart: "ZCHAD5",
-      brgew: "0.02",
-      laeda: "11/09/2024",
-      matxl: "ZCHAD5",
-      lvorm: "FMAB",
-      meins: "PCS",
-      completionRate: "87 out of 100 Completed",
+      matne: '000000000539E',
+      mtart: 'ZCHAD5',
+      brgew: '0.02',
+      laeda: '11/09/2024',
+      matxl: 'ZCHAD5',
+      lvorm: 'FMAB',
+      meins: 'PCS',
+      completionRate: '87 out of 100 Completed'
     },
     {
-      id: "card3",
-      title: "China Productions",
-      date: "16 AUG 2024",
-      status: "Not Completed",
-      statusColor: "bg-[#71CD43]",
-      avatar: "/placeholder.svg?height=40&width=40",
-      column: "pending",
+      id: 'card3',
+      title: 'China Productions',
+      date: '16 AUG 2024',
+      status: 'Not Completed',
+      statusColor: 'bg-[#71CD43]',
+      avatar: '/placeholder.svg?height=40&width=40',
+      column: 'pending',
       isActive: false,
-      matne: "000000000540E",
-      mtart: "ZCHAD6",
-      brgew: "0.03",
-      laeda: "12/09/2024",
-      matxl: "ZCHAD6",
-      lvorm: "FMAC",
-      meins: "PCS",
-      completionRate: "45 out of 100 Completed",
+      matne: '000000000540E',
+      mtart: 'ZCHAD6',
+      brgew: '0.03',
+      laeda: '12/09/2024',
+      matxl: 'ZCHAD6',
+      lvorm: 'FMAC',
+      meins: 'PCS',
+      completionRate: '45 out of 100 Completed'
     },
     {
-      id: "card4",
-      title: "Promotion Productions",
-      date: "14 AUG 2024",
-      status: "Not Completed",
-      statusColor: "bg-[#2CC1AE]",
-      avatar: "/placeholder.svg?height=40&width=40",
-      column: "underApproval",
+      id: 'card4',
+      title: 'Promotion Productions',
+      date: '14 AUG 2024',
+      status: 'Not Completed',
+      statusColor: 'bg-[#2CC1AE]',
+      avatar: '/placeholder.svg?height=40&width=40',
+      column: 'underApproval',
       isActive: false,
-      matne: "000000000541E",
-      mtart: "ZCHAD7",
-      brgew: "0.04",
-      laeda: "13/09/2024",
-      matxl: "ZCHAD7",
-      lvorm: "FMAD",
-      meins: "PCS",
-      completionRate: "78 out of 100 Completed",
+      matne: '000000000541E',
+      mtart: 'ZCHAD7',
+      brgew: '0.04',
+      laeda: '13/09/2024',
+      matxl: 'ZCHAD7',
+      lvorm: 'FMAD',
+      meins: 'PCS',
+      completionRate: '78 out of 100 Completed'
     },
     {
-      id: "card5",
-      title: "Pakistan Productions",
-      date: "14 AUG 2024",
-      status: "Not Completed",
-      statusColor: "bg-[#2CC1AE]",
-      avatar: "/placeholder.svg?height=40&width=40",
-      column: "underApproval",
+      id: 'card5',
+      title: 'Pakistan Productions',
+      date: '14 AUG 2024',
+      status: 'Not Completed',
+      statusColor: 'bg-[#2CC1AE]',
+      avatar: '/placeholder.svg?height=40&width=40',
+      column: 'underApproval',
       isActive: false,
-      matne: "000000000542E",
-      mtart: "ZCHAD8",
-      brgew: "0.05",
-      laeda: "14/09/2024",
-      matxl: "ZCHAD8",
-      lvorm: "FMAE",
-      meins: "PCS",
-      completionRate: "92 out of 100 Completed",
+      matne: '000000000542E',
+      mtart: 'ZCHAD8',
+      brgew: '0.05',
+      laeda: '14/09/2024',
+      matxl: 'ZCHAD8',
+      lvorm: 'FMAE',
+      meins: 'PCS',
+      completionRate: '92 out of 100 Completed'
     },
     {
-      id: "card6",
-      title: "Suitcases Productions",
-      date: "23 APR 2024",
-      status: "Completed",
-      statusColor: "bg-[#2CC1AE]",
-      avatar: "/placeholder.svg?height=40&width=40",
-      column: "underApproval",
+      id: 'card6',
+      title: 'Suitcases Productions',
+      date: '23 APR 2024',
+      status: 'Completed',
+      statusColor: 'bg-[#2CC1AE]',
+      avatar: '/placeholder.svg?height=40&width=40',
+      column: 'underApproval',
       isActive: false,
-      matne: "000000000543E",
-      mtart: "ZCHAD9",
-      brgew: "0.06",
-      laeda: "15/09/2024",
-      matxl: "ZCHAD9",
-      lvorm: "FMAF",
-      meins: "PCS",
-      completionRate: "100 out of 100 Completed",
+      matne: '000000000543E',
+      mtart: 'ZCHAD9',
+      brgew: '0.06',
+      laeda: '15/09/2024',
+      matxl: 'ZCHAD9',
+      lvorm: 'FMAF',
+      meins: 'PCS',
+      completionRate: '100 out of 100 Completed'
     },
     {
-      id: "card7",
-      title: "Home Textile Productions",
-      date: "09 MAR 2024",
-      status: "Completed",
-      statusColor: "bg-[#C12C2C]",
-      avatar: "/placeholder.svg?height=40&width=40",
-      column: "processed",
+      id: 'card7',
+      title: 'Home Textile Productions',
+      date: '09 MAR 2024',
+      status: 'Completed',
+      statusColor: 'bg-[#C12C2C]',
+      avatar: '/placeholder.svg?height=40&width=40',
+      column: 'processed',
       isActive: false,
-      matne: "000000000544E",
-      mtart: "ZCHAD10",
-      brgew: "0.07",
-      laeda: "16/09/2024",
-      matxl: "ZCHAD10",
-      lvorm: "FMAG",
-      meins: "PCS",
-      completionRate: "88 out of 100 Completed",
+      matne: '000000000544E',
+      mtart: 'ZCHAD10',
+      brgew: '0.07',
+      laeda: '16/09/2024',
+      matxl: 'ZCHAD10',
+      lvorm: 'FMAG',
+      meins: 'PCS',
+      completionRate: '88 out of 100 Completed'
     },
     {
-      id: "card8",
-      title: "Bangladesh Productions",
-      date: "23 APR 2024",
-      status: "Completed",
-      statusColor: "bg-[#C12C2C]",
-      avatar: "/placeholder.svg?height=40&width=40",
-      column: "processed",
+      id: 'card8',
+      title: 'Bangladesh Productions',
+      date: '23 APR 2024',
+      status: 'Completed',
+      statusColor: 'bg-[#C12C2C]',
+      avatar: '/placeholder.svg?height=40&width=40',
+      column: 'processed',
       isActive: false,
-      matne: "000000000545E",
-      mtart: "ZCHAD11",
-      brgew: "0.08",
-      laeda: "17/09/2024",
-      matxl: "ZCHAD11",
-      lvorm: "FMAH",
-      meins: "PCS",
-      completionRate: "76 out of 100 Completed",
+      matne: '000000000545E',
+      mtart: 'ZCHAD11',
+      brgew: '0.08',
+      laeda: '17/09/2024',
+      matxl: 'ZCHAD11',
+      lvorm: 'FMAH',
+      meins: 'PCS',
+      completionRate: '76 out of 100 Completed'
     },
     {
-      id: "card9",
-      title: "Candles Productions",
-      date: "14 AUG 2024",
-      status: "Not Completed",
-      statusColor: "bg-[#C12C2C]",
-      avatar: "/placeholder.svg?height=40&width=40",
-      column: "processed",
+      id: 'card9',
+      title: 'Candles Productions',
+      date: '14 AUG 2024',
+      status: 'Not Completed',
+      statusColor: 'bg-[#C12C2C]',
+      avatar: '/placeholder.svg?height=40&width=40',
+      column: 'processed',
       isActive: false,
-      matne: "000000000546E",
-      mtart: "ZCHAD12",
-      brgew: "0.09",
-      laeda: "18/09/2024",
-      matxl: "ZCHAD12",
-      lvorm: "FMAI",
-      meins: "PCS",
-      completionRate: "63 out of 100 Completed",
-    },
+      matne: '000000000546E',
+      mtart: 'ZCHAD12',
+      brgew: '0.09',
+      laeda: '18/09/2024',
+      matxl: 'ZCHAD12',
+      lvorm: 'FMAI',
+      meins: 'PCS',
+      completionRate: '63 out of 100 Completed'
+    }
   ])
 
   const buttons = [
-    { type: "Material", label: "Material" },
-    { type: "Attributes", label: "Attributes" },
-    { type: "Supplier", label: "Supplier" },
+    { type: 'Material', label: 'Material' },
+    { type: 'Attributes', label: 'Attributes' },
+    { type: 'Supplier', label: 'Supplier' }
   ] as const
 
   // Cleanup effect
@@ -302,30 +309,40 @@ export default function ItemBoardView() {
       column: card.column,
       content: `Production details for ${card.title}. Material code: ${card.matne}, Type: ${card.mtart}`,
       assignee: {
-        avatar: "https://avatar.iran.liara.run/public/25",
-        name: "Production Manager",
-        initials: "PM",
+        avatar: 'https://avatar.iran.liara.run/public/25',
+        name: 'Production Manager',
+        initials: 'PM'
       },
       commentCount: 0,
       filters: [card.status],
       projects: [card.title],
       status: card.status,
       comments: [],
-      isActive: card.isActive,
+      isActive: card.isActive
+    }
+  }
+
+  // Handle delete card
+  const handleDeleteCard = (cardId: string) => {
+    setCardsData(prevCards => prevCards.filter(card => card.id !== cardId))
+
+    // If the deleted card was selected in modal, close the modal
+    if (selectedTask && selectedTask.id === cardId) {
+      setIsModalOpen(false)
+      setSelectedTask(null)
     }
   }
 
   // Handle double click to set active card and open modal
   const handleDoubleClick = (cardId: string) => {
-    console.log(touchSourceColumnId,touchSourceIndex)
-    const foundCard = cardsData.find((card) => card.id === cardId)
+    console.log(touchSourceColumnId, touchSourceIndex)
+    const foundCard = cardsData.find(card => card.id === cardId)
     if (!foundCard) return
 
-    const updatedCards = cardsData.map((card) => ({
+    const updatedCards = cardsData.map(card => ({
       ...card,
-      isActive: card.id === cardId,
+      isActive: card.id === cardId
     }))
-
     setCardsData(updatedCards)
 
     const taskForModal = convertCardToTask({ ...foundCard, isActive: true })
@@ -335,18 +352,17 @@ export default function ItemBoardView() {
 
   // Handle task update from modal
   const handleTaskUpdate = (updatedTask: Task) => {
-    const updatedCards = cardsData.map((card) => {
+    const updatedCards = cardsData.map(card => {
       if (card.id === updatedTask.id) {
         return {
           ...card,
           title: updatedTask.title || card.title,
           status: updatedTask.status || card.status,
-          isActive: updatedTask.isActive || false,
+          isActive: updatedTask.isActive || false
         }
       }
       return card
     })
-
     setCardsData(updatedCards)
 
     if (selectedTask && selectedTask.id === updatedTask.id) {
@@ -355,19 +371,23 @@ export default function ItemBoardView() {
   }
 
   // Drag handlers
-  const handleDragStart = (e: React.DragEvent, cardId: string, columnId: string, index: number) => {
-    e.dataTransfer.setData("cardId", cardId)
-    e.dataTransfer.setData("sourceColumnId", columnId)
-    e.dataTransfer.setData("sourceIndex", index.toString())
-    e.dataTransfer.effectAllowed = "move"
-
+  const handleDragStart = (
+    e: React.DragEvent,
+    cardId: string,
+    columnId: string,
+    index: number
+  ) => {
+    e.dataTransfer.setData('cardId', cardId)
+    e.dataTransfer.setData('sourceColumnId', columnId)
+    e.dataTransfer.setData('sourceIndex', index.toString())
+    e.dataTransfer.effectAllowed = 'move'
     setDraggedCard({ cardId, columnId, index })
 
     setTimeout(() => {
       const element = document.getElementById(`card-${cardId}`)
       if (element) {
-        element.style.opacity = "0.8"
-        element.classList.add("dragging")
+        element.style.opacity = '0.8'
+        element.classList.add('dragging')
       }
     }, 0)
   }
@@ -382,10 +402,9 @@ export default function ItemBoardView() {
     if (draggedCard?.cardId === cardId) return
 
     setDragOverCardId(cardId)
-
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
     const y = e.clientY - rect.top
-    const position = y < rect.height / 2 ? "top" : "bottom"
+    const position = y < rect.height / 2 ? 'top' : 'bottom'
     setDragOverPosition(position)
   }
 
@@ -396,23 +415,23 @@ export default function ItemBoardView() {
 
   const handleDrop = (e: React.DragEvent, targetColumnId: string) => {
     e.preventDefault()
-
-    const cardId = e.dataTransfer.getData("cardId")
+    const cardId = e.dataTransfer.getData('cardId')
     // const sourceColumnId = e.dataTransfer.getData("sourceColumnId")
 
-    const columnMapping: { [key: string]: "pending" | "underApproval" | "processed" } = {
-      pending: "pending",
-      underApproval: "underApproval",
-      processed: "processed",
+    const columnMapping: {
+      [key: string]: 'pending' | 'underApproval' | 'processed'
+    } = {
+      pending: 'pending',
+      underApproval: 'underApproval',
+      processed: 'processed'
     }
 
     const targetColumn = columnMapping[targetColumnId]
     if (!targetColumn) return
 
-    setCardsData((prevCards) => {
+    setCardsData(prevCards => {
       const newCards = [...prevCards]
-      const draggedCardIndex = newCards.findIndex((card) => card.id === cardId)
-
+      const draggedCardIndex = newCards.findIndex(card => card.id === cardId)
       if (draggedCardIndex === -1) return prevCards
 
       // Remove the dragged card from its current position
@@ -422,17 +441,22 @@ export default function ItemBoardView() {
       const updatedCard = { ...draggedCard, column: targetColumn }
 
       // Find the target position
-      let insertIndex = newCards.filter((card) => card.column === targetColumn).length
+      let insertIndex = newCards.filter(
+        card => card.column === targetColumn
+      ).length
 
       if (dragOverCardId) {
-        const targetCardIndex = newCards.findIndex((card) => card.id === dragOverCardId)
-
+        const targetCardIndex = newCards.findIndex(
+          card => card.id === dragOverCardId
+        )
         if (targetCardIndex !== -1) {
           // Calculate the insert position based on the target card's position within its column
-          const cardsBeforeTarget = newCards.slice(0, targetCardIndex).filter((card) => card.column === targetColumn)
+          const cardsBeforeTarget = newCards
+            .slice(0, targetCardIndex)
+            .filter(card => card.column === targetColumn)
           const targetCardColumnIndex = cardsBeforeTarget.length
 
-          if (dragOverPosition === "top") {
+          if (dragOverPosition === 'top') {
             insertIndex = targetCardColumnIndex
           } else {
             insertIndex = targetCardColumnIndex + 1
@@ -441,20 +465,26 @@ export default function ItemBoardView() {
       }
 
       // Find the actual array index where we should insert the card
-      const columnCards = newCards.filter((card) => card.column === targetColumn)
+      const columnCards = newCards.filter(card => card.column === targetColumn)
       let actualInsertIndex = newCards.length // Default to end
 
       if (insertIndex === 0) {
         // Insert at the beginning of the column
-        const firstCardOfColumn = newCards.find((card) => card.column === targetColumn)
+        const firstCardOfColumn = newCards.find(
+          card => card.column === targetColumn
+        )
         if (firstCardOfColumn) {
-          actualInsertIndex = newCards.findIndex((card) => card.id === firstCardOfColumn.id)
+          actualInsertIndex = newCards.findIndex(
+            card => card.id === firstCardOfColumn.id
+          )
         }
       } else if (insertIndex < columnCards.length) {
         // Insert at a specific position within the column
         const targetCard = columnCards[insertIndex]
         if (targetCard) {
-          actualInsertIndex = newCards.findIndex((card) => card.id === targetCard.id)
+          actualInsertIndex = newCards.findIndex(
+            card => card.id === targetCard.id
+          )
         }
       }
 
@@ -471,12 +501,12 @@ export default function ItemBoardView() {
   }
 
   const handleDragEnd = () => {
-    const cards = document.querySelectorAll(".draggable-card")
-    cards.forEach((card) => {
+    const cards = document.querySelectorAll('.draggable-card')
+    cards.forEach(card => {
       const cardElement = card as HTMLElement
-      cardElement.style.opacity = "1"
-      cardElement.style.transform = "translateY(0)"
-      cardElement.classList.remove("dragging")
+      cardElement.style.opacity = '1'
+      cardElement.style.transform = 'translateY(0)'
+      cardElement.classList.remove('dragging')
     })
 
     setDraggedCard(null)
@@ -486,14 +516,19 @@ export default function ItemBoardView() {
   }
 
   // Touch handlers
-  const handleTouchStart = (e: React.TouchEvent, cardId: string, columnId: string, index: number) => {
+  const handleTouchStart = (
+    e: React.TouchEvent,
+    cardId: string,
+    columnId: string,
+    index: number
+  ) => {
     const touch = e.touches[0]
     const card = e.currentTarget as HTMLElement
     const rect = card.getBoundingClientRect()
 
     setTouchOffset({
       x: touch.clientX - rect.left,
-      y: touch.clientY - rect.top,
+      y: touch.clientY - rect.top
     })
 
     setTouchSourceColumnId(columnId)
@@ -506,21 +541,25 @@ export default function ItemBoardView() {
       setTouchCard(card)
 
       const clone = card.cloneNode(true) as HTMLElement
-      clone.classList.add("touch-dragging")
+      clone.classList.add('touch-dragging')
       clone.style.width = `${rect.width}px`
       clone.style.left = `${touch.clientX - touchOffset.x}px`
       clone.style.top = `${touch.clientY - touchOffset.y}px`
       document.body.appendChild(clone)
       setTouchCardClone(clone)
 
-      card.style.opacity = "0.4"
+      card.style.opacity = '0.4'
     }, 200)
   }
 
   const handleTouchMove = (e: React.TouchEvent) => {
     touchMoveCountRef.current += 1
 
-    if (!touchDragging && touchMoveCountRef.current > 5 && touchTimeoutRef.current) {
+    if (
+      !touchDragging &&
+      touchMoveCountRef.current > 5 &&
+      touchTimeoutRef.current
+    ) {
       clearTimeout(touchTimeoutRef.current)
       touchTimeoutRef.current = null
       return
@@ -529,30 +568,33 @@ export default function ItemBoardView() {
     if (!touchDragging || !touchCardClone) return
 
     e.preventDefault()
-
     const touch = e.touches[0]
+
     touchCardClone.style.left = `${touch.clientX - touchOffset.x}px`
     touchCardClone.style.top = `${touch.clientY - touchOffset.y}px`
 
-    const elementsUnderTouch = document.elementsFromPoint(touch.clientX, touch.clientY)
+    const elementsUnderTouch = document.elementsFromPoint(
+      touch.clientX,
+      touch.clientY
+    )
     let columnElement = null
 
     for (const element of elementsUnderTouch) {
-      if (element.hasAttribute("data-column-id")) {
+      if (element.hasAttribute('data-column-id')) {
         columnElement = element as HTMLElement
         break
       }
     }
 
     setDragOverColumn(null)
-    document.querySelectorAll("[data-column-id]").forEach((col) => {
-      col.classList.remove("column-drop-target")
+    document.querySelectorAll('[data-column-id]').forEach(col => {
+      col.classList.remove('column-drop-target')
     })
 
     if (columnElement) {
-      const columnId = columnElement.getAttribute("data-column-id")
+      const columnId = columnElement.getAttribute('data-column-id')
       setDragOverColumn(columnId)
-      columnElement.classList.add("column-drop-target")
+      columnElement.classList.add('column-drop-target')
     }
   }
 
@@ -565,18 +607,21 @@ export default function ItemBoardView() {
     if (!touchDragging) return
 
     if (dragOverColumn) {
-      const columnMapping: { [key: string]: "pending" | "underApproval" | "processed" } = {
-        pending: "pending",
-        underApproval: "underApproval",
-        processed: "processed",
+      const columnMapping: {
+        [key: string]: 'pending' | 'underApproval' | 'processed'
+      } = {
+        pending: 'pending',
+        underApproval: 'underApproval',
+        processed: 'processed'
       }
 
       const targetColumn = columnMapping[dragOverColumn]
       if (targetColumn && draggedCard) {
-        setCardsData((prevCards) => {
+        setCardsData(prevCards => {
           const newCards = [...prevCards]
-          const draggedCardIndex = newCards.findIndex((card) => card.id === draggedCard.cardId)
-
+          const draggedCardIndex = newCards.findIndex(
+            card => card.id === draggedCard.cardId
+          )
           if (draggedCardIndex === -1) return prevCards
 
           // Remove the dragged card from its current position
@@ -586,19 +631,22 @@ export default function ItemBoardView() {
           const updatedCard = { ...draggedCardData, column: targetColumn }
 
           // Find the target position
-          let insertIndex = newCards.filter((card) => card.column === targetColumn).length
+          let insertIndex = newCards.filter(
+            card => card.column === targetColumn
+          ).length
 
           if (dragOverCardId) {
-            const targetCardIndex = newCards.findIndex((card) => card.id === dragOverCardId)
-
+            const targetCardIndex = newCards.findIndex(
+              card => card.id === dragOverCardId
+            )
             if (targetCardIndex !== -1) {
               // Calculate the insert position based on the target card's position within its column
               const cardsBeforeTarget = newCards
                 .slice(0, targetCardIndex)
-                .filter((card) => card.column === targetColumn)
+                .filter(card => card.column === targetColumn)
               const targetCardColumnIndex = cardsBeforeTarget.length
 
-              if (dragOverPosition === "top") {
+              if (dragOverPosition === 'top') {
                 insertIndex = targetCardColumnIndex
               } else {
                 insertIndex = targetCardColumnIndex + 1
@@ -607,20 +655,28 @@ export default function ItemBoardView() {
           }
 
           // Find the actual array index where we should insert the card
-          const columnCards = newCards.filter((card) => card.column === targetColumn)
+          const columnCards = newCards.filter(
+            card => card.column === targetColumn
+          )
           let actualInsertIndex = newCards.length // Default to end
 
           if (insertIndex === 0) {
             // Insert at the beginning of the column
-            const firstCardOfColumn = newCards.find((card) => card.column === targetColumn)
+            const firstCardOfColumn = newCards.find(
+              card => card.column === targetColumn
+            )
             if (firstCardOfColumn) {
-              actualInsertIndex = newCards.findIndex((card) => card.id === firstCardOfColumn.id)
+              actualInsertIndex = newCards.findIndex(
+                card => card.id === firstCardOfColumn.id
+              )
             }
           } else if (insertIndex < columnCards.length) {
             // Insert at a specific position within the column
             const targetCard = columnCards[insertIndex]
             if (targetCard) {
-              actualInsertIndex = newCards.findIndex((card) => card.id === targetCard.id)
+              actualInsertIndex = newCards.findIndex(
+                card => card.id === targetCard.id
+              )
             }
           }
 
@@ -634,16 +690,15 @@ export default function ItemBoardView() {
 
     // Clean up
     if (touchCard) {
-      touchCard.style.opacity = "1"
+      touchCard.style.opacity = '1'
     }
-
     if (touchCardClone && document.body.contains(touchCardClone)) {
       document.body.removeChild(touchCardClone)
       setTouchCardClone(null)
     }
 
-    document.querySelectorAll("[data-column-id]").forEach((col) => {
-      col.classList.remove("column-drop-target")
+    document.querySelectorAll('[data-column-id]').forEach(col => {
+      col.classList.remove('column-drop-target')
     })
 
     setTouchDragging(false)
@@ -657,136 +712,159 @@ export default function ItemBoardView() {
   }
 
   // Filter cards by column
-  const getCardsByColumn = (column: "pending" | "underApproval" | "processed") => {
-    return cardsData.filter((card) => card.column === column)
+  const getCardsByColumn = (
+    column: 'pending' | 'underApproval' | 'processed'
+  ) => {
+    return cardsData.filter(card => card.column === column)
   }
 
   return (
-    <div className="min-h-screen bg-[#f5f9fc] p-2">
+    <div className='min-h-screen bg-[#f5f9fc] p-2'>
       <style jsx>{dragStyles}</style>
-      <div className="mx-auto w-auto">
-        <div className="flex flex-col items-center justify-between px-6 md:flex-row md:items-center">
-          <h2 className="mb-4 text-xl font-semibold text-[#0a4b7c]">Item Management</h2>
-          <div className="shipmentTabsContainer flex gap-1 border px-2 py-1 shadow-md rounded-full">
+      <div className='mx-auto w-auto'>
+        <div className='flex flex-col items-center justify-between px-6 md:flex-row md:items-center'>
+          <h2 className='mb-4 text-xl font-semibold text-[#0a4b7c]'>
+            Item Management
+          </h2>
+          <div className='shipmentTabsContainer flex gap-1 rounded-full border px-2 py-1 shadow-md'>
             {buttons.map(({ type, label }) => (
-              <div key={type} className="flex gap-1 pt-1">
+              <div key={type} className='flex gap-1 pt-1'>
                 <Button
                   className={`rounded-full px-4 ${
-                    activeType === type ? "shipmentTabsButton text-white" : "bg-transparent text-blue-900"
-                  } ${type !== "Supplier" ? "border-r" : ""}`}
+                    activeType === type
+                      ? 'shipmentTabsButton text-white'
+                      : 'bg-transparent text-blue-900'
+                  } ${type !== 'Supplier' ? 'border-r' : ''}`}
                   onClick={() => setActiveType(type)}
                 >
-                  {type === "Material" && <CirclePlus className="mr-2 h-4 w-4" />}
+                  {type === 'Material' && (
+                    <CirclePlus className='mr-2 h-4 w-4' />
+                  )}
                   {label}
                 </Button>
-                {type !== "Supplier" && <Image src={tabBorderSvg || "/placeholder.svg"} alt="logo" />}
+                {type !== 'Supplier' && (
+                  <Image src={tabBorderSvg || '/placeholder.svg'} alt='logo' />
+                )}
               </div>
             ))}
           </div>
         </div>
 
-        <div className="mb-2 overflow-hidden border-none">
-          <Tabs defaultValue="material" className="w-full">
-            <TabsContent value="material" className="p-0">
-              <div className="grid grid-cols-1 gap-6 p-1 md:p-6 md:grid-cols-3">
+        <div className='mb-2 overflow-hidden border-none'>
+          <Tabs defaultValue='material' className='w-full'>
+            <TabsContent value='material' className='p-0'>
+              <div className='grid grid-cols-1 gap-6 p-1 md:grid-cols-3 md:p-6'>
                 {/* Pending Column */}
                 <div
-                  data-column-id="pending"
-                  className={`${dragOverColumn === "pending" ? "column-drop-target" : ""}`}
-                  onDragOver={(e) => handleDragOver(e, "pending")}
-                  onDrop={(e) => handleDrop(e, "pending")}
+                  data-column-id='pending'
+                  className={`${dragOverColumn === 'pending' ? 'column-drop-target' : ''}`}
+                  onDragOver={e => handleDragOver(e, 'pending')}
+                  onDrop={e => handleDrop(e, 'pending')}
                 >
-                  <div className="ml-2 w-fit rounded-t-[20px] bg-[#f25c54] px-4 py-2 font-medium text-white">
-                    Pending ({getCardsByColumn("pending").length})
+                  <div className='ml-2 w-fit rounded-t-[20px] bg-[#f25c54] px-4 py-2 font-medium text-white'>
+                    Pending ({getCardsByColumn('pending').length})
                   </div>
-                  {getCardsByColumn("pending").map((card, index) => (
+                  {getCardsByColumn('pending').map((card, index) => (
                     <Card
                       key={card.id}
                       cardData={card}
                       onDoubleClick={() => handleDoubleClick(card.id)}
-                      onDragStart={(e) => handleDragStart(e, card.id, "pending", index)}
-                      onDragOver={(e) => handleDragOverCard(e, card.id)}
+                      onDragStart={e =>
+                        handleDragStart(e, card.id, 'pending', index)
+                      }
+                      onDragOver={e => handleDragOverCard(e, card.id)}
                       onDragLeave={handleDragLeave}
                       onDragEnd={handleDragEnd}
-                      onTouchStart={(e) => handleTouchStart(e, card.id, "pending", index)}
+                      onTouchStart={e =>
+                        handleTouchStart(e, card.id, 'pending', index)
+                      }
                       onTouchMove={handleTouchMove}
                       onTouchEnd={handleTouchEnd}
                       isDragging={draggedCard?.cardId === card.id}
                       dragOverCardId={dragOverCardId}
                       dragOverPosition={dragOverPosition}
+                      onDelete={() => handleDeleteCard(card.id)}
                     />
                   ))}
                 </div>
 
                 {/* Under Approval Column */}
                 <div
-                  data-column-id="underApproval"
-                  className={`${dragOverColumn === "underApproval" ? "column-drop-target" : ""}`}
-                  onDragOver={(e) => handleDragOver(e, "underApproval")}
-                  onDrop={(e) => handleDrop(e, "underApproval")}
+                  data-column-id='underApproval'
+                  className={`${dragOverColumn === 'underApproval' ? 'column-drop-target' : ''}`}
+                  onDragOver={e => handleDragOver(e, 'underApproval')}
+                  onDrop={e => handleDrop(e, 'underApproval')}
                 >
-                  <div className="ml-2 w-fit rounded-t-[20px] bg-[#8a7fde] px-4 py-2 font-medium text-white">
-                    Under Approval ({getCardsByColumn("underApproval").length})
+                  <div className='ml-2 w-fit rounded-t-[20px] bg-[#8a7fde] px-4 py-2 font-medium text-white'>
+                    Under Approval ({getCardsByColumn('underApproval').length})
                   </div>
-                  {getCardsByColumn("underApproval").map((card, index) => (
+                  {getCardsByColumn('underApproval').map((card, index) => (
                     <Card
                       key={card.id}
                       cardData={card}
                       onDoubleClick={() => handleDoubleClick(card.id)}
-                      onDragStart={(e) => handleDragStart(e, card.id, "underApproval", index)}
-                      onDragOver={(e) => handleDragOverCard(e, card.id)}
+                      onDragStart={e =>
+                        handleDragStart(e, card.id, 'underApproval', index)
+                      }
+                      onDragOver={e => handleDragOverCard(e, card.id)}
                       onDragLeave={handleDragLeave}
                       onDragEnd={handleDragEnd}
-                      onTouchStart={(e) => handleTouchStart(e, card.id, "underApproval", index)}
+                      onTouchStart={e =>
+                        handleTouchStart(e, card.id, 'underApproval', index)
+                      }
                       onTouchMove={handleTouchMove}
                       onTouchEnd={handleTouchEnd}
                       isDragging={draggedCard?.cardId === card.id}
                       dragOverCardId={dragOverCardId}
                       dragOverPosition={dragOverPosition}
+                      onDelete={() => handleDeleteCard(card.id)}
                     />
                   ))}
                 </div>
 
                 {/* Processed Column */}
                 <div
-                  data-column-id="processed"
-                  className={`${dragOverColumn === "processed" ? "column-drop-target" : ""}`}
-                  onDragOver={(e) => handleDragOver(e, "processed")}
-                  onDrop={(e) => handleDrop(e, "processed")}
+                  data-column-id='processed'
+                  className={`${dragOverColumn === 'processed' ? 'column-drop-target' : ''}`}
+                  onDragOver={e => handleDragOver(e, 'processed')}
+                  onDrop={e => handleDrop(e, 'processed')}
                 >
-                  <div className="ml-2 w-fit rounded-t-[20px] bg-[#ffc107] px-4 py-2 font-medium text-white">
-                    Processed ({getCardsByColumn("processed").length})
+                  <div className='ml-2 w-fit rounded-t-[20px] bg-[#ffc107] px-4 py-2 font-medium text-white'>
+                    Processed ({getCardsByColumn('processed').length})
                   </div>
-                  {getCardsByColumn("processed").map((card, index) => (
+                  {getCardsByColumn('processed').map((card, index) => (
                     <Card
                       key={card.id}
                       cardData={card}
                       onDoubleClick={() => handleDoubleClick(card.id)}
-                      onDragStart={(e) => handleDragStart(e, card.id, "processed", index)}
-                      onDragOver={(e) => handleDragOverCard(e, card.id)}
+                      onDragStart={e =>
+                        handleDragStart(e, card.id, 'processed', index)
+                      }
+                      onDragOver={e => handleDragOverCard(e, card.id)}
                       onDragLeave={handleDragLeave}
                       onDragEnd={handleDragEnd}
-                      onTouchStart={(e) => handleTouchStart(e, card.id, "processed", index)}
+                      onTouchStart={e =>
+                        handleTouchStart(e, card.id, 'processed', index)
+                      }
                       onTouchMove={handleTouchMove}
                       onTouchEnd={handleTouchEnd}
                       isDragging={draggedCard?.cardId === card.id}
                       dragOverCardId={dragOverCardId}
                       dragOverPosition={dragOverPosition}
+                      onDelete={() => handleDeleteCard(card.id)}
                     />
                   ))}
                 </div>
               </div>
             </TabsContent>
-
-            <TabsContent value="attributes">
-              <div className="p-6">
-                <p className="text-center text-gray-500">Attributes content</p>
+            <TabsContent value='attributes'>
+              <div className='p-6'>
+                <p className='text-center text-gray-500'>Attributes content</p>
               </div>
             </TabsContent>
-
-            <TabsContent value="supplier">
-              <div className="p-6">
-                <p className="text-center text-gray-500">Supplier content</p>
+            <TabsContent value='supplier'>
+              <div className='p-6'>
+                <p className='text-center text-gray-500'>Supplier content</p>
               </div>
             </TabsContent>
           </Tabs>
@@ -818,7 +896,8 @@ interface CardProps {
   onTouchEnd: () => void
   isDragging: boolean
   dragOverCardId: string | null
-  dragOverPosition: "top" | "bottom" | null
+  dragOverPosition: 'top' | 'bottom' | null
+  onDelete: () => void
 }
 
 function Card({
@@ -834,54 +913,68 @@ function Card({
   isDragging,
   dragOverCardId,
   dragOverPosition,
+  onDelete
 }: CardProps) {
-  const { title, date, status, isActive, matne, mtart, brgew, laeda, matxl, lvorm, meins, completionRate, id } =
-    cardData
+  const {
+    title,
+    date,
+    status,
+    isActive,
+    matne,
+    mtart,
+    brgew,
+    laeda,
+    matxl,
+    lvorm,
+    meins,
+    completionRate,
+    id
+  } = cardData
 
   const getTypeStyles = (type: string) => {
     switch (type) {
-      case "NOOS Productions":
-        return "bg-[#EEF1FF] text-[#4B57B9]"
-      case "Promotion Productions":
-        return "bg-[#FFF8E6] text-[#B99B4B]"
-      case "Home Textile Productions":
-        return "bg-[#FFE6F7] text-[#B94B99]"
-      case "Airfryer Productions":
-        return "bg-[#E6FFF8] text-[#4BB99B]"
-      case "Pakistan Productions":
-        return "bg-[#F1FFE6] text-[#4BB94B]"
-      case "Bangladesh Productions":
-        return "bg-[#EEF1FF] text-[#4B57B9]"
-      case "China Productions":
-        return "bg-[#FFE6E6] text-[#B94B4B]"
-      case "Suitcases Productions":
-        return "bg-[#EEF1FF] text-[#4B57B9]"
-      case "Candles Productions":
-        return "bg-[#FFE6F7] text-[#B94B99]"
+      case 'NOOS Productions':
+        return 'bg-[#EEF1FF] text-[#4B57B9]'
+      case 'Promotion Productions':
+        return 'bg-[#FFF8E6] text-[#B99B4B]'
+      case 'Home Textile Productions':
+        return 'bg-[#FFE6F7] text-[#B94B99]'
+      case 'Airfryer Productions':
+        return 'bg-[#E6FFF8] text-[#4BB99B]'
+      case 'Pakistan Productions':
+        return 'bg-[#F1FFE6] text-[#4BB94B]'
+      case 'Bangladesh Productions':
+        return 'bg-[#EEF1FF] text-[#4B57B9]'
+      case 'China Productions':
+        return 'bg-[#FFE6E6] text-[#B94B4B]'
+      case 'Suitcases Productions':
+        return 'bg-[#EEF1FF] text-[#4B57B9]'
+      case 'Candles Productions':
+        return 'bg-[#FFE6F7] text-[#B94B99]'
       default:
-        return "bg-[#EEF1FF] text-[#4B57B9]"
+        return 'bg-[#EEF1FF] text-[#4B57B9]'
     }
   }
 
   const getBorderColor = () => {
     switch (cardData.column) {
-      case "pending":
-        return "border-[#f25c54]"
-      case "underApproval":
-        return "border-[#8a7fde]"
-      case "processed":
-        return "border-[#ffc107]"
+      case 'pending':
+        return 'border-[#f25c54]'
+      case 'underApproval':
+        return 'border-[#8a7fde]'
+      case 'processed':
+        return 'border-[#ffc107]'
       default:
-        return "border-[#f25c54]"
+        return 'border-[#f25c54]'
     }
   }
 
   return (
     <div
       id={`card-${id}`}
-      className={`border-l-[6px] ${getBorderColor()} relative mb-4 rounded-lg px-2 py-4 md:p-4 cursor-pointer transition-all duration-200 draggable-card ${
-        isActive ? "bg-[#012F53] text-white" : "bg-white"
-      } ${isDragging ? "dragging" : ""}`}
+      className={`border-l-[6px] ${getBorderColor()} draggable-card relative mb-4 cursor-pointer rounded-lg px-2 py-4 transition-all duration-200 md:p-4 ${
+        isActive ? 'bg-[#012F53] text-white' : 'bg-white'
+      } ${isDragging ? 'dragging' : ''}`}
       draggable
       onDoubleClick={onDoubleClick}
       onDragStart={onDragStart}
@@ -893,57 +986,95 @@ function Card({
       onTouchEnd={onTouchEnd}
     >
       {/* Top drop indicator */}
-      {dragOverCardId === id && dragOverPosition === "top" && (
-        <div className="absolute top-0 left-0 right-0 h-2 bg-blue-500 rounded-full -translate-y-1 z-20 shadow-md"></div>
+      {dragOverCardId === id && dragOverPosition === 'top' && (
+        <div className='absolute left-0 right-0 top-0 z-20 h-2 -translate-y-1 rounded-full bg-blue-500 shadow-md'></div>
       )}
 
-      <div className="absolute right-2 top-2 cursor-pointer rounded-full bg-white p-1 shadow-sm">
-        <MenuPopover trigger={
-          <Button className="bg-transparent text-blue-950">
-            <EllipsisVertical/>
-          </Button>
-        }
+      <div className='absolute right-2 top-2 cursor-pointer rounded-full bg-white p-1 shadow-sm'>
+        <MenuPopover
+          trigger={
+            <Button className='bg-transparent text-blue-950'>
+              <EllipsisVertical />
+            </Button>
+          }
+          onDelete={onDelete}
         />
       </div>
 
       <div
         className={`mb-2 w-fit rounded-full px-3 py-1 text-xs font-medium ${
-          isActive ? "bg-white text-gray-800" : getTypeStyles(title)
+          isActive ? 'bg-white text-gray-800' : getTypeStyles(title)
         }`}
       >
         {title}
       </div>
 
-      <div className="mb-2 grid grid-cols-3 gap-2 text-xs">
+      <div className='mb-2 grid grid-cols-3 gap-2 text-xs'>
         <div>
-          <div className={`font-semibold ${isActive ? "text-gray-200" : "text-gray-700"}`}>MATNE</div>
-          <div className={isActive ? "text-gray-300" : "text-gray-600"}>{matne}</div>
+          <div
+            className={`font-semibold ${isActive ? 'text-gray-200' : 'text-gray-700'}`}
+          >
+            MATNE
+          </div>
+          <div className={isActive ? 'text-gray-300' : 'text-gray-600'}>
+            {matne}
+          </div>
         </div>
         <div>
-          <div className={`font-semibold ${isActive ? "text-gray-200" : "text-gray-700"}`}>MTART</div>
-          <div className={isActive ? "text-gray-300" : "text-gray-600"}>{mtart}</div>
+          <div
+            className={`font-semibold ${isActive ? 'text-gray-200' : 'text-gray-700'}`}
+          >
+            MTART
+          </div>
+          <div className={isActive ? 'text-gray-300' : 'text-gray-600'}>
+            {mtart}
+          </div>
         </div>
         <div>
-          <div className={`font-semibold ${isActive ? "text-gray-200" : "text-gray-700"}`}>BRGEW</div>
-          <div className={isActive ? "text-gray-300" : "text-gray-600"}>{brgew}</div>
+          <div
+            className={`font-semibold ${isActive ? 'text-gray-200' : 'text-gray-700'}`}
+          >
+            BRGEW
+          </div>
+          <div className={isActive ? 'text-gray-300' : 'text-gray-600'}>
+            {brgew}
+          </div>
         </div>
       </div>
 
-      <div className="mb-2 grid grid-cols-3 gap-2 text-xs">
+      <div className='mb-2 grid grid-cols-3 gap-2 text-xs'>
         <div>
-          <div className={`font-semibold ${isActive ? "text-gray-200" : "text-gray-700"}`}>LAEDA</div>
-          <div className={isActive ? "text-gray-300" : "text-gray-600"}>{laeda}</div>
+          <div
+            className={`font-semibold ${isActive ? 'text-gray-200' : 'text-gray-700'}`}
+          >
+            LAEDA
+          </div>
+          <div className={isActive ? 'text-gray-300' : 'text-gray-600'}>
+            {laeda}
+          </div>
         </div>
         <div>
-          <div className={`font-semibold ${isActive ? "text-gray-200" : "text-gray-700"}`}>MATXL</div>
-          <div className={isActive ? "text-gray-300" : "text-gray-600"}>{matxl}</div>
+          <div
+            className={`font-semibold ${isActive ? 'text-gray-200' : 'text-gray-700'}`}
+          >
+            MATXL
+          </div>
+          <div className={isActive ? 'text-gray-300' : 'text-gray-600'}>
+            {matxl}
+          </div>
         </div>
         <div>
-          <div className="relative">
-            <div className={`font-semibold ${isActive ? "text-gray-200" : "text-gray-700"}`}>STATUS</div>
+          <div className='relative'>
+            <div
+              className={`font-semibold ${isActive ? 'text-gray-200' : 'text-gray-700'}`}
+            >
+              STATUS
+            </div>
             <div
               className={`rounded-md text-white ${
-                status === "Completed" ? "productBoardCompletedstatus" : "productBoardNotCompletedstatus"
+                status === 'Completed'
+                  ? 'productBoardCompletedstatus'
+                  : 'productBoardNotCompletedstatus'
               } inline-flex items-center rounded px-2 py-0.5 text-[10px]`}
             >
               {status}
@@ -952,51 +1083,72 @@ function Card({
         </div>
       </div>
 
-      <div className="mb-4 grid grid-cols-3 gap-2 text-xs">
+      <div className='mb-4 grid grid-cols-3 gap-2 text-xs'>
         <div>
-          <div className={`font-semibold ${isActive ? "text-gray-200" : "text-gray-700"}`}>LVORM</div>
-          <div className={isActive ? "text-gray-300" : "text-gray-600"}>{lvorm}</div>
+          <div
+            className={`font-semibold ${isActive ? 'text-gray-200' : 'text-gray-700'}`}
+          >
+            LVORM
+          </div>
+          <div className={isActive ? 'text-gray-300' : 'text-gray-600'}>
+            {lvorm}
+          </div>
         </div>
-        <div className="col-span-2">
-          <div className={`font-semibold ${isActive ? "text-gray-200" : "text-gray-700"}`}>MEINS</div>
-          <div className={isActive ? "text-gray-300" : "text-gray-600"}>{meins}</div>
+        <div className='col-span-2'>
+          <div
+            className={`font-semibold ${isActive ? 'text-gray-200' : 'text-gray-700'}`}
+          >
+            MEINS
+          </div>
+          <div className={isActive ? 'text-gray-300' : 'text-gray-600'}>
+            {meins}
+          </div>
         </div>
       </div>
 
-      <div className={`mt-2 flex items-center justify-between border-t pt-2 ${isActive ? "border-gray-600" : ""}`}>
-        <div className={`flex ${cardData.statusColor} items-center rounded-full px-2 py-1`}>
-          <Avatar className="h-6 w-6 border bg-slate-300">
-            <AvatarImage src="https://avatar.iran.liara.run/public/25" />
+      <div
+        className={`mt-2 flex items-center justify-between border-t pt-2 ${isActive ? 'border-gray-600' : ''}`}
+      >
+        <div
+          className={`flex ${cardData.statusColor} items-center rounded-full px-2 py-1`}
+        >
+          <Avatar className='h-6 w-6 border bg-slate-300'>
+            <AvatarImage src='https://avatar.iran.liara.run/public/25' />
             <AvatarFallback>A</AvatarFallback>
           </Avatar>
-          <span className="rounded-full px-1 md:px-2 py-0.5 text-xs text-white">{completionRate}</span>
+          <span className='rounded-full px-1 py-0.5 text-xs text-white md:px-2'>
+            {completionRate}
+          </span>
         </div>
-
-        <div className="flex items-center">
+        <div className='flex items-center'>
           <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className={`mr-1 ${isActive ? "text-white" : "text-blue-500"}`}
+            xmlns='http://www.w3.org/2000/svg'
+            width='16'
+            height='16'
+            viewBox='0 0 24 24'
+            fill='none'
+            stroke='currentColor'
+            strokeWidth='2'
+            strokeLinecap='round'
+            strokeLinejoin='round'
+            className={`mr-1 ${isActive ? 'text-white' : 'text-blue-500'}`}
           >
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-            <line x1="16" y1="2" x2="16" y2="6" />
-            <line x1="8" y1="2" x2="8" y2="6" />
-            <line x1="3" y1="10" x2="21" y2="10" />
+            <rect x='3' y='4' width='18' height='18' rx='2' ry='2' />
+            <line x1='16' y1='2' x2='16' y2='6' />
+            <line x1='8' y1='2' x2='8' y2='6' />
+            <line x1='3' y1='10' x2='21' y2='10' />
           </svg>
-          <span className={`text-xs font-medium ${isActive ? "text-white" : ""}`}>{date}</span>
+          <span
+            className={`text-xs font-medium ${isActive ? 'text-white' : ''}`}
+          >
+            {date}
+          </span>
         </div>
       </div>
 
       {/* Bottom drop indicator */}
-      {dragOverCardId === id && dragOverPosition === "bottom" && (
-        <div className="absolute bottom-0 left-0 right-0 h-2 bg-blue-500 rounded-full translate-y-1 z-20 shadow-md"></div>
+      {dragOverCardId === id && dragOverPosition === 'bottom' && (
+        <div className='absolute bottom-0 left-0 right-0 z-20 h-2 translate-y-1 rounded-full bg-blue-500 shadow-md'></div>
       )}
     </div>
   )

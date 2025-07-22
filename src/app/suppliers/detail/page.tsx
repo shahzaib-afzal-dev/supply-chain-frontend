@@ -12,7 +12,6 @@ export default function Orders() {
       <StatusBar currentStep={currentSteps} />
       <SupplierDetail currentStep= {currentSteps}/>
      <SupplierDetailTable/>
-      
     </div>
   )
 }
