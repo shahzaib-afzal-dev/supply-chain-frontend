@@ -124,21 +124,14 @@ export default function OverView() {
             <TaskListViewTable tasks={tasks}/>
             <TaskListViewTable title='EXCEPTIONS' tasks={tasks}/>
             <TaskListViewTable title='NOTIFICATIONS' tasks={tasks}/>
-            {/* <div>Tasks List View Screen</div> */}
-            {/* <ProcessStatus title='Process' />
-            <ProcessStatus title='Production' /> */}
           </TabsContent>
           <TabsContent value='Grid'>
           <FiltersHeader />
           <TasksGridView/>
-            {/* <div>Tasks Grid View </div> */}
-            {/* <FiltersHeader />
-            <LogisticsStatus /> */}
           </TabsContent>
           <TabsContent value='Board'>
             <FiltersHeader />
             <TasksBoardView />
-            {/* <DashboardBoardView/> */}
           </TabsContent>
         </Tabs>
       </div>
