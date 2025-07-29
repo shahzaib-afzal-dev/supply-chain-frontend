@@ -6,7 +6,7 @@ import { Tabs, TabsContent } from "@/components/ui/tabs"
 import { ChevronRight, CirclePlus, Ellipsis, Plus, X } from "lucide-react"
 import { Avatar } from "@/components/ui/avatar"
 import { AvatarImage, AvatarFallback } from "@/components/ui/avatar"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, useMemo } from "react"
 import Image from "next/image"
 import paksvg from "@/assets/shipment/overview/flags/Pak.svg"
 import chsvg from "@/assets/shipment/overview/flags/CH.svg"
@@ -84,313 +84,173 @@ interface ColumnData {
 
 type TransportType = "AllTransactions" | "InTransit" | "Confirmed"
 
-export default function FinancialBoardView() {
-  // State for drag and drop
+// Props interface for the component
+interface FinancialBoardViewProps {
+  searchTerm: string
+  filters: any
+  transactions: any[]
+  setTransactions: (transactions: any[]) => void
+}
+
+export default function FinancialBoardView({
+  searchTerm,
+  filters,
+  transactions,
+  setTransactions,
+}: FinancialBoardViewProps) {
+  // Convert transactions to board format and apply filters
+  const convertTransactionToCard = (transaction: any, columnId: string): CardData => {
+    const columnColors = {
+      priority1: { bgColor: "bg-[#f25c54]", borderColor: "border-[#f25c54]" },
+      priority2: { bgColor: "bg-[#8a7fde]", borderColor: "border-[#8a7fde]" },
+      priority3: { bgColor: "bg-[#ffc107]", borderColor: "border-[#ffc107]" },
+    }
+
+    const colors = columnColors[columnId as keyof typeof columnColors] || columnColors.priority1
+
+    return {
+      id: transaction.id,
+      bgColor: "bg-white",
+      borderColor: colors.borderColor,
+      title: `${transaction.vendor.name} Transaction`,
+      date: new Date()
+        .toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        })
+        .replace(/,/, "")
+        .toUpperCase(),
+      status: transaction.transferredAmount?.status === "completed" ? "Completed" : "In Progress",
+      statusColor: "bg-[#71CD43]",
+      avatar: transaction.vendor.image || "https://avatar.iran.liara.run/public/33",
+      vendor: {
+        name: transaction.vendor.name,
+        avatar: transaction.vendor.image || "https://avatar.iran.liara.run/public/33",
+        company: "Ocean Electronic",
+      },
+      recipient: {
+        primary: transaction.from || "PAK",
+        secondary: transaction.to || "CH",
+        primaryFlag: transaction.fromFlag || paksvg,
+        secondaryFlag: transaction.toFlag || chsvg,
+      },
+      paymentTerm: transaction.paymentTerm || "90 DAYS OA",
+      transferredAmount:
+        typeof transaction.transferredAmount === "object"
+          ? transaction.transferredAmount.value
+          : transaction.transferredAmount || "€ 0",
+      originalAmount: transaction.originalAmount || "€ 0",
+      dueAmount:
+        typeof transaction.dueAmount === "object" ? transaction.dueAmount.value : transaction.dueAmount || "€ 0",
+      depositAmount: transaction.depositAmount || "€ 0",
+      balanceAmount: transaction.balanceAmount || "€ 0",
+      reference1: transaction.reference || transaction.reference1?.code || "REF001",
+      reference2: transaction.reference2 || "ETD 30-05-2024 NAC",
+      maturityDate: transaction.maturityDate || "0",
+      completionPercentage: "75 out of 100 Completed",
+    }
+  }
+
+  // Filter transactions based on search term and filters
+  const filteredTransactions = useMemo(() => {
+    return transactions.filter((transaction) => {
+      // Search term filter
+      if (searchTerm) {
+        const searchLower = searchTerm.toLowerCase()
+        const matchesSearch =
+          transaction.vendor.name.toLowerCase().includes(searchLower) ||
+          transaction.paymentTerm?.toLowerCase().includes(searchLower) ||
+          transaction.reference?.toLowerCase().includes(searchLower) ||
+          transaction.reference2?.toLowerCase().includes(searchLower) ||
+          transaction.originalAmount?.toLowerCase().includes(searchLower) ||
+          transaction.from?.toLowerCase().includes(searchLower) ||
+          transaction.to?.toLowerCase().includes(searchLower)
+
+        if (!matchesSearch) return false
+      }
+
+      // Vendor filter
+      if (filters.vendor && !transaction.vendor.name.toLowerCase().includes(filters.vendor.toLowerCase())) {
+        return false
+      }
+
+      // Payment term filter
+      if (filters.paymentTerm && !transaction.paymentTerm?.toLowerCase().includes(filters.paymentTerm.toLowerCase())) {
+        return false
+      }
+
+      // Reference filters
+      if (filters.reference1 && !transaction.reference?.toLowerCase().includes(filters.reference1.toLowerCase())) {
+        return false
+      }
+
+      // Recipient filters
+      if (filters.recipient?.from && transaction.from !== filters.recipient.from) {
+        return false
+      }
+      if (filters.recipient?.to && transaction.to !== filters.recipient.to) {
+        return false
+      }
+
+      // Original amount filter
+      if (filters.originalAmount && !transaction.originalAmount?.includes(filters.originalAmount)) {
+        return false
+      }
+
+      // Maturity date filter
+      if (filters.maturityDate && transaction.maturityDate !== filters.maturityDate) {
+        return false
+      }
+
+      return true
+    })
+  }, [transactions, searchTerm, filters])
+
+  // Distribute filtered transactions across columns
   const [columns, setColumns] = useState<ColumnData[]>([
     {
       id: "priority1",
       title: "All Transactions",
       bgColor: "bg-[#f25c54]",
       borderColor: "border-[#f25c54]",
-      cards: [
-        {
-          id: "noos",
-          bgColor: "bg-white",
-          borderColor: "border-[#f25c54]",
-          title: "NOOS Productions",
-          date: "23 APR 2024",
-          status: "Completed",
-          statusColor: "bg-[#71CD43]",
-          avatar: "https://avatar.iran.liara.run/public/33",
-          vendor: {
-            name: "Laura Smits",
-            avatar: "https://avatar.iran.liara.run/public/33",
-            company: "Ocean Electronic",
-          },
-          recipient: {
-            primary: "PAK",
-            secondary: "CH",
-            primaryFlag: paksvg,
-            secondaryFlag: chsvg,
-          },
-          paymentTerm: "90 DAYS OA",
-          transferredAmount: "€ 500",
-          originalAmount: "€ 1000",
-          dueAmount: "€ 0",
-          depositAmount: "€ 200",
-          balanceAmount: "€ 500",
-          reference1: "RHB2412NL",
-          reference2: "ETD 30-05-2024 NAC 92072 XPR-0108-0063",
-          maturityDate: "-30",
-          completionPercentage: "95 out of 100 Completed",
-        },
-        {
-          id: "airfryer",
-          bgColor: "bg-white",
-          borderColor: "border-[#f25c54]",
-          title: "Airfryer Productions",
-          date: "23 APR 2024",
-          status: "Completed",
-          statusColor: "bg-[#71CD43]",
-          avatar: "https://avatar.iran.liara.run/public/34",
-          vendor: {
-            name: "John Smith",
-            avatar: "https://avatar.iran.liara.run/public/34",
-            company: "Ocean Electronic",
-          },
-          recipient: {
-            primary: "PAK",
-            secondary: "CH",
-            primaryFlag: paksvg,
-            secondaryFlag: chsvg,
-          },
-          paymentTerm: "60 DAYS OA",
-          transferredAmount: "€ 750",
-          originalAmount: "€ 1500",
-          dueAmount: "€ 250",
-          depositAmount: "€ 300",
-          balanceAmount: "€ 750",
-          reference1: "AF2412NL",
-          reference2: "ETD 15-06-2024 NAC 92073 XPR-0108-0064",
-          maturityDate: "-15",
-          completionPercentage: "88 out of 100 Completed",
-        },
-        {
-          id: "china",
-          bgColor: "bg-white",
-          borderColor: "border-[#f25c54]",
-          title: "China Productions",
-          date: "16 AUG 2024",
-          status: "Not Completed",
-          statusColor: "bg-[#71CD43]",
-          avatar: "https://avatar.iran.liara.run/public/35",
-          vendor: {
-            name: "Maria Chen",
-            avatar: "https://avatar.iran.liara.run/public/35",
-            company: "Ocean Electronic",
-          },
-          recipient: {
-            primary: "PAK",
-            secondary: "CH",
-            primaryFlag: paksvg,
-            secondaryFlag: chsvg,
-          },
-          paymentTerm: "120 DAYS OA",
-          transferredAmount: "€ 1200",
-          originalAmount: "€ 2000",
-          dueAmount: "€ 0",
-          depositAmount: "€ 400",
-          balanceAmount: "€ 800",
-          reference1: "CN2412NL",
-          reference2: "ETD 20-07-2024 NAC 92074 XPR-0108-0065",
-          maturityDate: "-45",
-          completionPercentage: "72 out of 100 Completed",
-        },
-      ],
+      cards: [],
     },
     {
       id: "priority2",
       title: "In Transit",
       bgColor: "bg-[#8a7fde]",
       borderColor: "border-[#8a7fde]",
-      cards: [
-        {
-          id: "promotion",
-          bgColor: "bg-white",
-          borderColor: "border-[#8a7fde]",
-          title: "Promotion Productions",
-          date: "14 AUG 2024",
-          status: "Not Completed",
-          statusColor: "bg-[#2CC1AE]",
-          avatar: "/placeholder.svg?height=40&width=40",
-          vendor: {
-            name: "David Lee",
-            avatar: "https://avatar.iran.liara.run/public/36",
-            company: "Ocean Electronic",
-          },
-          recipient: {
-            primary: "USA",
-            secondary: "CA",
-            primaryFlag: paksvg,
-            secondaryFlag: chsvg,
-          },
-          paymentTerm: "45 DAYS OA",
-          transferredAmount: "$600",
-          originalAmount: "$1200",
-          dueAmount: "$100",
-          depositAmount: "$250",
-          balanceAmount: "$500",
-          reference1: "DL2412NL",
-          reference2: "ETD 05-08-2024 NAC 92075 XPR-0108-0066",
-          maturityDate: "-20",
-          completionPercentage: "60 out of 100 Completed",
-        },
-        {
-          id: "pakistan",
-          bgColor: "bg-white",
-          borderColor: "border-[#8a7fde]",
-          title: "Pakistan Productions",
-          date: "14 AUG 2024",
-          status: "Not Completed",
-          statusColor: "bg-[#2CC1AE]",
-          avatar: "/placeholder.svg?height=40&width=40",
-          vendor: {
-            name: "Ahmed Khan",
-            avatar: "https://avatar.iran.liara.run/public/37",
-            company: "Ocean Electronic",
-          },
-          recipient: {
-            primary: "GBR",
-            secondary: "DEU",
-            primaryFlag: paksvg,
-            secondaryFlag: chsvg,
-          },
-          paymentTerm: "75 DAYS OA",
-          transferredAmount: "£800",
-          originalAmount: "£1600",
-          dueAmount: "£150",
-          depositAmount: "£350",
-          balanceAmount: "£700",
-          reference1: "AK2412NL",
-          reference2: "ETD 10-08-2024 NAC 92076 XPR-0108-0067",
-          maturityDate: "-25",
-          completionPercentage: "55 out of 100 Completed",
-        },
-        {
-          id: "suitcases",
-          bgColor: "bg-white",
-          borderColor: "border-[#8a7fde]",
-          title: "Suitcases Productions",
-          date: "23 APR 2024",
-          status: "Completed",
-          statusColor: "bg-[#2CC1AE]",
-          avatar: "/placeholder.svg?height=40&width=40",
-          vendor: {
-            name: "Sophie Dubois",
-            avatar: "https://avatar.iran.liara.run/public/38",
-            company: "Ocean Electronic",
-          },
-          recipient: {
-            primary: "FRA",
-            secondary: "ITA",
-            primaryFlag: paksvg,
-            secondaryFlag: chsvg,
-          },
-          paymentTerm: "30 DAYS OA",
-          transferredAmount: "€900",
-          originalAmount: "€1800",
-          dueAmount: "€50",
-          depositAmount: "€400",
-          balanceAmount: "€850",
-          reference1: "SD2412NL",
-          reference2: "ETD 25-04-2024 NAC 92077 XPR-0108-0068",
-          maturityDate: "-5",
-          completionPercentage: "92 out of 100 Completed",
-        },
-      ],
+      cards: [],
     },
     {
       id: "priority3",
       title: "Confirmed",
       bgColor: "bg-[#ffc107]",
       borderColor: "border-[#ffc107]",
-      cards: [
-        {
-          id: "textile",
-          bgColor: "bg-white",
-          borderColor: "border-[#ffc107]",
-          title: "Home Textile Productions",
-          date: "09 MAR 2024",
-          status: "Completed",
-          statusColor: "bg-[#C12C2C]",
-          avatar: "/placeholder.svg?height=40&width=40",
-          vendor: {
-            name: "Rajesh Patel",
-            avatar: "https://avatar.iran.liara.run/public/39",
-            company: "Ocean Electronic",
-          },
-          recipient: {
-            primary: "IND",
-            secondary: "AUS",
-            primaryFlag: paksvg,
-            secondaryFlag: chsvg,
-          },
-          paymentTerm: "105 DAYS OA",
-          transferredAmount: "₹100000",
-          originalAmount: "₹200000",
-          dueAmount: "₹0",
-          depositAmount: "₹50000",
-          balanceAmount: "₹50000",
-          reference1: "RP2412NL",
-          reference2: "ETD 15-03-2024 NAC 92078 XPR-0108-0069",
-          maturityDate: "-10",
-          completionPercentage: "98 out of 100 Completed",
-        },
-        {
-          id: "bangladesh",
-          bgColor: "bg-white",
-          borderColor: "border-[#ffc107]",
-          title: "Bangladesh Productions",
-          date: "23 APR 2024",
-          status: "Completed",
-          statusColor: "bg-[#C12C2C]",
-          avatar: "/placeholder.svg?height=40&width=40",
-          vendor: {
-            name: "Fatima Rahman",
-            avatar: "https://avatar.iran.liara.run/public/40",
-            company: "Ocean Electronic",
-          },
-          recipient: {
-            primary: "BGD",
-            secondary: "CAN",
-            primaryFlag: paksvg,
-            secondaryFlag: chsvg,
-          },
-          paymentTerm: "90 DAYS OA",
-          transferredAmount: "৳120000",
-          originalAmount: "৳240000",
-          dueAmount: "৳0",
-          depositAmount: "৳60000",
-          balanceAmount: "৳60000",
-          reference1: "FR2412NL",
-          reference2: "ETD 28-04-2024 NAC 92079 XPR-0108-0070",
-          maturityDate: "-5",
-          completionPercentage: "99 out of 100 Completed",
-        },
-        {
-          id: "candles",
-          bgColor: "bg-white",
-          borderColor: "border-[#ffc107]",
-          title: "Candles Productions",
-          date: "14 AUG 2024",
-          status: "Not Completed",
-          statusColor: "bg-[#C12C2C]",
-          avatar: "/placeholder.svg?height=40&width=40",
-          vendor: {
-            name: "Hans Schmidt",
-            avatar: "https://avatar.iran.liara.run/public/41",
-            company: "Ocean Electronic",
-          },
-          recipient: {
-            primary: "DEU",
-            secondary: "CHE",
-            primaryFlag: paksvg,
-            secondaryFlag: chsvg,
-          },
-          paymentTerm: "60 DAYS OA",
-          transferredAmount: "€1100",
-          originalAmount: "€2200",
-          dueAmount: "€200",
-          depositAmount: "€500",
-          balanceAmount: "€1000",
-          reference1: "HS2412NL",
-          reference2: "ETD 19-08-2024 NAC 92080 XPR-0108-0071",
-          maturityDate: "-30",
-          completionPercentage: "65 out of 100 Completed",
-        },
-      ],
+      cards: [],
     },
   ])
+
+  // Update columns when filtered transactions change
+  useEffect(() => {
+    const updatedColumns = [...columns]
+
+    // Clear existing cards
+    updatedColumns.forEach((column) => {
+      column.cards = []
+    })
+
+    // Distribute transactions across columns
+    filteredTransactions.forEach((transaction, index) => {
+      const columnIndex = index % 3 // Distribute evenly across 3 columns
+      const columnId = updatedColumns[columnIndex].id
+      const card = convertTransactionToCard(transaction, columnId)
+      updatedColumns[columnIndex].cards.push(card)
+    })
+
+    setColumns(updatedColumns)
+  }, [filteredTransactions])
 
   // Modal state for double-click functionality
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -479,14 +339,11 @@ export default function FinancialBoardView() {
   // Handle task update from modal
   const handleTaskUpdate = (updatedTask: any) => {
     if (!selectedCard) return
-
     setColumns((prevColumns) => {
       const newColumns = [...prevColumns]
-
       // Find the column and card to update
       for (let columnIndex = 0; columnIndex < newColumns.length; columnIndex++) {
         const cardIndex = newColumns[columnIndex].cards.findIndex((card) => card.id === selectedCard.id)
-
         if (cardIndex !== -1) {
           // Update the card with task data
           newColumns[columnIndex].cards[cardIndex] = {
@@ -512,10 +369,8 @@ export default function FinancialBoardView() {
           break
         }
       }
-
       return newColumns
     })
-
     setIsModalOpen(false)
     setSelectedCard(null)
   }
@@ -543,7 +398,6 @@ export default function FinancialBoardView() {
         margin: 8px 0;
         transition: all 0.2s ease;
       }
-
       .touch-dragging {
         position: absolute;
         z-index: 100;
@@ -553,7 +407,6 @@ export default function FinancialBoardView() {
         transition: none;
         box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
       }
-
       .column-highlight {
         background-color: rgba(59, 130, 246, 0.1);
         border-radius: 8px;
@@ -561,7 +414,6 @@ export default function FinancialBoardView() {
       }
     `
     document.head.appendChild(styleElement)
-
     return () => {
       document.head.removeChild(styleElement)
     }
@@ -639,56 +491,33 @@ export default function FinancialBoardView() {
 
     setIsSubmitting(true)
 
-    // Create a new card from the transaction data
-    const newCard: CardData = {
-      id: `card${Date.now()}`,
-      bgColor: "bg-white",
-      borderColor: columns.find((col) => col.id === activePopoverColumn)?.borderColor || "border-gray-300",
-      title: `${newTransaction.vendor.name} Transaction`,
-      date: new Date()
-        .toLocaleDateString("en-GB", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        })
-        .replace(/,/, "")
-        .toUpperCase(),
-      status: "In Progress",
-      statusColor: "bg-[#71CD43]",
-      avatar: newTransaction.vendor.avatar,
-      vendor: newTransaction.vendor,
-      recipient: {
-        primary: newTransaction.recipient.primary,
-        secondary: newTransaction.recipient.secondary,
-        primaryFlag: paksvg,
-        secondaryFlag: chsvg,
+    // Create a new transaction in the main transactions array
+    const newTransactionData = {
+      id: (transactions.length + 1).toString(),
+      vendor: {
+        name: newTransaction.vendor.name,
+        image: newTransaction.vendor.avatar,
       },
-      paymentTerm: newTransaction.paymentTerm,
-      transferredAmount: newTransaction.transferredAmount,
-      originalAmount: newTransaction.originalAmount,
-      dueAmount: newTransaction.dueAmount,
-      depositAmount: newTransaction.depositAmount,
-      balanceAmount: newTransaction.balanceAmount,
-      reference1: newTransaction.reference1,
+      recipient: { name: newTransaction.recipient.primary, flag: "🇳🇱" },
+      from: newTransaction.recipient.primary,
+      to: newTransaction.recipient.secondary,
+      fromFlag: paksvg,
+      toFlag: chsvg,
+      reference1: { flag: "🇩🇪", code: "GR" },
+      reference: newTransaction.reference1,
       reference2: newTransaction.reference2,
+      reference3: "",
+      paymentTerm: newTransaction.paymentTerm,
+      originalAmount: newTransaction.originalAmount,
+      depositAmount: newTransaction.depositAmount,
+      transferredAmount: { value: newTransaction.transferredAmount, status: "pending" },
+      dueAmount: { value: newTransaction.dueAmount, status: "pending" },
+      balanceAmount: newTransaction.balanceAmount,
       maturityDate: newTransaction.maturityDate,
-      completionPercentage: "0 out of 100 Completed",
     }
 
-    // Add the new card to the active column
-    if (activePopoverColumn) {
-      setColumns((prevColumns) => {
-        const newColumns = [...prevColumns]
-        const columnIndex = newColumns.findIndex((col) => col.id === activePopoverColumn)
-        if (columnIndex !== -1) {
-          newColumns[columnIndex] = {
-            ...newColumns[columnIndex],
-            cards: [...newColumns[columnIndex].cards, newCard],
-          }
-        }
-        return newColumns
-      })
-    }
+    // Update the main transactions array
+    setTransactions([...transactions, newTransactionData])
 
     // Reset form and states
     setIsSubmitting(false)
@@ -727,13 +556,10 @@ export default function FinancialBoardView() {
     e.dataTransfer.setData("cardId", cardId)
     e.dataTransfer.setData("sourceColumnId", columnId)
     e.dataTransfer.setData("sourceIndex", index.toString())
-
     // Set the drag effect
     e.dataTransfer.effectAllowed = "move"
-
     // Update state to track which card is being dragged
     setDraggedCard({ cardId, columnId, index })
-
     // Set a timeout to add a class to the dragged element for visual feedback
     setTimeout(() => {
       const element = document.getElementById(`card-${cardId}`)
@@ -754,15 +580,12 @@ export default function FinancialBoardView() {
   const handleDragOverCard = (e: React.DragEvent, cardId: string, columnId: string) => {
     e.preventDefault()
     if (draggedCard?.cardId === cardId) return
-
     setDragOverCardId(cardId)
-
     // Determine if we're dragging over the top or bottom half of the card
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
     const y = e.clientY - rect.top
     const position = y < rect.height / 2 ? "top" : "bottom"
     setDragOverPosition(position)
-
     // Find all cards in the column and adjust their positions
     const column = document.querySelector(`[data-column-id="${columnId}"]`)
     if (column) {
@@ -788,7 +611,6 @@ export default function FinancialBoardView() {
   const handleDragLeave = () => {
     setDragOverCardId(null)
     setDragOverPosition(null)
-
     // Reset transformations for all cards
     const cards = document.querySelectorAll(".draggable-card")
     cards.forEach((card) => {
@@ -800,35 +622,26 @@ export default function FinancialBoardView() {
   // Function to handle drop
   const handleDrop = (e: React.DragEvent, targetColumnId: string) => {
     e.preventDefault()
-
     const cardId = e.dataTransfer.getData("cardId")
     const sourceColumnId = e.dataTransfer.getData("sourceColumnId")
-
     // Move the card from source column to target column
     setColumns((prevColumns) => {
       const newColumns = JSON.parse(JSON.stringify(prevColumns)) as ColumnData[]
-
       // Find the source and target columns
       const sourceColumnIndex = newColumns.findIndex((col) => col.id === sourceColumnId)
       const targetColumnIndex = newColumns.findIndex((col) => col.id === targetColumnId)
-
       if (sourceColumnIndex === -1 || targetColumnIndex === -1) {
         return prevColumns
       }
-
       // Find the card in the source column
       const cardIndex = newColumns[sourceColumnIndex].cards.findIndex((card) => card.id === cardId)
-
       if (cardIndex === -1) {
         return prevColumns
       }
-
       // Remove the card from the source column
       const [movedCard] = newColumns[sourceColumnIndex].cards.splice(cardIndex, 1)
-
       // Update the border color to match the new column
       movedCard.borderColor = newColumns[targetColumnIndex].borderColor
-
       // If we're dropping on a specific card, find its position
       if (dragOverCardId) {
         const targetCardIndex = newColumns[targetColumnIndex].cards.findIndex((card) => card.id === dragOverCardId)
@@ -844,10 +657,8 @@ export default function FinancialBoardView() {
         // If not dropping on a specific card, add to the end of the column
         newColumns[targetColumnIndex].cards.push(movedCard)
       }
-
       return newColumns
     })
-
     // Reset drag states
     setDraggedCard(null)
     setDragOverColumn(null)
@@ -865,7 +676,6 @@ export default function FinancialBoardView() {
       cardElement.style.transform = "translateY(0)"
       cardElement.classList.remove("dragging")
     })
-
     // Reset drag states
     setDraggedCard(null)
     setDragOverColumn(null)
@@ -878,26 +688,21 @@ export default function FinancialBoardView() {
     const touch = e.touches[0]
     const card = e.currentTarget as HTMLElement
     const rect = card.getBoundingClientRect()
-
     // Store the offset of the touch within the card
     setTouchOffset({
       x: touch.clientX - rect.left,
       y: touch.clientY - rect.top,
     })
-
     // Store source column and index for later use
     setTouchSourceColumnId(columnId)
     setTouchSourceIndex(index)
-
     // Reset touch move counter
     touchMoveCountRef.current = 0
-
     // Set a timeout to start dragging after a short hold
     touchTimeoutRef.current = setTimeout(() => {
       setTouchDragging(true)
       setDraggedCard({ cardId, columnId, index })
       setTouchCard(card)
-
       // Create a clone of the card for dragging
       const clone = card.cloneNode(true) as HTMLElement
       clone.classList.add("touch-dragging")
@@ -906,7 +711,6 @@ export default function FinancialBoardView() {
       clone.style.top = `${touch.clientY - touchOffset.y}px`
       document.body.appendChild(clone)
       setTouchCardClone(clone)
-
       // Add visual feedback to the original card
       card.style.opacity = "0.4"
     }, 200) // 200ms hold to start dragging
@@ -915,32 +719,24 @@ export default function FinancialBoardView() {
   const handleTouchMove = (e: React.TouchEvent) => {
     // Increment the move counter
     touchMoveCountRef.current += 1
-
     // If we've moved significantly before the drag starts, cancel the timeout
     if (!touchDragging && touchMoveCountRef.current > 5 && touchTimeoutRef.current) {
       clearTimeout(touchTimeoutRef.current)
       touchTimeoutRef.current = null
       return
     }
-
     if (!touchDragging || !touchCardClone) return
-
     // Prevent scrolling when dragging
     e.preventDefault()
-
     const touch = e.touches[0]
-
     // Move the clone with the touch
     touchCardClone.style.left = `${touch.clientX - touchOffset.x}px`
     touchCardClone.style.top = `${touch.clientY - touchOffset.y}px`
-
     // Find the element under the touch point (excluding the clone)
     const elementsUnderTouch = document.elementsFromPoint(touch.clientX, touch.clientY)
-
     // Find if we're over a card or column
     let cardElement = null
     let columnElement = null
-
     for (const element of elementsUnderTouch) {
       // Check for draggable card
       if (element.classList.contains("draggable-card") && element !== touchCard) {
@@ -953,7 +749,6 @@ export default function FinancialBoardView() {
         break
       }
     }
-
     // If we didn't find a column directly, look for a parent column
     if (!columnElement && cardElement) {
       const closestColumn = cardElement.closest("[data-column-id]") as HTMLElement
@@ -961,26 +756,21 @@ export default function FinancialBoardView() {
         columnElement = closestColumn
       }
     }
-
     // Reset all states first
     setDragOverCardId(null)
     setDragOverPosition(null)
     setDragOverColumn(null)
-
     // Remove highlight from all columns
     document.querySelectorAll("[data-column-id]").forEach((col) => {
       col.classList.remove("column-highlight")
     })
-
     // If over a card, determine position
     if (cardElement) {
       const cardId = cardElement.id.replace("card-", "")
       const rect = cardElement.getBoundingClientRect()
       const position = touch.clientY < rect.top + rect.height / 2 ? "top" : "bottom"
-
       setDragOverCardId(cardId)
       setDragOverPosition(position)
-
       // Find the column this card belongs to
       const column = cardElement.closest("[data-column-id]") as HTMLElement
       if (column) {
@@ -1003,38 +793,28 @@ export default function FinancialBoardView() {
       clearTimeout(touchTimeoutRef.current)
       touchTimeoutRef.current = null
     }
-
     if (!touchDragging) return
-
     // Handle the drop if we have a target column
     if (dragOverColumn) {
       const targetColumnId = dragOverColumn
-
       // Move the card in the state
       setColumns((prevColumns) => {
         const newColumns = JSON.parse(JSON.stringify(prevColumns)) as ColumnData[]
-
         // Find the source and target columns
         const sourceColumnIndex = newColumns.findIndex((col) => col.id === touchSourceColumnId)
         const targetColumnIndex = newColumns.findIndex((col) => col.id === targetColumnId)
-
         if (sourceColumnIndex === -1 || targetColumnIndex === -1 || touchSourceIndex === null) {
           return prevColumns
         }
-
         // Find the card in the source column
         const cardIndex = touchSourceIndex
-
         if (cardIndex < 0 || cardIndex >= newColumns[sourceColumnIndex].cards.length) {
           return prevColumns
         }
-
         // Remove the card from the source column
         const [movedCard] = newColumns[sourceColumnIndex].cards.splice(cardIndex, 1)
-
         // Update the border color to match the new column
         movedCard.borderColor = newColumns[targetColumnIndex].borderColor
-
         // If we're dropping on a specific card, find its position
         if (dragOverCardId) {
           const targetCardIndex = newColumns[targetColumnIndex].cards.findIndex((card) => card.id === dragOverCardId)
@@ -1050,27 +830,22 @@ export default function FinancialBoardView() {
           // If not dropping on a specific card, add to the end of the column
           newColumns[targetColumnIndex].cards.push(movedCard)
         }
-
         return newColumns
       })
     }
-
     // Clean up
     if (touchCard) {
       touchCard.style.opacity = "1"
     }
-
     // Safely remove the clone if it exists and is a child of document.body
     if (touchCardClone && document.body.contains(touchCardClone)) {
       document.body.removeChild(touchCardClone)
       setTouchCardClone(null)
     }
-
     // Remove highlight from all columns
     document.querySelectorAll("[data-column-id]").forEach((col) => {
       col.classList.remove("column-highlight")
     })
-
     // Reset all states
     setTouchDragging(false)
     setTouchCard(null)
@@ -1080,7 +855,6 @@ export default function FinancialBoardView() {
     setDragOverPosition(null)
     setTouchSourceColumnId(null)
     setTouchSourceIndex(null)
-
     // Reset transformations for all cards
     const cards = document.querySelectorAll(".draggable-card")
     cards.forEach((card) => {
@@ -1094,8 +868,7 @@ export default function FinancialBoardView() {
     <div className="min-h-screen bg-[#f5f9fc] p-2">
       <div className="mb-0 flex flex-col justify-between md:flex-row md:items-center">
         <div className=""></div>
-        {/* <div className="shipmentTabsContainer flex flex-col md:flex-row w-full rounded-lg items-center md:w-fit gap-1 md:rounded-full border px-2 py-1 shadow-md"> */}
-          <div className='shipmentTabsContainer flex flex-col md:flex-row w-full rounded-lg items-center md:w-fit gap-1 md:rounded-full border px-2 py-1 shadow-md'>
+        <div className="shipmentTabsContainer flex flex-col md:flex-row w-full rounded-lg items-center md:w-fit gap-1 md:rounded-full border px-2 py-1 shadow-md">
           {buttons.map(({ type, label }) => (
             <div key={type} className={`flex gap-1 pt-1`}>
               <Button
@@ -1113,7 +886,6 @@ export default function FinancialBoardView() {
           ))}
         </div>
       </div>
-
       <div className="max-w-auto mx-auto">
         <div className="mb-2 overflow-hidden border-none">
           <Tabs defaultValue="material" className="w-full">
@@ -1180,7 +952,7 @@ export default function FinancialBoardView() {
                         <PopoverTrigger asChild>
                           <Button
                             onClick={() => openAddPopover(column.id)}
-                            className={`${column.title == "Priority 1" ? "itemGridPending" : column.title == "Priority 2" ? "itemGridUnderApproval" : "itemGridProcessed"} h-8 w-full rounded-full text-xs`}
+                            className={`${column.title == "All Transactions" ? "itemGridPending" : column.title == "In Transit" ? "itemGridUnderApproval" : "itemGridProcessed"} h-8 w-full rounded-full text-xs`}
                           >
                             <Plus className="mr-1 h-4 w-4" /> Add New Line
                           </Button>
@@ -1413,7 +1185,6 @@ export default function FinancialBoardView() {
           </Tabs>
         </div>
       </div>
-
       {/* Task Detail Modal */}
       <TaskDetailModal
         isOpen={isModalOpen}
@@ -1573,9 +1344,7 @@ function Card({
         onDoubleClick={handleDoubleClick}
       >
         <div className="absolute right-2 top-2 cursor-pointer rounded-full bg-white p-1 shadow-sm hover:cursor-pointer">
-          <MenuPopover trigger={
-            <Ellipsis className="h-4 w-4 text-gray-600" />
-          }/>
+          <MenuPopover trigger={<Ellipsis className="h-4 w-4 text-gray-600" /> }/>
         </div>
         <div className={`mb-2 w-fit rounded-full px-3 py-1 text-xs font-medium ${getTypeStyles(title)}`}>{title}</div>
         <div className="mb-2 grid grid-cols-3 gap-2 text-xs">
