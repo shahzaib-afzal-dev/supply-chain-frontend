@@ -373,9 +373,7 @@
 
 // export default Sidebar
 
-
 "use client"
-
 import Link from "next/link"
 import { useState, useEffect, useRef } from "react"
 import Image from "next/image"
@@ -398,7 +396,6 @@ import verticalLine from "@/assets/dashboard/verticalLine.svg"
 // import scrollLine from '@/assets/dashboard/lineScroll.svg'
 // import overviewIcon from "@/assets/dashboard/overview.svg"
 import { Menu } from "lucide-react"
-
 import { usePathname } from "next/navigation"
 import { Settings } from "lucide-react"
 // import useAuth from "@/lib/useAuth";
@@ -417,7 +414,6 @@ const Sidebar = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const sidebarRef = useRef<HTMLDivElement | null>(null)
   const pathName = usePathname()
-  
 
   const links = [
     // { name: 'Analytics', href: '/analytics', src: metricsicon },
@@ -427,45 +423,30 @@ const Sidebar = () => {
     { name: "Items", href: "/item-management", src: metricsicon },
     // { name: 'Shipments', href: '/shipments', src: shipmentsicon }
   ]
+
   const ordersLinks = [
     // { name: "Orders OverView", href: "/orders/overView", src: ordersicon },
     { name: "Overview", href: "/orders/overView", src: ordersicon },
     { name: "Create", href: "/orders/create", src: ordersicon },
-    
   ]
+
   const productLinks = [
     // { name: "Orders OverView", href: "/orders/overView", src: ordersicon },
     { name: "Overview", href: "/product-development/overview", src: ordersicon },
     { name: "R&D Sampling", href: "/product-development/sampling", src: ordersicon },
     // { name: "Create", href: "/orders/create", src: ordersicon },
-    
   ]
+
   const financialLinks = [
     // { name: "Orders OverView", href: "/orders/overView", src: ordersicon },
     { name: "Overview", href: "/financial/overview", src: ordersicon },
-    
   ]
+
   const supplierLinks = [
     // { name: "Orders OverView", href: "/orders/overView", src: ordersicon },
     { name: "Overview", href: "/suppliers/overview", src: ordersicon },
     // { name: "Create", href: "/orders/create", src: ordersicon },
-    
   ]
-
-  // const dashboardLinks = [
-  //   { name: "Overview", href: "/dashboard", src: overviewIcon },
-  //   // { name: 'My Network', href: '/dashboard/network', src: networkicon },
-  //   // { name: 'My Profile', href: '/dashboard/profile', src: profileicon },
-  //   // { name: 'My Team', href: '/dashboard/my-team', src: teamicon },
-  //   // { name: 'My Company', href: '/dashboard/company', src: companyicon }
-  // ]
-
-  // const settingsLinks = [
-  //   { name: "My Network", href: "/dashboard/network", src: networkicon },
-  //   { name: "My Profile", href: "/dashboard/profile", src: profileicon },
-  //   { name: "My Team", href: "/dashboard/my-team", src: teamicon },
-  //   { name: "Activity", href: "/dashboard/activity", src: teamicon },
-  // ]
 
   const ShipmentLinks = [
     { name: "Overview", href: "/shipments/dashboard", src: teamicon },
@@ -474,24 +455,15 @@ const Sidebar = () => {
     { name: "Status", href: "/shipments/status", src: profileicon },
     // { name: 'My Company', href: '/dashboard/company', src: companyicon }
   ]
-  // const TaskLinks = [
-  //   { name: "Overview", href: "/tasks/overview", src: overviewIcon },
-  //   // { name: "View Task", href: "/tasks", src: overviewIcon },
-  //   // { name: "Company Task", href: "/tasks/companyTasks", src: networkicon },
-  //   // { name: 'Status', href: '/shipments/status', src: profileicon },
-  //   // { name: 'My Team', href: '/dashboard/my-team', src: teamicon },
-  //   // { name: 'My Company', href: '/dashboard/company', src: companyicon }
-  // ]
 
   const toggleDashboard = () => setIsDashboardOpen(!isDashboardOpen)
 
   useEffect(() => {
-    const handleClickOutside = (event:MouseEvent) => {
+    const handleClickOutside = (event: MouseEvent) => {
       if (sidebarRef.current && !sidebarRef.current.contains(event.target as Node)) {
         setIsSidebarOpen(false)
       }
     }
-
     document.addEventListener("mousedown", handleClickOutside)
     return () => {
       document.removeEventListener("mousedown", handleClickOutside)
@@ -499,10 +471,9 @@ const Sidebar = () => {
   }, [])
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen)
-  
 
   return (
-    <div className="overflow-scroll element h-full overflow-y-auto">
+    <div className="h-full">
       <button
         onClick={toggleSidebar}
         className="fixed left-4 top-4 z-50 rounded-md bg-primary p-2 text-white xl:hidden"
@@ -510,29 +481,22 @@ const Sidebar = () => {
       >
         <Menu className="h-6 w-6" />
       </button>
+
       <aside
         ref={sidebarRef}
-        className={`fixed left-0 top-0 z-40 h-screen w-72 transform overflow-y-scroll element rounded-r-3xl bg-primary pl-4 text-white shadow-md transition-transform duration-300 ease-in-out ${
+        className={`fixed left-0 top-0 z-40 h-screen w-72 transform overflow-y-auto rounded-r-3xl bg-primary pl-4 text-white shadow-md transition-transform duration-300 ease-in-out ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
-        } xl:translate-x-0`}
+        } xl:relative xl:w-full xl:translate-x-0 xl:rounded-r-3xl`}
       >
-        {/* <Image
-          className="absolute hidden cursor-pointer xl:left-[247px] xl:block xl:top-[50%]"
-          src={arrow || "/placeholder.svg"}
-          alt=""
-          width={80}
-        /> */}
-        <div className="element h-full overflow-y-auto">
-          <div className="mb-4  flex flex-col items-center gap-4 text-center overflow-y-scroll element">
+        <div className="h-full overflow-y-auto">
+          <div className="mb-4 flex flex-col items-center gap-4 text-center">
             <Link href={"/dashboard"}>
               <Image className="mb-24 mt-12 flex" src={logo || "/placeholder.svg"} alt="logo" width={130} />
             </Link>
-            {/* <p>Menu</p>
-            <Image src={line || "/placeholder.svg"} alt='line' /> */}
           </div>
 
           {/* Main Navigation */}
-          <nav className="space-y-2 pl-8 pr-4 overflow-y-scroll element">
+          <nav className="space-y-2 pl-8 pr-4">
             {/* Dashboard with sub-menu */}
             <div className="mb-5">
               <p
@@ -540,43 +504,14 @@ const Sidebar = () => {
                 className={
                   isDashboardOpen
                     ? "sideBarButtons flex cursor-pointer items-center justify-between rounded-2xl px-3 py-3 text-lg"
-                    : "flex  cursor-pointer items-center  justify-between rounded-lg pr-3 text-lg"
+                    : "flex cursor-pointer items-center justify-between rounded-lg pr-3 text-lg"
                 }
               >
-                {/* <div className='flex w-full items-center justify-between px-2'> */}
-
-                <Link href={'/dashboard'} className="flex gap-2 px-2 ">
+                <Link href={"/dashboard"} className="flex gap-2 px-2 ">
                   <Image src={dashboardicon || "/placeholder.svg"} alt="icon" width={15} />
                   Dashboard
                 </Link>
-                {/* <span>
-                  {isDashboardOpen ? (
-                    <Image src={downArrowIcon || "/placeholder.svg"} alt="icon" width={15} />
-                  ) : (
-                    <Image src={upArrowIcon || "/placeholder.svg"} alt="img" width={15} />
-                  )}
-                </span> */}
-                {/* </div> */}
               </p>
-              {/* {isDashboardOpen && (
-                <div className="mt-2 flex gap-5 space-y-2 pl-4">
-                  <div className="flex flex-col items-center justify-center pt-3">
-                    <Image className="" width={1} src={verticalLine || "/placeholder.svg"} alt="icon" />
-                  </div>
-                  <div>
-                    {dashboardLinks.map((link) => (
-                      <Link
-                        className={`flex items-center rounded-xl px-5 ${pathName === link.href ? "sideBarButtons" : ""}`}
-                        key={link.name}
-                        href={link.href}
-                      >
-                        <Image src={link.src || "/placeholder.svg"} alt="img" width={15} />
-                        <p className="mt-1 rounded-xl p-2 text-sm">{link.name}</p>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )} */}
             </div>
 
             {/* Task with sub-menu */}
@@ -589,43 +524,14 @@ const Sidebar = () => {
                     : "flex cursor-pointer items-center justify-between rounded-lg pr-3 text-lg"
                 }
               >
-                {/* <div className='flex w-full items-center justify-between px-2'> */}
-
-                <Link href={'/tasks/overview'} className="flex gap-2 px-2">
+                <Link href={"/tasks/overview"} className="flex gap-2 px-2">
                   <Image src={taskicon || "/placeholder.svg"} alt="icon" width={15} />
                   Tasks
                 </Link>
-                {/* <span>
-                  {isTasksOpen ? (
-                    <Image src={downArrowIcon || "/placeholder.svg"} alt="icon" width={15} />
-                  ) : (
-                    <Image src={upArrowIcon || "/placeholder.svg"} alt="img" width={15} />
-                  )}
-                </span> */}
-                {/* </div> */}
               </p>
-              {/* {isTasksOpen && (
-                <div className="mt-2 flex gap-5 space-y-2 pl-4 overflow-y-scroll element">
-                  <div className="flex flex-col items-center justify-center pt-3">
-                    <Image className="" width={1} src={verticalLine || "/placeholder.svg"} alt="icon" />
-                  </div>
-                  <div>
-                    {TaskLinks.map((link) => (
-                      <Link
-                        className={`flex items-center rounded-xl px-5 ${pathName === link.href ? "sideBarButtons" : ""}`}
-                        key={link.name}
-                        href={link.href}
-                      >
-                        <Image src={link.src || "/placeholder.svg"} alt="img" width={15} />
-                        <p className="mt-1 rounded-xl p-2 text-sm">{link.name}</p>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )} */}
             </div>
 
-            {/* Oders with sub-menu */}
+            {/* Orders with sub-menu */}
             <div className="mb-5 pt-4">
               <p
                 onClick={() => setIsOrdersOpen(!isOrdersOpen)}
@@ -635,8 +541,6 @@ const Sidebar = () => {
                     : "flex cursor-pointer items-center justify-between rounded-lg pr-3 text-lg"
                 }
               >
-                {/* <div className='flex w-full items-center justify-between px-2'> */}
-
                 <span className="flex gap-2 px-2">
                   <Image src={ordersicon || "/placeholder.svg"} alt="icon" width={15} />
                   Orders
@@ -648,12 +552,10 @@ const Sidebar = () => {
                     <Image src={upArrowIcon || "/placeholder.svg"} alt="img" width={15} />
                   )}
                 </span>
-                {/* </div> */}
               </p>
               {isOrdersOpen && (
                 <div className="mt-2 flex gap-5 space-y-2 pl-4">
                   <div className="flex flex-col items-center justify-center pt-3">
-                    {/* <Image className='sideBarButtons absolute hidden sm:block xl:left-[60px] xl:top-[32%]' src={scrollLine || "/placeholder.svg"} alt='icon' /> */}
                     <Image className="" width={2} src={verticalLine || "/placeholder.svg"} alt="icon" />
                   </div>
                   <div>
@@ -681,8 +583,6 @@ const Sidebar = () => {
                     : "flex cursor-pointer items-center justify-between rounded-lg pr-3 text-lg"
                 }
               >
-                {/* <div className='flex w-full items-center justify-between px-2'> */}
-
                 <span className="flex gap-2 px-2">
                   <Image src={shipmentsicon || "/placeholder.svg"} alt="icon" width={15} />
                   Shipments
@@ -694,12 +594,10 @@ const Sidebar = () => {
                     <Image src={upArrowIcon || "/placeholder.svg"} alt="img" width={15} />
                   )}
                 </span>
-                {/* </div> */}
               </p>
               {isShipmentOpen && (
                 <div className="mt-2 flex gap-5 space-y-2 pl-4">
                   <div className="flex flex-col items-center justify-center pt-3">
-                    {/* <Image className='sideBarButtons absolute hidden sm:block xl:left-[60px] xl:top-[32%]' src={scrollLine || "/placeholder.svg"} alt='icon' /> */}
                     <Image className="" width={2} src={verticalLine || "/placeholder.svg"} alt="icon" />
                   </div>
                   <div>
@@ -725,7 +623,6 @@ const Sidebar = () => {
                 <p className="mt-3 block w-full rounded-lg text-lg">{link.name}</p>
               </Link>
             ))}
-            {/* Shipment with sub-menu */}
 
             {/* Product Development with sub-menu */}
             <div className="mb-5 pt-4">
@@ -737,8 +634,6 @@ const Sidebar = () => {
                     : "flex cursor-pointer items-center justify-between rounded-lg pr-3 text-lg"
                 }
               >
-                {/* <div className='flex w-full items-center justify-between px-2'> */}
-
                 <span className="flex gap-2 px-2">
                   <Image src={ordersicon || "/placeholder.svg"} alt="icon" width={15} />
                   Product Dev...
@@ -750,12 +645,10 @@ const Sidebar = () => {
                     <Image src={upArrowIcon || "/placeholder.svg"} alt="img" width={15} />
                   )}
                 </span>
-                {/* </div> */}
               </p>
               {isProductOpen && (
                 <div className="mt-2 flex gap-5 space-y-2 pl-4">
                   <div className="flex flex-col items-center justify-center pt-3">
-                    {/* <Image className='sideBarButtons absolute hidden sm:block xl:left-[60px] xl:top-[32%]' src={scrollLine || "/placeholder.svg"} alt='icon' /> */}
                     <Image className="" width={2} src={verticalLine || "/placeholder.svg"} alt="icon" />
                   </div>
                   <div>
@@ -784,8 +677,6 @@ const Sidebar = () => {
                     : "flex cursor-pointer items-center justify-between rounded-lg pr-3 text-lg"
                 }
               >
-                {/* <div className='flex w-full items-center justify-between px-2'> */}
-
                 <span className="flex gap-2 px-2">
                   <Image src={ordersicon || "/placeholder.svg"} alt="icon" width={15} />
                   Financial
@@ -797,12 +688,10 @@ const Sidebar = () => {
                     <Image src={upArrowIcon || "/placeholder.svg"} alt="img" width={15} />
                   )}
                 </span>
-                {/* </div> */}
               </p>
               {isFinancialOpen && (
                 <div className="mt-2 flex gap-5 space-y-2 pl-4">
                   <div className="flex flex-col items-center justify-center pt-3">
-                    {/* <Image className='sideBarButtons absolute hidden sm:block xl:left-[60px] xl:top-[32%]' src={scrollLine || "/placeholder.svg"} alt='icon' /> */}
                     <Image className="" width={1} src={verticalLine || "/placeholder.svg"} alt="icon" />
                   </div>
                   <div>
@@ -833,7 +722,7 @@ const Sidebar = () => {
               >
                 <span className="flex gap-2 px-2">
                   <Image src={ordersicon || "/placeholder.svg"} alt="icon" width={15} />
-                  Suppliers 
+                  Suppliers
                 </span>
                 <span>
                   {isSupplierOpen ? (
@@ -863,67 +752,16 @@ const Sidebar = () => {
                 </div>
               )}
             </div>
-
-            {/* Settings with sub-menu */}
-            {/* <div className="pt-3">
-              <p
-                onClick={() => setIsSettingsOpen(!isSettingsOpen)}
-                className={
-                  isSettingsOpen
-                    ? "sideBarButtons flex cursor-pointer items-center justify-between rounded-2xl px-3 py-3 text-lg"
-                    : "flex cursor-pointer items-center justify-between rounded-lg pr-3 text-lg"
-                }
-              >
-
-                <span className="flex items-center gap-2 px-2">
-                  <Settings className="h-5 w-5" />
-                  Settings
-                </span>
-                <span>
-                  {isSettingsOpen ? (
-                    <Image src={downArrowIcon || "/placeholder.svg"} alt="icon" width={15} />
-                  ) : (
-                    <Image src={upArrowIcon || "/placeholder.svg"} alt="img" width={15} />
-                  )}
-                </span>
-              </p>
-              {isSettingsOpen && (
-                <div className="mt-2 flex gap-5 space-y-2 pl-4">
-                  <div className="flex flex-col items-center justify-center pt-3">
-                    <Image className="" width={5} src={verticalLine || "/placeholder.svg"} alt="icon" />
-                  </div>
-                  <div>
-                    {settingsLinks.map((link) => (
-                      <Link
-                        className={`flex items-center rounded-xl px-5 ${pathName === link.href ? "sideBarButtons" : ""}`}
-                        key={link.name}
-                        href={link.href}
-                      >
-                        <Image src={link.src || "/placeholder.svg"} alt="img" width={15} />
-                        <p className="mt-1 rounded-xl p-2 text-sm">{link.name}</p>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div> */}
           </nav>
-          <div className="xl:mt-28 mt-12 xl:mb-12 mb-80 flex w-full flex-col  gap-8">
-          {" "}
-          <Image src={line || "/placeholder.svg"} alt="line" className="w-full pl-10" />
-          {/* <Button onClick={logout} className="flex gap-2 px-8 text-center text-lg font-semibold hover:shadow-none">
-            <Image src={logoutSvg || "/placeholder.svg"} alt="icon" width={15} />
-            Log Out
-          </Button> */}
-          <Link href='/dashboard/profile' className="flex items-center pl-10 gap-2 px-2">
-                  {/* <Image src={shipmentsicon || "/placeholder.svg"} alt='icon' width={15} /> */}
-                  <Settings className="h-5 w-5" />
-                  Settings
-                </Link>
+
+          <div className="xl:mt-28 mt-12 xl:mb-12 mb-80 flex w-full flex-col gap-8">
+            <Image src={line || "/placeholder.svg"} alt="line" className="w-full pl-10" />
+            <Link href="/dashboard/profile" className="flex items-center pl-10 gap-2 px-2">
+              <Settings className="h-5 w-5" />
+              Settings
+            </Link>
+          </div>
         </div>
-        </div>
-        {/* Logout Link */}
-        
       </aside>
     </div>
   )
