@@ -488,7 +488,7 @@ const Sidebar = () => {
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         } xl:relative xl:w-full xl:translate-x-0 xl:rounded-r-3xl`}
       >
-        <div className="h-full overflow-y-auto">
+        <div className="h-full overflow-y-auto element ">
           <div className="mb-4 flex flex-col items-center gap-4 text-center">
             <Link href={"/dashboard"}>
               <Image className="mb-24 mt-12 flex" src={logo || "/placeholder.svg"} alt="logo" width={130} />
