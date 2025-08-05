@@ -721,3 +721,42 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: #012F53 #E5E7EB;
+  }
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: #E5E7EB;
+    border-radius: 3px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #012F53;
+    border-radius: 3px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #024a7a;
+  }
+  @media (max-width: 639px) {
+    .scrollable-mobile {
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+  }
+  @media (min-width: 640px) {
+    .scrollable-non-mobile {
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      display: flex;
+      gap: 8px; /* Maintain consistent spacing */
+    }
+    .scrollable-non-mobile > * {
+      flex-shrink: 0; /* Prevent buttons from shrinking */
+    }
+  }

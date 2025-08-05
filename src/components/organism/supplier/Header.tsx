@@ -93,7 +93,7 @@ export default function SupplierOnBoardingHeader() {
 
         {/* Toolbar */}
         <div className='element flex flex-col items-center justify-between overflow-scroll border-b p-4 sm:flex-row'>
-          <div className='flex flex-col w-full items-center gap-4 sm:flex-row'>
+          <div className='flex w-full flex-col items-center gap-4 sm:flex-row'>
             <Button variant='outline' className='gap-2'>
               <Table2 className='h-4 w-4' />
               Select Columns

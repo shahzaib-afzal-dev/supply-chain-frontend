@@ -344,79 +344,82 @@ export default function ShipmentStatus() {
   return (
     <div className='mx-auto w-full p-4'>
       <h1 className='mb-4 text-xl font-bold text-blue-900'>Shipment Status</h1>
-      <div className='sideBar mb-2 rounded-3xl py-6 md:px-8'>
-        <div className='flex flex-col items-center gap-2 md:flex-row md:gap-4'>
-          <div className='flex-1'>
-            <div className='mb-2 text-white'>What Are You Looking For?</div>
-            <div className='relative'>
-              <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500' />
-              <input
-                placeholder='Search For Category'
-                className='w-full rounded-full bg-white py-2 pl-10'
-              />
+      <div className='sideBar rounded-3xl px-4 py-4 min-[640px]:px-6 min-[640px]:py-5 lg:px-8 lg:py-6'>
+        <div className='min-[640px]:scrollable-non-mobile flex flex-col gap-3 overflow-scroll sm:items-center sm:justify-between min-[640px]:flex-row'>
+          <div className='flex flex-col gap-2 sm:flex-1 min-[640px]:flex-row min-[640px]:gap-2'>
+            <div className='flex-1 space-y-2'>
+              <div className='text-sm font-medium text-white'>
+                What Are You Looking For?
+              </div>
+              <div className='relative'>
+                <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500' />
+                <input
+                  placeholder='Search For Category'
+                  className='h-10 w-full rounded-3xl bg-white py-2 pl-10 pr-4 text-sm sm:flex-1 min-[640px]:min-w-[360px]'
+                />
+              </div>
             </div>
-          </div>
-          <div className='space-y-2'>
-            <div className='text-white'>Category</div>
-            <Select>
-              <SelectTrigger className='w-[180px] bg-white'>
-                <SelectValue placeholder='All' />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='all'>All</SelectItem>
-                <SelectItem value='electronics'>Electronics</SelectItem>
-                <SelectItem value='clothing'>Clothing</SelectItem>
-                <SelectItem value='books'>Books</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className='space-y-2'>
-            <div className='text-white'>Status</div>
-            <Select>
-              <SelectTrigger className='w-[180px] bg-white'>
-                <SelectValue placeholder='All' />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='all'>All</SelectItem>
-                <SelectItem value='transit'>Transit</SelectItem>
-                <SelectItem value='production'>Under Production</SelectItem>
-                <SelectItem value='closed'>Closed</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className='space-y-2'>
-            <div className='text-white'>Country</div>
-            <div className='flex gap-2'>
+            <div className='space-y-2'>
+              <div className='text-sm font-medium text-white'>Category</div>
               <Select>
-                <SelectTrigger className='w-[180px] bg-white'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-5 w-5 rounded-sm object-cover' />
-                    <span>United State</span>
-                  </div>
+                <SelectTrigger className='h-10 w-full bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[160px]'>
+                  <SelectValue placeholder='All' />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='us'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-5 w-5 rounded-sm object-cover' />
-                      United State
-                    </div>
-                  </SelectItem>
-                  <SelectItem value='uk'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-5 w-5 rounded-sm object-cover' />
-                      United Kingdom
-                    </div>
-                  </SelectItem>
+                <SelectContent className=''>
+                  <SelectItem value='all'>All</SelectItem>
+                  <SelectItem value='electronics'>Electronics</SelectItem>
+                  <SelectItem value='clothing'>Clothing</SelectItem>
+                  <SelectItem value='books'>Books</SelectItem>
                 </SelectContent>
               </Select>
-              <div className='flex items-center justify-center rounded-lg bg-white px-2'>
-                <ChevronsDown className='text-gray-500' />
+            </div>
+            <div className='space-y-2'>
+              <div className='text-sm font-medium text-white'>Status</div>
+              <Select>
+                <SelectTrigger className='h-10 w-full bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[160px]'>
+                  <SelectValue placeholder='All' />
+                </SelectTrigger>
+                <SelectContent className=''>
+                  <SelectItem value='all'>All</SelectItem>
+                  <SelectItem value='transit'>Transit</SelectItem>
+                  <SelectItem value='production'>Under Production</SelectItem>
+                  <SelectItem value='closed'>Closed</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className='space-y-2'>
+              <div className='text-sm font-medium text-white'>Country</div>
+              <div className='flex gap-2'>
+                <Select>
+                  <SelectTrigger className='h-10 w-full rounded-3xl bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[160px]'>
+                    <div className='flex items-center gap-2'>
+                      <Flag className='h-5 w-5 rounded-sm object-cover' />
+                      <span className='truncate'>United State</span>
+                    </div>
+                  </SelectTrigger>
+                  <SelectContent className=''>
+                    <SelectItem value='us'>
+                      <div className='flex items-center gap-2'>
+                        <Flag className='h-5 w-5 rounded-sm object-cover' />
+                        United State
+                      </div>
+                    </SelectItem>
+                    <SelectItem value='uk'>
+                      <div className='flex items-center gap-2'>
+                        <Flag className='h-5 w-5 rounded-sm object-cover' />
+                        United Kingdom
+                      </div>
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+                <div className='flex h-10 w-10 items-center justify-center rounded-lg bg-white'>
+                  <ChevronsDown className='h-5 w-5 text-gray-500' />
+                </div>
               </div>
             </div>
           </div>
-
-          <div className='md:pt-8'>
-            <Button className='rounded-full bg-slate-500 bg-opacity-50 px-8 text-white hover:bg-opacity-40'>
+          <div className='flex items-end pt-8 sm:ml-auto sm:w-[240px] sm:pl-10 min-[640px]:flex-shrink-0'>
+            <Button className='h-10 w-full rounded-full bg-slate-500 bg-opacity-50 px-6 text-sm font-medium text-white hover:bg-opacity-40 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-full min-[640px]:min-w-[100px]'>
               Search
             </Button>
           </div>

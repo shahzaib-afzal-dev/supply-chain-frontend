@@ -102,34 +102,25 @@ export default function SupplierDatabaseHeader() {
     <div>
       <Image src={MapImage3} alt='Map' className='w-full rounded-3xl' />
 
-      <div className='sideBar mb-8 mt-4 w-full rounded-xl'>
+      <div className='sideBar mb-8 mt-4 w-full rounded-xl p-3 sm:p-4'>
         {/* Header */}
-        <header className='element flex flex-col items-center justify-between gap-2 overflow-scroll p-4 sm:flex-row'>
-          <div className='flex flex-col items-center gap-4 sm:flex-row'>
-            {/* <div className='flex items-center gap-2'>
-              <h1 className='text-xl font-semibold text-blue-900'>Shipments</h1>
-              <ChevronRight className='h-4 w-4 text-muted-foreground' />
-            </div> */}
-            <div className='relative flex items-center gap-2 whitespace-nowrap rounded-lg bg-white p-2 px-3 text-sm text-muted-foreground'>
+        <header className='element flex flex-col gap-3 sm:w-full sm:items-center sm:justify-between sm:gap-4 sm:overflow-scroll sm:pb-2 min-[640px]:flex-row'>
+          <div className='flex flex-col gap-2 sm:flex-1 min-[640px]:flex-row min-[640px]:gap-2'>
+            <div className='relative flex items-center gap-2 whitespace-nowrap rounded-lg bg-white p-2 px-3 text-sm text-muted-foreground sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[140px]'>
               <AudioLines className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
-              <span className='pl-5'>Supplier Database</span>
+              <span className='truncate pl-5'>Supplier Database</span>
             </div>
-            <div className='relative'>
+            <div className='relative w-full sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[150px]'>
               <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
               <input
-                className='rounded-full p-2 pl-9'
+                className='h-10 w-full rounded-3xl bg-white p-2 pl-9 pr-4 text-sm'
                 placeholder='Search by keyword'
                 type='search'
               />
             </div>
             <Select defaultValue='us'>
-              <SelectTrigger className='w-[150px] rounded-full bg-white'>
-                <SelectValue>
-                  {/* <div className='flex items-center gap-2'>
-                    <Flag className='h-3 w-4 fill-current' />
-                    United State
-                  </div> */}
-                </SelectValue>
+              <SelectTrigger className='h-10 w-full rounded-3xl bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-[130px]'>
+                <SelectValue />
               </SelectTrigger>
               <SelectContent className='productdevelopmentpopup'>
                 <SelectItem value='us'>
@@ -165,11 +156,13 @@ export default function SupplierDatabaseHeader() {
               </SelectContent>
             </Select>
           </div>
-          <div className='flex flex-col items-center gap-1 sm:flex-row'>
-            <div className='flex gap-1'>
-              <BellNotificationPopover/>
+          <div className='min-[640px]:scrollable-non-mobile flex flex-col gap-2 sm:ml-auto sm:flex-shrink-0 min-[640px]:flex-row'>
+            <div className='flex gap-2 overflow-x-auto'>
+              <div className='h-10 w-10 flex-shrink-0'>
+                <BellNotificationPopover />
+              </div>
               <Select defaultValue='100'>
-                <SelectTrigger className='w-[130px]'>
+                <SelectTrigger className='h-10 w-full bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-[120px]'>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className='productdevelopmentpopup'>
@@ -179,7 +172,7 @@ export default function SupplierDatabaseHeader() {
                 </SelectContent>
               </Select>
               <Select defaultValue='1'>
-                <SelectTrigger className='w-[100px]'>
+                <SelectTrigger className='h-10 w-full bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-[100px]'>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className='productdevelopmentpopup'>
@@ -189,16 +182,15 @@ export default function SupplierDatabaseHeader() {
                 </SelectContent>
               </Select>
             </div>
-            <div className='flex gap-1'>
-              {/* <Button variant='outline'>
-              <Filter className='mr-2 h-4 w-4' />
-              Filter
-            </Button> */}
+            <div className='flex gap-2 overflow-x-auto'>
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant='outline'>
-                    <Filter className='mr-2 h-4 w-4' />
-                    Filter
+                  <Button
+                    variant='outline'
+                    className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[80px]'
+                  >
+                    <Filter className='h-4 w-4 flex-shrink-0' />
+                    <span className='truncate'>Filter</span>
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
@@ -215,9 +207,7 @@ export default function SupplierDatabaseHeader() {
                         + Add More Filters
                       </Button>
                     </div>
-
                     <div className='space-y-4'>
-                      {/* Filter By Name */}
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           Filter By Name
@@ -225,7 +215,6 @@ export default function SupplierDatabaseHeader() {
                         <Select>
                           <SelectTrigger className='rounded-lg bg-white'>
                             <SelectValue placeholder='Select' />
-                            {/* <ChevronDown className="h-4 w-4" /> */}
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value='name1'>
@@ -237,8 +226,6 @@ export default function SupplierDatabaseHeader() {
                           </SelectContent>
                         </Select>
                       </div>
-
-                      {/* Filter By ID */}
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           Filter By ID
@@ -246,7 +233,6 @@ export default function SupplierDatabaseHeader() {
                         <Select>
                           <SelectTrigger className='rounded-lg bg-white'>
                             <SelectValue placeholder='Select' />
-                            {/* <ChevronDown className="h-4 w-4" /> */}
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value='id1'>ID-001</SelectItem>
@@ -254,8 +240,6 @@ export default function SupplierDatabaseHeader() {
                           </SelectContent>
                         </Select>
                       </div>
-
-                      {/* Filter By Contact */}
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           Filter By Contact
@@ -263,7 +247,6 @@ export default function SupplierDatabaseHeader() {
                         <Select>
                           <SelectTrigger className='rounded-lg bg-white'>
                             <SelectValue placeholder='Select' />
-                            {/* <ChevronDown className="h-4 w-4" /> */}
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value='contact1'>Contact 1</SelectItem>
@@ -271,8 +254,6 @@ export default function SupplierDatabaseHeader() {
                           </SelectContent>
                         </Select>
                       </div>
-
-                      {/* Filter By Address */}
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           Filter By Address
@@ -286,8 +267,6 @@ export default function SupplierDatabaseHeader() {
                           <ChevronDown className='absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
                         </div>
                       </div>
-
-                      {/* Filter By Date */}
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           Filter By Date
@@ -301,21 +280,13 @@ export default function SupplierDatabaseHeader() {
                           <ChevronDown className='absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
                         </div>
                       </div>
-
-                      {/* Filter By Country */}
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           Filter By Country
                         </Label>
                         <Select defaultValue='us'>
                           <SelectTrigger className='rounded-lg bg-white'>
-                            <SelectValue>
-                              <div className='flex items-center gap-2'>
-                                <Flag className='h-4 w-4 fill-current' />
-                                United State
-                              </div>
-                            </SelectValue>
-                            {/* <ChevronDown className="h-4 w-4" /> */}
+                            <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value='us'>
@@ -333,7 +304,6 @@ export default function SupplierDatabaseHeader() {
                           </SelectContent>
                         </Select>
                       </div>
-                      {/* Active Filters */}
                       {activeFilters.length > 0 && (
                         <div className='border-t border-gray-300 pt-1'>
                           <Image
@@ -369,8 +339,6 @@ export default function SupplierDatabaseHeader() {
                           />
                         </div>
                       )}
-
-                      {/* Action Buttons */}
                       <div className='flex items-center justify-between pt-6'>
                         <Button
                           variant='link'
@@ -390,14 +358,16 @@ export default function SupplierDatabaseHeader() {
               </Popover>
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant='outline'>
-                    <Share2 className="mr-2 h-4 w-4" />
-                    share
-                    {/* <ChevronDown className='h-4 w-4' /> */}
+                  <Button
+                    variant='outline'
+                    className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[80px]'
+                  >
+                    <Share2 className='h-4 w-4 flex-shrink-0' />
+                    <span className='truncate'>Share</span>
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
-                  className='productdevelopmentpopup w-80 p-0 text-[#012F53] '
+                  className='productdevelopmentpopup w-80 p-0 text-[#012F53]'
                   align='end'
                 >
                   <div className='p-4'>
@@ -410,57 +380,56 @@ export default function SupplierDatabaseHeader() {
                         <X />
                       </Button>
                     </div>
-
                     <div className='space-y-4'>
-                      {/* Filter By Name */}
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           Select Drive
                         </Label>
                         <Select defaultValue='google'>
                           <SelectTrigger className='rounded-lg bg-white'>
-                            <SelectValue>
-                              {/* <div className='flex items-center gap-2'>
-                                <Flag className='h-4 w-4 fill-current' />
-                                United State
-                              </div> */}
-                            </SelectValue>
-                            {/* <ChevronDown className="h-4 w-4" /> */}
+                            <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value='google'>
                               <div className='flex items-center gap-2'>
-                                {/* <Flag className='h-4 w-4 fill-current' /> */}
-                                <Image src={googlesvg} alt='' className='w-4 h-4'/>
+                                <Image
+                                  src={googlesvg}
+                                  alt=''
+                                  className='h-4 w-4'
+                                />
                                 Google Drive
                               </div>
                             </SelectItem>
                             <SelectItem value='one'>
                               <div className='flex items-center gap-2'>
-                                <Image src={onesvg} alt='' className='w-4 h-4'/>
+                                <Image
+                                  src={onesvg}
+                                  alt=''
+                                  className='h-4 w-4'
+                                />
                                 One Drive
                               </div>
                             </SelectItem>
                             <SelectItem value='drop'>
                               <div className='flex items-center gap-2'>
-                                <Image src={dropboxsvg} alt='' className='w-4 h-4'/>
+                                <Image
+                                  src={dropboxsvg}
+                                  alt=''
+                                  className='h-4 w-4'
+                                />
                                 Dropbox
                               </div>
                             </SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
-
                       <Image
-                            src={HorizrontalLine}
-                            alt=''
-                            className=' h-1 w-full text-gray-800'
-                          />
-
-                      {/* Action Buttons */}
-                      <div className='flex items-center justify-end gap-2  pt-2'>
-                      
-                        <Button className='sideBar rounded-full w-full px-4 py-2 text-white'>
+                        src={HorizrontalLine}
+                        alt=''
+                        className='h-1 w-full text-gray-800'
+                      />
+                      <div className='flex items-center justify-end gap-2 pt-2'>
+                        <Button className='sideBar w-full rounded-full px-4 py-2 text-white'>
                           Save & Continue
                         </Button>
                       </div>
@@ -468,7 +437,10 @@ export default function SupplierDatabaseHeader() {
                   </div>
                 </PopoverContent>
               </Popover>
-              <Button size='icon' variant='outline'>
+              <Button
+                variant='outline'
+                className='h-10 w-10 flex-shrink-0 bg-white'
+              >
                 <MoreHorizontal className='h-4 w-4' />
               </Button>
             </div>
@@ -476,175 +448,143 @@ export default function SupplierDatabaseHeader() {
         </header>
 
         {/* Toolbar */}
-        <div className='element flex flex-col items-center justify-between overflow-scroll border-b p-4 sm:flex-row'>
-          <div className='flex w-full flex-col items-center gap-4 sm:flex-row'>
-            {/* <Button variant='outline' className='gap-2'>
-              <Table2 className='h-4 w-4' />
-              Select Columns
-            </Button> */}
-            {/* <div className='relative'>
-            <Search className='absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
-            <Button variant='outline' className='pl-8'>
-              MultiSearch
-            </Button>
-            </div> */}
-            <Popover
-              open={isColumnPopoverOpen}
-              onOpenChange={setIsColumnPopoverOpen}
-            >
-              <PopoverTrigger asChild>
-                <Button variant='outline' className='gap-2'>
-                  <Table2 className='h-4 w-4' />
-                  Select Columns
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent
-                className='productdevelopmentpopup w-80 p-0 text-[#012F53]'
-                align='start'
+        <div className='element flex flex-col gap-3 sm:overflow-scroll pt-3 sm:flex-row sm:items-center sm:justify-between'>
+          <div className='flex flex-col gap-2 sm:w-full sm:flex-1 sm:justify-between  min-[640px]:flex-row'>
+            <div className='flex flex-col gap-2 min-[640px]:flex-row min-[640px]:gap-2'>
+              <Popover
+                open={isColumnPopoverOpen}
+                onOpenChange={setIsColumnPopoverOpen}
               >
-                <div className='p-4'>
-                  <div className='mb-4 flex items-center justify-between'>
-                    <h3 className='font-semibold'>Displayed columns</h3>
-                    <Button
-                      variant='ghost'
-                      size='icon'
-                      className='h-6 w-6 rounded-full'
-                      onClick={() => setIsColumnPopoverOpen(false)}
-                    >
-                      <X className='h-4 w-4 text-[#012F53]' />
-                    </Button>
-                  </div>
-
-                  <div className='space-y-2'>
-                    {columns.map(column => (
-                      <div key={column.id}>
-                        <Image
-                          src={HorizrontalLine}
-                          alt=''
-                          className='mb-1 h-1 w-full text-gray-800'
-                        />
-                        <div
-                          key={column.id}
-                          className={
-                            `flex cursor-pointer items-center space-x-3 rounded bg-transparent p-1`
-                            // ${column.visible ? "bg-white" : "bg-gray-300  opacity-60"}
-                          }
-                          onClick={() => toggleColumnVisibility(column.id)}
-                        >
-                          <GripVertical className='h-4 w-4' />
-                          <Label
-                            className={`flex-1 cursor-pointer text-sm font-medium ${
-                              column.visible
-                                ? 'text-[#012F53]'
-                                : 'text-gray-500'
-                            }`}
-                          >
-                            {column.name}
-                          </Label>
-                          {/* <div
-                          className={`w-3 h-3 rounded-full border-2 ${
-                            column.visible ? "bg-blue-600 border-blue-600" : "border-gray-400"
-                          }`}
-                        /> */}
-                          <Button
-                            variant='ghost'
-                            size='icon'
-                            className='h-6 w-6 hover:bg-red-100'
-                            onClick={e => {
-                              e.stopPropagation()
-                              removeColumn(column.id)
-                            }}
-                          >
-                            <X className='h-3 w-3 text-[#012F53]' />
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-
-                    <div className='pt-2'>
-                      {showAddInput ? (
-                        <div className='flex gap-3'>
-                          <input
-                            value={newColumnName}
-                            onChange={e => setNewColumnName(e.target.value)}
-                            placeholder='Enter column name'
-                            className='rounded-md bg-white px-2 text-sm'
-                            // onKeyPress={(e) => e.key === "Enter" && addNewColumn()}
+                <PopoverTrigger asChild>
+                  <Button
+                    variant='outline'
+                    className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[120px]'
+                  >
+                    <Table2 className='h-4 w-4 flex-shrink-0' />
+                    <span className='truncate'>Select Columns</span>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  className='productdevelopmentpopup w-80 p-0 text-[#012F53]'
+                  align='start'
+                >
+                  <div className='p-4'>
+                    <div className='mb-4 flex items-center justify-between'>
+                      <h3 className='font-semibold'>Displayed columns</h3>
+                      <Button
+                        variant='ghost'
+                        size='icon'
+                        className='h-6 w-6 rounded-full'
+                        onClick={() => setIsColumnPopoverOpen(false)}
+                      >
+                        <X className='h-4 w-4 text-[#012F53]' />
+                      </Button>
+                    </div>
+                    <div className='space-y-2'>
+                      {columns.map(column => (
+                        <div key={column.id}>
+                          <Image
+                            src={HorizrontalLine}
+                            alt=''
+                            className='mb-1 h-1 w-full text-gray-800'
                           />
-                          <Button
-                            size='sm'
-                            onClick={addNewColumn}
-                            disabled={!newColumnName.trim()}
+                          <div
+                            className='flex cursor-pointer items-center space-x-3 rounded bg-transparent p-1'
+                            onClick={() => toggleColumnVisibility(column.id)}
                           >
-                            <Plus className='h-3 w-3' />
-                          </Button>
-                          <Button
-                            size='sm'
-                            variant='outline'
-                            onClick={() => {
-                              setShowAddInput(false)
-                              setNewColumnName('')
-                            }}
-                          >
-                            <X className='h-3 w-3' />
-                          </Button>
-                        </div>
-                      ) : (
-                        // <Button
-                        //   variant="outline"
-                        //   className="p-2 w-full h-auto bg-gray-100 text-sm"
-                        //   onClick={() => setShowAddInput(true)}
-                        // >
-                        //   <div className='flex gap-10 items-center'> + Add column <ChevronRight/> </div>
-                        // </Button>
-                        <Button
-                          variant='outline'
-                          className='flex h-10 w-full items-center justify-between rounded-lg border-blue-200 bg-[#FFFFFF24] px-4 text-[#012F53] shadow-sm hover:shadow-lg'
-                          onClick={() => setShowAddInput(true)}
-                        >
-                          <div className='flex items-center gap-2'>
-                            <Plus className='h-4 w-4' />
-                            <span>Add column</span>
+                            <GripVertical className='h-4 w-4' />
+                            <Label
+                              className={`flex-1 cursor-pointer text-sm font-medium ${
+                                column.visible
+                                  ? 'text-[#012F53]'
+                                  : 'text-gray-500'
+                              }`}
+                            >
+                              {column.name}
+                            </Label>
+                            <Button
+                              variant='ghost'
+                              size='icon'
+                              className='h-6 w-6 hover:bg-red-100'
+                              onClick={e => {
+                                e.stopPropagation()
+                                removeColumn(column.id)
+                              }}
+                            >
+                              <X className='h-3 w-3 text-[#012F53]' />
+                            </Button>
                           </div>
-                          <ChevronRight className='h-4 w-4' />
+                        </div>
+                      ))}
+                      <div className='pt-2'>
+                        {showAddInput ? (
+                          <div className='flex gap-3'>
+                            <input
+                              value={newColumnName}
+                              onChange={e => setNewColumnName(e.target.value)}
+                              placeholder='Enter column name'
+                              className='rounded-md bg-white px-2 text-sm'
+                            />
+                            <Button
+                              size='sm'
+                              onClick={addNewColumn}
+                              disabled={!newColumnName.trim()}
+                            >
+                              <Plus className='h-3 w-3' />
+                            </Button>
+                            <Button
+                              size='sm'
+                              variant='outline'
+                              onClick={() => {
+                                setShowAddInput(false)
+                                setNewColumnName('')
+                              }}
+                            >
+                              <X className='h-3 w-3' />
+                            </Button>
+                          </div>
+                        ) : (
+                          <Button
+                            variant='outline'
+                            className='flex h-10 w-full items-center justify-between rounded-lg border-blue-200 bg-[#FFFFFF24] px-4 text-[#012F53] shadow-sm hover:shadow-lg'
+                            onClick={() => setShowAddInput(true)}
+                          >
+                            <div className='flex items-center gap-2'>
+                              <Plus className='h-4 w-4' />
+                              <span>Add column</span>
+                            </div>
+                            <ChevronRight className='h-4 w-4' />
+                          </Button>
+                        )}
+                      </div>
+                      <div className='flex justify-end gap-1 pt-6'>
+                        <Button
+                          size='sm'
+                          className='rounded-full border-gray-300 bg-transparent px-6 py-2 text-gray-700 hover:shadow-none'
+                          onClick={() => setIsColumnPopoverOpen(false)}
+                        >
+                          Cancel
                         </Button>
-                      )}
-                    </div>
-
-                    <div className='flex justify-end gap-1 pt-6'>
-                      <Button
-                        // variant="outline"
-                        size='sm'
-                        className='rounded-full border-gray-300 bg-transparent px-6 py-2 text-gray-700 hover:shadow-none'
-                        onClick={() => setIsColumnPopoverOpen(false)}
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        size='sm'
-                        className='rounded-full bg-blue-950 px-6 py-2 text-white hover:bg-blue-950'
-                        onClick={() => setIsColumnPopoverOpen(false)}
-                      >
-                        Apply Filter
-                      </Button>
+                        <Button
+                          size='sm'
+                          className='rounded-full bg-blue-950 px-6 py-2 text-white hover:bg-blue-950'
+                          onClick={() => setIsColumnPopoverOpen(false)}
+                        >
+                          Apply Filter
+                        </Button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </PopoverContent>
-            </Popover>
-
-            <div className='flex flex-col gap-1 sm:flex-row'>
-              {/* <div className='relative'>
-                <Edit className='absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
-                <Button variant='outline' className='pl-8'>
-                Category
-                </Button>
-              </div> */}
+                </PopoverContent>
+              </Popover>
               <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
                 <PopoverTrigger asChild>
-                  <Button variant='outline' className='gap-2'>
-                    <Edit className='h-4 w-4' />
-                    Category
+                  <Button
+                    variant='outline'
+                    className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[100px]'
+                  >
+                    <Edit className='h-4 w-4 flex-shrink-0' />
+                    <span className='truncate'>Category</span>
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
@@ -665,7 +605,6 @@ export default function SupplierDatabaseHeader() {
                         <X className='h-4 w-4 text-[#012F53]' />
                       </Button>
                     </div>
-
                     <div className='space-y-4'>
                       <div>
                         <Label
@@ -680,7 +619,6 @@ export default function SupplierDatabaseHeader() {
                           placeholder='Enter vendor ID'
                         />
                       </div>
-
                       <div>
                         <Label
                           htmlFor='category'
@@ -706,7 +644,6 @@ export default function SupplierDatabaseHeader() {
                           </SelectContent>
                         </Select>
                       </div>
-
                       <div className='grid grid-cols-2 gap-3'>
                         <div>
                           <Label
@@ -717,7 +654,7 @@ export default function SupplierDatabaseHeader() {
                           </Label>
                           <input
                             id='vendor-name'
-                            className='mt-1 w-32 rounded-md bg-white px-2 py-2'
+                            className='mt-1 w-full rounded-md bg-white px-2 py-2'
                           />
                         </div>
                         <div>
@@ -729,11 +666,10 @@ export default function SupplierDatabaseHeader() {
                           </Label>
                           <input
                             id='vendor-contact'
-                            className='mt-1 w-32 rounded-md bg-white px-2 py-2'
+                            className='mt-1 w-full rounded-md bg-white px-2 py-2'
                           />
                         </div>
                       </div>
-
                       <div className='flex items-center space-x-2'>
                         <Checkbox
                           id='in-stock'
@@ -746,7 +682,6 @@ export default function SupplierDatabaseHeader() {
                           In Stock
                         </Label>
                       </div>
-
                       <div className='flex justify-end gap-2 pt-2'>
                         <Button
                           className='rounded-full bg-transparent text-blue-950'
@@ -768,40 +703,39 @@ export default function SupplierDatabaseHeader() {
                 </PopoverContent>
               </Popover>
               <Select>
-                <SelectTrigger className='w-[150px] bg-white'>
+                <SelectTrigger className='h-10 w-full rounded-3xl bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-[130px]'>
                   <SelectValue placeholder='Filter By Priority' />
                 </SelectTrigger>
                 <SelectContent className='productdevelopmentpopup hover:cursor-pointer'>
                   <SelectItem value='cat1'>
                     <div className='flex items-center gap-2'>
-                      <Flag className='h-4 w-4 fill-current text-[#19A600]' />{' '}
+                      <Flag className='h-4 w-4 fill-current text-[#19A600]' />
                       Low
-                    </div>{' '}
+                    </div>
                   </SelectItem>
                   <SelectItem value='cat2'>
                     <div className='flex items-center gap-2'>
-                      <Flag className='h-4 w-4 fill-current text-[#D97E00]' />{' '}
+                      <Flag className='h-4 w-4 fill-current text-[#D97E00]' />
                       Medium
                     </div>
                   </SelectItem>
                   <SelectItem value='cat3'>
                     <div className='flex items-center gap-2'>
-                      <Flag className='h-4 w-4 fill-current text-[#BD0000]' />{' '}
+                      <Flag className='h-4 w-4 fill-current text-[#BD0000]' />
                       High
                     </div>
                   </SelectItem>
                 </SelectContent>
               </Select>
             </div>
-
-            <div className='flex gap-2 md:ml-auto'>
-              <Button className='importExportBtn text-blue-950'>
-                <FileDown className='mr-2 h-4 w-4' />
-                Import
+            <div className='flex items-center gap-2 overflow-x-auto sm:ml-auto sm:flex-shrink-0'>
+              <Button className='importExportBtn flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium text-blue-950 hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[80px]'>
+                <FileDown className='h-4 w-4 flex-shrink-0' />
+                <span className='truncate'>Import</span>
               </Button>
-              <Button className='importExportBtn text-blue-950'>
-                <FileUp className='mr-2 h-4 w-4' />
-                Export
+              <Button className='importExportBtn flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium text-blue-950 hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[80px]'>
+                <FileUp className='h-4 w-4 flex-shrink-0' />
+                <span className='truncate'>Export</span>
               </Button>
             </div>
           </div>

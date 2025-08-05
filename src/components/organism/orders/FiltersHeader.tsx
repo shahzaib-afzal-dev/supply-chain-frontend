@@ -55,10 +55,9 @@ export default function FiltersHeader() {
   const [isSharePopoverOpen, setIsSharePopoverOpen] = useState(false)
   const [isMenuPopoverOpen, setIsMenuPopoverOpen] = useState(false)
   const [isCarrierPopoverOpen, setIsCarrierPopoverOpen] = useState(false)
-    const [isETAPopoverOpen, setIsETAPopoverOpen] = useState(false)
-    const [isPODPopoverOpen, setIsPODPopoverOpen] = useState(false)
+  const [isETAPopoverOpen, setIsETAPopoverOpen] = useState(false)
+  const [isPODPopoverOpen, setIsPODPopoverOpen] = useState(false)
   const [columns, setColumns] = useState([
-    // { id: "vendor-id", name: "Vendor ID", visible: true },
     { id: 'CreatedBy', name: 'Created By', visible: true },
     { id: 'Assigned', name: 'Assigned By', visible: true },
     { id: 'Reference1', name: 'Reference 1', visible: true },
@@ -76,12 +75,12 @@ export default function FiltersHeader() {
     { id: 'Brand', name: 'Brand' }
   ])
   const [activeMaturityFilters, setMaturityFilters] = useState([
-      { id: 'one', name: OneSvg },
-      { id: 'mearsk', name: MearskSvg },
-      { id: 'cma', name: CmaSvg },
-      { id: 'cosco', name: CoscoSvg },
-      { id: 'kim', name: kimSvg }
-    ])
+    { id: 'one', name: OneSvg },
+    { id: 'mearsk', name: MearskSvg },
+    { id: 'cma', name: CmaSvg },
+    { id: 'cosco', name: CoscoSvg },
+    { id: 'kim', name: kimSvg }
+  ])
 
   const toggleColumnVisibility = (columnId: string) => {
     setColumns(
@@ -90,6 +89,7 @@ export default function FiltersHeader() {
       )
     )
   }
+
   const addNewColumn = () => {
     if (newColumnName.trim()) {
       const newColumn = {
@@ -102,9 +102,11 @@ export default function FiltersHeader() {
       setShowAddInput(false)
     }
   }
+
   const removeColumn = (columnId: string) => {
     setColumns(columns.filter(col => col.id !== columnId))
   }
+
   const removeFilter = (filterId: string) => {
     setActiveFilters(activeFilters.filter(filter => filter.id !== filterId))
   }
@@ -112,79 +114,99 @@ export default function FiltersHeader() {
   const clearAllFilters = () => {
     setActiveFilters([])
   }
-    
-    const removeMaturotyFilter = (filterId: string) => {
-      setMaturityFilters(
-        activeMaturityFilters.filter(filter => filter.id !== filterId)
-      )
-    }
-  
-    const clearAllMaturityFilters = () => {
-      setMaturityFilters([])
-    }
+
+  const removeMaturotyFilter = (filterId: string) => {
+    setMaturityFilters(
+      activeMaturityFilters.filter(filter => filter.id !== filterId)
+    )
+  }
+
+  const clearAllMaturityFilters = () => {
+    setMaturityFilters([])
+  }
+
+  const applyFilters = () => {
+    setIsCarrierPopoverOpen(false)
+    setIsETAPopoverOpen(false)
+    setIsPODPopoverOpen(false)
+  }
+
   return (
     <div>
-      <Image src={MapImage3} alt='Map' className='w-full rounded-3xl' />
-
-      <div className='sideBar mb-2 mt-4 w-full rounded-xl'>
+      <Image
+        src={MapImage3 || '/placeholder.svg'}
+        alt='Map'
+        className='w-full rounded-3xl'
+      />
+      <div className='sideBar mt-4 space-y-4 rounded-xl p-3 sm:p-4 lg:p-5'>
         {/* Header */}
-        <header className='element flex flex-col items-center justify-between gap-2 overflow-x-scroll p-4 sm:flex-row'>
-          <div className='flex flex-col items-center gap-4 sm:flex-row'>
-            <div className='relative flex items-center gap-2 whitespace-nowrap rounded-md bg-white p-2 px-3 text-sm text-muted-foreground'>
-              <AudioLines className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
-              <span className='pl-5'>In Order - Dashboard</span>
+        <header className='element flex flex-col gap-3 overflow-scroll sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pb-2'>
+          {/* Left Section - Main Controls */}
+          <div className='min-[640px]:scrollable-non-mobile flex flex-col gap-2 sm:flex-1 min-[640px]:flex-row'>
+            {/* First Group */}
+            <div className='flex flex-col gap-2 min-[640px]:flex-row min-[640px]:gap-2'>
+              <Button
+                variant='outline'
+                className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[140px]'
+              >
+                <AudioLines className='h-4 w-4 flex-shrink-0 text-muted-foreground' />
+                <span className='truncate'>In Order - Dashboard</span>
+              </Button>
+              <div className='relative w-full sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[150px]'>
+                <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
+                <input
+                  className='h-10 w-full rounded-3xl bg-white p-2 pl-9 pr-4 text-sm'
+                  placeholder='Search by keyword'
+                  type='search'
+                />
+              </div>
+              <Select defaultValue='us'>
+                <SelectTrigger className='h-10 w-full rounded-3xl bg-white sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[130px]'>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className='productdevelopmentpopup'>
+                  <SelectItem value='us'>
+                    <div className='flex items-center gap-2'>
+                      <Flag className='h-3 w-4 fill-current' />
+                      United State
+                    </div>
+                  </SelectItem>
+                  <SelectItem value='ch'>
+                    <div className='flex items-center gap-2'>
+                      <Flag className='h-3 w-4 fill-current' />
+                      China
+                    </div>
+                  </SelectItem>
+                  <SelectItem value='ca'>
+                    <div className='flex items-center gap-2'>
+                      <Flag className='h-3 w-4 fill-current' />
+                      Canada
+                    </div>
+                  </SelectItem>
+                  <SelectItem value='gr'>
+                    <div className='flex items-center gap-2'>
+                      <Flag className='h-3 w-4 fill-current' />
+                      Germany
+                    </div>
+                  </SelectItem>
+                  <SelectItem value='uk'>
+                    <div className='flex items-center gap-2'>
+                      <Flag className='h-3 w-4 fill-current' />
+                      United Kingdom
+                    </div>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
             </div>
-            <div className='relative'>
-              <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
-              <input
-                className='rounded-full p-2 pl-9'
-                placeholder='Search by keyword'
-                type='search'
-              />
-            </div>
-            <Select defaultValue='us'>
-              <SelectTrigger className='w-[150px] rounded-3xl bg-white'>
-                <SelectValue></SelectValue>
-              </SelectTrigger>
-              <SelectContent className='productdevelopmentpopup'>
-                <SelectItem value='us'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-3 w-4 fill-current' />
-                    United State
-                  </div>
-                </SelectItem>
-                <SelectItem value='ch'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-3 w-4 fill-current' />
-                    China
-                  </div>
-                </SelectItem>
-                <SelectItem value='ca'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-3 w-4 fill-current' />
-                    Canada
-                  </div>
-                </SelectItem>
-                <SelectItem value='gr'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-3 w-4 fill-current' />
-                    Germany
-                  </div>
-                </SelectItem>
-                <SelectItem value='uk'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-3 w-4 fill-current' />
-                    United Kingdom
-                  </div>
-                </SelectItem>
-              </SelectContent>
-            </Select>
           </div>
-          <div className='flex flex-col items-center gap-1 sm:flex-row'>
-            <div className='flex gap-1'>
-              <BellNotificationPopover/>
+          {/* Right Section - Action Controls */}
+          <div className='min-[640px]:scrollable-non-mobile flex flex-col gap-2 sm:ml-auto min-[640px]:flex-row'>
+            <div className='flex gap-2 overflow-x-auto'>
+              <div className='h-10 w-10 flex-shrink-0'>
+                <BellNotificationPopover />
+              </div>
               <Select defaultValue='100'>
-                <SelectTrigger className='w-[130px]'>
+                <SelectTrigger className='h-10 w-full bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-[120px]'>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className='productdevelopmentpopup'>
@@ -194,7 +216,7 @@ export default function FiltersHeader() {
                 </SelectContent>
               </Select>
               <Select defaultValue='1'>
-                <SelectTrigger className='w-[100px]'>
+                <SelectTrigger className='h-10 w-full bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-[100px]'>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className='productdevelopmentpopup'>
@@ -204,12 +226,15 @@ export default function FiltersHeader() {
                 </SelectContent>
               </Select>
             </div>
-            <div className='flex gap-1'>
+            <div className='flex gap-2 overflow-x-auto'>
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant='outline'>
-                    <Filter className='mr-2 h-4 w-4' />
-                    Filter
+                  <Button
+                    variant='outline'
+                    className='h-10 w-full gap-2 bg-white sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[80px]'
+                  >
+                    <Filter className='h-4 w-4 flex-shrink-0' />
+                    <span className='truncate'>Filter</span>
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
@@ -226,9 +251,7 @@ export default function FiltersHeader() {
                         + Add More Filters
                       </Button>
                     </div>
-
                     <div className='space-y-4'>
-                      {/* Filter By Name */}
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           Created By
@@ -236,9 +259,8 @@ export default function FiltersHeader() {
                         <Select>
                           <SelectTrigger className='rounded-lg bg-white'>
                             <SelectValue placeholder='All Types' />
-                            {/* <ChevronDown className="h-4 w-4" /> */}
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent className=''>
                             <SelectItem value='name1'>
                               Supplier Name 1
                             </SelectItem>
@@ -248,7 +270,6 @@ export default function FiltersHeader() {
                           </SelectContent>
                         </Select>
                       </div>
-
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           Reference 1
@@ -312,12 +333,10 @@ export default function FiltersHeader() {
                           placeholder='Enter Brand'
                         />
                       </div>
-
-                      {/* Active Filters */}
                       {activeFilters.length > 0 && (
                         <div className='border-t border-gray-300 pt-1'>
                           <Image
-                            src={HorizrontalLine}
+                            src={HorizrontalLine || '/placeholder.svg'}
                             alt=''
                             className='mb-4 h-1 w-full text-gray-800'
                           />
@@ -343,14 +362,12 @@ export default function FiltersHeader() {
                             ))}
                           </div>
                           <Image
-                            src={HorizrontalLine}
+                            src={HorizrontalLine || '/placeholder.svg'}
                             alt=''
                             className='mt-4 h-1 w-full text-gray-800'
                           />
                         </div>
                       )}
-
-                      {/* Action Buttons */}
                       <div className='flex items-center justify-between pt-6'>
                         <Button
                           variant='link'
@@ -373,10 +390,12 @@ export default function FiltersHeader() {
                 onOpenChange={setIsSharePopoverOpen}
               >
                 <PopoverTrigger asChild>
-                  <Button variant='outline'>
-                    <Share2 className='mr-2 h-4 w-4' />
-                    share
-                    {/* <ChevronDown className='h-4 w-4' /> */}
+                  <Button
+                    variant='outline'
+                    className='h-10 w-full gap-2 bg-white sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[80px]'
+                  >
+                    <Share2 className='h-4 w-4 flex-shrink-0' />
+                    <span className='truncate'>Share</span>
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
@@ -394,29 +413,20 @@ export default function FiltersHeader() {
                         <X />
                       </Button>
                     </div>
-
                     <div className='space-y-4'>
-                      {/* Filter By Name */}
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           Select Drive
                         </Label>
                         <Select defaultValue='google'>
                           <SelectTrigger className='rounded-lg bg-white'>
-                            <SelectValue>
-                              {/* <div className='flex items-center gap-2'>
-                                          <Flag className='h-4 w-4 fill-current' />
-                                          United State
-                                        </div> */}
-                            </SelectValue>
-                            {/* <ChevronDown className="h-4 w-4" /> */}
+                            <SelectValue />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent className=''>
                             <SelectItem value='google'>
                               <div className='flex items-center gap-2'>
-                                {/* <Flag className='h-4 w-4 fill-current' /> */}
                                 <Image
-                                  src={googlesvg}
+                                  src={googlesvg || '/placeholder.svg'}
                                   alt=''
                                   className='h-4 w-4'
                                 />
@@ -426,7 +436,7 @@ export default function FiltersHeader() {
                             <SelectItem value='one'>
                               <div className='flex items-center gap-2'>
                                 <Image
-                                  src={onesvg}
+                                  src={onesvg || '/placeholder.svg'}
                                   alt=''
                                   className='h-4 w-4'
                                 />
@@ -436,7 +446,7 @@ export default function FiltersHeader() {
                             <SelectItem value='drop'>
                               <div className='flex items-center gap-2'>
                                 <Image
-                                  src={dropboxsvg}
+                                  src={dropboxsvg || '/placeholder.svg'}
                                   alt=''
                                   className='h-4 w-4'
                                 />
@@ -446,19 +456,16 @@ export default function FiltersHeader() {
                           </SelectContent>
                         </Select>
                       </div>
-
                       <Image
-                        src={HorizrontalLine}
+                        src={HorizrontalLine || '/placeholder.svg'}
                         alt=''
                         className='h-1 w-full text-gray-800'
                       />
-
-                      {/* Action Buttons */}
-                      <div
-                        className='flex items-center justify-end gap-2 pt-2'
-                        onClick={() => setIsSharePopoverOpen(false)}
-                      >
-                        <Button className='sideBar w-full rounded-full px-4 py-2 text-white'>
+                      <div className='flex items-center justify-end gap-2 pt-2'>
+                        <Button
+                          className='sideBar w-full rounded-full px-4 py-2 text-white'
+                          onClick={() => setIsSharePopoverOpen(false)}
+                        >
                           Save & Continue
                         </Button>
                       </div>
@@ -466,266 +473,256 @@ export default function FiltersHeader() {
                   </div>
                 </PopoverContent>
               </Popover>
-              <Popover open={isMenuPopoverOpen} onOpenChange={setIsMenuPopoverOpen}>
-            <PopoverTrigger asChild>
-              <Button variant='outline'>
-                <MoreHorizontal className='h-4 w-4' />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent
-              className='productdevelopmentpopup w-80 p-0 text-[#012F53]'
-              align='end'
-            >
-              <div className='p-4'>
-                <div className='mb-6 flex items-center justify-between'>
-                  <h3 className='font-semibold'>Customize</h3>
-                  <Button
-                    variant='link'
-                    className='h-auto p-0 text-sm text-blue-950'
-                    onClick={() => setIsMenuPopoverOpen(false)}
-                  >
-                    <X />
-                  </Button>
-                </div>
-
-                <div className='space-y-4'>
-                  {/* Filter By Name */}
-                  <div>
-                    <Label className='mb-2 block text-sm font-medium'>
-                      TITLE
-                    </Label>
-                    <input
-                      className='w-full rounded-lg bg-gray-100 p-2 pl-4'
-                      placeholder='My Reminders'
-                    />
-                  </div>
-                  <div>
-                    <Label className='mb-2 block text-sm font-bold'>
-                      SHOW TAB
-                    </Label>
-                    {[
-                      'By Events',
-                      'With Dates',
-                      'Assigned to',
-                      'By Type',
-                      'By Location',
-                      'By Status',
-                      'By Created At'
-                    ].map((val, index) => (
-                      <div key={index} className='flex items-center gap-2'>
-                        <Equal className='h-4 w-4' />
-                        <Checkbox className='h-4 w-4' title='By Events' />
-                        <Label className='text-sm'>{val}</Label>
-                      </div>
-                    ))}
-                  </div>NC
-                  <div>
-                    <Label className='mb-2 block text-sm font-bold'>
-                      SHOW BY REFERENCES
-                    </Label>
-                    {['By Reference 1', 'By Reference 2'].map(
-                      (val, index) => (
-                        <div key={index} className='flex items-center gap-2'>
-                          <Equal className='h-4 w-4' />
-                          <Checkbox className='h-4 w-4' title='By Events' />
-                          <Label className='text-sm'>{val}</Label>
-                        </div>
-                      )
-                    )}
-                  </div>
-                  <div>
-                    <Label className='mb-2 block text-sm font-bold'>
-                      SHOW BY AMOUNTS
-                    </Label>
-                    {[
-                      'By RECIPIENT',
-                      'By CARRIER',
-                      'By Brand',
-                      'By Priority'
-                    ].map((val, index) => (
-                      <div key={index} className='flex items-center gap-2'>
-                        <Equal className='h-4 w-4' />
-                        <Checkbox className='h-4 w-4' title='By Events' />
-                        <Label className='text-sm'>{val}</Label>
-                      </div>
-                    ))}
-                  </div>
-
-                  <Image
-                    src={HorizrontalLine}
-                    alt=''
-                    className='h-1 w-full text-gray-800'
-                  />
-
-                  {/* Action Buttons */}
-                  <div className='flex items-center justify-end pt-0'>
-                    <Button
-                      className='sideBar w-full rounded-full px-4 py-2 text-white'
-                      onClick={() => setIsMenuPopoverOpen(false)}
-                    >
-                      Save & Continue
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </PopoverContent>
-          </Popover>
-            </div>
-          </div>
-        </header>
-
-        {/* Toolbar */}
-        <div className='element flex flex-col items-center justify-between overflow-x-scroll border-b p-4 sm:flex-row'>
-          <div className='flex w-full flex-col items-center gap-4 sm:flex-row'>
-            <Popover
-              open={isColumnPopoverOpen}
-              onOpenChange={setIsColumnPopoverOpen}
-            >
-              <PopoverTrigger asChild>
-                <Button variant='outline' className='gap-2'>
-                  <Table2 className='h-4 w-4' />
-                  Select Columns
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent
-                className='productdevelopmentpopup w-80 p-0 text-[#012F53]'
-                align='start'
+              <Popover
+                open={isMenuPopoverOpen}
+                onOpenChange={setIsMenuPopoverOpen}
               >
-                <div className='p-4'>
-                  <div className='mb-4 flex items-center justify-between'>
-                    <h3 className='font-semibold'>Displayed columns</h3>
-                    <Button
-                      variant='ghost'
-                      size='icon'
-                      className='h-6 w-6 rounded-full'
-                      onClick={() => setIsColumnPopoverOpen(false)}
-                    >
-                      <X className='h-4 w-4 text-[#012F53]' />
-                    </Button>
-                  </div>
-
-                  <div className='space-y-2'>
-                    {columns.map(column => (
-                      <div key={column.id}>
-                        <Image
-                          src={HorizrontalLine}
-                          alt=''
-                          className='mb-1 h-1 w-full text-gray-800'
-                        />
-                        <div
-                          key={column.id}
-                          className={
-                            `flex cursor-pointer items-center space-x-3 rounded bg-transparent p-1`
-                            // ${column.visible ? "bg-white" : "bg-gray-300  opacity-60"}
-                          }
-                          onClick={() => toggleColumnVisibility(column.id)}
-                        >
-                          <GripVertical className='h-4 w-4' />
-                          <Label
-                            className={`flex-1 cursor-pointer text-sm font-medium ${
-                              column.visible
-                                ? 'text-[#012F53]'
-                                : 'text-gray-500'
-                            }`}
-                          >
-                            {column.name}
-                          </Label>
-                          <Button
-                            variant='ghost'
-                            size='icon'
-                            className='h-6 w-6 hover:bg-red-100'
-                            onClick={e => {
-                              e.stopPropagation()
-                              removeColumn(column.id)
-                            }}
-                          >
-                            <X className='h-3 w-3 text-[#012F53]' />
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-
-                    <div className='pt-2'>
-                      {showAddInput ? (
-                        <div className='flex gap-3'>
-                          <input
-                            value={newColumnName}
-                            onChange={e => setNewColumnName(e.target.value)}
-                            placeholder='Enter column name'
-                            className='rounded-md bg-white px-2 text-sm'
-                            // onKeyPress={(e) => e.key === "Enter" && addNewColumn()}
-                          />
-                          <Button
-                            size='sm'
-                            onClick={addNewColumn}
-                            disabled={!newColumnName.trim()}
-                          >
-                            <Plus className='h-3 w-3' />
-                          </Button>
-                          <Button
-                            size='sm'
-                            variant='outline'
-                            onClick={() => {
-                              setShowAddInput(false)
-                              setNewColumnName('')
-                            }}
-                          >
-                            <X className='h-3 w-3' />
-                          </Button>
-                        </div>
-                      ) : (
-                        <Button
-                          variant='outline'
-                          className='flex h-10 w-full items-center justify-between rounded-lg border-blue-200 bg-[#FFFFFF24] px-4 text-[#012F53] shadow-sm hover:shadow-lg'
-                          onClick={() => setShowAddInput(true)}
-                        >
-                          <div className='flex items-center gap-2'>
-                            <Plus className='h-4 w-4' />
-                            <span>Add column</span>
-                          </div>
-                          <ChevronRight className='h-4 w-4' />
-                        </Button>
-                      )}
-                    </div>
-
-                    <div className='flex justify-end gap-1 pt-6'>
-                      <Button
-                        // variant="outline"
-                        size='sm'
-                        className='rounded-full border-gray-300 bg-transparent px-6 py-2 text-gray-700 hover:shadow-none'
-                        onClick={() => setIsColumnPopoverOpen(false)}
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        size='sm'
-                        className='rounded-full bg-blue-950 px-6 py-2 text-white hover:bg-blue-950'
-                        onClick={() => setIsColumnPopoverOpen(false)}
-                      >
-                        Apply Filter
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </PopoverContent>
-            </Popover>
-
-            <div className='flex flex-col gap-1 sm:flex-row'>
-              {/* <div className='relative'>
-                <Edit className='absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
-                <Button variant='outline' className='pl-8'>
-                  Add Order
-                </Button>
-              </div> */}
-              <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
                 <PopoverTrigger asChild>
-                  <Button variant='outline'>
-                    <PenSquare className='mr-1 h-4 w-4' />
-                    Add Order
+                  <Button
+                    variant='outline'
+                    className='h-10 w-10 flex-shrink-0 bg-white'
+                  >
+                    <MoreHorizontal className='h-4 w-4' />
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
-                  className='productdevelopmentpopup h-fit w-80 overflow-y-scroll p-0 text-[#012F53] md:h-[600px] md:w-96'
+                  className='productdevelopmentpopup w-80 p-0 text-[#012F53]'
+                  align='end'
+                >
+                  <div className='p-4'>
+                    <div className='mb-6 flex items-center justify-between'>
+                      <h3 className='font-semibold'>Customize</h3>
+                      <Button
+                        variant='link'
+                        className='h-auto p-0 text-sm text-blue-950'
+                        onClick={() => setIsMenuPopoverOpen(false)}
+                      >
+                        <X />
+                      </Button>
+                    </div>
+                    <div className='space-y-4'>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          TITLE
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-gray-100 p-2 pl-4'
+                          placeholder='My Reminders'
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-bold'>
+                          SHOW TAB
+                        </Label>
+                        {[
+                          'By Events',
+                          'With Dates',
+                          'Assigned to',
+                          'By Type',
+                          'By Location',
+                          'By Status',
+                          'By Created At'
+                        ].map((val, index) => (
+                          <div key={index} className='flex items-center gap-2'>
+                            <Equal className='h-4 w-4' />
+                            <Checkbox className='h-4 w-4' title='By Events' />
+                            <Label className='text-sm'>{val}</Label>
+                          </div>
+                        ))}
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-bold'>
+                          SHOW BY REFERENCES
+                        </Label>
+                        {['By Reference 1', 'By Reference 2'].map(
+                          (val, index) => (
+                            <div
+                              key={index}
+                              className='flex items-center gap-2'
+                            >
+                              <Equal className='h-4 w-4' />
+                              <Checkbox className='h-4 w-4' title='By Events' />
+                              <Label className='text-sm'>{val}</Label>
+                            </div>
+                          )
+                        )}
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-bold'>
+                          SHOW BY AMOUNTS
+                        </Label>
+                        {[
+                          'By RECIPIENT',
+                          'By CARRIER',
+                          'By Brand',
+                          'By Priority'
+                        ].map((val, index) => (
+                          <div key={index} className='flex items-center gap-2'>
+                            <Equal className='h-4 w-4' />
+                            <Checkbox className='h-4 w-4' title='By Events' />
+                            <Label className='text-sm'>{val}</Label>
+                          </div>
+                        ))}
+                      </div>
+                      <Image
+                        src={HorizrontalLine || '/placeholder.svg'}
+                        alt=''
+                        className='h-1 w-full text-gray-800'
+                      />
+                      <div className='flex items-center justify-end pt-0'>
+                        <Button
+                          className='sideBar w-full rounded-full px-4 py-2 text-white'
+                          onClick={() => setIsMenuPopoverOpen(false)}
+                        >
+                          Save & Continue
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
+            </div>
+          </div>
+        </header>
+        {/* Toolbar */}
+        <div className='element flex flex-col gap-3 overflow-scroll sm:flex-row sm:items-center sm:justify-between'>
+          {/* Left Section */}
+          <div className='min-[640px]:scrollable-non-mobile flex flex-col gap-2 sm:flex-1 min-[640px]:flex-row'>
+            <div className='flex flex-col gap-2 min-[640px]:flex-row min-[640px]:gap-2'>
+              <Popover
+                open={isColumnPopoverOpen}
+                onOpenChange={setIsColumnPopoverOpen}
+              >
+                <PopoverTrigger asChild>
+                  <Button
+                    variant='outline'
+                    className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[140px]'
+                  >
+                    <Table2 className='h-4 w-4 flex-shrink-0' />
+                    <span className='truncate'>Select Columns</span>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  className='productdevelopmentpopup w-80 p-0 text-[#012F53]'
+                  align='start'
+                >
+                  <div className='p-4'>
+                    <div className='mb-4 flex items-center justify-between'>
+                      <h3 className='font-semibold'>Displayed columns</h3>
+                      <Button
+                        variant='ghost'
+                        size='icon'
+                        className='h-6 w-6 rounded-full'
+                        onClick={() => setIsColumnPopoverOpen(false)}
+                      >
+                        <X className='h-4 w-4 text-[#012F53]' />
+                      </Button>
+                    </div>
+                    <div className='space-y-2'>
+                      {columns.map(column => (
+                        <div key={column.id}>
+                          <Image
+                            src={HorizrontalLine || '/placeholder.svg'}
+                            alt=''
+                            className='mb-1 h-1 w-full text-gray-800'
+                          />
+                          <div
+                            className='flex cursor-pointer items-center space-x-3 rounded bg-white p-1'
+                            onClick={() => toggleColumnVisibility(column.id)}
+                          >
+                            <GripVertical className='h-4 w-4' />
+                            <Label
+                              className={`flex-1 cursor-pointer text-sm font-medium ${column.visible ? 'text-[#012F53]' : 'text-gray-500'}`}
+                            >
+                              {column.name}
+                            </Label>
+                            <Button
+                              variant='ghost'
+                              size='icon'
+                              className='h-6 w-6 hover:bg-red-100'
+                              onClick={e => {
+                                e.stopPropagation()
+                                removeColumn(column.id)
+                              }}
+                            >
+                              <X className='h-3 w-3 text-[#012F53]' />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                      <div className='pt-2'>
+                        {showAddInput ? (
+                          <div className='flex gap-3'>
+                            <input
+                              value={newColumnName}
+                              onChange={e => setNewColumnName(e.target.value)}
+                              placeholder='Enter column name'
+                              className='rounded-md bg-white px-2 text-sm'
+                            />
+                            <Button
+                              size='sm'
+                              onClick={addNewColumn}
+                              disabled={!newColumnName.trim()}
+                            >
+                              <Plus className='h-3 w-3' />
+                            </Button>
+                            <Button
+                              size='sm'
+                              variant='outline'
+                              onClick={() => {
+                                setShowAddInput(false)
+                                setNewColumnName('')
+                              }}
+                            >
+                              <X className='h-3 w-3' />
+                            </Button>
+                          </div>
+                        ) : (
+                          <Button
+                            variant='outline'
+                            className='flex h-10 w-full items-center justify-between rounded-lg border-blue-200 bg-[#FFFFFF24] px-4 text-[#012F53] shadow-sm hover:shadow-lg'
+                            onClick={() => setShowAddInput(true)}
+                          >
+                            <div className='flex items-center gap-2'>
+                              <Plus className='h-4 w-4' />
+                              <span>Add column</span>
+                            </div>
+                            <ChevronRight className='h-4 w-4' />
+                          </Button>
+                        )}
+                      </div>
+                      <div className='flex justify-end gap-1 pt-6'>
+                        <Button
+                          size='sm'
+                          className='rounded-full border-gray-300 bg-white px-6 py-2 text-gray-700 hover:shadow-none'
+                          onClick={() => setIsColumnPopoverOpen(false)}
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          size='sm'
+                          className='rounded-full bg-blue-950 px-6 py-2 text-white hover:bg-blue-950'
+                          onClick={() => setIsColumnPopoverOpen(false)}
+                        >
+                          Apply Filter
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
+              <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant='outline'
+                    className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[120px]'
+                  >
+                    <PenSquare className='h-4 w-4 flex-shrink-0' />
+                    <span className='truncate'>Add Order</span>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  className='productdevelopmentpopup h-fit w-80 overflow-y-auto p-0 text-[#012F53] md:h-[600px] md:w-96'
                   align='center'
                 >
                   <div className='p-4'>
@@ -739,9 +736,7 @@ export default function FiltersHeader() {
                         <X className='h-4 w-4' />
                       </Button>
                     </div>
-
                     <div className='space-y-4'>
-                      {/* Filter By Name */}
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           Created By
@@ -824,11 +819,10 @@ export default function FiltersHeader() {
                         />
                       </div>
                       <Image
-                        src={HorizrontalLine}
+                        src={HorizrontalLine || '/placeholder.svg'}
                         alt=''
                         className='h-1 w-full text-gray-800'
                       />
-                      {/* Action Buttons */}
                       <div className='flex items-center justify-between pt-0'>
                         <Button
                           className='sideBar w-full rounded-lg px-6 py-2 text-white'
@@ -846,10 +840,12 @@ export default function FiltersHeader() {
                 onOpenChange={setIsCarrierPopoverOpen}
               >
                 <PopoverTrigger asChild>
-                  <Button variant='outline'>
-                    {/* <Filter className="mr-2 h-4 w-4" /> */}
-                    Filter By Carrier
-                    <ChevronDown className='h-4 w-4' />
+                  <Button
+                    variant='outline'
+                    className='flex h-10 w-full items-center justify-between gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[140px]'
+                  >
+                    <span className='truncate'>Filter By Carrier</span>
+                    <ChevronDown className='h-4 w-4 flex-shrink-0' />
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
@@ -867,9 +863,7 @@ export default function FiltersHeader() {
                         <X />
                       </Button>
                     </div>
-
                     <div className='space-y-4'>
-                      {/* Filter By Name */}
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           Select CARRIER
@@ -877,23 +871,23 @@ export default function FiltersHeader() {
                         <Select>
                           <SelectTrigger className='rounded-lg bg-white'>
                             <SelectValue placeholder='Select' />
-                            {/* <ChevronDown className="h-4 w-4" /> */}
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent className=''>
                             {activeMaturityFilters.map((item, index) => (
                               <SelectItem key={index} value={item.id}>
-                                <Image src={item.name} alt='img' />
+                                <Image
+                                  src={item.name || '/placeholder.svg'}
+                                  alt='img'
+                                />
                               </SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
                       </div>
-
-                      {/* Active Filters */}
                       {activeMaturityFilters.length > 0 && (
                         <div className='border-t border-gray-300 pt-1'>
                           <Image
-                            src={HorizrontalLine}
+                            src={HorizrontalLine || '/placeholder.svg'}
                             alt=''
                             className='mb-4 h-1 w-full text-gray-800'
                           />
@@ -907,7 +901,10 @@ export default function FiltersHeader() {
                                 className='flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-700'
                               >
                                 <span>
-                                  <Image src={filter.name} alt='' />
+                                  <Image
+                                    src={filter.name || '/placeholder.svg'}
+                                    alt=''
+                                  />
                                 </span>
                                 <Button
                                   variant='ghost'
@@ -923,14 +920,12 @@ export default function FiltersHeader() {
                             ))}
                           </div>
                           <Image
-                            src={HorizrontalLine}
+                            src={HorizrontalLine || '/placeholder.svg'}
                             alt=''
                             className='mt-4 h-1 w-full text-gray-800'
                           />
                         </div>
                       )}
-
-                      {/* Action Buttons */}
                       <div className='flex items-center justify-between pt-6'>
                         <Button
                           variant='link'
@@ -942,7 +937,7 @@ export default function FiltersHeader() {
                         </Button>
                         <Button
                           className='sideBar rounded-lg px-6 py-2 text-white'
-                          onClick={() => setIsCarrierPopoverOpen(false)}
+                          onClick={applyFilters}
                         >
                           Apply Filters
                         </Button>
@@ -956,10 +951,12 @@ export default function FiltersHeader() {
                 onOpenChange={setIsETAPopoverOpen}
               >
                 <PopoverTrigger asChild>
-                  <Button variant='outline'>
-                    {/* <Filter className="mr-2 h-4 w-4" /> */}
-                    Filter by ETA
-                    <ChevronDown className='h-4 w-4' />
+                  <Button
+                    variant='outline'
+                    className='flex h-10 w-full items-center justify-between gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[120px]'
+                  >
+                    <span className='truncate'>Filter by ETA</span>
+                    <ChevronDown className='h-4 w-4 flex-shrink-0' />
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
@@ -977,18 +974,17 @@ export default function FiltersHeader() {
                         <X />
                       </Button>
                     </div>
-
                     <div className='space-y-4'>
-                      <div className='flex justify-between'>
-                        <div>
+                      <div className='flex flex-col gap-4 min-[640px]:flex-row min-[640px]:justify-between'>
+                        <div className='flex-1'>
                           <Label className='mb-2 block text-sm font-medium'>
                             Sender
                           </Label>
                           <Select defaultValue='us'>
                             <SelectTrigger className='rounded-lg bg-white'>
-                              <SelectValue></SelectValue>
+                              <SelectValue />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className=''>
                               <SelectItem value='us'>
                                 <div className='flex items-center gap-2'>
                                   DE, Frankfurt
@@ -1002,15 +998,15 @@ export default function FiltersHeader() {
                             </SelectContent>
                           </Select>
                         </div>
-                        <div>
+                        <div className='flex-1'>
                           <Label className='mb-2 block text-sm font-medium'>
                             Recipient
                           </Label>
                           <Select defaultValue='us'>
                             <SelectTrigger className='rounded-lg bg-white'>
-                              <SelectValue></SelectValue>
+                              <SelectValue />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className=''>
                               <SelectItem value='us'>
                                 <div className='flex items-center gap-2'>
                                   NL, Rotterdam
@@ -1030,19 +1026,15 @@ export default function FiltersHeader() {
                           </Select>
                         </div>
                       </div>
-
-                      {/* Active Filters */}
                       {activeMaturityFilters.length > 0 && (
                         <div className='border-t border-gray-300 pt-1'>
                           <Image
-                            src={HorizrontalLine}
+                            src={HorizrontalLine || '/placeholder.svg'}
                             alt=''
                             className='mt-4 h-1 w-full text-gray-800'
                           />
                         </div>
                       )}
-
-                      {/* Action Buttons */}
                       <div className='flex items-center justify-between pt-6'>
                         <Button
                           variant='link'
@@ -1054,7 +1046,7 @@ export default function FiltersHeader() {
                         </Button>
                         <Button
                           className='sideBar rounded-lg px-6 py-2 text-white'
-                          onClick={() => setIsETAPopoverOpen(false)}
+                          onClick={applyFilters}
                         >
                           Apply Filters
                         </Button>
@@ -1068,10 +1060,12 @@ export default function FiltersHeader() {
                 onOpenChange={setIsPODPopoverOpen}
               >
                 <PopoverTrigger asChild>
-                  <Button variant='outline'>
-                    {/* <Filter className="mr-2 h-4 w-4" /> */}
-                    Filter by POD
-                    <ChevronDown className='h-4 w-4' />
+                  <Button
+                    variant='outline'
+                    className='flex h-10 w-full items-center justify-between gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[120px]'
+                  >
+                    <span className='truncate'>Filter by POD</span>
+                    <ChevronDown className='h-4 w-4 flex-shrink-0' />
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
@@ -1089,18 +1083,17 @@ export default function FiltersHeader() {
                         <X />
                       </Button>
                     </div>
-
                     <div className='space-y-4'>
-                      <div className='flex justify-between'>
-                        <div>
+                      <div className='flex flex-col gap-4 min-[640px]:flex-row min-[640px]:justify-between'>
+                        <div className='flex-1'>
                           <Label className='mb-2 block text-sm font-medium'>
                             Sender
                           </Label>
                           <Select defaultValue='us'>
                             <SelectTrigger className='rounded-lg bg-white'>
-                              <SelectValue></SelectValue>
+                              <SelectValue />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className=''>
                               <SelectItem value='us'>
                                 <div className='flex items-center gap-2'>
                                   DE, Frankfurt
@@ -1114,15 +1107,15 @@ export default function FiltersHeader() {
                             </SelectContent>
                           </Select>
                         </div>
-                        <div>
+                        <div className='flex-1'>
                           <Label className='mb-2 block text-sm font-medium'>
                             Recipient
                           </Label>
                           <Select defaultValue='us'>
                             <SelectTrigger className='rounded-lg bg-white'>
-                              <SelectValue></SelectValue>
+                              <SelectValue />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className=''>
                               <SelectItem value='us'>
                                 <div className='flex items-center gap-2'>
                                   NL, Rotterdam
@@ -1142,19 +1135,15 @@ export default function FiltersHeader() {
                           </Select>
                         </div>
                       </div>
-
-                      {/* Active Filters */}
                       {activeMaturityFilters.length > 0 && (
                         <div className='border-t border-gray-300 pt-1'>
                           <Image
-                            src={HorizrontalLine}
+                            src={HorizrontalLine || '/placeholder.svg'}
                             alt=''
                             className='mt-4 h-1 w-full text-gray-800'
                           />
                         </div>
                       )}
-
-                      {/* Action Buttons */}
                       <div className='flex items-center justify-between pt-6'>
                         <Button
                           variant='link'
@@ -1166,7 +1155,7 @@ export default function FiltersHeader() {
                         </Button>
                         <Button
                           className='sideBar rounded-lg px-6 py-2 text-white'
-                          onClick={() => setIsPODPopoverOpen(false)}
+                          onClick={applyFilters}
                         >
                           Apply Filters
                         </Button>
@@ -1175,45 +1164,37 @@ export default function FiltersHeader() {
                   </div>
                 </PopoverContent>
               </Popover>
-
               <Select>
-              <SelectTrigger className='w-[150px] bg-white'>
-                <SelectValue placeholder='Filter By Priority' />
-              </SelectTrigger>
-              <SelectContent className='productdevelopmentpopup hover:cursor-pointer'>
-                <SelectItem value='cat1'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-4 w-4 fill-current text-[#19A600]' /> Low
-                  </div>{' '}
-                </SelectItem>
-                <SelectItem value='cat2'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-4 w-4 fill-current text-[#D97E00]' />{' '}
-                    Medium
-                  </div>
-                </SelectItem>
-                <SelectItem value='cat3'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-4 w-4 fill-current text-[#BD0000]' />{' '}
-                    High
-                  </div>
-                </SelectItem>
-              </SelectContent>
-            </Select>
+                <SelectTrigger className='h-10 w-full bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[140px]'>
+                  <SelectValue placeholder='Filter By Priority' />
+                </SelectTrigger>
+                <SelectContent className='productdevelopmentpopup hover:cursor-pointer'>
+                  <SelectItem value='cat1'>
+                    <div className='flex items-center gap-2'>
+                      <Flag className='h-4 w-4 fill-current text-[#19A600]' />{' '}
+                      Low
+                    </div>
+                  </SelectItem>
+                  <SelectItem value='cat2'>
+                    <div className='flex items-center gap-2'>
+                      <Flag className='h-4 w-4 fill-current text-[#D97E00]' />{' '}
+                      Medium
+                    </div>
+                  </SelectItem>
+                  <SelectItem value='cat3'>
+                    <div className='flex items-center gap-2'>
+                      <Flag className='h-4 w-4 fill-current text-[#BD0000]' />{' '}
+                      High
+                    </div>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
             </div>
-
-            <div className='flex gap-2 md:ml-auto'>
-              <ImportButton />
-              <ExportButton />
-              {/* <Button className='importExportBtn text-blue-900 hover:bg-[#E8F5E9]/90'>
-                <FileDown className='mr-2 h-4 w-4' />
-                Import
-              </Button>
-              <Button className='importExportBtn text-blue-900 hover:bg-[#E8F5E9]/90'>
-                <FileUp className='mr-2 h-4 w-4' />
-                Export
-              </Button> */}
-            </div>
+          </div>
+          {/* Right Section */}
+          <div className='flex items-center gap-2 overflow-x-auto sm:ml-auto sm:flex-shrink-0'>
+            <ImportButton />
+            <ExportButton />
           </div>
         </div>
       </div>

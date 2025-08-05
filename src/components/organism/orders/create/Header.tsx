@@ -24,7 +24,11 @@ import {
 import ImportButton from '../../Import'
 import ExportButton from '../../Export'
 import { Label } from '@/components/ui/label'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger
+} from '@/components/ui/popover'
 import Image from 'next/image'
 import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
 import MearskSvg from '@/assets/shipment/overview/carrier/Mearsk.svg'
@@ -39,65 +43,66 @@ import dropboxsvg from '@/assets/productDevelopment/dropbox.svg'
 import BellNotificationPopover from '../../BellNotification'
 
 export default function CreateOrdersHeader() {
-    const [isPODPopoverOpen, setIsPODPopoverOpen] = useState(false)
-      const [isSharePopoverOpen, setIsSharePopoverOpen] = useState(false)
-      const [isMenuPopoverOpen, setIsMenuPopoverOpen] = useState(false)
-      const [activeMaturityFilters, setMaturityFilters] = useState([
-          { id: 'one', name: OneSvg },
-          { id: 'mearsk', name: MearskSvg },
-          { id: 'cma', name: CmaSvg },
-          { id: 'cosco', name: CoscoSvg },
-          { id: 'kim', name: kimSvg }
-        ])
-          const [activeFilters, setActiveFilters] = useState([
-            { id: 'REFERENCE1', name: 'REFERENCE 1' },
-            { id: 'REFERENCE2', name: 'REFERENCE 2' },
-            { id: 'CARRIER', name: 'CARRIER' },
-            { id: 'Brand', name: 'Brand' }
-          ])
-    
-    //   const removeMaturotyFilter = (filterId: string) => {
-    //   setMaturityFilters(
-    //     activeMaturityFilters.filter(filter => filter.id !== filterId)
-    //   )
-    // }
-  
-    const clearAllMaturityFilters = () => {
-      setMaturityFilters([])
-    }
-    const removeFilter = (filterId: string) => {
+  const [isPODPopoverOpen, setIsPODPopoverOpen] = useState(false)
+  const [isSharePopoverOpen, setIsSharePopoverOpen] = useState(false)
+  const [isMenuPopoverOpen, setIsMenuPopoverOpen] = useState(false)
+  const [activeMaturityFilters, setMaturityFilters] = useState([
+    { id: 'one', name: OneSvg },
+    { id: 'mearsk', name: MearskSvg },
+    { id: 'cma', name: CmaSvg },
+    { id: 'cosco', name: CoscoSvg },
+    { id: 'kim', name: kimSvg }
+  ])
+  const [activeFilters, setActiveFilters] = useState([
+    { id: 'REFERENCE1', name: 'REFERENCE 1' },
+    { id: 'REFERENCE2', name: 'REFERENCE 2' },
+    { id: 'CARRIER', name: 'CARRIER' },
+    { id: 'Brand', name: 'Brand' }
+  ])
+
+  const removeFilter = (filterId: string) => {
     setActiveFilters(activeFilters.filter(filter => filter.id !== filterId))
   }
 
   const clearAllFilters = () => {
     setActiveFilters([])
   }
+
+  const clearAllMaturityFilters = () => {
+    setMaturityFilters([])
+  }
+
   return (
     <div>
-      {/* <Image src={MapImage3} alt='Map' className='w-full rounded-3xl' /> */}
-
-      <div className='sideBar mb-8 mt-4 w-full rounded-xl'>
+      <div className='sideBar space-y-4 sm:mb-6 rounded-xl p-3 sm:p-4 lg:p-5'>
         {/* Header */}
-        <header className='element flex flex-col items-center justify-between gap-2 overflow-x-scroll p-4 sm:flex-row'>
-          <div className='flex flex-col items-center gap-4 sm:flex-row'>
-            <div className='relative flex items-center gap-2 whitespace-nowrap rounded-md bg-white p-2 px-3 text-sm text-muted-foreground'>
-              <AudioLines className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
-              <span className='pl-5'>Purchase Order Detail</span>
-            </div>
-            <div className='relative'>
-              <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
-              <input
-                className='rounded-full p-2 pl-9'
-                placeholder='Search by keyword'
-                type='search'
-              />
+        <header className='element flex flex-col gap-3 overflow-scroll sm:flex-row sm:justify-between sm:gap-4 sm:pb-2 xl:items-center'>
+          <div className='flex flex-col gap-2 sm:flex-1 min-[640px]:flex-row'>
+            <div className='flex flex-col gap-2 min-[640px]:flex-row min-[640px]:gap-2'>
+              <Button
+                variant='outline'
+                className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 min-[640px]:w-auto min-[640px]:min-w-[140px] xl:flex-shrink xl:flex-grow-0'
+              >
+                <AudioLines className='h-4 w-4 flex-shrink-0 text-muted-foreground' />
+                <span className='truncate'>Purchase Order Detail</span>
+              </Button>
+              <div className='relative w-full min-[640px]:w-auto min-[640px]:min-w-[150px] xl:flex-shrink xl:flex-grow-0'>
+                <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
+                <input
+                  className='h-10 w-full rounded-3xl bg-white p-2 pl-9 pr-4 text-sm'
+                  placeholder='Search by keyword'
+                  type='search'
+                />
+              </div>
             </div>
           </div>
-          <div className='flex flex-col items-center gap-1 sm:flex-row'>
-            <div className='flex gap-1'>
-              <BellNotificationPopover/>
+          <div className='flex flex-col gap-2 sm:ml-auto sm:flex-shrink-0 min-[640px]:flex-row'>
+            <div className='flex gap-2 overflow-x-auto'>
+              <div className='h-10 w-10 flex-shrink-0'>
+                <BellNotificationPopover />
+              </div>
               <Select defaultValue='100'>
-                <SelectTrigger className='w-[130px]'>
+                <SelectTrigger className='h-10 w-full bg-white text-sm font-medium min-[640px]:w-[120px] xl:flex-shrink xl:flex-grow-0'>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className='productdevelopmentpopup'>
@@ -107,7 +112,7 @@ export default function CreateOrdersHeader() {
                 </SelectContent>
               </Select>
               <Select defaultValue='1'>
-                <SelectTrigger className='w-[100px]'>
+                <SelectTrigger className='h-10 w-full bg-white text-sm font-medium min-[640px]:w-[100px] xl:flex-shrink xl:flex-grow-0'>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className='productdevelopmentpopup'>
@@ -117,12 +122,15 @@ export default function CreateOrdersHeader() {
                 </SelectContent>
               </Select>
             </div>
-            <div className='flex gap-1'>
+            <div className='flex gap-2 overflow-x-auto'>
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant='outline'>
-                    <Filter className='mr-2 h-4 w-4' />
-                    Filter
+                  <Button
+                    variant='outline'
+                    className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 min-[640px]:w-auto min-[640px]:min-w-[80px] xl:flex-shrink xl:flex-grow-0'
+                  >
+                    <Filter className='h-4 w-4 flex-shrink-0' />
+                    <span className='truncate'>Filter</span>
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
@@ -139,9 +147,7 @@ export default function CreateOrdersHeader() {
                         + Add More Filters
                       </Button>
                     </div>
-
                     <div className='space-y-4'>
-                      {/* Filter By Name */}
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           Created By
@@ -149,9 +155,8 @@ export default function CreateOrdersHeader() {
                         <Select>
                           <SelectTrigger className='rounded-lg bg-white'>
                             <SelectValue placeholder='All Types' />
-                            {/* <ChevronDown className="h-4 w-4" /> */}
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent className=''>
                             <SelectItem value='name1'>
                               Supplier Name 1
                             </SelectItem>
@@ -161,7 +166,6 @@ export default function CreateOrdersHeader() {
                           </SelectContent>
                         </Select>
                       </div>
-
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           Reference 1
@@ -200,15 +204,6 @@ export default function CreateOrdersHeader() {
                       </div>
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
-                          STATUS
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter STATUS'
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
                           CARRIER
                         </Label>
                         <input
@@ -225,12 +220,10 @@ export default function CreateOrdersHeader() {
                           placeholder='Enter Brand'
                         />
                       </div>
-
-                      {/* Active Filters */}
                       {activeFilters.length > 0 && (
                         <div className='border-t border-gray-300 pt-1'>
                           <Image
-                            src={HorizrontalLine}
+                            src={HorizrontalLine || '/placeholder.svg'}
                             alt=''
                             className='mb-4 h-1 w-full text-gray-800'
                           />
@@ -256,14 +249,12 @@ export default function CreateOrdersHeader() {
                             ))}
                           </div>
                           <Image
-                            src={HorizrontalLine}
+                            src={HorizrontalLine || '/placeholder.svg'}
                             alt=''
                             className='mt-4 h-1 w-full text-gray-800'
                           />
                         </div>
                       )}
-
-                      {/* Action Buttons */}
                       <div className='flex items-center justify-between pt-6'>
                         <Button
                           variant='link'
@@ -286,10 +277,12 @@ export default function CreateOrdersHeader() {
                 onOpenChange={setIsSharePopoverOpen}
               >
                 <PopoverTrigger asChild>
-                  <Button variant='outline'>
-                    <Share2 className='mr-2 h-4 w-4' />
-                    share
-                    {/* <ChevronDown className='h-4 w-4' /> */}
+                  <Button
+                    variant='outline'
+                    className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 min-[640px]:w-auto min-[640px]:min-w-[80px] xl:flex-shrink xl:flex-grow-0'
+                  >
+                    <Share2 className='h-4 w-4 flex-shrink-0' />
+                    <span className='truncate'>Share</span>
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
@@ -307,29 +300,20 @@ export default function CreateOrdersHeader() {
                         <X />
                       </Button>
                     </div>
-
                     <div className='space-y-4'>
-                      {/* Filter By Name */}
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           Select Drive
                         </Label>
                         <Select defaultValue='google'>
                           <SelectTrigger className='rounded-lg bg-white'>
-                            <SelectValue>
-                              {/* <div className='flex items-center gap-2'>
-                                          <Flag className='h-4 w-4 fill-current' />
-                                          United State
-                                        </div> */}
-                            </SelectValue>
-                            {/* <ChevronDown className="h-4 w-4" /> */}
+                            <SelectValue />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent className=''>
                             <SelectItem value='google'>
                               <div className='flex items-center gap-2'>
-                                {/* <Flag className='h-4 w-4 fill-current' /> */}
                                 <Image
-                                  src={googlesvg}
+                                  src={googlesvg || '/placeholder.svg'}
                                   alt=''
                                   className='h-4 w-4'
                                 />
@@ -339,7 +323,7 @@ export default function CreateOrdersHeader() {
                             <SelectItem value='one'>
                               <div className='flex items-center gap-2'>
                                 <Image
-                                  src={onesvg}
+                                  src={onesvg || '/placeholder.svg'}
                                   alt=''
                                   className='h-4 w-4'
                                 />
@@ -349,7 +333,7 @@ export default function CreateOrdersHeader() {
                             <SelectItem value='drop'>
                               <div className='flex items-center gap-2'>
                                 <Image
-                                  src={dropboxsvg}
+                                  src={dropboxsvg || '/placeholder.svg'}
                                   alt=''
                                   className='h-4 w-4'
                                 />
@@ -359,19 +343,16 @@ export default function CreateOrdersHeader() {
                           </SelectContent>
                         </Select>
                       </div>
-
                       <Image
-                        src={HorizrontalLine}
+                        src={HorizrontalLine || '/placeholder.svg'}
                         alt=''
                         className='h-1 w-full text-gray-800'
                       />
-
-                      {/* Action Buttons */}
-                      <div
-                        className='flex items-center justify-end gap-2 pt-2'
-                        onClick={() => setIsSharePopoverOpen(false)}
-                      >
-                        <Button className='sideBar w-full rounded-full px-4 py-2 text-white'>
+                      <div className='flex items-center justify-end gap-2 pt-2'>
+                        <Button
+                          className='sideBar w-full rounded-full px-4 py-2 text-white'
+                          onClick={() => setIsSharePopoverOpen(false)}
+                        >
                           Save & Continue
                         </Button>
                       </div>
@@ -379,131 +360,139 @@ export default function CreateOrdersHeader() {
                   </div>
                 </PopoverContent>
               </Popover>
-              <Popover open={isMenuPopoverOpen} onOpenChange={setIsMenuPopoverOpen}>
-            <PopoverTrigger asChild>
-              <Button variant='outline'>
-                <MoreHorizontal className='h-4 w-4' />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent
-              className='productdevelopmentpopup w-80 p-0 text-[#012F53]'
-              align='end'
-            >
-              <div className='p-4'>
-                <div className='mb-6 flex items-center justify-between'>
-                  <h3 className='font-semibold'>Customize</h3>
+              <Popover
+                open={isMenuPopoverOpen}
+                onOpenChange={setIsMenuPopoverOpen}
+              >
+                <PopoverTrigger asChild>
                   <Button
-                    variant='link'
-                    className='h-auto p-0 text-sm text-blue-950'
-                    onClick={() => setIsMenuPopoverOpen(false)}
+                    variant='outline'
+                    className='h-10 w-10 flex-shrink-0 bg-white'
                   >
-                    <X />
+                    <MoreHorizontal className='h-4 w-4' />
                   </Button>
-                </div>
-
-                <div className='space-y-4'>
-                  {/* Filter By Name */}
-                  <div>
-                    <Label className='mb-2 block text-sm font-medium'>
-                      TITLE
-                    </Label>
-                    <input
-                      className='w-full rounded-lg bg-gray-100 p-2 pl-4'
-                      placeholder='My Reminders'
-                    />
-                  </div>
-                  <div>
-                    <Label className='mb-2 block text-sm font-bold'>
-                      SHOW TAB
-                    </Label>
-                    {[
-                      'By Events',
-                      'With Dates',
-                      'Assigned to',
-                      'By Type',
-                      'By Location',
-                      'By Status',
-                      'By Created At'
-                    ].map((val, index) => (
-                      <div key={index} className='flex items-center gap-2'>
-                        <Equal className='h-4 w-4' />
-                        <Checkbox className='h-4 w-4' title='By Events' />
-                        <Label className='text-sm'>{val}</Label>
+                </PopoverTrigger>
+                <PopoverContent
+                  className='productdevelopmentpopup w-80 p-0 text-[#012F53]'
+                  align='end'
+                >
+                  <div className='p-4'>
+                    <div className='mb-6 flex items-center justify-between'>
+                      <h3 className='font-semibold'>Customize</h3>
+                      <Button
+                        variant='link'
+                        className='h-auto p-0 text-sm text-blue-950'
+                        onClick={() => setIsMenuPopoverOpen(false)}
+                      >
+                        <X />
+                      </Button>
+                    </div>
+                    <div className='space-y-4'>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          TITLE
+                        </Label>
+                        <input
+                          className='w-full rounded-lg bg-gray-100 p-2 pl-4'
+                          placeholder='My Reminders'
+                        />
                       </div>
-                    ))}
-                  </div>NC
-                  <div>
-                    <Label className='mb-2 block text-sm font-bold'>
-                      SHOW BY REFERENCES
-                    </Label>
-                    {['By Reference 1', 'By Reference 2'].map(
-                      (val, index) => (
-                        <div key={index} className='flex items-center gap-2'>
-                          <Equal className='h-4 w-4' />
-                          <Checkbox className='h-4 w-4' title='By Events' />
-                          <Label className='text-sm'>{val}</Label>
-                        </div>
-                      )
-                    )}
-                  </div>
-                  <div>
-                    <Label className='mb-2 block text-sm font-bold'>
-                      SHOW BY AMOUNTS
-                    </Label>
-                    {[
-                      'By RECIPIENT',
-                      'By CARRIER',
-                      'By Brand',
-                      'By Priority'
-                    ].map((val, index) => (
-                      <div key={index} className='flex items-center gap-2'>
-                        <Equal className='h-4 w-4' />
-                        <Checkbox className='h-4 w-4' title='By Events' />
-                        <Label className='text-sm'>{val}</Label>
+                      <div>
+                        <Label className='mb-2 block text-sm font-bold'>
+                          SHOW TAB
+                        </Label>
+                        {[
+                          'By Events',
+                          'With Dates',
+                          'Assigned to',
+                          'By Type',
+                          'By Location',
+                          'By Status',
+                          'By Created At'
+                        ].map((val, index) => (
+                          <div key={index} className='flex items-center gap-2'>
+                            <Equal className='h-4 w-4' />
+                            <Checkbox className='h-4 w-4' title='By Events' />
+                            <Label className='text-sm'>{val}</Label>
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                      <div>
+                        <Label className='mb-2 block text-sm font-bold'>
+                          SHOW BY REFERENCES
+                        </Label>
+                        {['By Reference 1', 'By Reference 2'].map(
+                          (val, index) => (
+                            <div
+                              key={index}
+                              className='flex items-center gap-2'
+                            >
+                              <Equal className='h-4 w-4' />
+                              <Checkbox className='h-4 w-4' title='By Events' />
+                              <Label className='text-sm'>{val}</Label>
+                            </div>
+                          )
+                        )}
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-bold'>
+                          SHOW BY AMOUNTS
+                        </Label>
+                        {[
+                          'By RECIPIENT',
+                          'By CARRIER',
+                          'By Brand',
+                          'By Priority'
+                        ].map((val, index) => (
+                          <div key={index} className='flex items-center gap-2'>
+                            <Equal className='h-4 w-4' />
+                            <Checkbox className='h-4 w-4' title='By Events' />
+                            <Label className='text-sm'>{val}</Label>
+                          </div>
+                        ))}
+                      </div>
+                      <Image
+                        src={HorizrontalLine || '/placeholder.svg'}
+                        alt=''
+                        className='h-1 w-full text-gray-800'
+                      />
+                      <div className='flex items-center justify-end pt-0'>
+                        <Button
+                          className='sideBar w-full rounded-full px-4 py-2 text-white'
+                          onClick={() => setIsMenuPopoverOpen(false)}
+                        >
+                          Save & Continue
+                        </Button>
+                      </div>
+                    </div>
                   </div>
-
-                  <Image
-                    src={HorizrontalLine}
-                    alt=''
-                    className='h-1 w-full text-gray-800'
-                  />
-
-                  {/* Action Buttons */}
-                  <div className='flex items-center justify-end pt-0'>
-                    <Button
-                      className='sideBar w-full rounded-full px-4 py-2 text-white'
-                      onClick={() => setIsMenuPopoverOpen(false)}
-                    >
-                      Save & Continue
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </PopoverContent>
-          </Popover>
+                </PopoverContent>
+              </Popover>
             </div>
           </div>
         </header>
-
         {/* Toolbar */}
-        <div className='element flex flex-col items-center justify-between overflow-x-scroll border-b p-4 sm:flex-row'>
-          <div className='flex w-full flex-col items-center gap-4 sm:flex-row'>
-            <Button variant='outline' className='gap-2'>
-              <SquarePen className='h-4 w-4' />
-              Purchase New Order
-            </Button>
-            <div className='flex flex-col gap-3 sm:flex-row'>
-              {/* <div className='relative'> */}
-              {/* <Edit className='absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' /> */}
-              <Button variant='outline'>Delete</Button>
-              {/* </div> */}
+        <div className='element flex flex-col gap-3 overflow-x-scroll sm:flex-row sm:items-center sm:justify-between'>
+          <div className='min-[640px]:scrollable-non-mobile flex flex-col gap-2 sm:w-full sm:justify-between min-[640px]:flex-row xl:flex-1'>
+            <div className='flex flex-col gap-2 min-[640px]:flex-row min-[640px]:gap-2'>
+              <Button
+                variant='outline'
+                className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:min-w-[160px] min-[640px]:w-auto min-[640px]:min-w-[140px] xl:flex-shrink xl:flex-grow-0'
+              >
+                <SquarePen className='h-4 w-4 flex-shrink-0' />
+                <span className='truncate'>Purchase New Order</span>
+              </Button>
+              <Button
+                variant='outline'
+                className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:min-w-[100px] min-[640px]:w-auto min-[640px]:min-w-[80px] xl:flex-shrink xl:flex-grow-0'
+              >
+                <span className='truncate'>Delete</span>
+              </Button>
               <Select>
-                <SelectTrigger className='w-[90px] bg-white'>
+                <SelectTrigger className='h-10 w-full bg-white text-sm font-medium sm:min-w-[100px] min-[640px]:w-auto min-[640px]:min-w-[90px] xl:flex-shrink xl:flex-grow-0'>
                   <SelectValue placeholder='Home' />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className=''>
                   <SelectItem value='cat1'>Home 1</SelectItem>
                   <SelectItem value='cat2'>Home 2</SelectItem>
                 </SelectContent>
@@ -513,10 +502,12 @@ export default function CreateOrdersHeader() {
                 onOpenChange={setIsPODPopoverOpen}
               >
                 <PopoverTrigger asChild>
-                  <Button variant='outline'>
-                    {/* <Filter className="mr-2 h-4 w-4" /> */}
-                    Filter by POD
-                    <ChevronDown className='h-4 w-4' />
+                  <Button
+                    variant='outline'
+                    className='flex h-10 w-full items-center justify-between gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:min-w-[140px] min-[640px]:w-auto min-[640px]:min-w-[120px] xl:flex-shrink xl:flex-grow-0'
+                  >
+                    <span className='truncate'>Filter by POD</span>
+                    <ChevronDown className='h-4 w-4 flex-shrink-0' />
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
@@ -534,18 +525,17 @@ export default function CreateOrdersHeader() {
                         <X />
                       </Button>
                     </div>
-
                     <div className='space-y-4'>
-                      <div className='flex justify-between'>
-                        <div>
+                      <div className='flex flex-col gap-4 min-[640px]:flex-row min-[640px]:justify-between'>
+                        <div className='flex-1'>
                           <Label className='mb-2 block text-sm font-medium'>
                             Sender
                           </Label>
                           <Select defaultValue='us'>
                             <SelectTrigger className='rounded-lg bg-white'>
-                              <SelectValue></SelectValue>
+                              <SelectValue />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className=''>
                               <SelectItem value='us'>
                                 <div className='flex items-center gap-2'>
                                   DE, Frankfurt
@@ -559,15 +549,15 @@ export default function CreateOrdersHeader() {
                             </SelectContent>
                           </Select>
                         </div>
-                        <div>
+                        <div className='flex-1'>
                           <Label className='mb-2 block text-sm font-medium'>
                             Recipient
                           </Label>
                           <Select defaultValue='us'>
                             <SelectTrigger className='rounded-lg bg-white'>
-                              <SelectValue></SelectValue>
+                              <SelectValue />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className=''>
                               <SelectItem value='us'>
                                 <div className='flex items-center gap-2'>
                                   NL, Rotterdam
@@ -587,19 +577,15 @@ export default function CreateOrdersHeader() {
                           </Select>
                         </div>
                       </div>
-
-                      {/* Active Filters */}
                       {activeMaturityFilters.length > 0 && (
                         <div className='border-t border-gray-300 pt-1'>
                           <Image
-                            src={HorizrontalLine}
+                            src={HorizrontalLine || '/placeholder.svg'}
                             alt=''
                             className='mt-4 h-1 w-full text-gray-800'
                           />
                         </div>
                       )}
-
-                      {/* Action Buttons */}
                       <div className='flex items-center justify-between pt-6'>
                         <Button
                           variant='link'
@@ -620,11 +606,9 @@ export default function CreateOrdersHeader() {
                   </div>
                 </PopoverContent>
               </Popover>
-              <Select></Select>
-
               <Select defaultValue='us'>
-                <SelectTrigger className='w-[150px] bg-white'>
-                  <SelectValue></SelectValue>
+                <SelectTrigger className='h-10 w-full rounded-3xl bg-white sm:min-w-[150px] min-[640px]:w-auto min-[640px]:min-w-[130px] xl:flex-shrink xl:flex-grow-0'>
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent className='productdevelopmentpopup'>
                   <SelectItem value='us'>
@@ -660,8 +644,7 @@ export default function CreateOrdersHeader() {
                 </SelectContent>
               </Select>
             </div>
-
-            <div className='flex gap-2 md:ml-auto'>
+            <div className='flex items-center gap-2 overflow-x-auto sm:ml-auto sm:flex-shrink-0'>
               <ImportButton />
               <ExportButton />
             </div>
