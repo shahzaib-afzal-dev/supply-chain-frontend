@@ -1387,7 +1387,7 @@ export default function FiltersHeader() {
       />
       <div className='sideBar mt-4 space-y-4 rounded-xl p-3 sm:p-4 lg:p-5'>
         {/* Header */}
-        <header className='element flex flex-col gap-3 overflow-scroll sm:flex-row sm:items-center sm:justify-between sm:gap-4'>
+        <header className='element flex flex-col gap-3 sm:pb-2 overflow-scroll sm:flex-row sm:items-center sm:justify-between sm:gap-4'>
           {/* Left Section - Main Controls */}
           <div className='min-[640px]:scrollable-non-mobile flex flex-col gap-2 sm:flex-1 min-[640px]:flex-row'>
             {/* First Group */}

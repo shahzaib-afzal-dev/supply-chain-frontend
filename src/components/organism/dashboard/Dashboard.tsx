@@ -153,7 +153,9 @@ function AlarmPanel({
               key={item.label}
               className='flex items-center justify-between rounded-lg bg-blue-100 p-2'
             >
-              <span className='text-xs'>{item.label}</span>
+              <span className='text-xs inline-flex overflow-x-auto max-w-[150px] whitespace-nowrap element '>
+                {item.label}
+              </span>
               <span className='rounded bg-red-100 px-2 py-1 text-xs text-red-600'>
                 {item.count}
               </span>
@@ -259,114 +261,123 @@ export default function NewDashboard() {
             />
           </div>
 
-          {/* Bottom Panels */}
-          <div className='mt-6 grid grid-cols-1 gap-2 lg:grid-cols-4'>
-            <AlarmPanel
-              title='Demurrage Alarms'
-              description='Minimize demurrage charges by ensuring timely pickup time'
-              items={[
-                { label: 'Incurring Demurrage', count: 1 },
-                { label: 'Approaching Demurrage', count: 55 },
-                { label: 'Arrived With Holds ', count: 45 },
-                { label: 'Arrived With Holds. ', count: 42 }
-              ]}
-              buttonText='Go To Demurrage Alarms'
-            />
-            <AlarmPanel
-              title='Detention Alarms'
-              description='Minimize demurrage charges by ensuring timely pickup'
-              items={[
-                { label: 'Incurring Detentions', count: 1 },
-                { label: 'Approaching Detention', count: 32 },
-                { label: '61+ Days Past LFD ', count: 45 },
-                { label: '181+ Days Past LFD', count: 41 }
-              ]}
-              buttonText='Go To Detention Alarms'
-            />
+{/* Bottom Panels */}
+<div className='mt-6 grid grid-cols-1 gap-2 lg:grid-cols-4'>
+  <AlarmPanel
+    title='Demurrage Alarms'
+    description={
+      'Minimize demurrage charges by ensuring timely pickup time'.slice(0, 50) + '...'
+    }
+    items={[
+      { label: 'Incurring Demurrage', count: 1 },
+      { label: 'Approaching Demurrage', count: 55 },
+      { label: 'Arrived With Holds ', count: 45 },
+      { label: 'Arrived With Holds. ', count: 42 }
+    ]}
+    buttonText='Go To Demurrage Alarms'
+  />
+  <AlarmPanel
+    title='Detention Alarms'
+    description={
+      'Minimize demurrage charges by ensuring timely pickup'.slice(0, 50) + '...'
+    }
+    items={[
+      { label: 'Incurring Detentions', count: 1 },
+      { label: 'Approaching Detention', count: 32 },
+      { label: '61+ Days Past LFD ', count: 45 },
+      { label: '181+ Days Past LFD', count: 41 }
+    ]}
+    buttonText='Go To Detention Alarms'
+  />
 
-            {/* Shipments Panel */}
-            <div className='space-y-4 rounded-lg bg-blue-50 pb-2'>
-              <div className='sideBar rounded-t-xl px-4 py-2 text-white'>
-                Shipments
-              </div>
-
-              <div className='px-2'>
-                <div className='flex items-center justify-between'>
-                  <div>
-                    <h3 className='text-base font-semibold'>
-                      Todays Milestones
-                    </h3>
-                    <p className='text-xs text-gray-600'>
-                      Navigate todays shipment effectively with real time
-                      tracking updates
-                    </p>
-                  </div>
-                </div>
-                <div className='space-y-2'>
-                  {[
-                    { label: 'Departed', count: 1 },
-                    { label: 'Discharged', count: 36 },
-                    { label: 'Out-Gated', count: 42 },
-                    { label: 'Empty Returned', count: 36 }
-                  ].map(item => (
-                    <div
-                      key={item.label}
-                      className='flex items-center justify-between rounded-lg bg-blue-100 p-2'
-                    >
-                      <span className='text-xs'>{item.label}</span>
-                      <span className='rounded bg-red-100 px-2 py-1 text-xs text-red-600'>
-                        {item.count}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                <Button className='mt-3 w-full rounded-full text-xs hover:shadow-lg ocus:outline-none active:scale-95 ' onClick={()=>router.push('/shipments/dashboard')}>
-                  Go To Active Shipments
-                </Button>
-              </div>
-            </div>
-
-            {/* Priority Panel */}
-            <div className='space-y-4 rounded-lg bg-blue-50 pb-2'>
-              <div className='sideBar rounded-t-xl px-4 py-2 text-white'>
-                Shipments
-              </div>
-              <div className='px-2'>
-                <div className='flex items-center justify-between'>
-                  <div>
-                    <h3 className='text-base font-semibold'>
-                      Priority Shipments
-                    </h3>
-                    <p className='text-xs text-gray-600'>
-                      Ensures reliable management of delays, holds and tracking
-                      issues..........
-                    </p>
-                  </div>
-                </div>
-                <div className='space-y-2'>
-                  {[
-                    { label: 'Delayed 10+ Days', count: 1 },
-                    { label: 'Terminal Holds', count: 20 },
-                    { label: 'On Water Holds', count: 7 },
-                    { label: 'Not Tracking', count: 21 }
-                  ].map(item => (
-                    <div
-                      key={item.label}
-                      className='flex items-center justify-between rounded-lg bg-blue-100 p-2'
-                    >
-                      <span className='text-xs'>{item.label}</span>
-                      <span className='rounded bg-red-100 px-2 py-1 text-xs text-red-600'>
-                        {item.count}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                <Button className='mt-3 w-full rounded-full text-xs ' onClick={()=>router.push('/shipments/dashboard')}>
-                  Go To Active Shipments
-                </Button>
-              </div>
-            </div>
+  {/* Shipments Panel */}
+  <div className='space-y-4 rounded-lg bg-blue-50 pb-2'>
+    <div className='sideBar rounded-t-xl px-4 py-2 text-white'>Shipments</div>
+    <div className='px-2'>
+      <div className='flex items-center justify-between'>
+        <div>
+          <h3 className='text-base font-semibold'>Todays Milestones</h3>
+          <p className='text-xs sm:pb-1 text-gray-600'>
+            {'Navigate todays shipment effectively with real time tracking updates'.slice(0, 50)}
+            ...
+          </p>
+        </div>
+      </div>
+      <div className='space-y-2'>
+        {[
+          { label: 'Departed', count: 1 },
+          { label: 'Discharged', count: 36 },
+          { label: 'Out-Gated', count: 42 },
+          { label: 'Empty Returned', count: 36 }
+        ].map(item => (
+          <div
+            key={item.label}
+            className='flex items-center justify-between rounded-lg bg-blue-100 p-2'
+          >
+            <span className='text-xs truncate max-w-[60%] overflow-hidden whitespace-nowrap'>
+              {item.label}
+            </span>
+            <span className='rounded bg-red-100 px-2 py-1 text-xs text-red-600'>
+              {item.count}
+            </span>
           </div>
+        ))}
+      </div>
+      <Button
+        className='mt-2 w-full rounded-full text-xs hover:shadow-lg focus:outline-none active:scale-95'
+        onClick={() => router.push('/shipments/dashboard')}
+      >
+        Go To Active Shipments
+      </Button>
+    </div>
+  </div>
+
+  {/* Priority Panel */}
+  <div className='space-y-4 rounded-lg bg-blue-50 pb-2'>
+    <div className='sideBar rounded-t-xl px-4 py-2 text-white'>Shipments</div>
+    <div className='px-2'>
+      <div className='flex items-center justify-between'>
+        <div>
+          <h3 className='text-base font-semibold'>Priority Shipments</h3>
+          <p className='text-xs sm:pb-1 text-gray-600'>
+            {'Ensures reliable management of delays, holds and tracking issues..........'.slice(
+              0,
+              50
+            )}
+            ...
+          </p>
+        </div>
+      </div>
+      <div className='space-y-2'>
+        {[
+          { label: 'Delayed 10+ Days', count: 1 },
+          { label: 'Terminal Holds', count: 20 },
+          { label: 'On Water Holds', count: 7 },
+          { label: 'Not Tracking', count: 21 }
+        ].map(item => (
+          <div
+            key={item.label}
+            className='flex items-center justify-between rounded-lg bg-blue-100 p-2'
+          >
+            <span className='text-xs truncate max-w-[60%] overflow-hidden whitespace-nowrap'>
+              {item.label}
+            </span>
+            <span className='rounded bg-red-100 px-2 py-1 text-xs text-red-600'>
+              {item.count}
+            </span>
+          </div>
+        ))}
+      </div>
+      <Button
+        className='mt-2 w-full rounded-full text-xs'
+        onClick={() => router.push('/shipments/dashboard')}
+      >
+        Go To Active Shipments
+      </Button>
+    </div>
+  </div>
+</div>
+
         </div>
         <div className='col-span-12 rounded-t-3xl rounded-b-xl bg-blue-100 md:col-span-2 mt-2 '>
           <div className='sideBar mb-4 flex items-center justify-between rounded-t-2xl px-2'>

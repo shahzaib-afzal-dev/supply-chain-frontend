@@ -1,12 +1,19 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import {logout as logoutAction} from "@/store/modules/auth/slice";
+import { useAppDispatch } from "@/store/hooks";
+import {persistor} from "@/store";
 
 export default function useAuth() {
+
+  const dispatch = useAppDispatch();
   const router = useRouter();
 
   const logout = () => {
     localStorage.removeItem("token"); // Remove authentication token
+    dispatch(logoutAction()); // Dispatch logout action to update Redux state
+    persistor.purge(); // Clear persisted state
     router.replace("/"); // Redirect to login page
   };
 

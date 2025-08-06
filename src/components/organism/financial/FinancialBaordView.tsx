@@ -250,7 +250,7 @@ export default function FinancialBoardView({
     })
 
     setColumns(updatedColumns)
-  }, [filteredTransactions])
+  }, [filteredTransactions, columns])
 
   // Modal state for double-click functionality
   const [isModalOpen, setIsModalOpen] = useState(false)

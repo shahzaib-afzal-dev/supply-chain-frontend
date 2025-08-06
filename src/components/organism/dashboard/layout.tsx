@@ -18,7 +18,7 @@ export default function DashboardLayout({
       <div className="xl:col-span-2 hidden xl:block">
         <Sidebar />
       </div>
-      <main className="col-span-12 xl:col-span-10 flex flex-col lg:py-6 px-3  lg:pr-4 h-full overflow-y-auto">
+      <main className="col-span-12 xl:col-span-10 flex flex-col lg:py-6 px-12 h-full overflow-y-auto">
         <div className="flex-shrink-0">
           <Header />
           <div className="px-2">

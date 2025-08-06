@@ -93,7 +93,7 @@ export default function TaskListViewHeader() {
     
       <div className="sideBar space-y-4 rounded-xl p-3 sm:p-4 lg:p-5  relative">
         {/* Top Navigation Bar */}
-        <div className="element flex flex-col gap-3 overflow-scroll sm:gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="element flex flex-col sm:pb-2  gap-3 overflow-scroll sm:gap-4 sm:flex-row sm:items-center sm:justify-between">
           {/* Left Section - Main Controls */}
           <div className="flex flex-col gap-2  min-[640px]:flex-row min-[640px]:scrollable-non-mobile sm:flex-1">
             {/* First Group */}

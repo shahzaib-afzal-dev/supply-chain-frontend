@@ -380,87 +380,69 @@ import Image from "next/image"
 import logo from "@/assets/logoLight.svg"
 import line from "@/assets/dashboard/line.svg"
 import dashboardicon from "@/assets/dashboard/dashboard.svg"
-// import networkicon from "@/assets/dashboard/network.svg"
 import profileicon from "@/assets/dashboard/profile.svg"
 import teamicon from "@/assets/dashboard/team.svg"
 import metricsicon from "@/assets/dashboard/metrics.svg"
 import taskicon from "@/assets/dashboard/tasks.svg"
-// import forecastsicon from '@/assets/dashboard/forecasts.svg'
 import ordersicon from "@/assets/dashboard/orders.svg"
 import shipmentsicon from "@/assets/dashboard/shipments.svg"
 import downArrowIcon from "@/assets/dashboard/downArrow.svg"
 import upArrowIcon from "@/assets/dashboard/upArrow.svg"
-// import logoutSvg from "@/assets/dashboard/logout.svg"
-// import arrow from "@/assets/dashboard/arrowIcon.svg"
 import verticalLine from "@/assets/dashboard/verticalLine.svg"
-// import scrollLine from '@/assets/dashboard/lineScroll.svg'
-// import overviewIcon from "@/assets/dashboard/overview.svg"
 import { Menu } from "lucide-react"
 import { usePathname } from "next/navigation"
 import { Settings } from "lucide-react"
-// import useAuth from "@/lib/useAuth";
-// import { Button } from "@/components/ui/button"
 
 const Sidebar = () => {
-  // const {logout} = useAuth();
   const [isDashboardOpen, setIsDashboardOpen] = useState(false)
   const [isOrdersOpen, setIsOrdersOpen] = useState(false)
   const [isProductOpen, setIsProductOpen] = useState(false)
   const [isFinancialOpen, setIsFinancialOpen] = useState(false)
   const [isSupplierOpen, setIsSupplierOpen] = useState(false)
   const [isShipmentOpen, setIsShipmentOpen] = useState(false)
-  // const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const [isTasksOpen, setIsTasksOpen] = useState(false)
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const sidebarRef = useRef<HTMLDivElement | null>(null)
+  const toggleButtonRef = useRef<HTMLButtonElement | null>(null)
   const pathName = usePathname()
 
   const links = [
-    // { name: 'Analytics', href: '/analytics', src: metricsicon },
-    // { name: 'Tasks', href: '/tasks', src: taskicon },
-    // { name: 'Forecasts', href: '/forecasts', src: forecastsicon },
-    // { name: 'Orders', href: '/orders', src: ordersicon },
     { name: "Items", href: "/item-management", src: metricsicon },
-    // { name: 'Shipments', href: '/shipments', src: shipmentsicon }
   ]
 
   const ordersLinks = [
-    // { name: "Orders OverView", href: "/orders/overView", src: ordersicon },
     { name: "Overview", href: "/orders/overView", src: ordersicon },
     { name: "Create", href: "/orders/create", src: ordersicon },
   ]
 
   const productLinks = [
-    // { name: "Orders OverView", href: "/orders/overView", src: ordersicon },
     { name: "Overview", href: "/product-development/overview", src: ordersicon },
     { name: "R&D Sampling", href: "/product-development/sampling", src: ordersicon },
-    // { name: "Create", href: "/orders/create", src: ordersicon },
   ]
 
   const financialLinks = [
-    // { name: "Orders OverView", href: "/orders/overView", src: ordersicon },
     { name: "Overview", href: "/financial/overview", src: ordersicon },
   ]
 
   const supplierLinks = [
-    // { name: "Orders OverView", href: "/orders/overView", src: ordersicon },
     { name: "Overview", href: "/suppliers/overview", src: ordersicon },
-    // { name: "Create", href: "/orders/create", src: ordersicon },
   ]
 
   const ShipmentLinks = [
     { name: "Overview", href: "/shipments/dashboard", src: teamicon },
-    // { name: "Details", href: "/shipments", src: overviewIcon },
-    // { name: 'Containers', href: '/shipments/containers', src: networkicon },
     { name: "Status", href: "/shipments/status", src: profileicon },
-    // { name: 'My Company', href: '/dashboard/company', src: companyicon }
   ]
 
   const toggleDashboard = () => setIsDashboardOpen(!isDashboardOpen)
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (sidebarRef.current && !sidebarRef.current.contains(event.target as Node)) {
+      if (
+        sidebarRef.current &&
+        !sidebarRef.current.contains(event.target as Node) &&
+        toggleButtonRef.current &&
+        !toggleButtonRef.current.contains(event.target as Node)
+      ) {
         setIsSidebarOpen(false)
       }
     }
@@ -475,6 +457,7 @@ const Sidebar = () => {
   return (
     <div className="h-full">
       <button
+        ref={toggleButtonRef}
         onClick={toggleSidebar}
         className="fixed left-4 top-4 z-50 rounded-md bg-primary p-2 text-white xl:hidden"
         aria-label="Toggle Sidebar"
@@ -484,11 +467,11 @@ const Sidebar = () => {
 
       <aside
         ref={sidebarRef}
-        className={`fixed left-0 top-0 z-40 h-screen w-72 transform overflow-y-auto rounded-r-3xl bg-primary pl-4 text-white shadow-md transition-transform duration-300 ease-in-out ${
+        className={`fixed left-0 top-0 z-40 h-screen w-72 transform overflow-y-hidden rounded-r-3xl bg-primary pl-4 text-white shadow-md transition-transform duration-300 ease-in-out ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         } xl:relative xl:w-full xl:translate-x-0 xl:rounded-r-3xl`}
       >
-        <div className="h-full overflow-y-auto element ">
+        <div className="h-full element">
           <div className="mb-4 flex flex-col items-center gap-4 text-center">
             <Link href={"/dashboard"}>
               <Image className="mb-24 mt-12 flex" src={logo || "/placeholder.svg"} alt="logo" width={130} />
@@ -754,7 +737,7 @@ const Sidebar = () => {
             </div>
           </nav>
 
-          <div className="xl:mt-28 mt-12 xl:mb-12 mb-80 flex w-full flex-col gap-8">
+          <div className="xl:mt-28 mt-12 xl:mb-12 mb-4 flex w-full flex-col gap-8">
             <Image src={line || "/placeholder.svg"} alt="line" className="w-full pl-10" />
             <Link href="/dashboard/profile" className="flex items-center pl-10 gap-2 px-2">
               <Settings className="h-5 w-5" />

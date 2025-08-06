@@ -29,30 +29,34 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useAppSelector } from "@/store/hooks";
+import { selectIsAuthenticated } from "@/store/modules/auth/selectors";
+import { BounceLoader } from "react-spinners";
 
 const withAuth = <P extends object>(WrappedComponent: React.FC<P>) => {
   const AuthComponent: React.FC<P> = (props) => {
     const router = useRouter();
-    const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+    const isAuthenticated = useAppSelector(selectIsAuthenticated);
 
     useEffect(() => {
-      const token = localStorage.getItem("token");
-
-      if (!token) {
+      if (!isAuthenticated) {
         router.replace("/");
-      } else {
-        setIsAuthenticated(true);
       }
-    }, [router]);
+    }, [isAuthenticated, router]);
 
-    if (isAuthenticated === null) return <p>Loading...</p>; // Prevent flickering
+    if (!isAuthenticated) {
+      return (
+        <div className="flex justify-center items-center h-screen">
+          <BounceLoader size={60} color="#4f46e5" />
+        </div>
+      );
+    }
 
-    return isAuthenticated ? <WrappedComponent {...props} /> : null;
+    return <WrappedComponent {...props} />;
   };
 
-  // ✅ Set display name
   AuthComponent.displayName = `WithAuth(${WrappedComponent.displayName || "Component"})`;
 
   return AuthComponent;

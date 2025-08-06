@@ -21,7 +21,7 @@ const Header = () => {
 
   return (
     <header className='flex items-center justify-between'>
-      <div className='relative ml-12 sm:w-1/3'>
+      <div className='relative ml-2 sm:w-1/3'>
         <Image
           src={searchIcon}
           alt='Search Icon'

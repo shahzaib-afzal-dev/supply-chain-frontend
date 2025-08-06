@@ -7,18 +7,29 @@ import microsoft from '@/assets/auth/microsoft.svg'
 import eye from '@/assets/auth/eye.svg'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation' 
-import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useState, useEffect } from 'react'
 import { ToastContainer, toast } from 'react-toastify'
-
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { loginAsync } from '@/store/modules/auth/thunks'
+import {
+  selectIsAuthenticated
+  // selectUser
+} from '@/store/modules/auth/selectors'
+import { BounceLoader } from 'react-spinners'
 
 export default function SignInForm() {
   const router = useRouter()
-  const [showPassword, setShowPassword] = useState(false);
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const dispatch = useAppDispatch()
+
+  const [showPassword, setShowPassword] = useState(false)
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const isAuthenticated = useAppSelector(selectIsAuthenticated)
+  const loading = useAppSelector(state => state.auth.loading)
+
+  // const user = useAppSelector(selectUser)
   // const [error, setError] = useState('');
-  
 
   // const handleLogin = () => {
   //   if (username === 'demo' && password === 'demo') {
@@ -28,22 +39,58 @@ export default function SignInForm() {
   //   }
   // };
 
-  const handleLogin = () => {
-    if (username === 'demo' && password === 'demo') {
-      localStorage.setItem("token", "authenticated");
-      toast.success('Login successful! Redirecting...', { position: 'top-left' })
-      setTimeout(() => {
-        router.push('/dashboard', { scroll: false })
-      }, 2000)
-    } else {
-      // setError('Invalid username or password');
-      toast.error('Invalid username or password!', { position: 'top-left' })
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.push('/dashboard')
     }
+  }, [isAuthenticated, router])
+
+const handleLogin = async () => {
+  try {
+    const result = await dispatch(loginAsync({ username, password })).unwrap();
+
+    if (!result) throw new Error("Invalid login response");
+
+    // Store token or any other session data if needed
+    localStorage.setItem("token", "authenticated");
+
+    toast.success(`Welcome, ${result}!`, {
+      position: "top-left",
+      autoClose: 2000,
+    });
+
+    // Redirect after short delay
+    setTimeout(() => {
+      router.push("/dashboard", { scroll: false });
+    }, 1500);
+  } catch{
+    // console.error("Login failed:", error);
+    toast.error("Invalid username or password!", {
+      position: "top-left",
+      autoClose: 3000,
+    });
   }
+};
+
 
   const togglePasswordVisibility = () => {
-    setShowPassword(!showPassword);
-  };
+    setShowPassword(!showPassword)
+  }
+  //   if (username === 'demo' && password === 'demo') {
+  //     localStorage.setItem("token", "authenticated");
+  //     toast.success('Login successful! Redirecting...', { position: 'top-left' })
+  //     setTimeout(() => {
+  //       router.push('/dashboard', { scroll: false })
+  //     }, 2000)
+  //   } else {
+  //     // setError('Invalid username or password');
+  //     toast.error('Invalid username or password!', { position: 'top-left' })
+  //   }
+  // }
+
+  // const togglePasswordVisibility = () => {
+  //   setShowPassword(!showPassword);
+  // };
   return (
     <div className='p-8 md:p-12 lg:px-32'>
       <ToastContainer />
@@ -62,7 +109,10 @@ export default function SignInForm() {
 
       {/* Social Sign-In */}
       <div className='mb-4 flex flex-col gap-4'>
-        <Button size={'md'} className='button flex items-center hover:bg-gray-200 justify-center rounded-full bg-white p-3 text-xs text-black shadow-sm sm:text-base'>
+        <Button
+          size={'md'}
+          className='button flex items-center justify-center rounded-full bg-white p-3 text-xs text-black shadow-sm hover:bg-gray-200 sm:text-base'
+        >
           <Image
             src={google}
             alt='Google'
@@ -71,7 +121,10 @@ export default function SignInForm() {
           Sign in with Google
         </Button>
         {/* <GoogleButton/> */}
-        <Button size={'md'} className='button flex items-center justify-center hover:bg-gray-200 rounded-full bg-white p-3 text-xs text-black shadow-sm sm:text-base'>
+        <Button
+          size={'md'}
+          className='button flex items-center justify-center rounded-full bg-white p-3 text-xs text-black shadow-sm hover:bg-gray-200 sm:text-base'
+        >
           <Image
             src={microsoft}
             alt='Microsoft'
@@ -94,7 +147,7 @@ export default function SignInForm() {
             id='email'
             type='email'
             placeholder='Enter Username Or Email'
-            onChange={(e) => setUsername(e.target.value)}
+            onChange={e => setUsername(e.target.value)}
             className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
           />
         </div>
@@ -106,9 +159,9 @@ export default function SignInForm() {
           <div className='relative'>
             <input
               id='password'
-              type={ showPassword? 'text' :'password'}
+              type={showPassword ? 'text' : 'password'}
               placeholder='Enter Your Password'
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={e => setPassword(e.target.value)}
               className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
             />
             <Image
@@ -120,7 +173,10 @@ export default function SignInForm() {
               onClick={togglePasswordVisibility}
             />
           </div>
-          <Link href='/forget-password' className='mt-2 flex justify-end text-sm text-primary'>
+          <Link
+            href='/forget-password'
+            className='mt-2 flex justify-end text-sm text-primary'
+          >
             Forgot Password?
           </Link>
         </div>
@@ -141,11 +197,24 @@ export default function SignInForm() {
         {/* {error && <p className='mb-4 text-center text-red-500'>{error}</p>} */}
 
         {/* Submit Button */}
-        <Button type='button' onClick={handleLogin} className='loginButton flex w-full items-center justify-between rounded-full bg-primary px-2 py-6 pl-8 text-white transition hover:bg-opacity-95'>
-          <span className=''>Let’s Get Started</span>
-          <div className='icon flex h-10 w-10 items-center justify-center rounded-full'>
-            <Image className=' ' src={vector} alt='vector' />
-          </div>
+        <Button
+          type='button'
+          onClick={handleLogin}
+          disabled={loading}
+          className='loginButton flex w-full items-center justify-between rounded-full bg-primary px-2 py-6 pl-8 text-white transition hover:bg-opacity-95'
+        >
+          {loading ? (
+            <div className='mx-auto'>
+              <BounceLoader size={24} color='#3D6583' />
+            </div>
+          ) : (
+            <>
+              <span>Let’s Get Started</span>
+              <div className='icon flex h-10 w-10 items-center justify-center rounded-full'>
+                <Image src={vector} alt='vector' />
+              </div>
+            </>
+          )}
         </Button>
       </form>
       <div className='mt-6 text-center text-sm'>
