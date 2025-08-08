@@ -294,7 +294,7 @@ export default function TaskListViewHeader() {
               </Popover>
 
               <Select>
-                <SelectTrigger className="flex h-10 w-full items-center justify-between bg-white min-[640px]:w-[140px] xl:flex-shrink xl:flex-grow-0">
+                <SelectTrigger aria-label="Filter By Priority" className="flex h-10 w-full items-center justify-between bg-white min-[640px]:w-[140px] xl:flex-shrink xl:flex-grow-0">
                   <div className="flex items-center gap-2">
                     <span className="truncate">Filter By Priority</span>
                   </div>
@@ -326,11 +326,11 @@ export default function TaskListViewHeader() {
           <div className="flex flex-col gap-2 min-[640px]:flex-row min-[640px]:scrollable-non-mobile sm:ml-auto sm:flex-shrink-0">
             {/* Search and Pagination Group */}
             <div className="flex gap-2 overflow-x-auto ">
-              <Button variant="ghost" size="icon" className="h-10 w-10 flex-shrink-0 bg-white hover:bg-gray-50">
+              <Button aria-label="search" variant="ghost" size="icon" className="h-10 w-10 flex-shrink-0 bg-white hover:bg-gray-50">
                 <Search className="h-4 w-4" />
               </Button>
               <Select defaultValue="100">
-                <SelectTrigger className="h-10 w-full bg-white text-sm font-medium min-[640px]:w-[120px] xl:flex-shrink xl:flex-grow-0">
+                <SelectTrigger aria-label="select page" className="h-10 w-full bg-white text-sm font-medium min-[640px]:w-[120px] xl:flex-shrink xl:flex-grow-0">
                   <div className="flex w-full items-center justify-between">
                     <span className="truncate">100 Per Page</span>
                   </div>
@@ -588,12 +588,14 @@ export default function TaskListViewHeader() {
             >
               <TabsList className="grid w-full grid-cols-2 rounded-full bg-gray-50 px-2">
                 <TabsTrigger
+                 aria-label="close"
                   value="close"
                   className="rounded-full px-4 py-2 text-sm data-[state=active]:bg-[#012f53] data-[state=active]:text-white sm:px-8"
                 >
                   Close
                 </TabsTrigger>
                 <TabsTrigger
+                  aria-label="open"
                   value="open"
                   className="rounded-full px-4 py-2 text-sm data-[state=active]:bg-[#012f53] data-[state=active]:text-white sm:px-8"
                 >
@@ -608,7 +610,7 @@ export default function TaskListViewHeader() {
             </div>
 
             <Select defaultValue="us">
-              <SelectTrigger className="w-full rounded-3xl bg-white min-[640px]:w-[130px] xl:flex-shrink xl:flex-grow-0">
+              <SelectTrigger aria-label="select country" className="w-full rounded-3xl bg-white min-[640px]:w-[130px] xl:flex-shrink xl:flex-grow-0">
                 <SelectValue></SelectValue>
               </SelectTrigger>
               <SelectContent className="productdevelopmentpopup ">

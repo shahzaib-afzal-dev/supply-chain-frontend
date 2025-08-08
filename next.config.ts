@@ -1,7 +1,22 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  reactStrictMode: true,
+  compress: true,
+  compiler: {
+    removeConsole: process.env.NODE_ENV === 'production',
+  },
+  experimental: {
+    optimizeCss: true,
+  },
+  webpack: (config, { dev }) => {
+    if (!dev) {
+      config.resolve.alias['react-devtools'] = false;
+      config.resolve.alias['react-devtools-core'] = false;
+      config.resolve.alias['react-devtools-shared'] = false;
+    }
+    return config;
+  },
 };
 
 export default nextConfig;

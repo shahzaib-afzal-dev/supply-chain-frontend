@@ -10,8 +10,19 @@ import {
   PopoverContent,
   PopoverTrigger
 } from '@/components/ui/popover'
-import NotificationDropdown from './NotificationDropdown'
-import ProfileSettings from './ProfileSettingsDropdown'
+import dynamic from 'next/dynamic';
+
+// Dynamically import components
+const NotificationDropdown = dynamic(() => import('./NotificationDropdown'), {
+  loading: () => <p className="p-4 text-center">Loading notifications...</p>
+});
+
+const ProfileSettings = dynamic(() => import('./ProfileSettingsDropdown'), {
+  loading: () => <p className="p-4 text-center">Loading profile...</p>
+});
+
+// import NotificationDropdown from './NotificationDropdown'
+// import ProfileSettings from './ProfileSettingsDropdown'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'

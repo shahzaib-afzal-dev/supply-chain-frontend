@@ -389,9 +389,9 @@ import shipmentsicon from "@/assets/dashboard/shipments.svg"
 import downArrowIcon from "@/assets/dashboard/downArrow.svg"
 import upArrowIcon from "@/assets/dashboard/upArrow.svg"
 import verticalLine from "@/assets/dashboard/verticalLine.svg"
-import { Menu } from "lucide-react"
+import { Menu, Settings } from "lucide-react"
 import { usePathname } from "next/navigation"
-import { Settings } from "lucide-react"
+// import { Settings } from "lucide-react"
 
 const Sidebar = () => {
   const [isDashboardOpen, setIsDashboardOpen] = useState(false)
@@ -403,7 +403,7 @@ const Sidebar = () => {
   const [isTasksOpen, setIsTasksOpen] = useState(false)
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const sidebarRef = useRef<HTMLDivElement | null>(null)
-  const toggleButtonRef = useRef<HTMLButtonElement | null>(null)
+  const toggleButtonRef = useRef<HTMLButtonElement | null>(null) // New ref for toggle button
   const pathName = usePathname()
 
   const links = [
@@ -437,6 +437,7 @@ const Sidebar = () => {
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
+      // Check if click is outside sidebar and not on the toggle button
       if (
         sidebarRef.current &&
         !sidebarRef.current.contains(event.target as Node) &&
@@ -457,7 +458,7 @@ const Sidebar = () => {
   return (
     <div className="h-full">
       <button
-        ref={toggleButtonRef}
+        ref={toggleButtonRef} // Attach ref to toggle button
         onClick={toggleSidebar}
         className="fixed left-4 top-4 z-50 rounded-md bg-primary p-2 text-white xl:hidden"
         aria-label="Toggle Sidebar"
@@ -467,14 +468,14 @@ const Sidebar = () => {
 
       <aside
         ref={sidebarRef}
-        className={`fixed left-0 top-0 z-40 h-screen w-72 transform overflow-y-hidden rounded-r-3xl bg-primary pl-4 text-white shadow-md transition-transform duration-300 ease-in-out ${
+        className={`fixed left-0 top-0 z-40 h-screen w-72 transform overflow-y-auto rounded-r-3xl bg-primary pl-4 text-white shadow-md transition-transform duration-300 ease-in-out ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         } xl:relative xl:w-full xl:translate-x-0 xl:rounded-r-3xl`}
       >
-        <div className="h-full element">
-          <div className="mb-4 flex flex-col items-center gap-4 text-center">
+        <div className="h-full overflow-y-auto element">
+          <div className="2xl:mb-4 flex flex-col items-center gap-4 text-center">
             <Link href={"/dashboard"}>
-              <Image className="mb-24 mt-12 flex" src={logo || "/placeholder.svg"} alt="logo" width={130} />
+              <Image className="mb-12 2xl:mb-24  2xl:mt-12 mt-12 flex" src={logo || "/placeholder.svg"} alt="logo" width={130} />
             </Link>
           </div>
 
@@ -486,8 +487,8 @@ const Sidebar = () => {
                 onClick={toggleDashboard}
                 className={
                   isDashboardOpen
-                    ? "sideBarButtons flex cursor-pointer items-center justify-between rounded-2xl px-3 py-3 text-lg"
-                    : "flex cursor-pointer items-center justify-between rounded-lg pr-3 text-lg"
+                    ? "sideBarButtons flex cursor-pointer items-center justify-between rounded-2xl px-3 py-3 2xl:text-lg text-md"
+                    : "flex cursor-pointer items-center justify-between rounded-lg pr-3 2xl:text-lg text-md"
                 }
               >
                 <Link href={"/dashboard"} className="flex gap-2 px-2 ">
@@ -503,8 +504,8 @@ const Sidebar = () => {
                 onClick={() => setIsTasksOpen(!isTasksOpen)}
                 className={
                   isTasksOpen
-                    ? "sideBarButtons flex cursor-pointer items-center justify-between rounded-2xl px-3 py-3 text-lg"
-                    : "flex cursor-pointer items-center justify-between rounded-lg pr-3 text-lg"
+                    ? "sideBarButtons flex cursor-pointer items-center justify-between rounded-2xl px-3 py-3 2xl:text-lg text-md"
+                    : "flex cursor-pointer items-center justify-between rounded-lg pr-3 2xl:text-lg text-md"
                 }
               >
                 <Link href={"/tasks/overview"} className="flex gap-2 px-2">
@@ -520,8 +521,8 @@ const Sidebar = () => {
                 onClick={() => setIsOrdersOpen(!isOrdersOpen)}
                 className={
                   isOrdersOpen
-                    ? "sideBarButtons flex cursor-pointer items-center justify-between rounded-2xl px-3 py-3 text-lg"
-                    : "flex cursor-pointer items-center justify-between rounded-lg pr-3 text-lg"
+                    ? "sideBarButtons flex cursor-pointer items-center justify-between rounded-2xl px-3 py-3 2xl:text-lg text-md"
+                    : "flex cursor-pointer items-center justify-between rounded-lg pr-3 2xl:text-lg text-md"
                 }
               >
                 <span className="flex gap-2 px-2">
@@ -562,8 +563,8 @@ const Sidebar = () => {
                 onClick={() => setIsShipmentOpen(!isShipmentOpen)}
                 className={
                   isShipmentOpen
-                    ? "sideBarButtons flex cursor-pointer items-center justify-between rounded-2xl px-3 py-3 text-lg"
-                    : "flex cursor-pointer items-center justify-between rounded-lg pr-3 text-lg"
+                    ? "sideBarButtons flex cursor-pointer items-center justify-between rounded-2xl px-3 py-3 2xl:text-lg text-md"
+                    : "flex cursor-pointer items-center justify-between rounded-lg pr-3 2xl:text-lg text-md"
                 }
               >
                 <span className="flex gap-2 px-2">
@@ -613,8 +614,8 @@ const Sidebar = () => {
                 onClick={() => setIsProductOpen(!isProductOpen)}
                 className={
                   isProductOpen
-                    ? "sideBarButtons flex cursor-pointer items-center justify-between rounded-2xl px-3 py-3 text-lg"
-                    : "flex cursor-pointer items-center justify-between rounded-lg pr-3 text-lg"
+                    ? "sideBarButtons flex cursor-pointer items-center justify-between rounded-2xl px-3 py-3 2xl:text-lg text-md"
+                    : "flex cursor-pointer items-center justify-between rounded-lg pr-3 2xl:text-lg text-md"
                 }
               >
                 <span className="flex gap-2 px-2">
@@ -656,8 +657,8 @@ const Sidebar = () => {
                 onClick={() => setIsFinancialOpen(!isFinancialOpen)}
                 className={
                   isFinancialOpen
-                    ? "sideBarButtons flex cursor-pointer items-center justify-between rounded-2xl px-3 py-3 text-lg"
-                    : "flex cursor-pointer items-center justify-between rounded-lg pr-3 text-lg"
+                    ? "sideBarButtons flex cursor-pointer items-center justify-between rounded-2xl px-3 py-3 2xl:text-lg text-md"
+                    : "flex cursor-pointer items-center justify-between rounded-lg pr-3 2xl:text-lg text-md"
                 }
               >
                 <span className="flex gap-2 px-2">
@@ -699,8 +700,8 @@ const Sidebar = () => {
                 onClick={() => setIsSupplierOpen(!isSupplierOpen)}
                 className={
                   isSupplierOpen
-                    ? "sideBarButtons flex cursor-pointer items-center justify-between rounded-2xl px-3 py-3 text-lg"
-                    : "flex cursor-pointer items-center justify-between rounded-lg pr-3 text-lg"
+                    ? "sideBarButtons flex cursor-pointer items-center justify-between rounded-2xl px-3 py-3 2xl:text-lg text-md"
+                    : "flex cursor-pointer items-center justify-between rounded-lg pr-3 2xl:text-lg text-md"
                 }
               >
                 <span className="flex gap-2 px-2">
@@ -737,7 +738,7 @@ const Sidebar = () => {
             </div>
           </nav>
 
-          <div className="xl:mt-28 mt-12 xl:mb-12 mb-4 flex w-full flex-col gap-8">
+          <div className="xl:mt-28 mt-12 xl:mb-12 mb-80 flex w-full flex-col gap-8">
             <Image src={line || "/placeholder.svg"} alt="line" className="w-full pl-10" />
             <Link href="/dashboard/profile" className="flex items-center pl-10 gap-2 px-2">
               <Settings className="h-5 w-5" />

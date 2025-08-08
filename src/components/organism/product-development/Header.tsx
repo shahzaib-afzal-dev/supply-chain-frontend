@@ -130,7 +130,18 @@ export default function ProductDevelopmentHeader() {
 
   return (
     <div>
-      <Image src={MapImage3} alt='Map' className='w-full rounded-3xl' />
+      {/* <Image src={MapImage3} alt='Map' className='w-full rounded-3xl' /> */}
+         <Image
+                src={MapImage3}
+                alt='Map'
+                width={1200}
+                height={600}
+                quality={75}
+                priority
+                placeholder="blur"
+                blurDataURL="/placeholder.svg"
+                className='w-full rounded-3xl'
+              />
       <div className='sideBar mt-4 space-y-4 rounded-xl p-3 sm:p-4 lg:p-5'>
         {/* Header */}
         <header className='element flex flex-col gap-3 overflow-scroll sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pb-2'>

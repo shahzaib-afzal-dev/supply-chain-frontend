@@ -1380,11 +1380,22 @@ export default function FiltersHeader() {
 
   return (
     <div>
-      <Image
+      {/* <Image
         src={MapImage3 || '/placeholder.svg'}
         alt='Map'
         className='w-full rounded-3xl'
-      />
+      /> */}
+         <Image
+          src={MapImage3}
+          alt='Map'
+          width={1200}
+          height={600}
+          quality={75}
+          priority
+          placeholder="blur"
+          blurDataURL="/placeholder.svg"
+          className='w-full rounded-3xl'
+        />
       <div className='sideBar mt-4 space-y-4 rounded-xl p-3 sm:p-4 lg:p-5'>
         {/* Header */}
         <header className='element flex flex-col gap-3 sm:pb-2 overflow-scroll sm:flex-row sm:items-center sm:justify-between sm:gap-4'>
@@ -1400,7 +1411,7 @@ export default function FiltersHeader() {
                 <span className='truncate'>In Order - Dashboard</span>
               </Button>
               <div className='relative w-full sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[150px]'>
-                <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
+                <Search aria-label='search' className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
                 <input
                   className='h-10 w-full rounded-3xl bg-white p-2 pl-9 pr-4 text-sm'
                   placeholder='Search by keyword'
@@ -1458,7 +1469,7 @@ export default function FiltersHeader() {
                 <BellNotificationPopover />
               </div>
               <Select defaultValue='100'>
-                <SelectTrigger className='h-10 w-full bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-[120px]'>
+                <SelectTrigger aria-label='select pages' className='h-10 w-full bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-[120px]'>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className='productdevelopmentpopup'>
@@ -1482,6 +1493,7 @@ export default function FiltersHeader() {
               <Popover>
                 <PopoverTrigger asChild>
                   <Button
+                    aria-label='Filter Tasks'
                     variant='outline'
                     className='h-10 w-full gap-2 bg-white sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[80px]'
                   >
@@ -1497,6 +1509,7 @@ export default function FiltersHeader() {
                     <div className='mb-6 flex items-center justify-between'>
                       <h3 className='font-semibold'>Advanced Filters</h3>
                       <Button
+                        aria-label='add more filters'
                         variant='link'
                         className='h-auto p-0 text-sm text-blue-600'
                       >
@@ -1610,6 +1623,7 @@ export default function FiltersHeader() {
                               >
                                 <span>{filter.name}</span>
                                 <Button
+                                  aria-label='Remove Filter'
                                   variant='ghost'
                                   size='icon'
                                   className='h-4 w-4 rounded-full hover:bg-blue-200'
@@ -1625,6 +1639,7 @@ export default function FiltersHeader() {
                       )}
                       <div className='flex items-center justify-between pt-6'>
                         <Button
+                          aria-label='Clear All Filters'
                           variant='link'
                           className='flex h-auto items-center gap-1 p-0 text-sm text-red-600'
                           onClick={clearAllFilters}
@@ -1632,7 +1647,7 @@ export default function FiltersHeader() {
                           <Trash2 className='h-4 w-4' />
                           Clear All Filters
                         </Button>
-                        <Button className='sideBar rounded-lg px-6 py-2 text-white'>
+                        <Button aria-label='apply filters' className='sideBar rounded-lg px-6 py-2 text-white'>
                           Apply Filters
                         </Button>
                       </div>
@@ -1646,6 +1661,7 @@ export default function FiltersHeader() {
               >
                 <PopoverTrigger asChild>
                   <Button
+                    aria-label='Share Drive Links'
                     variant='outline'
                     className='h-10 w-full gap-2 bg-white sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[80px]'
                   >
@@ -1661,6 +1677,7 @@ export default function FiltersHeader() {
                     <div className='mb-6 flex items-center justify-between'>
                       <h3 className='font-semibold'>Share Drive Links</h3>
                       <Button
+                        aria-label='share drive links'
                         variant='link'
                         className='h-auto p-0 text-sm text-blue-950'
                         onClick={() => setIsSharePopoverOpen(false)}
@@ -1714,6 +1731,7 @@ export default function FiltersHeader() {
                       <div className='h-1 w-full rounded bg-gray-300' />
                       <div className='flex items-center justify-end gap-2 pt-2'>
                         <Button
+                         aria-label='save and continue'
                           className='sideBar w-full rounded-full px-4 py-2 text-white'
                           onClick={() => setIsSharePopoverOpen(false)}
                         >
@@ -2147,6 +2165,7 @@ export default function FiltersHeader() {
               >
                 <PopoverTrigger asChild>
                   <Button
+                    aria-label='Filter By Carrier'
                     variant='outline'
                     className='flex h-10 w-full items-center justify-between gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[140px]'
                   >

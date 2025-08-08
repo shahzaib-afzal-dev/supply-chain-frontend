@@ -1,5 +1,7 @@
 "use client"
-import Sidebar from "@/components/organism/dashboard/Sidebar"
+import dynamic from "next/dynamic";
+
+const Sidebar = dynamic(() => import("./Sidebar"), { ssr: false });
 import type React from "react"
 
 import Header from "@/components/organism/dashboard/Header"

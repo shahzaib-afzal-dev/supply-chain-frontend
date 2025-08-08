@@ -168,6 +168,12 @@ export default function ShipmentDashboard() {
         <Image
           src={MapImage3 || '/placeholder.svg'}
           alt='Map'
+          width={1200}
+          height={600}
+          quality={75}
+          priority
+          placeholder="blur"
+          blurDataURL="/placeholder.svg"
           className='w-full rounded-3xl'
         />
 

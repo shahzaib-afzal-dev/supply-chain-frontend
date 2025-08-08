@@ -2,7 +2,8 @@
 import { combineReducers } from '@reduxjs/toolkit'
 import authReducer from './modules/auth/slice'
 import { persistReducer } from 'redux-persist'
-import storage from 'redux-persist/lib/storage'
+// import storage from 'redux-persist/lib/storage'
+import storage from './storage'
 
 const authPersistConfig = {
   key: 'auth',

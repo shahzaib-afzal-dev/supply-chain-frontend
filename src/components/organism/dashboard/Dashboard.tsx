@@ -14,7 +14,13 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import ContainerAnalytics from '@/components/organism/shipment/DashboardChart'
+import dynamic from 'next/dynamic'
+
+const ContainerAnalytics = dynamic(
+  () => import('@/components/organism/shipment/DashboardChart'),
+  { ssr: false, loading: () => <div>Loading analytics...</div> }
+)
+// import ContainerAnalytics from '@/components/organism/shipment/DashboardChart'
 import { useRouter } from 'next/navigation'
 
 interface StatusCardProps {
@@ -184,7 +190,7 @@ export default function NewDashboard() {
           containers='Containers'
         />
         <StatusCard
-          icon={<Calendar className='h-6 w-6' />}
+          icon={<Calendar className='h-4 w-4' />}
           title='Arriving within 7 Days'
           count={123}
           containers='Containers'
@@ -216,7 +222,7 @@ export default function NewDashboard() {
       <div className='grid gap-2 md:grid-cols-12'>
         <div className='col-span-12 md:col-span-10'>
           {/* Shipment Type Cards */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-6 mt-2'>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-3  2xl:grid-cols-6 mt-2'>
             <StatusCardSmall
               icon={<Train className='h-4 w-4' />}
               title='Rail Shipments'

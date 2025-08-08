@@ -100,7 +100,18 @@ export default function SupplierDatabaseHeader() {
   }
   return (
     <div>
-      <Image src={MapImage3} alt='Map' className='w-full rounded-3xl' />
+      {/* <Image src={MapImage3} alt='Map' className='w-full rounded-3xl' /> */}
+         <Image
+          src={MapImage3}
+          alt='Map'
+          width={1200}
+          height={600}
+          quality={75}
+          priority
+          placeholder="blur"
+          blurDataURL="/placeholder.svg"
+          className='w-full rounded-3xl'
+        />
 
       <div className='sideBar mb-8 mt-4 w-full rounded-xl p-3 sm:p-4'>
         {/* Header */}

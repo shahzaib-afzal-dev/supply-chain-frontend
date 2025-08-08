@@ -141,7 +141,18 @@ export default function ShipmentDashboard() {
   ] as const
   return (
     <div>
-      <Image src={MapImage3} alt='Map' className='w-full rounded-3xl' />
+      {/* <Image src={MapImage3} alt='Map' className='w-full rounded-3xl' /> */}
+         <Image
+                src={MapImage3}
+                alt='Map'
+                width={1200}
+                height={600}
+                quality={75}
+                priority
+                placeholder="blur"
+                blurDataURL="/placeholder.svg"
+                className='w-full rounded-3xl'
+              />
       <div className='mb-4 mt-4 items-center justify-end md:flex'>
         <div className='flex flex-col gap-1 border bg-white px-2 shadow-md md:flex-row md:rounded-full'>
           {buttons.map(({ type, label, icon: Icon }) => (
