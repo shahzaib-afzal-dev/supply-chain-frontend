@@ -19,14 +19,35 @@ import {
 } from '@/components/ui/select'
 import Link from 'next/link'
 import { useState } from 'react'
+import { useAppDispatch, useAppSelector } from '../../../store/hooks'
+import { registerAsync } from '../../../store/modules/auth/thunks'
+import {
+  selectError,
+  selectLoading
+} from '../../../store/modules/auth/selectors'
+
 export default function SignUpForm() {
-  const [showPassword, setShowPassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(false)
+  const dispatch = useAppDispatch()
+  const loading = useAppSelector(selectLoading)
+  const error = useAppSelector(selectError)
 
   const togglePasswordVisibility = () => {
-    setShowPassword(!showPassword);
-  };
+    setShowPassword(!showPassword)
+  }
+
+  const handleRegister = async (
+    username: string,
+    password: string,
+    email: string
+  ) => {
+    await dispatch(registerAsync({ username, password, email }))
+  }
+
   return (
-    <div className='p-8 md:p-12 '>
+    <div className='p-8 md:p-12'>
+      {loading && <p>Loading...</p>}
+      {error && <p>Error: {error}</p>}
       {/* Logo */}
       <div className='mb-4 flex justify-center'>
         <Image src={logo} alt='logo image' width={160} height={120} />
@@ -84,7 +105,7 @@ export default function SignUpForm() {
             <div className='relative'>
               <input
                 id='password'
-                type={showPassword? 'text':'password'}
+                type={showPassword ? 'text' : 'password'}
                 placeholder='Enter Your Password'
                 className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
               />
@@ -133,12 +154,12 @@ export default function SignUpForm() {
           </div>
           <div className='mb-8'>
             <label htmlFor='Confirm Password' className='text-md font-bold'>
-            Confirm Password
+              Confirm Password
             </label>
             <div className='relative'>
               <input
                 id='Confirm Password'
-                type={showPassword? 'text':'password'}
+                type={showPassword ? 'text' : 'password'}
                 placeholder='Enter Your Password'
                 className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
               />
@@ -168,7 +189,9 @@ export default function SignUpForm() {
         </div>
         {/* Submit Button */}
         <div className='sm:px-20'>
-          <Button className='loginButton flex w-full items-center justify-between rounded-full bg-primary px-2 py-6 pl-8 text-white transition hover:bg-opacity-95'>
+          <Button 
+          onClick={() => handleRegister('username', 'password', 'email')}
+          className='loginButton flex w-full items-center justify-between rounded-full bg-primary px-2 py-6 pl-8 text-white transition hover:bg-opacity-95'>
             <span className=''>Let’s Get Started</span>
             <div className='icon flex h-10 w-10 items-center justify-center rounded-full'>
               <Image className=' ' src={vector} alt='vector' />
@@ -178,12 +201,17 @@ export default function SignUpForm() {
       </form>
       <div className='px-22 mt-4 flex justify-center sm:gap-3'>
         <Image src={leftLine} alt='line img' />
-        <p className='text-xs sm:text-balance text-center text-gray-500'>or signUp with email</p>
+        <p className='text-center text-xs text-gray-500 sm:text-balance'>
+          or signUp with email
+        </p>
         <Image src={rightLine} alt='line img' />
       </div>
       {/* Social Sign-In */}
       <div className='mt-6 flex flex-col gap-4 lg:px-20'>
-        <Button className='button flex items-center justify-center rounded-full bg-white p-6 text-xs text-black shadow-sm sm:text-base' size={'md'}>
+        <Button
+          className='button flex items-center justify-center rounded-full bg-white p-6 text-xs text-black shadow-sm sm:text-base'
+          size={'md'}
+        >
           <Image
             src={google}
             alt='Google'
@@ -192,7 +220,10 @@ export default function SignUpForm() {
           Sign in with Google
         </Button>
         {/* <GoogleButton/> */}
-        <Button className='button flex items-center justify-center rounded-full bg-white p-6 text-xs text-black shadow-sm sm:text-base' size={'md'}>
+        <Button
+          className='button flex items-center justify-center rounded-full bg-white p-6 text-xs text-black shadow-sm sm:text-base'
+          size={'md'}
+        >
           <Image
             src={microsoft}
             alt='Microsoft'

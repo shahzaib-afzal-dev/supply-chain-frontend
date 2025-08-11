@@ -1,5 +1,17 @@
-import ThemeComponent from "@/components/organism/auth/themeComponent";
-import SignInForm from "@/components/organism/auth/signInForm";
+// import ThemeComponent from "@/components/organism/auth/themeComponent";
+// import SignInForm from "@/components/organism/auth/signInForm";
+'use client'
+import dynamic from 'next/dynamic'
+
+// Dynamic imports
+const ThemeComponent = dynamic(() => import('@/components/organism/auth/themeComponent'), {
+  ssr: false, 
+})
+
+const SignInForm = dynamic(() => import('@/components/organism/auth/signInForm'), {
+  ssr: false,
+})
+
 
 export default function Login() {
   return (

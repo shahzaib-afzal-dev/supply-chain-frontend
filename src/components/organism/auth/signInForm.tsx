@@ -9,24 +9,37 @@ import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
-import { ToastContainer, toast } from 'react-toastify'
+import { toast } from 'react-toastify'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { loginAsync } from '@/store/modules/auth/thunks'
-import {
-  selectIsAuthenticated
-  // selectUser
-} from '@/store/modules/auth/selectors'
-import { BounceLoader } from 'react-spinners'
+import { selectError, selectLoading, selectIsAuthenticated } from '@/store/modules/auth/selectors';
+// import { BounceLoader } from 'react-spinners'
+
+import dynamic from 'next/dynamic'
+
+// Lazy load heavy deps
+const ToastContainer = dynamic(
+  () => import('react-toastify').then(mod => mod.ToastContainer),
+  { ssr: false }
+)
+
+const BounceLoader = dynamic(
+  () => import('react-spinners').then(mod => mod.BounceLoader),
+  { ssr: false }
+)
 
 export default function SignInForm() {
   const router = useRouter()
   const dispatch = useAppDispatch()
 
   const [showPassword, setShowPassword] = useState(false)
-  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const isAuthenticated = useAppSelector(selectIsAuthenticated)
-  const loading = useAppSelector(state => state.auth.loading)
+  // const loading = useAppSelector(state => state.auth.loading)
+   const loading = useAppSelector(selectLoading);
+  const error = useAppSelector(selectError);
+
 
   // const user = useAppSelector(selectUser)
   // const [error, setError] = useState('');
@@ -45,33 +58,51 @@ export default function SignInForm() {
     }
   }, [isAuthenticated, router])
 
-const handleLogin = async () => {
-  try {
-    const result = await dispatch(loginAsync({ username, password })).unwrap();
+// const handleLogin = async () => {
+//   try {
+//     const result = await dispatch(loginAsync({ username, password })).unwrap();
 
-    if (!result) throw new Error("Invalid login response");
+//     if (!result) throw new Error("Invalid login response");
 
-    // Store token or any other session data if needed
-    localStorage.setItem("token", "authenticated");
+//     // Store token or any other session data if needed
+//     localStorage.setItem("token", "authenticated");
 
-    toast.success(`Welcome, ${result}!`, {
-      position: "top-left",
-      autoClose: 2000,
-    });
+//     toast.success(`Welcome, ${result}!`, {
+//       position: "top-left",
+//       autoClose: 2000,
+//     });
 
-    // Redirect after short delay
-    setTimeout(() => {
-      router.push("/dashboard", { scroll: false });
-    }, 1500);
-  } catch{
-    // console.error("Login failed:", error);
-    toast.error("Invalid username or password!", {
-      position: "top-left",
-      autoClose: 3000,
-    });
-  }
-};
+//     // Redirect after short delay
+//     setTimeout(() => {
+//       router.push("/dashboard", { scroll: false });
+//     }, 1500);
+//   } catch{
+//     // console.error("Login failed:", error);
+//     toast.error("Invalid username or password!", {
+//       position: "top-left",
+//       autoClose: 3000,
+//     });
+//   }
+// };
 
+
+  const handleLogin = async () => {
+    try {
+      const result = await dispatch(loginAsync({ email, password })).unwrap();
+      toast.success(`Welcome, ${result}!`, {
+        position: 'top-left',
+        autoClose: 2000,
+      });
+      setTimeout(() => {
+        router.push('/dashboard', { scroll: false });
+      }, 1500);
+    } catch {
+      toast.error(error || 'Invalid email or password!', {
+        position: 'top-left',
+        autoClose: 3000,
+      });
+    }
+  };
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword)
@@ -147,7 +178,7 @@ const handleLogin = async () => {
             id='email'
             type='email'
             placeholder='Enter Username Or Email'
-            onChange={e => setUsername(e.target.value)}
+            onChange={e => setEmail(e.target.value)}
             className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
           />
         </div>
