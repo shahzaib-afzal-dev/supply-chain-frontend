@@ -86,23 +86,32 @@ export default function SignInForm() {
 // };
 
 
-  const handleLogin = async () => {
-    try {
-      const result = await dispatch(loginAsync({ email, password })).unwrap();
-      toast.success(`Welcome, ${result}!`, {
-        position: 'top-left',
-        autoClose: 2000,
-      });
-      setTimeout(() => {
-        router.push('/dashboard', { scroll: false });
-      }, 1500);
-    } catch {
-      toast.error(error || 'Invalid email or password!', {
+const handleLogin = async () => {
+  try {
+    const result = await dispatch(loginAsync({ email, password })).unwrap();
+
+    if (result.twoFactorEnabled) {
+      toast.info(result.message || '2FA required. Please check your email.', {
         position: 'top-left',
         autoClose: 3000,
       });
+      router.push(`/otp-2fa?userId=${result.userId}`);
+      return;
     }
-  };
+
+    toast.success(`Welcome, ${result.user.name}!`, {
+      position: 'top-left',
+      autoClose: 2000,
+    });
+    router.push('/dashboard');
+  } catch {
+    toast.error(error || 'Invalid email or password!', {
+      position: 'top-left',
+      autoClose: 3000,
+    });
+  }
+};
+
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword)

@@ -5,6 +5,7 @@ import vector from '@/assets/auth/vector.svg'
 import google from '@/assets/auth/google.svg'
 import microsoft from '@/assets/auth/microsoft.svg'
 import eye from '@/assets/auth/eye.svg'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import leftLine from '@/assets/auth/leftLine.svg'
 import rightLine from '@/assets/auth/rightLine.svg'
@@ -25,29 +26,102 @@ import {
   selectError,
   selectLoading
 } from '../../../store/modules/auth/selectors'
+import { toast } from 'react-toastify'
+import dynamic from 'next/dynamic'
+
+// Lazy load heavy deps
+const ToastContainer = dynamic(
+  () => import('react-toastify').then(mod => mod.ToastContainer),
+  { ssr: false }
+)
 
 export default function SignUpForm() {
+  const router = useRouter()
   const [showPassword, setShowPassword] = useState(false)
   const dispatch = useAppDispatch()
   const loading = useAppSelector(selectLoading)
   const error = useAppSelector(selectError)
+  const [formData, setFormData] = useState({
+    firstName: '',
+    email: '',
+    sureName: '',
+    password: '',
+    confirmPassword: ''
+  })
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword)
   }
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { id, value } = e.target
+    setFormData(prev => ({ ...prev, [id]: value }))
+  }
 
-  const handleRegister = async (
-    username: string,
-    password: string,
-    email: string
-  ) => {
-    await dispatch(registerAsync({ username, password, email }))
+  // const handleRegister = async (
+  //   username: string,
+  //   password: string,
+  //   email: string
+  // ) => {
+  //   await dispatch(registerAsync({ username, password, email }))
+  // }
+
+  const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const { firstName, sureName, email, password, confirmPassword } = formData
+
+    // Client-side validation
+    if (!firstName || !sureName || !email || !password || !confirmPassword) {
+      toast.error('Please fill in all fields.', {
+        position: 'top-left',
+        autoClose: 2000
+      })
+      return
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(email)) {
+      toast.error('Please enter a valid email.', {
+        position: 'top-left',
+        autoClose: 2000
+      })
+      return
+    }
+    if (password !== confirmPassword) {
+      toast.error('Passwords do not match.', {
+        position: 'top-left',
+        autoClose: 2000
+      })
+      return
+    }
+
+    // Merge firstName and sureName into name
+    const name = `${firstName} ${sureName}`.trim()
+
+    try {
+      await dispatch(
+        registerAsync({ name, email, password })
+      ).unwrap()
+      toast.success('Registration successful!', {
+        position: 'top-left',
+        autoClose: 1000,
+        onClose: () => router.push('/')
+      })
+//       setTimeout(() => {
+//   router.push('/') // Redirect after toast disappears
+// }, 1000) // same as toast autoClose
+      router.push('/') // Redirect to login page
+    } catch {
+      toast.error('Registration failed. Please try again.', {
+        position: 'top-left',
+        autoClose: 2000
+      })
+    }
   }
 
   return (
     <div className='p-8 md:p-12'>
+      <ToastContainer />
       {loading && <p>Loading...</p>}
-      {error && <p>Error: {error}</p>}
+      {error && <p className='text-red-500'>{error}</p>}
       {/* Logo */}
       <div className='mb-4 flex justify-center'>
         <Image src={logo} alt='logo image' width={160} height={120} />
@@ -62,42 +136,47 @@ export default function SignUpForm() {
       </p>
 
       {/* Login Form */}
-      <form>
+      <form onSubmit={handleRegister}>
         <div className='grid sm:grid-cols-2 sm:gap-4'>
           <div className='mb-3'>
-            <label htmlFor='email' className='text-md font-bold'>
+            <label htmlFor='firstName' className='text-md font-bold'>
               First Name
             </label>
             <input
-              id='firstname'
+              id='firstName'
               type='text'
+              value={formData.firstName}
+              onChange={handleInputChange}
               placeholder='Enter Your First Name'
               className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
             />
           </div>
           <div className='mb-3'>
-            <label htmlFor='name' className='text-md font-bold'>
+            <label htmlFor='email' className='text-md font-bold'>
               Email
             </label>
             <input
               id='email'
               type='email'
+              value={formData.email}
+              onChange={handleInputChange}
               placeholder='Enter Your Email'
               className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
             />
           </div>
           <div className='mb-3'>
             <label htmlFor='sureName' className='text-md font-bold'>
-              Sure Name
+              Surname
             </label>
             <input
               id='sureName'
               type='text'
-              placeholder='Enter Your Sure Name'
+              value={formData.sureName}
+              onChange={handleInputChange}
+              placeholder='Enter Your Surname'
               className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
             />
           </div>
-
           <div className='mb-3'>
             <label htmlFor='password' className='text-md font-bold'>
               Password
@@ -106,6 +185,8 @@ export default function SignUpForm() {
               <input
                 id='password'
                 type={showPassword ? 'text' : 'password'}
+                value={formData.password}
+                onChange={handleInputChange}
                 placeholder='Enter Your Password'
                 className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
               />
@@ -120,7 +201,7 @@ export default function SignUpForm() {
             </div>
           </div>
           <div className='mb-4'>
-            <label htmlFor='password' className='text-md font-bold'>
+            <label htmlFor='country' className='text-md font-bold'>
               Select Country
             </label>
             <Select>
@@ -153,14 +234,16 @@ export default function SignUpForm() {
             </Select>
           </div>
           <div className='mb-8'>
-            <label htmlFor='Confirm Password' className='text-md font-bold'>
+            <label htmlFor='confirmPassword' className='text-md font-bold'>
               Confirm Password
             </label>
             <div className='relative'>
               <input
-                id='Confirm Password'
+                id='confirmPassword'
                 type={showPassword ? 'text' : 'password'}
-                placeholder='Enter Your Password'
+                value={formData.confirmPassword}
+                onChange={handleInputChange}
+                placeholder='Confirm Your Password'
                 className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
               />
               <Image
@@ -169,32 +252,21 @@ export default function SignUpForm() {
                 alt='eye img'
                 width={25}
                 height={25}
+                onClick={togglePasswordVisibility}
               />
             </div>
           </div>
-
-          {/* <div className='mb-6 flex items-center justify-between'>
-          <div className='flex items-center'>
-            <input
-              id='remember'
-              type='checkbox'
-              className='h-4 w-4 text-primary focus:ring-primary'
-            />
-            <label htmlFor='remember' className='ml-2 text-sm text-gray-600'>
-              Yes, I want personalized insights and workflow recommendations, we
-              promise no spamming. (Optional)
-            </label>
-          </div>
-        </div> */}
         </div>
         {/* Submit Button */}
         <div className='sm:px-20'>
-          <Button 
-          onClick={() => handleRegister('username', 'password', 'email')}
-          className='loginButton flex w-full items-center justify-between rounded-full bg-primary px-2 py-6 pl-8 text-white transition hover:bg-opacity-95'>
-            <span className=''>Let’s Get Started</span>
+          <Button
+            type='submit'
+            className='loginButton flex w-full items-center justify-between rounded-full bg-primary px-2 py-6 pl-8 text-white transition hover:bg-opacity-95'
+            disabled={loading}
+          >
+            <span>Let’s Get Started</span>
             <div className='icon flex h-10 w-10 items-center justify-center rounded-full'>
-              <Image className=' ' src={vector} alt='vector' />
+              <Image className='' src={vector} alt='vector' />
             </div>
           </Button>
         </div>
@@ -217,7 +289,7 @@ export default function SignUpForm() {
             alt='Google'
             className='mr-3 h-4 w-4 sm:h-6 sm:w-6'
           />
-          Sign in with Google
+          Sign up with Google
         </Button>
         {/* <GoogleButton/> */}
         <Button
@@ -229,7 +301,7 @@ export default function SignUpForm() {
             alt='Microsoft'
             className='mr-3 h-4 w-4 sm:h-5 sm:w-5'
           />
-          Sign in with Microsoft
+          Sign up with Microsoft
         </Button>
         {/* <MicrosoftButton/> */}
       </div>

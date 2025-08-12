@@ -5,6 +5,8 @@ import messageIcon from '@/assets/message.svg'
 import notificationIcon from '@/assets/notification.svg'
 import Image from 'next/image'
 import searchIcon from '@/assets/search.svg'
+import { useAppSelector } from '@/store/hooks';
+import { selectUser } from '@/store/modules/auth/selectors';
 import {
   Popover,
   PopoverContent,
@@ -28,6 +30,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 
 const Header = () => {
+  const user = useAppSelector(selectUser);
   const [search, setSearch] = useState('')
 
   return (
@@ -80,8 +83,8 @@ const Header = () => {
                 className='h-[40px] w-[60px] rounded-full hover:cursor-pointer sm:h-[50px] sm:w-[50px]'
               />
               <div className='hidden hover:cursor-pointer sm:block text-blue-950'>
-                <span className='text-gray-700'>Stephan William</span>
-                <p>Admin</p>
+                <span className='text-gray-700'>{user?.name || 'Guest'}</span>
+                <p>{user?.role}</p>
               </div>
             </Button>
           </PopoverTrigger>

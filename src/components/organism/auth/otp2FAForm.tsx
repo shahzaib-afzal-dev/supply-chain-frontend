@@ -1,3 +1,5 @@
+'use client'
+
 import Image from 'next/image'
 import logo from '@/assets/logo.svg'
 import { Button } from '@/components/ui/button'
@@ -7,9 +9,34 @@ import {
   InputOTPGroup,
   InputOTPSlot
 } from '@/components/ui/InputOTP'
+import { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { verifyTwoFactorAsync } from '@/store/modules/auth/thunks';
+import { RootState, AppDispatch } from '@/store';
 
 
 export default function Otp2FAForm() {
+
+    const [votp, setvOtp] = useState('');
+  const dispatch = useDispatch<AppDispatch>();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const userId = searchParams.get('userId') || '';
+
+    const { loading, error } = useSelector((state: RootState) => state.auth);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const result = await dispatch(
+      verifyTwoFactorAsync({ userId, twoFactorCode: votp })
+    );
+
+    if (verifyTwoFactorAsync.fulfilled.match(result)) {
+      router.push('/dashboard');
+    }
+  };
   return (
     <div className='p-8 sm:mb-48 md:p-12'>
     {/* Logo */}
@@ -30,10 +57,11 @@ export default function Otp2FAForm() {
     </p>
 
     {/* Login Form */}
-    <form>
+    <form onSubmit={handleSubmit}>
       <h6 className='sm:mb-2 mb-4 sm:pl-16 pl-5 text-xl font-bold'>Otp</h6>
+      {error && <p className="text-red-500">{error}</p>}
       <div className='mb-2 flex justify-center'>
-        <InputOTP maxLength={6} color='black'>
+        <InputOTP maxLength={6} color='black' onChange={setvOtp} value={votp}>
           <InputOTPGroup>
             <InputOTPSlot index={0} />
           </InputOTPGroup>
@@ -62,9 +90,9 @@ export default function Otp2FAForm() {
         <p className='text-md font-bold'>00:29</p>
       </div>
       {/* Submit Button */}
-      <div className='sm:px-28 mb-4'>
-        <Button className='w-full rounded-full bg-primary py-6 text-white transition hover:bg-opacity-95'>
-        Verify OTP
+      <div className='sm:px-28 mb-4' >
+        <Button className='w-full rounded-full bg-primary py-6 text-white transition hover:bg-opacity-95' type="submit" disabled={loading}>
+        {loading ? 'Verifying...' : 'Verify OTP'}
         </Button>
       </div>
     </form>
