@@ -19,11 +19,26 @@ import logo from '@/assets/dashboard/profileImage.svg'
 import supplierOnboardingSvg from '@/assets/supplierOnboarding.svg'
 import useAuth from '@/lib/useAuth'
 import Link from 'next/link'
+import { useAppSelector } from '@/store/hooks';
+import { selectUser } from '@/store/modules/auth/selectors';
+import { useRouter } from 'next/navigation'
+interface ProfileSettingsProps {
+  onCloseProfile?: () => void;
+}
 
-export default function ProfileSettings() {
+export default function ProfileSettings({ onCloseProfile }: ProfileSettingsProps) {
+  const router = useRouter()
+  const user = useAppSelector(selectUser);
   const [showCurrentPassword, setShowCurrentPassword] = useState(false)
   const [showNewPassword, setShowNewPassword] = useState(false)
+  const [firstName, lastName] = user?.name ? user.name.split(' ') : ['', '']
   const {logout} = useAuth()
+
+
+    const handleUpdateProfile = () => {
+      if (onCloseProfile) onCloseProfile();
+    router.push('/dashboard/profile');
+  };
 
   return (
     <Card className='w-full max-w-2xl text-blue-950 bg-gray-50'>
@@ -62,7 +77,7 @@ export default function ProfileSettings() {
               </p>
               </div>
               <div className='flex gap-2'>
-                <Button variant='default' size='sm'>
+                <Button variant='default' size='sm' onClick={handleUpdateProfile}>
                   <UploadIcon className='mr-2 h-4 w-4' />
                   Upload New Picture
                 </Button>
@@ -79,8 +94,9 @@ export default function ProfileSettings() {
               <Label htmlFor='firstName'>First name</Label>
               <input
                 id='firstName'
-                // disabled
-                defaultValue='Stephan'
+                disabled
+                defaultValue={firstName || ''}
+                // defaultValue='Stephan'
                 className='flex h-10 w-full profileInput rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
               />
             </div>
@@ -88,8 +104,9 @@ export default function ProfileSettings() {
               <Label htmlFor='lastName'>Last name</Label>
               <input
                 id='lastName'
-                // disabled
-                defaultValue='William'
+                disabled
+                defaultValue={lastName || ''}
+                // defaultValue='William'
                 className='flex h-10 w-full profileInput rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
               />
             </div>
@@ -110,7 +127,8 @@ export default function ProfileSettings() {
                   id='email'
                   type='email'
                   disabled
-                  defaultValue='bryan.cranston@gmail.com'
+                  defaultValue={user?.email || ''}
+                  // defaultValue='bryan.cranston@gmail.com'
                   className='flex h-10 w-3/4 profileInput rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
                 />
               </div>

@@ -3,6 +3,13 @@ export interface User {
   name: string;
   role: string;
   email: string;
+  phoneNumber?: string;
+  linkedinLink?: string;
+  position?: string;
+  language?: string;
+  notifications?: boolean;
+  profileImage?: string;
+  twoFactorEnabled?: boolean;
 }
 
 export interface AuthState {

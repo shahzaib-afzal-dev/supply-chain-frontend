@@ -32,6 +32,7 @@ import { Button } from '@/components/ui/button'
 const Header = () => {
   const user = useAppSelector(selectUser);
   const [search, setSearch] = useState('')
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   return (
     <header className='flex items-center justify-between'>
@@ -74,7 +75,7 @@ const Header = () => {
             <NotificationDropdown />
           </PopoverContent>
         </Popover>
-        <Popover>
+        <Popover open={isProfileOpen} onOpenChange={setIsProfileOpen}>
           <PopoverTrigger asChild>
             <Button variant='ghost' className='flex items-center gap-2 bg-transparent shadow-none hover:bg-transparent'>
               <Image
@@ -90,7 +91,7 @@ const Header = () => {
           </PopoverTrigger>
           <PopoverContent align='end' className='w-[400px] p-0 sm:w-[550px]'>
             <ScrollArea className='h-[85vh] max-h-[600px]'>
-              <ProfileSettings />
+              <ProfileSettings onCloseProfile={() => setIsProfileOpen(false)} />
             </ScrollArea>
             {/* <ProfileSettings/> */}
           </PopoverContent>

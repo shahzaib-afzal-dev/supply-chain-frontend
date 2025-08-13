@@ -93,21 +93,21 @@ const handleLogin = async () => {
     if (result.twoFactorEnabled) {
       toast.info(result.message || '2FA required. Please check your email.', {
         position: 'top-left',
-        autoClose: 3000,
+        autoClose: 1500,
       });
       router.push(`/otp-2fa?userId=${result.userId}`);
       return;
     }
 
-    toast.success(`Welcome, ${result.user.name}!`, {
+    toast.success(`Welcome, ${result.user?.name || 'User'}!`, {
       position: 'top-left',
-      autoClose: 2000,
+      autoClose: 1500,
     });
     router.push('/dashboard');
   } catch {
     toast.error(error || 'Invalid email or password!', {
       position: 'top-left',
-      autoClose: 3000,
+      autoClose: 1500,
     });
   }
 };

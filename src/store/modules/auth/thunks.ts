@@ -1,27 +1,58 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import type { AxiosError } from 'axios';
 import api from '../../../services/api';
+import { RootState } from '@/store';
 
-// interface LoginResponse {
-//   token: string;
-//   user: {
-//     id: string;
-//     name: string;
-//     role: string;
-//     email: string;
-//     twoFactorEnabled: boolean;
-//   };
-// }
+interface BackendUser {
+  _id: string;
+  name: string;
+  email: string;
+  role: string;
+  phoneNumber?: string;
+  linkedinLink?: string;
+  position?: string;
+  language?: string;
+  notifications?: boolean;
+  profileImage?: string;
+  twoFactorEnabled?: boolean;
+}
+
+const sanitizeUser = (user: BackendUser) => ({
+  id: user._id,
+  name: user.name,
+  email: user.email,
+  role: user.role,
+  phoneNumber: user.phoneNumber,
+  linkedinLink: user.linkedinLink,
+  position: user.position,
+  language: user.language,
+  notifications: user.notifications,
+  profileImage: user.profileImage,
+  twoFactorEnabled: user.twoFactorEnabled, 
+});
+
+interface UpdateProfilePayload {
+  id: string;
+  name?: string;
+  phoneNumber?: string;
+  linkedinLink?: string;
+  position?: string;
+  language?: string;
+  notifications?: boolean;
+  profileImage?: string;
+}
 
 interface RegisterResponse {
   token: string;
   user: {
     id: string;
     name: string;
+    email: string;
+    role: string;
   };
 }
 
-// LOGIN
+// LOGIN (unchanged)
 export const loginAsync = createAsyncThunk(
   'auth/loginAsync',
   async (
@@ -42,8 +73,9 @@ export const loginAsync = createAsyncThunk(
 
       // Normal login
       const { token, user } = response.data;
-      localStorage.setItem('token', token);
-      return { token, user, twoFactorEnabled: false };
+      const mappedUser = sanitizeUser(user);
+      // localStorage.setItem('token', token); // Not needed with persist
+      return { token, user: mappedUser, twoFactorEnabled: false };
     } catch (error: unknown) {
       const err = error as AxiosError<{ message?: string }>;
       if (err.response) {
@@ -57,8 +89,7 @@ export const loginAsync = createAsyncThunk(
   }
 );
 
-
-// REGISTER
+// REGISTER (unchanged)
 export const registerAsync = createAsyncThunk(
   'auth/registerAsync',
   async (
@@ -76,7 +107,7 @@ export const registerAsync = createAsyncThunk(
         email,
       });
       const { token, user } = response.data;
-      localStorage.setItem('token', token);
+      // localStorage.setItem('token', token); // Not needed
       return { token, user };
     } catch (error: unknown) {
       const err = error as AxiosError<{ message?: string }>;
@@ -93,7 +124,7 @@ export const registerAsync = createAsyncThunk(
   }
 );
 
-// RESET PASSWORD REQUEST
+// RESET PASSWORD REQUEST (unchanged)
 export const resetPasswordRequestAsync = createAsyncThunk(
   'auth/resetPasswordRequestAsync',
   async ({ email }: { email: string }, { rejectWithValue }) => {
@@ -113,7 +144,7 @@ export const resetPasswordRequestAsync = createAsyncThunk(
   }
 );
 
-// UPDATE PASSWORD
+// UPDATE PASSWORD (unchanged)
 export const updatePasswordAsync = createAsyncThunk(
   'auth/updatePasswordAsync',
   async (
@@ -139,11 +170,7 @@ export const updatePasswordAsync = createAsyncThunk(
   }
 );
 
-
-
-
-
-// VERIFY 2FA OTP
+// VERIFY 2FA OTP (unchanged)
 export const verifyTwoFactorAsync = createAsyncThunk(
   'auth/verifyTwoFactorAsync',
   async (
@@ -155,11 +182,12 @@ export const verifyTwoFactorAsync = createAsyncThunk(
         userId,
         twoFactorCode
       });
-
       const { token, user } = response.data;
-      localStorage.setItem('token', token);
 
-      return { token, user };
+      const mappedUser = sanitizeUser(user);
+
+      // localStorage.setItem('token', token); // Not needed
+      return { token, user: mappedUser };
     } catch (error: unknown) {
       const err = error as AxiosError<{ message?: string }>;
       if (err.response) {
@@ -174,3 +202,41 @@ export const verifyTwoFactorAsync = createAsyncThunk(
     }
   }
 );
+// UPDATE PROFILE
+export const updateProfileAsync = createAsyncThunk(
+  'auth/updateProfileAsync',
+  async (payload: UpdateProfilePayload, { rejectWithValue, getState }) => {
+    try {
+      const state = getState() as RootState;
+      const token = state.auth?.token || localStorage.getItem('token');
+
+      if (!token) {
+        return rejectWithValue('No token found');
+      }
+
+      const response = await api.put(
+        `/users/profile/${payload.id}`,
+        payload,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      // Backend returns user object directly at response.data
+      const user = sanitizeUser(response.data);
+      return user;
+    } catch (error: unknown) {
+      const err = error as AxiosError<{ message?: string }>;
+      if (err.response) {
+        return rejectWithValue(err.response.data?.message || 'Profile update failed');
+      } else if (err.request) {
+        return rejectWithValue('No response from server');
+      } else {
+        return rejectWithValue(err.message || 'An error occurred');
+      }
+    }
+  }
+);
+// Remove: getCurrentUserAsync entirely
