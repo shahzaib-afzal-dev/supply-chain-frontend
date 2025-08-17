@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
 import { selectUser } from '@/store/modules/auth/selectors';
 import { updateProfileAsync } from '@/store/modules/auth/thunks';
@@ -18,6 +18,8 @@ import {
 import Image from 'next/image';
 import fileUploadIcon from '@/assets/dashboard/fileUpload.svg';
 import deleteIcon from '@/assets/dashboard/profile/delete.svg';
+// import { UpdateProfilePayload } from '@/store/modules/auth/thunks';
+// import { set } from 'lodash';
 
 export default function ProfileSettingForm() {
   const dispatch = useAppDispatch();
@@ -25,29 +27,108 @@ export default function ProfileSettingForm() {
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
+  const [position, setPosition] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [linkedinLink, setlinkedinLink] = useState('');
+  const [language, setLanguage] = useState('');
+  // const [notifications, setNotifications] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [subscription, setSubscription] = useState('');
+  const [notificationFrequency, setNotificationFrequency] = useState('');
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Pre-fill from Redux user
   useEffect(() => {
     console.log('User data:', user);
-    if (user?.name) {
-      const [first, ...last] = user.name.split(' ');
-      setFirstName(first || '');
-      setLastName(last.join(' ') || '');
+    if (user) {
+      if (user.name) {
+        const [first, ...last] = user.name.split(' ');
+        setFirstName(first || '');
+        setLastName(last.join(' ') || '');
+      }
+      setPosition(user.position || '');
+      setPhoneNumber(user.phoneNumber || '');
+      setlinkedinLink(user.linkedinLink || '');
+      setLanguage(user.language || '');
+      setNotificationFrequency(user.notifications || '');
+      setSubscription(user.subscription || '');
+
+      // setNotifications(user.notifications || '');
+      setPreview(user.profileImage || null);
     }
   }, [user]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user?.id) return;
-
-    const updatedName = `${firstName} ${lastName}`.trim();
-    dispatch(
-      updateProfileAsync({
-        id: user.id,
-        name: updatedName
-      })
-    );
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setSelectedFile(file);
+      setPreview(URL.createObjectURL(file));
+    }
   };
+
+  const handleDeleteFile = () => {
+    setSelectedFile(null);
+    setPreview(user?.profileImage || null);
+  };
+
+  // const handleSubmit = async (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   if (!user?.id) return;
+
+  //   const updatedName = `${firstName} ${lastName}`.trim();
+
+  //   const payload = {
+  //     id: user.id,
+  //     name: updatedName,
+  //     position,
+  //     phoneNumber,
+  //     linkedinLink,
+  //     language,
+  //     notifications: notificationFrequency,
+  //     subscription,
+  //   };
+
+  //   if (selectedFile) {
+  //     const base64 = await new Promise<string>((resolve, reject) => {
+  //       const reader = new FileReader();
+  //       reader.readAsDataURL(selectedFile);
+  //       reader.onload = () => resolve(reader.result as string);
+  //       reader.onerror = reject;
+  //     });
+  //     Object.assign(payload, { profileImage: base64 });
+  //   }
+
+  //   dispatch(updateProfileAsync(payload));
+  // };
+
+
+  // inside ProfileSettingForm component
+// Replace the entire handleSubmit function
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  if (!user?.id) return;
+
+  const formData = new FormData();
+  formData.append('name', `${firstName} ${lastName}`.trim());
+  formData.append('position', position);
+  formData.append('phoneNumber', phoneNumber);
+  formData.append('linkedinLink', linkedinLink);
+  formData.append('language', language);
+  formData.append('notifications', notificationFrequency);
+  formData.append('subscription', subscription);
+
+  // Append file directly instead of base64
+  if (selectedFile) {
+    formData.append('profileImage', selectedFile);
+  }
+
+  dispatch(updateProfileAsync({ 
+    id: user.id, 
+    formData  // Send FormData instead of JSON payload
+  }));
+};
 
   return (
     <form
@@ -66,27 +147,57 @@ export default function ProfileSettingForm() {
         value={lastName}
         onChange={(e) => setLastName(e.target.value)}
       />
-      <Input label="Position" placeholder="Enter your position" />
-      <Input label="Phone Number" placeholder="Enter phone number" />
-      <Input label="Linkedin Profile" placeholder="Type here" />
+      <Input
+        label="Position"
+        placeholder="Enter your position"
+        value={position}
+        onChange={(e) => setPosition(e.target.value)}
+      />
+      <Input
+        label="Phone Number"
+        placeholder="Enter phone number"
+        value={phoneNumber}
+        onChange={(e) => setPhoneNumber(e.target.value)}
+      />
+      <Input
+        label="Linkedin Profile"
+        placeholder="Type here"
+        value={linkedinLink}
+        onChange={(e) => setlinkedinLink(e.target.value)}
+      />
 
       <div className="py-2">
         <label className="mb-1 block text-base font-medium text-blue-900">
           Picture
         </label>
         <div className="bg-white px-6 pt-6 pb-2 rounded-2xl">
-          <div className="flex w-full flex-col cursor-pointer items-center rounded-2xl border border-dashed border-gray-600 p-5 focus:ring-2 focus:ring-blue-400">
-            <Image src={fileUploadIcon} alt="img" width={55} />
+          <div
+            className="flex w-full flex-col cursor-pointer items-center rounded-2xl border border-dashed border-gray-600 p-5 focus:ring-2 focus:ring-blue-400"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {preview ? (
+              <Image src={preview} alt="preview" width={55} height={55} />
+            ) : (
+              <Image src={fileUploadIcon} alt="img" width={55} height={55} />
+            )}
             <p className="text-xs">Upload Image</p>
           </div>
+          <input
+            type="file"
+            accept="image/*"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            hidden
+          />
           <div className="flex items-center gap-4 justify-end pr-3 rounded-2xl py-2 mt-2 bg-gray-100">
-            <p>No Selected File</p>
+            <p>{selectedFile ? selectedFile.name : 'No Selected File'}</p>
             <span>-</span>
             <Image
               src={deleteIcon}
               alt="delete image"
               className="cursor-pointer"
               width={15}
+              onClick={handleDeleteFile}
             />
           </div>
         </div>
@@ -96,44 +207,44 @@ export default function ProfileSettingForm() {
         <label className="block font-medium text-[#012F53]">
           Select Language{' '}
         </label>
-        <Select>
+        <Select value={language} onValueChange={setLanguage}>
           <SelectTrigger className="countryDropdown p-4 py-6">
             <SelectValue placeholder="Select Language" />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectItem value="est">English (US)</SelectItem>
-              <SelectItem value="cst">English (UK)</SelectItem>
+              <SelectItem value="en-US">English (US)</SelectItem>
+              <SelectItem value="en-GB">English (UK)</SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>
         <label className="block font-medium text-[#012F53]">
           Specify email notification frequency{' '}
         </label>
-        <Select>
+        <Select value={notificationFrequency} onValueChange={setNotificationFrequency}>
           <SelectTrigger className="countryDropdown p-4 py-6">
             <SelectValue placeholder="Select email notification Time" />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectLabel>North America</SelectLabel>
-              <SelectItem value="est">Eastern Standard Time (EST)</SelectItem>
-              <SelectItem value="cst">Central Standard Time (CST)</SelectItem>
+              <SelectLabel>Notification Frequency</SelectLabel>
+              <SelectItem value="daily">Daily</SelectItem>
+              <SelectItem value="weekly">Weekly</SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>
         <label className="block font-medium text-[#012F53]">
           Manage your email notification subscriptions{' '}
         </label>
-        <Select>
+        <Select value={subscription} onValueChange={setSubscription}>
           <SelectTrigger className="countryDropdown p-4 py-6">
             <SelectValue placeholder="Select email subscription" />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectLabel>North America</SelectLabel>
-              <SelectItem value="est">Eastern Standard Time (EST)</SelectItem>
-              <SelectItem value="cst">Central Standard Time (CST)</SelectItem>
+              <SelectLabel>Subscriptions</SelectLabel>
+              <SelectItem value="email">Email</SelectItem>
+              <SelectItem value="none">None</SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>

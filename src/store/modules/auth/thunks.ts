@@ -12,8 +12,10 @@ interface BackendUser {
   linkedinLink?: string;
   position?: string;
   language?: string;
-  notifications?: boolean;
-  profileImage?: string;
+  notifications?: string;
+  subscription?: string;
+  profileImage?: string | undefined;
+  backgroundImage?: string | undefined;
   twoFactorEnabled?: boolean;
 }
 
@@ -27,19 +29,23 @@ const sanitizeUser = (user: BackendUser) => ({
   position: user.position,
   language: user.language,
   notifications: user.notifications,
-  profileImage: user.profileImage,
+  subscription: user.subscription,
+  profileImage: user.profileImage || undefined,
+  backgroundImage: user.backgroundImage || undefined,
   twoFactorEnabled: user.twoFactorEnabled, 
 });
 
-interface UpdateProfilePayload {
+export interface UpdateProfilePayload {
   id: string;
   name?: string;
   phoneNumber?: string;
   linkedinLink?: string;
   position?: string;
   language?: string;
-  notifications?: boolean;
-  profileImage?: string;
+  notifications?: string;
+  subscription?: string;
+  profileImage?: File | undefined;
+  backgroundImage?: File | undefined;
 }
 
 interface RegisterResponse {
@@ -203,9 +209,12 @@ export const verifyTwoFactorAsync = createAsyncThunk(
   }
 );
 // UPDATE PROFILE
+
+
+
 export const updateProfileAsync = createAsyncThunk(
   'auth/updateProfileAsync',
-  async (payload: UpdateProfilePayload, { rejectWithValue, getState }) => {
+  async (payload: { id: string; formData: FormData }, { rejectWithValue, getState }) => {
     try {
       const state = getState() as RootState;
       const token = state.auth?.token || localStorage.getItem('token');
@@ -216,17 +225,16 @@ export const updateProfileAsync = createAsyncThunk(
 
       const response = await api.put(
         `/users/profile/${payload.id}`,
-        payload,
+        payload.formData,
         {
           headers: {
             Authorization: `Bearer ${token}`,
+            'Content-Type': 'multipart/form-data',
           },
         }
       );
 
-      // Backend returns user object directly at response.data
-      const user = sanitizeUser(response.data);
-      return user;
+      return sanitizeUser(response.data);
     } catch (error: unknown) {
       const err = error as AxiosError<{ message?: string }>;
       if (err.response) {
@@ -239,4 +247,174 @@ export const updateProfileAsync = createAsyncThunk(
     }
   }
 );
+
+// Add this to your thunks file
+
+export const deleteProfileImageAsync = createAsyncThunk(
+  'auth/deleteProfileImage',
+  async (
+    payload: { id: string; imageType: 'profileImage' | 'backgroundImage' },
+    { rejectWithValue, getState }
+  ) => {
+    try {
+      const state = getState() as RootState;
+      const token = state.auth?.token || localStorage.getItem('token');
+
+      if (!token) {
+        return rejectWithValue('No token found');
+      }
+
+      await api.delete(
+        `/users/profile/${payload.id}/image/${payload.imageType}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      // Manually update the user locally since delete may not return the full user
+      const currentUser = state.auth.user;
+      if (!currentUser) {
+        return rejectWithValue('No current user found');
+      }
+
+      const updatedUser = {
+        ...currentUser,
+        [payload.imageType]: undefined,
+      };
+
+      return updatedUser; // Return the full updated user
+    } catch (error: unknown) {
+      const err = error as AxiosError<{ message?: string }>;
+      if (err.response) {
+        return rejectWithValue(err.response.data?.message || 'Delete image failed');
+      } else if (err.request) {
+        return rejectWithValue('No response from server');
+      } else {
+        return rejectWithValue(err.message || 'An error occurred');
+      }
+    }
+  }
+);
+// export const deleteProfileImageAsync = createAsyncThunk(
+//   'auth/deleteProfileImage',
+//   async (
+//     payload: { id: string; imageType: 'profileImage' | 'backgroundImage' },
+//     { rejectWithValue, getState }
+//   ) => {
+//     try {
+//       const state = getState() as RootState;
+//       const token = state.auth?.token || localStorage.getItem('token');
+
+//       if (!token) {
+//         return rejectWithValue('No token found');
+//       }
+
+//       const response = await api.delete(
+//         `/users/profile/${payload.id}/image/${payload.imageType}`,
+//         {
+//           headers: {
+//             Authorization: `Bearer ${token}`,
+//           },
+//         }
+//       );
+
+//       return sanitizeUser(response.data);
+//     } catch (error: unknown) {
+//       const err = error as AxiosError<{ message?: string }>;
+//       if (err.response) {
+//         return rejectWithValue(err.response.data?.message || 'Delete image failed');
+//       } else if (err.request) {
+//         return rejectWithValue('No response from server');
+//       } else {
+//         return rejectWithValue(err.message || 'An error occurred');
+//       }
+//     }
+//   }
+// );
+
+// export const updateProfileAsync = createAsyncThunk(
+//   'auth/updateProfileAsync',
+//   async (payload: UpdateProfilePayload, { rejectWithValue, getState }) => {
+//     try {
+//       const state = getState() as RootState;
+//       const token = state.auth?.token || localStorage.getItem('token');
+
+//       if (!token) {
+//         return rejectWithValue('No token found');
+//       }
+
+//       const formData = new FormData();
+//       if (payload.name) formData.append('name', payload.name);
+//       if (payload.phoneNumber) formData.append('phoneNumber', payload.phoneNumber);
+//       if (payload.linkedinLink) formData.append('linkedinLink', payload.linkedinLink);
+//       if (payload.position) formData.append('position', payload.position);
+//       if (payload.language) formData.append('language', payload.language);
+//       if (payload.notifications) formData.append('notifications', payload.notifications);
+//       if (payload.subscription) formData.append('subscription', payload.subscription);
+//       if (payload.profileImage) formData.append('profileImage', payload.profileImage);
+//       if (payload.backgroundImage) formData.append('backgroundImage', payload.backgroundImage);
+
+//       const response = await api.put(
+//         `/users/profile/${payload.id}`,
+//         formData,
+//         {
+//           headers: {
+//             Authorization: `Bearer ${token}`,
+//           },
+//         }
+//       );
+
+//       // Backend returns user object directly at response.data
+//       const user = sanitizeUser(response.data);
+//       return user;
+//     } catch (error: unknown) {
+//       const err = error as AxiosError<{ message?: string }>;
+//       if (err.response) {
+//         return rejectWithValue(err.response.data?.message || 'Profile update failed');
+//       } else if (err.request) {
+//         return rejectWithValue('No response from server');
+//       } else {
+//         return rejectWithValue(err.message || 'An error occurred');
+//       }
+//     }
+//   }
+// );
+// export const updateProfileAsync = createAsyncThunk(
+//   'auth/updateProfileAsync',
+//   async (payload: UpdateProfilePayload, { rejectWithValue, getState }) => {
+//     try {
+//       const state = getState() as RootState;
+//       const token = state.auth?.token || localStorage.getItem('token');
+
+//       if (!token) {
+//         return rejectWithValue('No token found');
+//       }
+
+//       const response = await api.put(
+//         `/users/profile/${payload.id}`,
+//         payload,
+//         {
+//           headers: {
+//             Authorization: `Bearer ${token}`,
+//           },
+//         }
+//       );
+
+//       // Backend returns user object directly at response.data
+//       const user = sanitizeUser(response.data);
+//       return user;
+//     } catch (error: unknown) {
+//       const err = error as AxiosError<{ message?: string }>;
+//       if (err.response) {
+//         return rejectWithValue(err.response.data?.message || 'Profile update failed');
+//       } else if (err.request) {
+//         return rejectWithValue('No response from server');
+//       } else {
+//         return rejectWithValue(err.message || 'An error occurred');
+//       }
+//     }
+//   }
+// );
 // Remove: getCurrentUserAsync entirely

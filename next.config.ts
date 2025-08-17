@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizeCss: true,
   },
+  images: {
+    domains: ['res.cloudinary.com'], 
+  },
   webpack: (config, { dev }) => {
     if (!dev) {
       config.resolve.alias['react-devtools'] = false;

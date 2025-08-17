@@ -7,8 +7,10 @@ export interface User {
   linkedinLink?: string;
   position?: string;
   language?: string;
-  notifications?: boolean;
-  profileImage?: string;
+  notifications?: string;
+  subscription?: string;
+  profileImage?: string | undefined;
+  backgroundImage?: string | undefined;
   twoFactorEnabled?: boolean;
 }
 
