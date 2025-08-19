@@ -103,12 +103,14 @@ export default function SignUpForm() {
       toast.success('Registration successful!', {
         position: 'top-left',
         autoClose: 1000,
-        onClose: () => router.push('/')
+        // onClose: () => router.push('/signup-otp')
+        onClose: () => router.push(`/signup-otp?email=${encodeURIComponent(email)}`)
       })
 //       setTimeout(() => {
 //   router.push('/') // Redirect after toast disappears
 // }, 1000) // same as toast autoClose
-      router.push('/') // Redirect to login page
+      // router.push('/') 
+      // Redirect to login page
     } catch {
       toast.error('Registration failed. Please try again.', {
         position: 'top-left',

@@ -7,7 +7,9 @@ import {
   updatePasswordAsync,
   verifyTwoFactorAsync,
   updateProfileAsync,
-  deleteProfileImageAsync
+  deleteProfileImageAsync,
+  verifyRegistrationOTPAsync,
+  resendRegistrationOTPAsync
   // Remove: getCurrentUserAsync
 } from './thunks'
 
@@ -166,7 +168,34 @@ const authSlice = createSlice({
         state.loading = false
         state.error = action.payload as string
       })
-    // Remove all getCurrentUserAsync cases
+      
+
+
+.addCase(verifyRegistrationOTPAsync.pending, state => {
+  state.loading = true
+  state.error = null
+})
+.addCase(verifyRegistrationOTPAsync.fulfilled, state => {
+  state.loading = false
+  state.error = null
+  // No need to set isAuthenticated here, as we'll redirect to login
+})
+.addCase(verifyRegistrationOTPAsync.rejected, (state, action) => {
+  state.loading = false
+  state.error = action.payload as string
+})
+.addCase(resendRegistrationOTPAsync.pending, state => {
+  state.loading = true
+  state.error = null
+})
+.addCase(resendRegistrationOTPAsync.fulfilled, state => {
+  state.loading = false
+  state.error = null
+})
+.addCase(resendRegistrationOTPAsync.rejected, (state, action) => {
+  state.loading = false
+  state.error = action.payload as string
+})
   }
 })
 

@@ -102,9 +102,18 @@ export default function ProfileBanner() {
           formData
         })
       )
+
+        toast.success('Profile updated successfully!', {
+          autoClose: 2000,
+          position: 'top-right'
+        });
       setIsEditing(false)
     } catch (error) {
       console.error('Failed to update profile:', error)
+      toast.error('Failed to update profile. Please try again.', {
+      autoClose: 3000,
+      position: 'top-right'
+    });
     } finally {
       // setIsSaving(false)
       setIsSaving(false);
@@ -135,7 +144,12 @@ export default function ProfileBanner() {
         imageType
       })).unwrap();
 
-      toast.success(`${imageType === 'profileImage' ? 'Profile' : 'Background'} image deleted!`);
+      // toast.success(`${imageType === 'profileImage' ? 'Profile' : 'Background'} image deleted!`);
+
+      toast.success(`${imageType === 'profileImage' ? 'Profile' : 'Background'} image deleted!`, {
+          autoClose: 2000,
+          position: 'top-right'
+        });
       
       // Update local state to reflect deletion
       if (imageType === 'profileImage') {
@@ -147,6 +161,10 @@ export default function ProfileBanner() {
       }
     } catch (error) {
       console.error('Failed to delete image:', error);
+      toast.error('Failed to delete image. Please try again.', {
+      autoClose: 3000,
+      position: 'top-right'
+    });
     } finally {
       setIsSaving(false);
     }
@@ -186,8 +204,11 @@ export default function ProfileBanner() {
   // }
 
   return (
+    <>
+    
     <div className='mx-auto w-full max-w-full overflow-hidden rounded-3xl shadow-md'>
       <ToastContainer />
+      
       {/* Cover Image Section */}
       <div className='relative h-60 w-full'>
         <Image
@@ -316,5 +337,6 @@ export default function ProfileBanner() {
         </div>
       </div>
     </div>
+    </>
   )
 }

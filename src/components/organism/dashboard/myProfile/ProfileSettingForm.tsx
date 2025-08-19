@@ -18,8 +18,15 @@ import {
 import Image from 'next/image';
 import fileUploadIcon from '@/assets/dashboard/fileUpload.svg';
 import deleteIcon from '@/assets/dashboard/profile/delete.svg';
+import { toast } from 'react-toastify';
+import dynamic from 'next/dynamic'
 // import { UpdateProfilePayload } from '@/store/modules/auth/thunks';
 // import { set } from 'lodash';
+
+const ToastContainer = dynamic(
+  () => import('react-toastify').then(mod => mod.ToastContainer),
+  { ssr: false }
+)
 
 export default function ProfileSettingForm() {
   const dispatch = useAppDispatch();
@@ -27,15 +34,15 @@ export default function ProfileSettingForm() {
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [position, setPosition] = useState('');
-  const [phoneNumber, setPhoneNumber] = useState('');
-  const [linkedinLink, setlinkedinLink] = useState('');
-  const [language, setLanguage] = useState('');
+  const [position, setPosition] = useState(user?.position || '');
+  const [phoneNumber, setPhoneNumber] = useState(user?.phoneNumber || '');
+  const [linkedinLink, setlinkedinLink] = useState(user?.linkedinLink || '');
+  const [language, setLanguage] = useState(user?.language || 'en-US');
   // const [notifications, setNotifications] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
-  const [subscription, setSubscription] = useState('');
-  const [notificationFrequency, setNotificationFrequency] = useState('');
+  const [subscription, setSubscription] = useState(user?.subscription || 'email');
+  const [notificationFrequency, setNotificationFrequency] = useState(user?.notifications || 'daily');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -51,12 +58,17 @@ export default function ProfileSettingForm() {
       setPosition(user.position || '');
       setPhoneNumber(user.phoneNumber || '');
       setlinkedinLink(user.linkedinLink || '');
-      setLanguage(user.language || '');
-      setNotificationFrequency(user.notifications || '');
-      setSubscription(user.subscription || '');
+      setLanguage(user.language || 'en-US');
+      setNotificationFrequency(user.notifications || 'daily');
+      setSubscription(user.subscription || 'email');
 
       // setNotifications(user.notifications || '');
       setPreview(user.profileImage || null);
+
+      // Log the state values after setting
+    console.log('Set Language:', user.language || 'en-US');
+    console.log('Set Notification Frequency:', user.notifications || 'daily');
+    console.log('Set Subscription:', user.subscription || 'email');
     }
   }, [user]);
 
@@ -128,13 +140,23 @@ const handleSubmit = async (e: React.FormEvent) => {
     id: user.id, 
     formData  // Send FormData instead of JSON payload
   }));
+
+  toast.success('Profile updated successfully!', {
+          autoClose: 2000,
+          position: 'top-right'
+        });
+
+  // toast.success('Profile updated successfully!');
 };
 
   return (
+    <>
+    <ToastContainer />
     <form
       onSubmit={handleSubmit}
       className="sm:grid sm:grid-cols-2 sm:gap-2 sm:gap-x-24 sm:px-16 sm:pt-8"
     >
+      
       <Input
         label="First Name"
         placeholder="Type here"
@@ -263,5 +285,6 @@ const handleSubmit = async (e: React.FormEvent) => {
         </Button>
       </div>
     </form>
+    </>
   );
 }

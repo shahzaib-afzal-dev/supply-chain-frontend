@@ -68,7 +68,7 @@ export default function UpdatePasswordForm() {
       toast.success('Password updated successfully!', {
         position: 'top-left',
         autoClose: 2000,
-        onClose: () => router.push('/') // Redirect after toast closes
+        onClose: () => router.push('/passwordChanged') // Redirect after toast closes
       })
       setPassword('')
       setConfirmPassword('')

@@ -297,6 +297,51 @@ export const deleteProfileImageAsync = createAsyncThunk(
     }
   }
 );
+
+export const verifyRegistrationOTPAsync = createAsyncThunk(
+  'auth/verifyRegistrationOTP',
+  async (
+    { email, otp }: { email: string; otp: string },
+    { rejectWithValue }
+  ) => {
+    try {
+      const response = await api.post('/auth/verify-otp', { email, otp });
+      // Assuming the response is { message: 'OTP verified successfully' } or similar
+      return response.data;
+    } catch (error: unknown) {
+      const err = error as AxiosError<{ message?: string }>;
+      if (err.response) {
+        return rejectWithValue(err.response.data?.message || 'OTP verification failed');
+      } else if (err.request) {
+        return rejectWithValue('No response from server');
+      } else {
+        return rejectWithValue(err.message || 'An error occurred');
+      }
+    }
+  }
+);
+
+
+export const resendRegistrationOTPAsync = createAsyncThunk(
+  'auth/resendRegistrationOTP',
+  async ({ email }: { email: string }, { rejectWithValue }) => {
+    try {
+      const response = await api.post('/auth/resend-otp', { email });
+      return response.data.message || 'OTP resent successfully';
+    } catch (error: unknown) {
+      const err = error as AxiosError<{ message?: string }>;
+      if (err.response) {
+        return rejectWithValue(err.response.data?.message || 'Resend failed');
+      } else if (err.request) {
+        return rejectWithValue('No response from server');
+      } else {
+        return rejectWithValue(err.message || 'An error occurred');
+      }
+    }
+  }
+);
+
+
 // export const deleteProfileImageAsync = createAsyncThunk(
 //   'auth/deleteProfileImage',
 //   async (
