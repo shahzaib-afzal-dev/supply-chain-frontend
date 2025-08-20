@@ -5,23 +5,23 @@ import messageIcon from '@/assets/message.svg'
 import notificationIcon from '@/assets/notification.svg'
 import Image from 'next/image'
 import searchIcon from '@/assets/search.svg'
-import { useAppSelector } from '@/store/hooks';
-import { selectUser } from '@/store/modules/auth/selectors';
+import { useAppSelector } from '@/store/hooks'
+import { selectUser } from '@/store/modules/user/selectors'
 import {
   Popover,
   PopoverContent,
   PopoverTrigger
 } from '@/components/ui/popover'
-import dynamic from 'next/dynamic';
+import dynamic from 'next/dynamic'
 
 // Dynamically import components
 const NotificationDropdown = dynamic(() => import('./NotificationDropdown'), {
-  loading: () => <p className="p-4 text-center">Loading notifications...</p>
-});
+  loading: () => <p className='p-4 text-center'>Loading notifications...</p>
+})
 
 const ProfileSettings = dynamic(() => import('./ProfileSettingsDropdown'), {
-  loading: () => <p className="p-4 text-center">Loading profile...</p>
-});
+  loading: () => <p className='p-4 text-center'>Loading profile...</p>
+})
 
 // import NotificationDropdown from './NotificationDropdown'
 // import ProfileSettings from './ProfileSettingsDropdown'
@@ -30,9 +30,9 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 
 const Header = () => {
-  const user = useAppSelector(selectUser);
+  const user = useAppSelector(selectUser)
   const [search, setSearch] = useState('')
-  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false)
 
   return (
     <header className='flex items-center justify-between'>
@@ -51,24 +51,23 @@ const Header = () => {
         />
       </div>
       <div className='header flex items-center justify-center space-x-4'>
-        
         <Link href={'/messages'}>
-        <Button className='headerNotificationMessages px-1 sm:p-2 rounded-full hover:cursor-pointer'>
-          <Image
-            src={messageIcon}
-            alt='message'
-            className='h-[20px] w-[56px]  sm:h-[20px] sm:w-[20px]'
-          />
+          <Button className='headerNotificationMessages rounded-full px-1 hover:cursor-pointer sm:p-2'>
+            <Image
+              src={messageIcon}
+              alt='message'
+              className='h-[20px] w-[56px] sm:h-[20px] sm:w-[20px]'
+            />
           </Button>
         </Link>
         <Popover>
           <PopoverTrigger asChild>
-            <Button className='headerNotificationMessages px-1 sm:p-2 rounded-full hover:cursor-pointer'>
-            <Image
-              src={notificationIcon}
-              alt='notification'
-              className='h-[20px] w-[30px] sm:h-[20px] sm:w-[20px]'
-            />
+            <Button className='headerNotificationMessages rounded-full px-1 hover:cursor-pointer sm:p-2'>
+              <Image
+                src={notificationIcon}
+                alt='notification'
+                className='h-[20px] w-[30px] sm:h-[20px] sm:w-[20px]'
+              />
             </Button>
           </PopoverTrigger>
           <PopoverContent align='end' className='w-[400px] p-0'>
@@ -77,13 +76,16 @@ const Header = () => {
         </Popover>
         <Popover open={isProfileOpen} onOpenChange={setIsProfileOpen}>
           <PopoverTrigger asChild>
-            <Button variant='ghost' className='flex items-center gap-2 bg-transparent shadow-none hover:bg-transparent'>
+            <Button
+              variant='ghost'
+              className='flex items-center gap-2 bg-transparent shadow-none hover:bg-transparent'
+            >
               <Image
                 src={logo}
                 alt='Profile'
                 className='h-[40px] w-[60px] rounded-full hover:cursor-pointer sm:h-[50px] sm:w-[50px]'
               />
-              <div className='hidden hover:cursor-pointer sm:block text-blue-950'>
+              <div className='hidden text-blue-950 hover:cursor-pointer sm:block'>
                 <span className='text-gray-700'>{user?.name || 'Guest'}</span>
                 <p>{user?.role}</p>
               </div>

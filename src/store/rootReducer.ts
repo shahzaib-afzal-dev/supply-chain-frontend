@@ -1,16 +1,26 @@
 import { combineReducers } from '@reduxjs/toolkit'
 import authReducer from './modules/auth/slice'
+import companyReducer from './modules/company/slice'
+import userReducer from './modules/user/slice'
 import { persistReducer } from 'redux-persist'
 import storage from './storage'
 
 const authPersistConfig = {
   key: 'auth',
   storage,
-  whitelist: ['isAuthenticated', 'token', 'user'] // Do not persist user
+  whitelist: ['isAuthenticated', 'token']
+}
+
+const userPersistConfig = {
+  key: 'user',
+  storage,
+  whitelist: ['user'] // Persist user data separately
 }
 
 const rootReducer = combineReducers({
-  auth: persistReducer(authPersistConfig, authReducer)
+  auth: persistReducer(authPersistConfig, authReducer),
+  company: companyReducer,
+  user: persistReducer(userPersistConfig, userReducer)
   // Add more reducers here, optionally wrapped with persistReducer
 })
 

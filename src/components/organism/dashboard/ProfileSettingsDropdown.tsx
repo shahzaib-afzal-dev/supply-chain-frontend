@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import {
-    CirclePlus,
+  CirclePlus,
   EyeIcon,
   EyeOffIcon,
   LogOutIcon,
@@ -19,35 +19,36 @@ import logo from '@/assets/dashboard/profileImage.svg'
 import supplierOnboardingSvg from '@/assets/supplierOnboarding.svg'
 import useAuth from '@/lib/useAuth'
 import Link from 'next/link'
-import { useAppSelector } from '@/store/hooks';
-import { selectUser } from '@/store/modules/auth/selectors';
+import { useAppSelector } from '@/store/hooks'
+import { selectUser } from '@/store/modules/user/selectors'
 import { useRouter } from 'next/navigation'
 interface ProfileSettingsProps {
-  onCloseProfile?: () => void;
+  onCloseProfile?: () => void
 }
 
-export default function ProfileSettings({ onCloseProfile }: ProfileSettingsProps) {
+export default function ProfileSettings({
+  onCloseProfile
+}: ProfileSettingsProps) {
   const router = useRouter()
-  const user = useAppSelector(selectUser);
+  const user = useAppSelector(selectUser)
   const [showCurrentPassword, setShowCurrentPassword] = useState(false)
   const [showNewPassword, setShowNewPassword] = useState(false)
   const [firstName, lastName] = user?.name ? user.name.split(' ') : ['', '']
-  const {logout} = useAuth()
+  const { logout } = useAuth()
 
-
-    const handleUpdateProfile = () => {
-      if (onCloseProfile) onCloseProfile();
-    router.push('/dashboard/profile');
-  };
+  const handleUpdateProfile = () => {
+    if (onCloseProfile) onCloseProfile()
+    router.push('/dashboard/profile')
+  }
 
   return (
-    <Card className='w-full max-w-2xl text-blue-950 bg-gray-50'>
+    <Card className='w-full max-w-2xl bg-gray-50 text-blue-950'>
       <CardContent className='p-6'>
         <div className='relative mb-6'>
           <SearchIcon className='absolute left-3 top-2.5 h-4 w-4 text-muted-foreground' />
           <input
             placeholder='Search'
-            className='flex h-10 w-full profileInput rounded-md border border-input bg-background px-3 py-2 pl-9 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
+            className='profileInput flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 pl-9 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
           />
         </div>
 
@@ -61,7 +62,7 @@ export default function ProfileSettings({ onCloseProfile }: ProfileSettingsProps
           </div>
 
           {/* Profile Picture */}
-          <div className='flex items-center gap-4 '>
+          <div className='flex items-center gap-4'>
             <div className='relative'>
               <Image
                 src={logo}
@@ -69,15 +70,19 @@ export default function ProfileSettings({ onCloseProfile }: ProfileSettingsProps
                 className='h-[40px] w-[40px] rounded-full hover:cursor-pointer sm:h-[90px] sm:w-[90px]'
               />
             </div>
-            <div className='flex flex-col sm:flex-row justify-between items-center w-full'>
-                <div className='space-y-1'>
-              <h3 className='font-medium'>Profile Picture</h3>
-              <p className='text-sm text-muted-foreground'>
-                PNG, JPEG under 15MB
-              </p>
+            <div className='flex w-full flex-col items-center justify-between sm:flex-row'>
+              <div className='space-y-1'>
+                <h3 className='font-medium'>Profile Picture</h3>
+                <p className='text-sm text-muted-foreground'>
+                  PNG, JPEG under 15MB
+                </p>
               </div>
               <div className='flex gap-2'>
-                <Button variant='default' size='sm' onClick={handleUpdateProfile}>
+                <Button
+                  variant='default'
+                  size='sm'
+                  onClick={handleUpdateProfile}
+                >
                   <UploadIcon className='mr-2 h-4 w-4' />
                   Upload New Picture
                 </Button>
@@ -97,7 +102,7 @@ export default function ProfileSettings({ onCloseProfile }: ProfileSettingsProps
                 disabled
                 defaultValue={firstName || ''}
                 // defaultValue='Stephan'
-                className='flex h-10 w-full profileInput rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
+                className='profileInput flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
               />
             </div>
             <div className='space-y-2'>
@@ -107,7 +112,7 @@ export default function ProfileSettings({ onCloseProfile }: ProfileSettingsProps
                 disabled
                 defaultValue={lastName || ''}
                 // defaultValue='William'
-                className='flex h-10 w-full profileInput rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
+                className='profileInput flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
               />
             </div>
           </div>
@@ -129,10 +134,13 @@ export default function ProfileSettings({ onCloseProfile }: ProfileSettingsProps
                   disabled
                   defaultValue={user?.email || ''}
                   // defaultValue='bryan.cranston@gmail.com'
-                  className='flex h-10 w-3/4 profileInput rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
+                  className='profileInput flex h-10 w-3/4 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
                 />
               </div>
-              <Button className='flex gap-1'> <CirclePlus/> Add Another Email</Button>
+              <Button className='flex gap-1'>
+                {' '}
+                <CirclePlus /> Add Another Email
+              </Button>
             </div>
           </div>
 
@@ -152,7 +160,7 @@ export default function ProfileSettings({ onCloseProfile }: ProfileSettingsProps
                     id='currentPassword'
                     type={showCurrentPassword ? 'text' : 'password'}
                     defaultValue='abcdefgh'
-                    className='flex h-10 w-full profileInput rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
+                    className='profileInput flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
                   />
                   <Button
                     variant='ghost'
@@ -175,7 +183,7 @@ export default function ProfileSettings({ onCloseProfile }: ProfileSettingsProps
                     id='newPassword'
                     type={showNewPassword ? 'text' : 'password'}
                     defaultValue='abcdefghig'
-                    className='flex h-10 w-full profileInput rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
+                    className='profileInput flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
                   />
                   <Button
                     variant='ghost'
@@ -206,7 +214,7 @@ export default function ProfileSettings({ onCloseProfile }: ProfileSettingsProps
               <div className='flex items-center justify-between rounded-lg border p-4 hover:cursor-pointer'>
                 <div className='flex items-center gap-4'>
                   <div className='flex h-10 w-10 items-center justify-center rounded-lg border'>
-                    <Signal className='text-orange-400'/>
+                    <Signal className='text-orange-400' />
                   </div>
                   <div>
                     <h3 className='font-medium'>Google analytics</h3>
@@ -260,28 +268,32 @@ export default function ProfileSettings({ onCloseProfile }: ProfileSettingsProps
             <div>
               <h2 className='text-lg font-semibold'>Supplier onboarding</h2>
               <p className='text-sm text-muted-foreground'>
-              Manage your current Supplier onboarding accounts
+                Manage your current Supplier onboarding accounts
               </p>
             </div>
             <div className='space-y-4'>
               <Link href={'/supplier/overview'}>
-              <div className='flex items-center justify-between rounded-lg border p-4 hover:cursor-pointer'>
-                <div className='flex items-center gap-4'>
-                  <div className='flex h-10 w-10 items-center justify-center rounded-lg border'>
-                    {/* <Signal className='text-orange-400'/> */}
-                    <Image src={supplierOnboardingSvg} alt='supplier' className=''/>
+                <div className='flex items-center justify-between rounded-lg border p-4 hover:cursor-pointer'>
+                  <div className='flex items-center gap-4'>
+                    <div className='flex h-10 w-10 items-center justify-center rounded-lg border'>
+                      {/* <Signal className='text-orange-400'/> */}
+                      <Image
+                        src={supplierOnboardingSvg}
+                        alt='supplier'
+                        className=''
+                      />
+                    </div>
+                    <div>
+                      <h3 className='font-medium'>Supplier onboarding</h3>
+                      <p className='text-sm text-muted-foreground'>
+                        Navigate the Supplier onboarding
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className='font-medium'>Supplier onboarding</h3>
-                    <p className='text-sm text-muted-foreground'>
-                    Navigate the Supplier onboarding
-                    </p>
-                  </div>
+                  <span className='rounded-full bg-green-100 px-2.5 py-0.5 text-sm font-medium text-green-600'>
+                    Connected
+                  </span>
                 </div>
-                <span className='rounded-full bg-green-100 px-2.5 py-0.5 text-sm font-medium text-green-600'>
-                  Connected
-                </span>
-              </div>
               </Link>
             </div>
           </div>
@@ -295,8 +307,8 @@ export default function ProfileSettings({ onCloseProfile }: ProfileSettingsProps
               </p>
             </div>
             <div className='flex gap-4'>
-                {/* <Link href={'/'}> */}
-              <Button onClick={logout}  className='w-24'>
+              {/* <Link href={'/'}> */}
+              <Button onClick={logout} className='w-24'>
                 <LogOutIcon className='mr-2 h-4 w-4' />
                 Log out
               </Button>

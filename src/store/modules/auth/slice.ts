@@ -1,13 +1,14 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit'
-import { AuthState, User } from './types'
+import { createSlice } from '@reduxjs/toolkit'
+import { AuthState } from './types'
+// import { User } from '../user/types'
 import {
   loginAsync,
   registerAsync,
   resetPasswordRequestAsync,
   updatePasswordAsync,
   verifyTwoFactorAsync,
-  updateProfileAsync,
-  deleteProfileImageAsync,
+  // updateProfileAsync,
+  // deleteProfileImageAsync,
   verifyRegistrationOTPAsync,
   resendRegistrationOTPAsync
   // Remove: getCurrentUserAsync
@@ -15,7 +16,7 @@ import {
 
 const initialState: AuthState = {
   isAuthenticated: false,
-  user: null,
+  // user: null,
   token: null,
   loading: false,
   error: null
@@ -25,15 +26,15 @@ const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    login: (state, action: PayloadAction<{ token: string; user: User }>) => {
+    login: (state, action) => {
       state.isAuthenticated = true
       state.token = action.payload.token
-      state.user = action.payload.user ?? null
+      // state.user = action.payload.user ?? null
       state.error = null
     },
     logout: state => {
       state.isAuthenticated = false
-      state.user = null
+      // state.user = null
       state.token = null
       state.loading = false
       state.error = null
@@ -53,23 +54,16 @@ const authSlice = createSlice({
         if (action.payload.twoFactorEnabled) {
           state.loading = false
           state.error = null
-          state.user = {
-            id: action.payload.userId,
-            name: '',
-            role: '',
-            email: ''
-          }
           return
         }
         state.isAuthenticated = true
         state.token = action.payload.token
-        state.user = action.payload.user ?? null
         state.loading = false
         state.error = null
       })
       .addCase(loginAsync.rejected, (state, action) => {
         state.isAuthenticated = false
-        state.user = null
+        // state.user = null
         state.token = null
         state.loading = false
         state.error = action.payload as string
@@ -83,13 +77,13 @@ const authSlice = createSlice({
       .addCase(registerAsync.fulfilled, (state, action) => {
         state.isAuthenticated = true
         state.token = action.payload.token
-        state.user = action.payload.user
+        // state.user = action.payload.user
         state.loading = false
         state.error = null
       })
       .addCase(registerAsync.rejected, (state, action) => {
         state.isAuthenticated = false
-        state.user = null
+        // state.user = null
         state.token = null
         state.loading = false
         state.error = action.payload as string
@@ -131,7 +125,7 @@ const authSlice = createSlice({
       .addCase(verifyTwoFactorAsync.fulfilled, (state, action) => {
         state.isAuthenticated = true
         state.token = action.payload.token
-        state.user = action.payload.user
+        // state.user = action.payload.user
         state.loading = false
         state.error = null
       })
@@ -142,60 +136,58 @@ const authSlice = createSlice({
       })
 
       // Update Profile cases (unchanged)
-      .addCase(updateProfileAsync.pending, state => {
+      // .addCase(updateProfileAsync.pending, state => {
+      //   state.loading = true
+      //   state.error = null
+      // })
+      // .addCase(updateProfileAsync.fulfilled, (state, action) => {
+      //   state.loading = false
+      //   state.error = null
+      //   state.user = action.payload // Full sanitized user
+      // })
+      // .addCase(updateProfileAsync.rejected, (state, action) => {
+      //   state.loading = false
+      //   state.error = action.payload as string
+      // })
+      // .addCase(deleteProfileImageAsync.pending, state => {
+      //   state.loading = true
+      //   state.error = null
+      // })
+      // .addCase(deleteProfileImageAsync.fulfilled, (state, action) => {
+      //   state.loading = false
+      //   state.error = null
+      //   state.user = action.payload // Update user with new image data
+      // })
+      // .addCase(deleteProfileImageAsync.rejected, (state, action) => {
+      //   state.loading = false
+      //   state.error = action.payload as string
+      // })
+
+      .addCase(verifyRegistrationOTPAsync.pending, state => {
         state.loading = true
         state.error = null
       })
-      .addCase(updateProfileAsync.fulfilled, (state, action) => {
+      .addCase(verifyRegistrationOTPAsync.fulfilled, state => {
         state.loading = false
         state.error = null
-        state.user = action.payload // Full sanitized user
+        // No need to set isAuthenticated here, as we'll redirect to login
       })
-      .addCase(updateProfileAsync.rejected, (state, action) => {
+      .addCase(verifyRegistrationOTPAsync.rejected, (state, action) => {
         state.loading = false
         state.error = action.payload as string
       })
-      .addCase(deleteProfileImageAsync.pending, state => {
+      .addCase(resendRegistrationOTPAsync.pending, state => {
         state.loading = true
         state.error = null
       })
-      .addCase(deleteProfileImageAsync.fulfilled, (state, action) => {
+      .addCase(resendRegistrationOTPAsync.fulfilled, state => {
         state.loading = false
         state.error = null
-        state.user = action.payload // Update user with new image data
       })
-      .addCase(deleteProfileImageAsync.rejected, (state, action) => {
+      .addCase(resendRegistrationOTPAsync.rejected, (state, action) => {
         state.loading = false
         state.error = action.payload as string
       })
-      
-
-
-.addCase(verifyRegistrationOTPAsync.pending, state => {
-  state.loading = true
-  state.error = null
-})
-.addCase(verifyRegistrationOTPAsync.fulfilled, state => {
-  state.loading = false
-  state.error = null
-  // No need to set isAuthenticated here, as we'll redirect to login
-})
-.addCase(verifyRegistrationOTPAsync.rejected, (state, action) => {
-  state.loading = false
-  state.error = action.payload as string
-})
-.addCase(resendRegistrationOTPAsync.pending, state => {
-  state.loading = true
-  state.error = null
-})
-.addCase(resendRegistrationOTPAsync.fulfilled, state => {
-  state.loading = false
-  state.error = null
-})
-.addCase(resendRegistrationOTPAsync.rejected, (state, action) => {
-  state.loading = false
-  state.error = action.payload as string
-})
   }
 })
 

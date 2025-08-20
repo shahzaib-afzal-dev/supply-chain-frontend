@@ -14,7 +14,7 @@ export default function Profile() {
         <ProfileBanner/>
         <ProfileSettingForm />
       </div>
-      <div className='col-span-2'>
+      <div className='col-span-3'>
         <ProfileSettingNav/>
         <ProfileCompletion />
       </div>

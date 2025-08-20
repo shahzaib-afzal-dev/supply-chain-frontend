@@ -1,8 +1,11 @@
 'use client'
 import React from 'react'
 import Link from 'next/link'
+import ProfileSettingNav from '@/components/organism/dashboard/myProfile/ProfileSideNav'
+import ProfileCompletion from '@/components/organism/dashboard/ProfileCompletion'
+import TeamConnectionsTable from '@/components/organism/dashboard/team/TeamConnectionsTable'
 
-export default function UserActivity() {
+export default function CompanyCreate() {
   // const router = useRouter()
 
   const tabs = [
@@ -14,7 +17,7 @@ export default function UserActivity() {
   return (
     <div className='overflow-scroll rounded-3xl p-3 sm:h-screen lg:h-auto lg:overflow-hidden lg:p-3'>
       {/* Tabs */}
-      <div className='mb-6 flex flex-col gap-2 lg:gap-0 text-center sm:space-x-2 lg:flex-row'>
+      <div className='mb-6 flex flex-col gap-2 text-center sm:space-x-2 lg:flex-row lg:gap-0'>
         {tabs.map(tab => (
           <Link
             key={tab.name}
@@ -29,20 +32,20 @@ export default function UserActivity() {
           </Link>
         ))}
       </div>
-          <div className=" border profileSettingbox shadow-xl rounded-3xl px-2 md:px-16 py-12 ">
-      
-      <div className="overflow-x-auto">
-        User Activity
-      </div>
+      {/* <div className=" border profileSettingbox shadow-xl rounded-3xl px-2 md:px-16 py-12 "> */}
 
-    </div>
+      {/* <div className="overflow-x-auto">
+        User Activity
+      </div> */}
+
+      {/* </div> */}
       <div className='grid grid-cols-12'>
         <div className='col-span-12 rounded-lg xl:col-span-9'>
-          {/* <TeamConnectionsTable /> */}
+          <TeamConnectionsTable />
         </div>
         <div className='col-span-3'>
-          {/* <ProfileSettingNav /> */}
-          {/* <ProfileCompletion /> */}
+          <ProfileSettingNav />
+          <ProfileCompletion />
         </div>
       </div>
     </div>

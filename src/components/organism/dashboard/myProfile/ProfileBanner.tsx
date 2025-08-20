@@ -1,6 +1,6 @@
 'use client'
 
-import { useState,useEffect, useRef, type ChangeEvent } from 'react'
+import { useState, useEffect, useRef, type ChangeEvent } from 'react'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { Camera } from 'lucide-react'
@@ -8,17 +8,19 @@ import backgroundsvg from '@/assets/dashboard/profile/background.svg'
 import usersvg from '@/assets/dashboard/profile/user.svg'
 // Add these imports at the top
 import { useAppSelector, useAppDispatch } from '@/store/hooks'
-import { selectUser } from '@/store/modules/auth/selectors'
-import { updateProfileAsync, deleteProfileImageAsync } from '@/store/modules/auth/thunks'
-import { toast } from 'react-toastify';
+import { selectUser } from '@/store/modules/user/selectors'
+import {
+  updateProfileAsync,
+  deleteProfileImageAsync
+} from '@/store/modules/user/thunks'
+import { toast } from 'react-toastify'
 import dynamic from 'next/dynamic'
-
+// import { update } from 'lodash'
 
 const ToastContainer = dynamic(
   () => import('react-toastify').then(mod => mod.ToastContainer),
   { ssr: false }
 )
-
 
 export default function ProfileBanner() {
   const dispatch = useAppDispatch()
@@ -59,15 +61,14 @@ export default function ProfileBanner() {
     }
   }
 
-
   useEffect(() => {
-  if (!selectedProfileFile) {
-    setProfileImage(user?.profileImage || usersvg);
-  }
-  if (!selectedCoverFile) {
-    setCoverImage(user?.backgroundImage || backgroundsvg);
-  }
-}, [user, selectedProfileFile, selectedCoverFile]);
+    if (!selectedProfileFile) {
+      setProfileImage(user?.profileImage || usersvg)
+    }
+    if (!selectedCoverFile) {
+      setCoverImage(user?.backgroundImage || backgroundsvg)
+    }
+  }, [user, selectedProfileFile, selectedCoverFile])
 
   const handleCoverImageChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -96,29 +97,30 @@ export default function ProfileBanner() {
     }
 
     try {
-      await dispatch(
+      const result = await dispatch(
         updateProfileAsync({
           id: user.id,
           formData
         })
       )
 
+      if (updateProfileAsync.fulfilled.match(result)) {
         toast.success('Profile updated successfully!', {
           autoClose: 2000,
           position: 'top-right'
-        });
-      setIsEditing(false)
+        })
+      } else setIsEditing(false)
     } catch (error) {
       console.error('Failed to update profile:', error)
       toast.error('Failed to update profile. Please try again.', {
-      autoClose: 3000,
-      position: 'top-right'
-    });
+        autoClose: 3000,
+        position: 'top-right'
+      })
     } finally {
       // setIsSaving(false)
-      setIsSaving(false);
-  setSelectedProfileFile(null);
-  setSelectedCoverFile(null);
+      setIsSaving(false)
+      setSelectedProfileFile(null)
+      setSelectedCoverFile(null)
       // Reset selected files after saving
       // setSelectedProfileFile(null);
       // setSelectedCoverFile(null);
@@ -134,47 +136,54 @@ export default function ProfileBanner() {
     setIsEditing(false)
   }
 
-   const handleDeleteImage = async (imageType: 'profileImage' | 'backgroundImage') => {
-    if (!user?.id) return;
-    
+  const handleDeleteImage = async (
+    imageType: 'profileImage' | 'backgroundImage'
+  ) => {
+    if (!user?.id) return
+
     try {
-      setIsSaving(true);
-      await dispatch(deleteProfileImageAsync({
-        id: user.id,
-        imageType
-      })).unwrap();
+      setIsSaving(true)
+      await dispatch(
+        deleteProfileImageAsync({
+          id: user.id,
+          imageType
+        })
+      ).unwrap()
 
       // toast.success(`${imageType === 'profileImage' ? 'Profile' : 'Background'} image deleted!`);
 
-      toast.success(`${imageType === 'profileImage' ? 'Profile' : 'Background'} image deleted!`, {
+      toast.success(
+        `${imageType === 'profileImage' ? 'Profile' : 'Background'} image deleted!`,
+        {
           autoClose: 2000,
           position: 'top-right'
-        });
-      
+        }
+      )
+
       // Update local state to reflect deletion
       if (imageType === 'profileImage') {
-        setProfileImage(usersvg);
-        setSelectedProfileFile(null);
+        setProfileImage(usersvg)
+        setSelectedProfileFile(null)
       } else {
-        setCoverImage(backgroundsvg);
-        setSelectedCoverFile(null);
+        setCoverImage(backgroundsvg)
+        setSelectedCoverFile(null)
       }
     } catch (error) {
-      console.error('Failed to delete image:', error);
+      console.error('Failed to delete image:', error)
       toast.error('Failed to delete image. Please try again.', {
-      autoClose: 3000,
-      position: 'top-right'
-    });
+        autoClose: 3000,
+        position: 'top-right'
+      })
     } finally {
-      setIsSaving(false);
+      setIsSaving(false)
     }
-  };
+  }
 
   const confirmDelete = (imageType: 'profileImage' | 'backgroundImage') => {
-  if (window.confirm(`Are you sure you want to delete your ${imageType}?`)) {
-    handleDeleteImage(imageType);
+    if (window.confirm(`Are you sure you want to delete your ${imageType}?`)) {
+      handleDeleteImage(imageType)
+    }
   }
-};
 
   // const handleProfileImageChange = (e: ChangeEvent<HTMLInputElement>) => {
   //   const file = e.target.files?.[0]
@@ -205,138 +214,138 @@ export default function ProfileBanner() {
 
   return (
     <>
-    
-    <div className='mx-auto w-full max-w-full overflow-hidden rounded-3xl shadow-md'>
-      <ToastContainer />
-      
-      {/* Cover Image Section */}
-      <div className='relative h-60 w-full'>
-        <Image
-          src={coverImage}
-          alt='Cover Image'
-          fill
-          className='object-cover'
-          // unoptimized={!coverImage.startsWith('blob:')}
-        />
+      <div className='mx-auto w-full max-w-full overflow-hidden rounded-3xl shadow-md'>
+        <ToastContainer />
 
-         {isEditing && coverImage !== backgroundsvg && (
-    <Button
+        {/* Cover Image Section */}
+        <div className='relative h-60 w-full'>
+          <Image
+            src={coverImage}
+            alt='Cover Image'
+            fill
+            className='object-cover'
+            // unoptimized={!coverImage.startsWith('blob:')}
+          />
 
-      variant="destructive"
-      size="sm"
-      className="absolute left-4 top-4 bg-red-500/70 text-white hover:bg-red-600/70"
-      onClick={() => confirmDelete('backgroundImage')}
-      disabled={isSaving}
-    >
-      Delete Cover
-    </Button>
-  )}
-        {/* <Image src={coverImage || "/placeholder.svg"} alt="Cover Image" fill className="object-cover" priority /> */}
+          {isEditing && coverImage !== backgroundsvg && (
+            <Button
+              variant='destructive'
+              size='sm'
+              className='absolute left-4 top-4 bg-red-500/70 text-white hover:bg-red-600/70'
+              onClick={() => confirmDelete('backgroundImage')}
+              disabled={isSaving}
+            >
+              Delete Cover
+            </Button>
+          )}
+          {/* <Image src={coverImage || "/placeholder.svg"} alt="Cover Image" fill className="object-cover" priority /> */}
 
-        {/* Overlay text */}
-        {/* <div className="absolute inset-0 flex flex-col justify-center items-center text-white z-10">
+          {/* Overlay text */}
+          {/* <div className="absolute inset-0 flex flex-col justify-center items-center text-white z-10">
           <h1 className="text-4xl md:text-5xl font-thin tracking-wider">Banner Template</h1>
           <p className="text-sm md:text-base tracking-wide mt-1">Lorem ipsum dolor</p>
         </div> */}
 
-        {/* Edit Cover Button */}
-        {isEditing ? (
-          <Button
-            variant='secondary'
-            size='sm'
-            className='absolute right-4 top-4 bg-gray-700/70 text-white hover:bg-gray-600/70'
-            onClick={() => coverInputRef.current?.click()}
-          >
-            <Camera className='mr-1 h-4 w-4' />
-            Change Cover
-          </Button>
-        ) : (
-          <Button
-            variant='secondary'
-            size='sm'
-            className='absolute bottom-4 right-4 bg-gray-700/70 text-white hover:bg-gray-600/70'
-            onClick={() => setIsEditing(true)}
-          >
-            Edit Cover
-          </Button>
-        )}
+          {/* Edit Cover Button */}
+          {isEditing ? (
+            <Button
+              variant='secondary'
+              size='sm'
+              className='absolute right-4 top-4 bg-gray-700/70 text-white hover:bg-gray-600/70'
+              onClick={() => coverInputRef.current?.click()}
+            >
+              <Camera className='mr-1 h-4 w-4' />
+              Change Cover
+            </Button>
+          ) : (
+            <Button
+              variant='secondary'
+              size='sm'
+              className='absolute bottom-4 right-4 bg-gray-700/70 text-white hover:bg-gray-600/70'
+              onClick={() => setIsEditing(true)}
+            >
+              Edit Cover
+            </Button>
+          )}
 
-        <input
-          type='file'
-          ref={coverInputRef}
-          onChange={handleCoverImageChange}
-          className='hidden'
-          accept='image/*'
-        />
-      </div>
+          <input
+            type='file'
+            ref={coverInputRef}
+            onChange={handleCoverImageChange}
+            className='hidden'
+            accept='image/*'
+          />
+        </div>
 
-      {/* Profile Section */}
-      <div className='relative bg-purple-50 px-6 py-6'>
-        <div className='flex flex-col items-start sm:flex-row sm:items-center'>
-          {/* Profile Image */}
-          <div className='relative -mt-16 sm:-mt-20'>
-            <div className='relative h-24 w-24 overflow-hidden rounded-full border-4 border-white sm:h-32 sm:w-32'>
-              {/* <Image src={profileImage || "/placeholder.svg"} alt="Profile Image" fill className="object-cover" /> */}
+        {/* Profile Section */}
+        <div className='relative bg-purple-50 px-6 py-6'>
+          <div className='flex flex-col items-start sm:flex-row sm:items-center'>
+            {/* Profile Image */}
+            <div className='relative -mt-16 sm:-mt-20'>
+              <div className='relative h-24 w-24 overflow-hidden rounded-full border-4 border-white sm:h-32 sm:w-32'>
+                {/* <Image src={profileImage || "/placeholder.svg"} alt="Profile Image" fill className="object-cover" /> */}
 
-              <Image
-                src={profileImage}
-                alt='Profile Image'
-                fill
-                className='object-cover'
-                // unoptimized={!profileImage.startsWith('blob:')}
+                <Image
+                  src={profileImage}
+                  alt='Profile Image'
+                  fill
+                  className='object-cover'
+                  // unoptimized={!profileImage.startsWith('blob:')}
+                />
+                {isEditing && (
+                  <button
+                    className='absolute inset-0 flex items-center justify-center bg-black/30 text-white'
+                    onClick={() => profileInputRef.current?.click()}
+                  >
+                    <Camera className='h-6 w-6' />
+                  </button>
+                )}
+              </div>
+              <input
+                type='file'
+                ref={profileInputRef}
+                onChange={handleProfileImageChange}
+                className='hidden'
+                accept='image/*'
               />
-              {isEditing && (
+            </div>
+
+            {/* Profile Info */}
+            <div className='mt-4 sm:ml-6 sm:mt-0'>
+              <h2 className='text-xl font-semibold text-gray-800'>{name}</h2>
+              {isEditing ? (
                 <button
-                  className='absolute inset-0 flex items-center justify-center bg-black/30 text-white'
+                  className='text-sm text-purple-600 hover:text-purple-800'
                   onClick={() => profileInputRef.current?.click()}
                 >
-                  <Camera className='h-6 w-6' />
+                  Change Your Profile Photo
                 </button>
+              ) : (
+                <p className='text-sm text-gray-600'>
+                  Change Your Profile Photo
+                </p>
               )}
             </div>
-            <input
-              type='file'
-              ref={profileInputRef}
-              onChange={handleProfileImageChange}
-              className='hidden'
-              accept='image/*'
-            />
-          </div>
 
-          {/* Profile Info */}
-          <div className='mt-4 sm:ml-6 sm:mt-0'>
-            <h2 className='text-xl font-semibold text-gray-800'>{name}</h2>
-            {isEditing ? (
-              <button
-                className='text-sm text-purple-600 hover:text-purple-800'
-                onClick={() => profileInputRef.current?.click()}
-              >
-                Change Your Profile Photo
-              </button>
-            ) : (
-              <p className='text-sm text-gray-600'>Change Your Profile Photo</p>
+            {/* Action Buttons */}
+            {isEditing && (
+              <div className='ml-auto mt-4 flex gap-2 sm:mt-0'>
+                <Button
+                  variant='default'
+                  className='bg-blue-900 hover:bg-blue-950'
+                  disabled={isSaving}
+                  onClick={handleSaveChanges}
+                >
+                  {isSaving ? 'Saving...' : 'Save Changes'}
+                </Button>
+                <Button variant='outline' onClick={handleCancel}>
+                  Cancel
+                </Button>
+              </div>
             )}
           </div>
-
-          {/* Action Buttons */}
-          {isEditing && (
-            <div className='ml-auto mt-4 flex gap-2 sm:mt-0'>
-              <Button
-                variant='default'
-                className='bg-blue-900 hover:bg-blue-950'
-                disabled={isSaving}
-                onClick={handleSaveChanges}
-              >
-                {isSaving ? 'Saving...' : 'Save Changes'}
-              </Button>
-              <Button variant='outline' onClick={handleCancel}>
-                Cancel
-              </Button>
-            </div>
-          )}
         </div>
       </div>
-    </div>
     </>
   )
 }
