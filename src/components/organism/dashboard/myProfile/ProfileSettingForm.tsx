@@ -19,14 +19,14 @@ import Image from 'next/image'
 import fileUploadIcon from '@/assets/dashboard/fileUpload.svg'
 import deleteIcon from '@/assets/dashboard/profile/delete.svg'
 import { toast } from 'react-toastify'
-import dynamic from 'next/dynamic'
+// import dynamic from 'next/dynamic'
 // import { UpdateProfilePayload } from '@/store/modules/auth/thunks';
 // import { set } from 'lodash';
 
-const ToastContainer = dynamic(
-  () => import('react-toastify').then(mod => mod.ToastContainer),
-  { ssr: false }
-)
+// const ToastContainer = dynamic(
+//   () => import('react-toastify').then(mod => mod.ToastContainer),
+//   { ssr: false }
+// )
 
 export default function ProfileSettingForm() {
   const dispatch = useAppDispatch()
@@ -147,7 +147,7 @@ export default function ProfileSettingForm() {
     )
 
     toast.success('Profile updated successfully!', {
-      autoClose: 2000,
+      autoClose: 3000,
       position: 'top-right'
     })
 
@@ -156,7 +156,7 @@ export default function ProfileSettingForm() {
 
   return (
     <>
-      <ToastContainer />
+      {/* <ToastContainer /> */}
       <form
         onSubmit={handleSubmit}
         className='sm:grid sm:grid-cols-2 sm:gap-2 sm:gap-x-24 sm:px-16 sm:pt-8'

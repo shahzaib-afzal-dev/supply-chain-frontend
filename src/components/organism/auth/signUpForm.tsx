@@ -27,13 +27,13 @@ import {
   selectLoading
 } from '../../../store/modules/auth/selectors'
 import { toast } from 'react-toastify'
-import dynamic from 'next/dynamic'
+// import dynamic from 'next/dynamic'
 
-// Lazy load heavy deps
-const ToastContainer = dynamic(
-  () => import('react-toastify').then(mod => mod.ToastContainer),
-  { ssr: false }
-)
+// // Lazy load heavy deps
+// const ToastContainer = dynamic(
+//   () => import('react-toastify').then(mod => mod.ToastContainer),
+//   { ssr: false }
+// )
 
 export default function SignUpForm() {
   const router = useRouter()
@@ -73,7 +73,7 @@ export default function SignUpForm() {
     if (!firstName || !sureName || !email || !password || !confirmPassword) {
       toast.error('Please fill in all fields.', {
         position: 'top-left',
-        autoClose: 2000
+        autoClose: 3000
       })
       return
     }
@@ -81,14 +81,14 @@ export default function SignUpForm() {
     if (!emailRegex.test(email)) {
       toast.error('Please enter a valid email.', {
         position: 'top-left',
-        autoClose: 2000
+        autoClose: 3000
       })
       return
     }
     if (password !== confirmPassword) {
       toast.error('Passwords do not match.', {
         position: 'top-left',
-        autoClose: 2000
+        autoClose: 3000
       })
       return
     }
@@ -114,14 +114,14 @@ export default function SignUpForm() {
     } catch {
       toast.error('Registration failed. Please try again.', {
         position: 'top-left',
-        autoClose: 2000
+        autoClose: 3000
       })
     }
   }
 
   return (
     <div className='p-8 md:p-12'>
-      <ToastContainer />
+      {/* <ToastContainer /> */}
       {loading && <p>Loading...</p>}
       {error && <p className='text-red-500'>{error}</p>}
       {/* Logo */}

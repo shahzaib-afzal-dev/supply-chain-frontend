@@ -69,7 +69,7 @@ export default function SignInForm() {
 
 //     toast.success(`Welcome, ${result}!`, {
 //       position: "top-left",
-//       autoClose: 2000,
+//       autoClose: 3000,
 //     });
 
 //     // Redirect after short delay
@@ -121,7 +121,7 @@ const handleLogin = async () => {
   //     toast.success('Login successful! Redirecting...', { position: 'top-left' })
   //     setTimeout(() => {
   //       router.push('/dashboard', { scroll: false })
-  //     }, 2000)
+  //     }, 3000)
   //   } else {
   //     // setError('Invalid username or password');
   //     toast.error('Invalid username or password!', { position: 'top-left' })

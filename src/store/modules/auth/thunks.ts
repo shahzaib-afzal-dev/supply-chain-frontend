@@ -18,6 +18,7 @@ interface BackendUser {
   profileImage?: string | undefined
   backgroundImage?: string | undefined
   twoFactorEnabled?: boolean
+  companyId?: string
 }
 
 const sanitizeUser = (user: BackendUser) => ({
@@ -33,7 +34,8 @@ const sanitizeUser = (user: BackendUser) => ({
   subscription: user.subscription,
   profileImage: user.profileImage || undefined,
   backgroundImage: user.backgroundImage || undefined,
-  twoFactorEnabled: user.twoFactorEnabled
+  twoFactorEnabled: user.twoFactorEnabled,
+  companyId: user.companyId
 })
 
 export interface UpdateProfilePayload {

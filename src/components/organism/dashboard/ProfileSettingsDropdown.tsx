@@ -63,13 +63,22 @@ export default function ProfileSettings({
 
           {/* Profile Picture */}
           <div className='flex items-center gap-4'>
-            <div className='relative'>
+            {/* <div className='relative'>
               <Image
                 src={logo}
                 alt='Profile'
                 className='h-[40px] w-[40px] rounded-full hover:cursor-pointer sm:h-[90px] sm:w-[90px]'
               />
-            </div>
+            </div> */}
+              <div className='relative h-[40px] w-[40px] rounded-full border-4 border-gray-300 sm:h-[50px] sm:w-[50px]'>
+                            <Image
+                              src={user?.profileImage || logo}
+                              alt='Profile'
+                              fill
+                              className='rounded-full object-cover hover:cursor-pointer'
+                              sizes='(max-width: 640px) 40px, 50px'
+                            />
+                          </div>
             <div className='flex w-full flex-col items-center justify-between sm:flex-row'>
               <div className='space-y-1'>
                 <h3 className='font-medium'>Profile Picture</h3>

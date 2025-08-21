@@ -8,12 +8,12 @@ import { toast } from 'react-toastify'
 import { Button } from '@/components/ui/button'
 import Image from 'next/image'
 import passwordIcon from '@/assets/dashboard/profile/password.svg'
-import dynamic from 'next/dynamic'
+// import dynamic from 'next/dynamic'
 
-const ToastContainer = dynamic(
-  () => import('react-toastify').then(mod => mod.ToastContainer),
-  { ssr: false }
-)
+// const ToastContainer = dynamic(
+//   () => import('react-toastify').then(mod => mod.ToastContainer),
+//   { ssr: false }
+// )
 
 export default function SecuritySettings() {
   const dispatch = useAppDispatch()
@@ -82,7 +82,7 @@ export default function SecuritySettings() {
 
   return (
     <div className='col-span-12 rounded-3xl sm:mt-12 sm:px-8 sm:py-4 sm:pb-12'>
-      <ToastContainer />
+      {/* <ToastContainer /> */}
       <h2 className='mb-2 p-4 text-2xl font-semibold text-[#012F53]'>
         Security
       </h2>

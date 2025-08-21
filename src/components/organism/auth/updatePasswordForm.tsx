@@ -11,13 +11,13 @@ import { updatePasswordAsync } from '@/store/modules/auth/thunks'
 import { toast } from 'react-toastify'
 import { useParams, useRouter } from 'next/navigation'
 import { selectLoading } from '@/store/modules/auth/selectors'
-import dynamic from 'next/dynamic'
+// import dynamic from 'next/dynamic'
 
 // Lazy load heavy deps
-const ToastContainer = dynamic(
-  () => import('react-toastify').then(mod => mod.ToastContainer),
-  { ssr: false }
-)
+// const ToastContainer = dynamic(
+//   () => import('react-toastify').then(mod => mod.ToastContainer),
+//   { ssr: false }
+// )
 
 export default function UpdatePasswordForm() {
   const [showPassword, setShowPassword] = useState(false)
@@ -42,21 +42,21 @@ export default function UpdatePasswordForm() {
     if (!password || !confirmPassword) {
       toast.error('Please fill in all fields.', {
         position: 'top-left',
-        autoClose: 2000
+        autoClose: 3000
       })
       return
     }
     if (password.length < 8) {
       toast.error('Password must be at least 8 characters.', {
         position: 'top-left',
-        autoClose: 2000
+        autoClose: 3000
       })
       return
     }
     if (password !== confirmPassword) {
       toast.error('Passwords do not match.', {
         position: 'top-left',
-        autoClose: 2000
+        autoClose: 3000
       })
       return
     }
@@ -67,7 +67,7 @@ export default function UpdatePasswordForm() {
       ).unwrap()
       toast.success('Password updated successfully!', {
         position: 'top-left',
-        autoClose: 2000,
+        autoClose: 3000,
         onClose: () => router.push('/passwordChanged') // Redirect after toast closes
       })
       setPassword('')
@@ -79,14 +79,14 @@ export default function UpdatePasswordForm() {
           : err instanceof Error
             ? err.message
             : 'Request failed',
-        { autoClose: 2000, position: 'top-left' }
+        { autoClose: 3000, position: 'top-left' }
       )
     }
   }
 
   return (
     <div className='p-8 sm:mb-28 md:p-12'>
-      <ToastContainer />
+      {/* <ToastContainer /> */}
       {/* Logo */}
       <div className='mb-8 flex justify-center sm:mb-8'>
         <Image src={logo} alt='logo image' width={160} />

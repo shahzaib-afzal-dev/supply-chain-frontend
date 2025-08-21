@@ -239,4 +239,75 @@ export const fetchUserProfileAsync = createAsyncThunk(
       }
     }
   }
-)
+);
+
+
+
+// In /store/modules/user/thunks.ts
+export const fetchUsersByCompanyAsync = createAsyncThunk(
+  'user/fetchUsersByCompany',
+  async (companyId: string, { rejectWithValue, getState }) => {
+    console.log('Fetching users for company:', companyId);
+    try {
+      const state = getState() as RootState;
+      const token = state.auth?.token || localStorage.getItem('token');
+
+      if (!token) {
+        return rejectWithValue('No token found');
+      }
+
+      const response = await api.get(`/users/company/${companyId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      // Sanitize the response to match the User type
+      return response.data.map(sanitizeUser);
+    } catch (error: unknown) {
+      const err = error as AxiosError<{ message?: string }>;
+      if (err.response) {
+        return rejectWithValue(
+          err.response.data?.message || 'Failed to fetch users by company'
+        );
+      } else if (err.request) {
+        return rejectWithValue('No response from server');
+      } else {
+        return rejectWithValue(err.message || 'An error occurred');
+      }
+    }
+  }
+);
+
+export const deleteUserAsync = createAsyncThunk(
+  'user/deleteUser',
+  async (userId: string, { rejectWithValue, getState }) => {
+    try {
+      const state = getState() as RootState;
+      const token = state.auth?.token || localStorage.getItem('token');
+
+      if (!token) {
+        return rejectWithValue('No token found');
+      }
+
+      const response = await api.delete(`/users/${userId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+    } catch (error: unknown) {
+      const err = error as AxiosError<{ message?: string }>;
+      if (err.response) {
+        return rejectWithValue(
+          err.response.data?.message || 'Failed to delete user'
+        );
+      } else if (err.request) {
+        return rejectWithValue('No response from server');
+      } else {
+        return rejectWithValue(err.message || 'An error occurred');
+      }
+    }
+  }
+);

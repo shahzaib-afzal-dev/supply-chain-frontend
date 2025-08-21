@@ -9,13 +9,13 @@ import { resetPasswordRequestAsync } from '@/store/modules/auth/thunks';
 import { toast } from 'react-toastify';
 import { useState } from 'react';
 import { selectLoading } from '@/store/modules/auth/selectors';
-import dynamic from 'next/dynamic'
+// import dynamic from 'next/dynamic'
 
 // Lazy load heavy deps
-const ToastContainer = dynamic(
-  () => import('react-toastify').then(mod => mod.ToastContainer),
-  { ssr: false }
-)
+// const ToastContainer = dynamic(
+//   () => import('react-toastify').then(mod => mod.ToastContainer),
+//   { ssr: false }
+// )
 
 export default function ForgetPasswordForm() {
   const dispatch = useDispatch<AppDispatch>();
@@ -26,14 +26,14 @@ export default function ForgetPasswordForm() {
     e.preventDefault();
 
     if (!email) {
-      toast.error('Please enter your email.', { autoClose: 2000, position: 'top-left' });
+      toast.error('Please enter your email.', { autoClose: 3000, position: 'top-left' });
       return;
     }
 
     try {
       await dispatch(resetPasswordRequestAsync({ email })).unwrap();
       toast.success('Password reset email sent!', {
-        autoClose: 2000,
+        autoClose: 3000,
         position: 'top-left'
       });
       setEmail('');
@@ -44,14 +44,14 @@ export default function ForgetPasswordForm() {
           : err instanceof Error
           ? err.message
           : 'Request failed',
-        { autoClose: 2000, position: 'top-left' }
+        { autoClose: 3000, position: 'top-left' }
       );
     }
   };
 
   return (
     <div className="p-8 sm:mb-44 md:p-12">
-       <ToastContainer />
+       {/* <ToastContainer /> */}
       {/* Logo */}
       <div className="mb-8 sm:mb-12 flex justify-center">
         <Image src={logo} alt="logo image" width={160} />

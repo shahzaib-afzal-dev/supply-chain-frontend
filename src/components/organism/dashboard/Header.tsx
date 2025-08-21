@@ -36,7 +36,7 @@ const Header = () => {
 
   return (
     <header className='flex items-center justify-between'>
-      <div className='relative ml-2 sm:w-1/3'>
+      <div className='relative ml-4 sm:ml-2 xl:w-1/3'>
         <Image
           src={searchIcon}
           alt='Search Icon'
@@ -51,7 +51,7 @@ const Header = () => {
         />
       </div>
       <div className='header flex items-center justify-center space-x-4'>
-        <Link href={'/messages'}>
+        {/* <Link href={'/messages'}>
           <Button className='headerNotificationMessages rounded-full px-1 hover:cursor-pointer sm:p-2'>
             <Image
               src={messageIcon}
@@ -73,6 +73,30 @@ const Header = () => {
           <PopoverContent align='end' className='w-[400px] p-0'>
             <NotificationDropdown />
           </PopoverContent>
+        </Popover> */}
+
+        <Link href={'/messages'}>
+          <Button className='headerNotificationMessages h-[30px] w-[30px] rounded-full p-2 hover:cursor-pointer sm:h-[50px] sm:w-[50px]'>
+            <Image
+              src={messageIcon}
+              alt='message'
+              className='h-[20px] w-[20px] sm:h-[24px] sm:w-[24px]'
+            />
+          </Button>
+        </Link>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button className='headerNotificationMessages h-[30px] w-[30px] rounded-full p-2 hover:cursor-pointer sm:h-[50px] sm:w-[50px]'>
+              <Image
+                src={notificationIcon}
+                alt='notification'
+                className='h-[20px] w-[20px] sm:h-[24px] sm:w-[24px]'
+              />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align='end' className='w-[400px] p-0'>
+            <NotificationDropdown />
+          </PopoverContent>
         </Popover>
         <Popover open={isProfileOpen} onOpenChange={setIsProfileOpen}>
           <PopoverTrigger asChild>
@@ -80,11 +104,20 @@ const Header = () => {
               variant='ghost'
               className='flex items-center gap-2 bg-transparent shadow-none hover:bg-transparent'
             >
-              <Image
+              {/* <Image
                 src={logo}
                 alt='Profile'
                 className='h-[40px] w-[60px] rounded-full hover:cursor-pointer sm:h-[50px] sm:w-[50px]'
-              />
+              /> */}
+              <div className='relative h-[40px] w-[40px] rounded-full border-4 border-gray-300 sm:h-[50px] sm:w-[50px]'>
+                <Image
+                  src={user?.profileImage || logo}
+                  alt='Profile'
+                  fill
+                  className='rounded-full object-cover hover:cursor-pointer'
+                  sizes='(max-width: 640px) 40px, 50px'
+                />
+              </div>
               <div className='hidden text-blue-950 hover:cursor-pointer sm:block'>
                 <span className='text-gray-700'>{user?.name || 'Guest'}</span>
                 <p>{user?.role}</p>

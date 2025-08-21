@@ -17,12 +17,12 @@ import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import { verifyRegistrationOTPAsync, resendRegistrationOTPAsync } from '../../../store/modules/auth/thunks'
 import { selectLoading, selectError } from '../../../store/modules/auth/selectors'
 import { toast } from 'react-toastify'
-import dynamic from 'next/dynamic'
+// import dynamic from 'next/dynamic'
 
-const ToastContainer = dynamic(
-  () => import('react-toastify').then(mod => mod.ToastContainer),
-  { ssr: false }
-)
+// const ToastContainer = dynamic(
+//   () => import('react-toastify').then(mod => mod.ToastContainer),
+//   { ssr: false }
+// )
 
 export default function SignUpOtpForm() {
   const router = useRouter()
@@ -46,7 +46,7 @@ export default function SignUpOtpForm() {
 
   useEffect(() => {
     if (error) {
-      toast.error(error, { position: 'top-left', autoClose: 2000 })
+      toast.error(error, { position: 'top-left', autoClose: 3000 })
     }
   }, [error])
 
@@ -57,11 +57,11 @@ export default function SignUpOtpForm() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (!otp || otp.length !== 6) {
-      toast.error('Please enter a valid 6-digit OTP.', { position: 'top-left', autoClose: 2000 })
+      toast.error('Please enter a valid 6-digit OTP.', { position: 'top-left', autoClose: 3000 })
       return
     }
     if (!email) {
-      toast.error('Email not found. Please sign up again.', { position: 'top-left', autoClose: 2000 })
+      toast.error('Email not found. Please sign up again.', { position: 'top-left', autoClose: 3000 })
       return
     }
     try {
@@ -80,7 +80,7 @@ export default function SignUpOtpForm() {
     if (!canResend || !email) return
     try {
       await dispatch(resendRegistrationOTPAsync({ email })).unwrap()
-      toast.success('OTP resent!', { position: 'top-left', autoClose: 2000 })
+      toast.success('OTP resent!', { position: 'top-left', autoClose: 3000 })
       setCountdown(29)
       setCanResend(false)
     } catch {
@@ -92,7 +92,7 @@ export default function SignUpOtpForm() {
 
   return (
     <div className='p-8 sm:mb-32 md:p-12'>
-      <ToastContainer />
+      {/* <ToastContainer /> */}
       {loading && <p>Loading...</p>}
       {/* Logo and title unchanged */}
       <div className='mb-6 flex justify-center sm:mb-12'>

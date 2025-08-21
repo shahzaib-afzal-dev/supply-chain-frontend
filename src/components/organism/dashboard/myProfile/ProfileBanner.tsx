@@ -14,13 +14,13 @@ import {
   deleteProfileImageAsync
 } from '@/store/modules/user/thunks'
 import { toast } from 'react-toastify'
-import dynamic from 'next/dynamic'
-// import { update } from 'lodash'
+// import dynamic from 'next/dynamic'
+// // import { update } from 'lodash'
 
-const ToastContainer = dynamic(
-  () => import('react-toastify').then(mod => mod.ToastContainer),
-  { ssr: false }
-)
+// const ToastContainer = dynamic(
+//   () => import('react-toastify').then(mod => mod.ToastContainer),
+//   { ssr: false }
+// )
 
 export default function ProfileBanner() {
   const dispatch = useAppDispatch()
@@ -106,7 +106,7 @@ export default function ProfileBanner() {
 
       if (updateProfileAsync.fulfilled.match(result)) {
         toast.success('Profile updated successfully!', {
-          autoClose: 2000,
+          autoClose: 3000,
           position: 'top-right'
         })
       } else setIsEditing(false)
@@ -155,7 +155,7 @@ export default function ProfileBanner() {
       toast.success(
         `${imageType === 'profileImage' ? 'Profile' : 'Background'} image deleted!`,
         {
-          autoClose: 2000,
+          autoClose: 3000,
           position: 'top-right'
         }
       )
@@ -215,7 +215,7 @@ export default function ProfileBanner() {
   return (
     <>
       <div className='mx-auto w-full max-w-full overflow-hidden rounded-3xl shadow-md'>
-        <ToastContainer />
+      {/* <ToastContainer position="top-right" autoClose={3000} /> */}
 
         {/* Cover Image Section */}
         <div className='relative h-60 w-full'>

@@ -4,17 +4,17 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import Input from '@/components/ui/Input'
 import { toast } from 'react-toastify'
-import dynamic from 'next/dynamic'
+// import dynamic from 'next/dynamic'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { createCompanyAsync } from '@/store/modules/company/thunks'
 import { clearError } from '@/store/modules/company/slice'
 import { fetchUserProfileAsync } from '@/store/modules/user/thunks'
 import { selectUser } from '@/store/modules/user/selectors'
 
-const ToastContainer = dynamic(
-  () => import('react-toastify').then(mod => mod.ToastContainer),
-  { ssr: false }
-)
+// const ToastContainer = dynamic(
+//   () => import('react-toastify').then(mod => mod.ToastContainer),
+//   { ssr: false }
+// )
 
 export default function CompanyCreateForm() {
   const dispatch = useAppDispatch()
@@ -41,7 +41,7 @@ export default function CompanyCreateForm() {
 
     if (createCompanyAsync.fulfilled.match(result)) {
       toast.success('Company created successfully!', {
-        autoClose: 2000,
+        autoClose: 3000,
         position: 'top-right'
       })
 
@@ -56,7 +56,7 @@ export default function CompanyCreateForm() {
       setCompanyName('')
     } else {
       toast.error('Failed to create company', {
-        autoClose: 2000,
+        autoClose: 3000,
         position: 'top-right'
       })
     }
@@ -66,7 +66,7 @@ export default function CompanyCreateForm() {
   //   useEffect(() => {
   //     if (error) {
   //       toast.error(error, {
-  //         autoClose: 2000,
+  //         autoClose: 3000,
   //         position: 'top-right'
   //       })
   //     }
@@ -74,7 +74,7 @@ export default function CompanyCreateForm() {
 
   return (
     <>
-      <ToastContainer />
+      {/* <ToastContainer /> */}
       <div className='p-6'>
         <h2 className='mb-6 text-xl font-semibold text-[#0a3356]'>
           Create a company
