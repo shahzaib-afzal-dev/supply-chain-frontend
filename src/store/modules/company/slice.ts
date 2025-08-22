@@ -1,11 +1,10 @@
-import { createSlice } from '@reduxjs/toolkit' // Removed PayloadAction import
-import { createCompanyAsync } from './thunks'
+import { createSlice } from '@reduxjs/toolkit'
+import { createCompanyAsync, getCompanyAsync, updateCompanyAsync } from './thunks'
 
-// Define a proper interface for Company instead of using 'any'
-interface Company {
+export interface Company {
   _id: string
   name: string
-  email: string
+  email?: string
   address?: string
   phone?: string
   website?: string
@@ -14,13 +13,15 @@ interface Company {
 interface CompanyState {
   loading: boolean
   error: string | null
-  companies: Company[] // Use the Company interface instead of any[]
+  companies: Company[]
+  currentCompany: Company | null
 }
 
 const initialState: CompanyState = {
   loading: false,
   error: null,
-  companies: []
+  companies: [],
+  currentCompany: null
 }
 
 const companySlice = createSlice({
@@ -40,12 +41,40 @@ const companySlice = createSlice({
       .addCase(createCompanyAsync.fulfilled, (state, action) => {
         state.loading = false
         state.error = null
-        // Add the new company to the companies array
         if (action.payload.company) {
+          state.currentCompany = action.payload.company
           state.companies.push(action.payload.company)
         }
       })
       .addCase(createCompanyAsync.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload as string
+      })
+      .addCase(getCompanyAsync.pending, state => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(getCompanyAsync.fulfilled, (state, action) => {
+        state.loading = false
+        state.error = null
+        state.currentCompany = action.payload
+      })
+      .addCase(getCompanyAsync.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload as string
+      })
+      .addCase(updateCompanyAsync.pending, state => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(updateCompanyAsync.fulfilled, (state, action) => {
+        state.loading = false
+        state.error = null
+        if (state.currentCompany) {
+          state.currentCompany = { ...state.currentCompany, ...action.payload }
+        }
+      })
+      .addCase(updateCompanyAsync.rejected, (state, action) => {
         state.loading = false
         state.error = action.payload as string
       })

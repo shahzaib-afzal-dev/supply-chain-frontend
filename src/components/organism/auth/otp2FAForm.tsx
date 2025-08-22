@@ -14,6 +14,13 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { verifyTwoFactorAsync } from '@/store/modules/auth/thunks';
 import { RootState, AppDispatch } from '@/store';
+import dynamic from 'next/dynamic'
+
+// Lazy load heavy deps
+const ToastContainer = dynamic(
+  () => import('react-toastify').then(mod => mod.ToastContainer),
+  { ssr: false }
+)
 
 
 export default function Otp2FAForm() {
@@ -39,6 +46,7 @@ export default function Otp2FAForm() {
   };
   return (
     <div className='p-8 sm:mb-48 md:p-12'>
+       <ToastContainer />
     {/* Logo */}
     <div className='mb-6 flex justify-center sm:mb-12'>
       <Image src={logo} alt='logo image' width={150} />

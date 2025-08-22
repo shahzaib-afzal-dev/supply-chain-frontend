@@ -14,6 +14,7 @@ import {
   deleteProfileImageAsync
 } from '@/store/modules/user/thunks'
 import { toast } from 'react-toastify'
+import DeleteConfirmationDialog from '@/components/organism/dashboard/DeleteConfirmationDialog'
 // import dynamic from 'next/dynamic'
 // // import { update } from 'lodash'
 
@@ -32,6 +33,11 @@ export default function ProfileBanner() {
 
   const profileInputRef = useRef<HTMLInputElement>(null)
   const coverInputRef = useRef<HTMLInputElement>(null)
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
+  const [imageTypeToDelete, setImageTypeToDelete] = useState<
+    'profileImage' | 'backgroundImage' | null
+  >(null)
+  const [deleting, setDeleting] = useState(false)
 
   const [profileImage, setProfileImage] = useState<string>(
     user?.profileImage || usersvg
@@ -109,6 +115,7 @@ export default function ProfileBanner() {
           autoClose: 3000,
           position: 'top-right'
         })
+        setIsEditing(false)
       } else setIsEditing(false)
     } catch (error) {
       console.error('Failed to update profile:', error)
@@ -136,24 +143,62 @@ export default function ProfileBanner() {
     setIsEditing(false)
   }
 
-  const handleDeleteImage = async (
-    imageType: 'profileImage' | 'backgroundImage'
-  ) => {
-    if (!user?.id) return
+  // const handleDeleteImage = async (
+  //   imageType: 'profileImage' | 'backgroundImage'
+  // ) => {
+  //   if (!user?.id) return
+
+  //   try {
+  //     setIsSaving(true)
+  //     await dispatch(
+  //       deleteProfileImageAsync({
+  //         id: user.id,
+  //         imageType
+  //       })
+  //     ).unwrap()
+
+  //     // toast.success(`${imageType === 'profileImage' ? 'Profile' : 'Background'} image deleted!`);
+
+  //     toast.success(
+  //       `${imageType === 'profileImage' ? 'Profile' : 'Background'} image deleted!`,
+  //       {
+  //         autoClose: 3000,
+  //         position: 'top-right'
+  //       }
+  //     )
+
+  //     // Update local state to reflect deletion
+  //     if (imageType === 'profileImage') {
+  //       setProfileImage(usersvg)
+  //       setSelectedProfileFile(null)
+  //     } else {
+  //       setCoverImage(backgroundsvg)
+  //       setSelectedCoverFile(null)
+  //     }
+  //   } catch (error) {
+  //     console.error('Failed to delete image:', error)
+  //     toast.error('Failed to delete image. Please try again.', {
+  //       autoClose: 3000,
+  //       position: 'top-right'
+  //     })
+  //   } finally {
+  //     setIsSaving(false)
+  //   }
+  // }
+  const confirmDeleteImage = async () => {
+    if (!user?.id || !imageTypeToDelete) return
 
     try {
-      setIsSaving(true)
+      setDeleting(true)
       await dispatch(
         deleteProfileImageAsync({
           id: user.id,
-          imageType
+          imageType: imageTypeToDelete
         })
       ).unwrap()
 
-      // toast.success(`${imageType === 'profileImage' ? 'Profile' : 'Background'} image deleted!`);
-
       toast.success(
-        `${imageType === 'profileImage' ? 'Profile' : 'Background'} image deleted!`,
+        `${imageTypeToDelete === 'profileImage' ? 'Profile' : 'Background'} image deleted!`,
         {
           autoClose: 3000,
           position: 'top-right'
@@ -161,13 +206,16 @@ export default function ProfileBanner() {
       )
 
       // Update local state to reflect deletion
-      if (imageType === 'profileImage') {
+      if (imageTypeToDelete === 'profileImage') {
         setProfileImage(usersvg)
         setSelectedProfileFile(null)
       } else {
         setCoverImage(backgroundsvg)
         setSelectedCoverFile(null)
       }
+
+      setDeleteConfirmOpen(false)
+      setImageTypeToDelete(null)
     } catch (error) {
       console.error('Failed to delete image:', error)
       toast.error('Failed to delete image. Please try again.', {
@@ -175,15 +223,20 @@ export default function ProfileBanner() {
         position: 'top-right'
       })
     } finally {
-      setIsSaving(false)
+      setDeleting(false)
     }
   }
 
-  const confirmDelete = (imageType: 'profileImage' | 'backgroundImage') => {
-    if (window.confirm(`Are you sure you want to delete your ${imageType}?`)) {
-      handleDeleteImage(imageType)
-    }
+  const confirmDelete = (type: 'profileImage' | 'backgroundImage') => {
+    setImageTypeToDelete(type)
+    setDeleteConfirmOpen(true)
   }
+
+  // const confirmDelete = (imageType: 'profileImage' | 'backgroundImage') => {
+  //   if (window.confirm(`Are you sure you want to delete your ${imageType}?`)) {
+  //     handleDeleteImage(imageType)
+  //   }
+  // }
 
   // const handleProfileImageChange = (e: ChangeEvent<HTMLInputElement>) => {
   //   const file = e.target.files?.[0]
@@ -215,7 +268,7 @@ export default function ProfileBanner() {
   return (
     <>
       <div className='mx-auto w-full max-w-full overflow-hidden rounded-3xl shadow-md'>
-      {/* <ToastContainer position="top-right" autoClose={3000} /> */}
+        {/* <ToastContainer position="top-right" autoClose={3000} /> */}
 
         {/* Cover Image Section */}
         <div className='relative h-60 w-full'>
@@ -346,6 +399,14 @@ export default function ProfileBanner() {
           </div>
         </div>
       </div>
+      <DeleteConfirmationDialog
+        open={deleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        onConfirm={confirmDeleteImage}
+        deleting={deleting}
+        title='Confirm Image Deletion'
+        description={`Are you sure you want to delete your ${imageTypeToDelete === 'profileImage' ? 'profile' : 'background'} image? This action cannot be undone.`}
+      />
     </>
   )
 }

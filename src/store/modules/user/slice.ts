@@ -71,35 +71,34 @@ const userSlice = createSlice({
       })
 
       //fetchUsersByCompanyAsync
-      .addCase(fetchUsersByCompanyAsync.pending, (state) => {
-        state.loading = true;
-        state.error = null;
+      .addCase(fetchUsersByCompanyAsync.pending, state => {
+        state.loading = true
+        state.error = null
       })
       .addCase(fetchUsersByCompanyAsync.fulfilled, (state, action) => {
-        state.loading = false;
-        state.error = null;
-        state.users = action.payload; // Store the fetched users
+        state.loading = false
+        state.error = null
+        state.users = action.payload // Store the fetched users
       })
       .addCase(fetchUsersByCompanyAsync.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload as string;
+        state.loading = false
+        state.error = action.payload as string
       })
       //delete user case
-      .addCase(deleteUserAsync.pending, (state) => {
-  state.loading = true;
-  state.error = null;
-})
-.addCase(deleteUserAsync.fulfilled, (state, action) => {
-  state.loading = false;
-  state.error = null;
-  // Remove the deleted user from the users array
-  state.users = state.users.filter(user => user.id !== action.meta.arg);
-})
-.addCase(deleteUserAsync.rejected, (state, action) => {
-  state.loading = false;
-  state.error = action.payload as string;
-});
-      ;
+      .addCase(deleteUserAsync.pending, state => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(deleteUserAsync.fulfilled, (state, action) => {
+        state.loading = false
+        state.error = null
+        // Remove the deleted user from the users array
+        state.users = state.users.filter(user => user.id !== action.meta.arg)
+      })
+      .addCase(deleteUserAsync.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload as string
+      })
   }
 })
 

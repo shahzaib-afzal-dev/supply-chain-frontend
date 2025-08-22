@@ -11,7 +11,7 @@ import { useState } from 'react';
 import { selectLoading } from '@/store/modules/auth/selectors';
 // import dynamic from 'next/dynamic'
 
-// Lazy load heavy deps
+
 // const ToastContainer = dynamic(
 //   () => import('react-toastify').then(mod => mod.ToastContainer),
 //   { ssr: false }

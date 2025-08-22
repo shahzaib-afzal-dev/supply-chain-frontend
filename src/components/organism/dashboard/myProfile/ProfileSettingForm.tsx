@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAppSelector, useAppDispatch } from '@/store/hooks'
 import { selectUser } from '@/store/modules/user/selectors'
-import { updateProfileAsync } from '@/store/modules/user/thunks'
+import {
+  updateProfileAsync,
+  deleteProfileImageAsync
+} from '@/store/modules/user/thunks'
 import { Button } from '@/components/ui/button'
 import Input from '@/components/ui/Input'
 import {
@@ -19,6 +22,7 @@ import Image from 'next/image'
 import fileUploadIcon from '@/assets/dashboard/fileUpload.svg'
 import deleteIcon from '@/assets/dashboard/profile/delete.svg'
 import { toast } from 'react-toastify'
+import DeleteConfirmationDialog from '@/components/organism/dashboard/DeleteConfirmationDialog'
 // import dynamic from 'next/dynamic'
 // import { UpdateProfilePayload } from '@/store/modules/auth/thunks';
 // import { set } from 'lodash';
@@ -44,9 +48,12 @@ export default function ProfileSettingForm() {
   const [subscription, setSubscription] = useState(
     user?.subscription || 'email'
   )
+  const [isSaving, setIsSaving] = useState(false)
   const [notificationFrequency, setNotificationFrequency] = useState(
     user?.notifications || 'daily'
   )
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -84,11 +91,83 @@ export default function ProfileSettingForm() {
     }
   }
 
-  const handleDeleteFile = () => {
-    setSelectedFile(null)
-    setPreview(user?.profileImage || null)
+  // const handleDeleteFile = () => {
+  //   setSelectedFile(null)
+  //   setPreview(user?.profileImage || null)
+  // }
+
+  //   const handleDeleteFile = async () => {
+  //   if (selectedFile) {
+  //     // If there's a selected file (not saved yet), just remove it locally
+  //     setSelectedFile(null)
+  //     setPreview(user?.profileImage || null)
+  //   } else if (user?.profileImage) {
+  //     // If there's a server image, confirm and delete it
+  //     if (window.confirm('Are you sure you want to delete your profile image?')) {
+  //       try {
+  //         setIsSaving(true)
+  //         await dispatch(
+  //           deleteProfileImageAsync({
+  //             id: user.id,
+  //             imageType: 'profileImage'
+  //           })
+  //         ).unwrap()
+
+  //         toast.success('Profile image deleted!', {
+  //           autoClose: 3000,
+  //           position: 'top-right'
+  //         })
+
+  //         setPreview(null)
+  //       } catch (error) {
+  //         console.error('Failed to delete image:', error)
+  //         toast.error('Failed to delete image. Please try again.', {
+  //           autoClose: 3000,
+  //           position: 'top-right'
+  //         })
+  //       } finally {
+  //         setIsSaving(false)
+  //       }
+  //     }
+  //   }
+  // }
+
+  const handleDeleteFile = async () => {
+    if (selectedFile) {
+      setSelectedFile(null)
+      setPreview(user?.profileImage || null)
+    } else if (user?.profileImage) {
+      setDeleteConfirmOpen(true)
+    }
   }
 
+  const confirmDeleteImage = async () => {
+    try {
+      setDeleting(true)
+      await dispatch(
+        deleteProfileImageAsync({
+          id: user?.id ?? '',
+          imageType: 'profileImage'
+        })
+      ).unwrap()
+
+      toast.success('Profile image deleted!', {
+        autoClose: 3000,
+        position: 'top-right'
+      })
+
+      setPreview(null)
+      setDeleteConfirmOpen(false)
+    } catch (error) {
+      console.error('Failed to delete image:', error)
+      toast.error('Failed to delete image. Please try again.', {
+        autoClose: 3000,
+        position: 'top-right'
+      })
+    } finally {
+      setDeleting(false)
+    }
+  }
   // const handleSubmit = async (e: React.FormEvent) => {
   //   e.preventDefault();
   //   if (!user?.id) return;
@@ -123,7 +202,9 @@ export default function ProfileSettingForm() {
   // Replace the entire handleSubmit function
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!user?.id) return
+    // if (!user?.id) return
+    if (!user?.id || isSaving) return
+    setIsSaving(true)
 
     const formData = new FormData()
     formData.append('name', `${firstName} ${lastName}`.trim())
@@ -150,6 +231,8 @@ export default function ProfileSettingForm() {
       autoClose: 3000,
       position: 'top-right'
     })
+
+    setIsSaving(false)
 
     // toast.success('Profile updated successfully!');
   }
@@ -287,11 +370,23 @@ export default function ProfileSettingForm() {
           >
             Cancel
           </Button>
-          <Button className='rounded-3xl xl:px-8 xl:py-6' type='submit'>
-            Save Changes
+          <Button
+            className='rounded-3xl xl:px-8 xl:py-6'
+            type='submit'
+            disabled={isSaving}
+          >
+            {isSaving ? 'Saving...' : 'Save Changes'}
           </Button>
         </div>
       </form>
+      <DeleteConfirmationDialog
+        open={deleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        onConfirm={confirmDeleteImage}
+        deleting={deleting}
+        title='Confirm Image Deletion'
+        description='Are you sure you want to delete your profile image? This action cannot be undone.'
+      />
     </>
   )
 }

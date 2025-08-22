@@ -102,7 +102,7 @@ export default function SignUpForm() {
       ).unwrap()
       toast.success('Registration successful!', {
         position: 'top-left',
-        autoClose: 1000,
+        autoClose: 3000,
         // onClose: () => router.push('/signup-otp')
         onClose: () => router.push(`/signup-otp?email=${encodeURIComponent(email)}`)
       })

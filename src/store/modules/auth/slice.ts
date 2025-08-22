@@ -75,7 +75,7 @@ const authSlice = createSlice({
         state.error = null
       })
       .addCase(registerAsync.fulfilled, (state, action) => {
-        state.isAuthenticated = true
+        state.isAuthenticated = false
         state.token = action.payload.token
         // state.user = action.payload.user
         state.loading = false

@@ -68,7 +68,7 @@ export default function SignUpOtpForm() {
       await dispatch(verifyRegistrationOTPAsync({ email, otp })).unwrap()
       toast.success('OTP verified successfully!', {
         position: 'top-left',
-        autoClose: 1000,
+        autoClose: 3000,
         onClose: () => router.push('/')
       })
     } catch {

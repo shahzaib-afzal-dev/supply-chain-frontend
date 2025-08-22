@@ -17,11 +17,11 @@ import { selectError, selectLoading, selectIsAuthenticated } from '@/store/modul
 
 import dynamic from 'next/dynamic'
 
-// Lazy load heavy deps
-const ToastContainer = dynamic(
-  () => import('react-toastify').then(mod => mod.ToastContainer),
-  { ssr: false }
-)
+// // Lazy load heavy deps
+// const ToastContainer = dynamic(
+//   () => import('react-toastify').then(mod => mod.ToastContainer),
+//   { ssr: false }
+// )
 
 const BounceLoader = dynamic(
   () => import('react-spinners').then(mod => mod.BounceLoader),
@@ -133,7 +133,7 @@ const handleLogin = async () => {
   // };
   return (
     <div className='p-8 md:p-12 lg:px-32'>
-      <ToastContainer />
+      {/* <ToastContainer /> */}
       {/* Logo */}
       <div className='mb-4 flex justify-center'>
         <Image src={logo} alt='logo image' width={160} height={100} />
