@@ -1,12 +1,38 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useDebounce } from '@/hooks/useDebounce'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import {
+  searchCompaniesAsync,
+  type Company
+} from '@/store/modules/connections/thunks'
+import {
+  createConnectionAsync,
+  type CreateConnectionRequest
+} from '@/store/modules/connections/thunks'
+import {
+  getConnectionsAsync,
+} from '@/store/modules/connections/thunks'
+import {
+  selectSearchResults,
+  selectSearchLoading,
+  selectSearchError,
+  selectCreatingConnection,
+  selectConnections,
+  // selectConnectionsLoading,
+  selectPagination
+  // selectCreateConnectionError
+} from '@/store/modules/connections/selectors'
+// import {selectUser} from '@/store/modules/user/selectors'
 import {
   ChevronLeft,
   ChevronRight,
   Edit,
   FileText,
-  MoreVertical
+  MoreVertical,
+  Search,
+  X
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import Image from 'next/image'
@@ -22,116 +48,281 @@ import {
 import { Label } from '@/components/ui/label'
 
 interface Supplier {
-  id: number
+  id: string
   name: string
   accountCode: string
   date: string
   defaultOrderContact?: string
+  status?: string
 }
 
-export default function ConnectionsTable() {
-  // State for suppliers data
-  const [suppliers, setSuppliers] = useState<Supplier[]>([
-    {
-      id: 1,
-      name: 'Dummy supplier (Royal Home Brands)',
-      accountCode: '40000',
-      date: 'July 5, 2024',
-      defaultOrderContact: ''
-    },
-    {
-      id: 2,
-      name: 'Dummy supplier2 (Royal Home Brands)',
-      accountCode: '543433',
-      date: 'July 5, 2024',
-      defaultOrderContact: ''
-    },
-    {
-      id: 3,
-      name: 'Dummy supplier2 (Royal Home Brands)',
-      accountCode: '543433',
-      date: 'July 5, 2024',
-      defaultOrderContact: ''
-    },
-    {
-      id: 4,
-      name: 'Dummy supplier2 (Royal Home Brands)',
-      accountCode: '543433',
-      date: 'July 5, 2024',
-      defaultOrderContact: ''
-    },
-    {
-      id: 5,
-      name: 'Dummy supplier (Royal Home Brands)',
-      accountCode: '40000',
-      date: 'July 5, 2024',
-      defaultOrderContact: ''
-    },
-    {
-      id: 6,
-      name: 'Dummy supplier2 (Royal Home Brands)',
-      accountCode: '543433',
-      date: 'July 5, 2024',
-      defaultOrderContact: ''
-    },
-    {
-      id: 7,
-      name: 'Dummy supplier (Royal Home Brands)',
-      accountCode: '40000',
-      date: 'July 5, 2024',
-      defaultOrderContact: ''
-    },
-    {
-      id: 8,
-      name: 'Dummy supplier2 (Royal Home Brands)',
-      accountCode: '543433',
-      date: 'July 5, 2024',
-      defaultOrderContact: ''
-    },
-    {
-      id: 9,
-      name: 'Dummy supplier (Royal Home Brands)',
-      accountCode: '40000',
-      date: 'July 5, 2024',
-      defaultOrderContact: ''
-    },
-    {
-      id: 10,
-      name: 'Dummy supplier2 (Royal Home Brands)',
-      accountCode: '543433',
-      date: 'July 5, 2024',
-      defaultOrderContact: ''
-    },
-    {
-      id: 11,
-      name: 'Dummy supplier (Royal Home Brands)',
-      accountCode: '40000',
-      date: 'July 5, 2024',
-      defaultOrderContact: ''
-    },
-    {
-      id: 12,
-      name: 'Dummy supplier2 (Royal Home Brands)',
-      accountCode: '543433',
-      date: 'July 5, 2024',
-      defaultOrderContact: ''
-    }
-  ])
+  import { toast } from 'react-toastify'
 
-  // State for edit modal
+export default function ConnectionsTable() {
+  const dispatch = useAppDispatch()
+  const searchResults = useAppSelector(selectSearchResults)
+  const loading = useAppSelector(selectSearchLoading)
+  const error = useAppSelector(selectSearchError)
+  const creatingConnection = useAppSelector(selectCreatingConnection)
+  const connections = useAppSelector(selectConnections)
+  // const connectionsLoading = useAppSelector(selectConnectionsLoading)
+  // const connectionsError = useAppSelector(selectConnectionsError)
+  const pagination = useAppSelector(selectPagination)
+
+  // Add state for pagination
+  const [currentPage, setCurrentPage] = useState(1)
+  const [itemsPerPage, setItemsPerPage] = useState(10)
+    // State for edit modal
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [currentSupplier, setCurrentSupplier] = useState<Supplier | null>(null)
 
   // State for add modal
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
-  // const [newSupplier, setNewSupplier] = useState<Omit<Supplier, "id">>({
-  //   name: "",
-  //   accountCode: "",
-  //   date: new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
-  //   defaultOrderContact: "",
-  // })
+  const [addModalSearchQuery, setAddModalSearchQuery] = useState('')
+  const debouncedAddModalSearchQuery = useDebounce(addModalSearchQuery, 500)
+  const [showSearchResults, setShowSearchResults] = useState(false)
+
+
+  // Handle page change
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage)
+  }
+
+  // Handle items per page change
+  const handleItemsPerPageChange = (newLimit: number) => {
+    setItemsPerPage(newLimit)
+    setCurrentPage(1) // Reset to first page when changing items per page
+  }
+
+  // const createConnectionError = useAppSelector(selectCreateConnectionError)
+  // const user = useAppSelector(selectUser)
+
+  // State for suppliers data
+  // const [suppliers, setSuppliers] = useState<Supplier[]>([
+  //   {
+  //     id: "1",
+  //     name: 'Dummy supplier (Royal Home Brands)',
+  //     accountCode: '40000',
+  //     date: 'July 5, 2024',
+  //     defaultOrderContact: ''
+  //   },
+  //   {
+  //     id: "2",
+  //     name: 'Dummy supplier2 (Royal Home Brands)',
+  //     accountCode: '543433',
+  //     date: 'July 5, 2024',
+  //     defaultOrderContact: ''
+  //   },
+  //   {
+  //     id: "3",
+  //     name: 'Dummy supplier2 (Royal Home Brands)',
+  //     accountCode: '543433',
+  //     date: 'July 5, 2024',
+  //     defaultOrderContact: ''
+  //   },
+  //   {
+  //     id: "4",
+  //     name: 'Dummy supplier2 (Royal Home Brands)',
+  //     accountCode: '543433',
+  //     date: 'July 5, 2024',
+  //     defaultOrderContact: ''
+  //   },
+  //   {
+  //     id: "5",
+  //     name: 'Dummy supplier (Royal Home Brands)',
+  //     accountCode: '40000',
+  //     date: 'July 5, 2024',
+  //     defaultOrderContact: ''
+  //   },
+  //   {
+  //     id: "6",
+  //     name: 'Dummy supplier2 (Royal Home Brands)',
+  //     accountCode: '543433',
+  //     date: 'July 5, 2024',
+  //     defaultOrderContact: ''
+  //   },
+  //   {
+  //     id: "7",
+  //     name: 'Dummy supplier (Royal Home Brands)',
+  //     accountCode: '40000',
+  //     date: 'July 5, 2024',
+  //     defaultOrderContact: ''
+  //   },
+  //   {
+  //     id: "8",
+  //     name: 'Dummy supplier2 (Royal Home Brands)',
+  //     accountCode: '543433',
+  //     date: 'July 5, 2024',
+  //     defaultOrderContact: ''
+  //   },
+  //   // {
+  //   //   id: 9,
+  //   //   name: 'Dummy supplier (Royal Home Brands)',
+  //   //   accountCode: '40000',
+  //   //   date: 'July 5, 2024',
+  //   //   defaultOrderContact: ''
+  //   // },
+  //   // {
+  //   //   id: 10,
+  //   //   name: 'Dummy supplier2 (Royal Home Brands)',
+  //   //   accountCode: '543433',
+  //   //   date: 'July 5, 2024',
+  //   //   defaultOrderContact: ''
+  //   // },
+  //   // {
+  //   //   id: 11,
+  //   //   name: 'Dummy supplier (Royal Home Brands)',
+  //   //   accountCode: '40000',
+  //   //   date: 'July 5, 2024',
+  //   //   defaultOrderContact: ''
+  //   // },
+  //   // {
+  //   //   id: 12,
+  //   //   name: 'Dummy supplier2 (Royal Home Brands)',
+  //   //   accountCode: '543433',
+  //   //   date: 'July 5, 2024',
+  //   //   defaultOrderContact: ''
+  //   // }
+  // ])
+
+
+
+  const suppliers: Supplier[] = connections.map(conn => ({
+    id: conn._id,
+    name: conn.connectedCompany.name,
+    accountCode: conn.accountCode,
+    date: new Date(conn.connectedDate).toLocaleDateString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
+    }),
+    defaultOrderContact: conn.defaultOrderContact,
+    status: conn.status
+  }))
+
+
+    useEffect(() => {
+    dispatch(getConnectionsAsync({ page: currentPage, limit: itemsPerPage }))
+  }, [currentPage, itemsPerPage, dispatch])
+
+  
+  // Handle search in add modal
+  useEffect(() => {
+    if (debouncedAddModalSearchQuery && isAddModalOpen) {
+      dispatch(searchCompaniesAsync(debouncedAddModalSearchQuery))
+      setShowSearchResults(true)
+    } else {
+      setShowSearchResults(false)
+    }
+  }, [debouncedAddModalSearchQuery, isAddModalOpen, dispatch])
+
+  const handleAddModalSearchChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    setAddModalSearchQuery(e.target.value)
+  }
+
+  const clearAddModalSearch = () => {
+    setAddModalSearchQuery('')
+    setShowSearchResults(false)
+  }
+
+  // const handleConnect = (company: Company) => {
+  //   // Here you would typically make an API call to connect with the company
+  //   console.log('Connecting with:', company)
+  //   // For demo purposes, we'll just add it to the suppliers list
+  //   const newSupplier: Supplier = {
+  //     id: Math.max(...suppliers.map(s => s.id)) + 1,
+  //     name: company.name,
+  //     accountCode: 'NEW', // You might want to get this from the API response
+  //     date: new Date().toLocaleDateString('en-US', {
+  //       month: 'long',
+  //       day: 'numeric',
+  //       year: 'numeric'
+  //     }),
+  //     defaultOrderContact: company.users?.[0]?.email || ''
+  //   }
+
+  //   setSuppliers([...suppliers, newSupplier])
+  //   setIsAddModalOpen(false)
+  //   setAddModalSearchQuery('')
+  // }
 
   // Function to open edit modal
+
+  //   const handleConnect = async (company: Company, userEmail?: string) => {
+  //   try {
+  //     const connectionData: CreateConnectionRequest = {
+  //       targetCompany: company._id,
+  //       connectionType: 'supplier',
+  //       accountCode: '11111', // You can modify this as needed
+  //       defaultOrderContact: userEmail || company.users[0]?.email || '',
+  //       notes: 'Connection request' // You can modify this as needed
+  //     };
+
+  //     const result = await dispatch(createConnectionAsync(connectionData)).unwrap();
+
+  //     if (result.success) {
+  //       // Add the new connection to your local state
+  //       const newSupplier: Supplier = {
+  //         id: result.data._id, // Note: This might need adjustment
+  //         name: result.data.connectedCompany.name,
+  //         accountCode: result.data.accountCode,
+  //         date: new Date(result.data.connectedDate).toLocaleDateString('en-US', {
+  //           month: 'long',
+  //           day: 'numeric',
+  //           year: 'numeric'
+  //         }),
+  //         defaultOrderContact: result.data.defaultOrderContact
+
+  //       };
+
+  //       setSuppliers([...suppliers, newSupplier]);
+  //       setIsAddModalOpen(false);
+  //       setAddModalSearchQuery('');
+  //     }
+  //   } catch (error) {
+  //     console.error('Failed to create connection:', error);
+  //     // Error is already handled by the slice
+  //   }
+  // };
+
+  const handleConnect = async (company: Company, userEmail?: string) => {
+    try {
+      const connectionData: CreateConnectionRequest = {
+        targetCompany: company._id,
+        connectionType: 'supplier',
+        accountCode: '11111',
+        defaultOrderContact: userEmail || company.users[0]?.email || '',
+        notes: 'Connection request'
+      }
+
+      const result = await dispatch(
+        createConnectionAsync(connectionData)
+      ).unwrap()
+      
+
+      if (result.success) {
+        toast.success('Connection Created Successfully!', {
+                  autoClose: 3000,
+                  position: 'top-right'
+                })
+        // Refresh the connections list
+        dispatch(
+          getConnectionsAsync({ page: currentPage, limit: itemsPerPage })
+        )
+        setIsAddModalOpen(false)
+        setAddModalSearchQuery('')
+      }
+    } catch (error) {
+      toast.error('Failed to create connection. Please try again.', {
+              autoClose: 3000,
+              position: 'top-right'
+            })
+      console.error('Failed to create connection:', error)
+    }
+  }
+
   const handleEditClick = (supplier: Supplier) => {
     setCurrentSupplier(supplier)
     setIsEditModalOpen(true)
@@ -139,36 +330,27 @@ export default function ConnectionsTable() {
 
   // Function to save edited supplier
   const handleSaveEdit = () => {
-    if (currentSupplier) {
-      setSuppliers(
-        suppliers.map(s => (s.id === currentSupplier.id ? currentSupplier : s))
-      )
-      setIsEditModalOpen(false)
-      setCurrentSupplier(null)
-    }
+    // if (currentSupplier) {
+    //   setSuppliers(
+    //     suppliers.map(s => (s.id === currentSupplier.id ? currentSupplier : s))
+    //   )
+    //   setIsEditModalOpen(false)
+    //   setCurrentSupplier(null)
+    // }
   }
 
   // Function to open add modal
   const handleAddClick = () => {
     setIsAddModalOpen(true)
+    setAddModalSearchQuery('')
+    setShowSearchResults(false)
   }
 
-  // Function to save new supplier
-  // const handleSaveAdd = () => {
-  //   const newId = Math.max(...suppliers.map((s) => s.id)) + 1
-  //   setSuppliers([...suppliers, { id: newId, ...newSupplier }])
-  //   setIsAddModalOpen(false)
-  //   setNewSupplier({
-  //     name: "",
-  //     accountCode: "",
-  //     date: new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
-  //     defaultOrderContact: "",
-  //   })
-  // }
-
   // Function to delete supplier
-  const handleDelete = (id: number) => {
-    setSuppliers(suppliers.filter(s => s.id !== id))
+  const handleDelete = (id: string) => {
+    // setSuppliers(suppliers.filter(s => s.id !== id))
+
+    console.log('Delete supplier with id:', id)
   }
 
   return (
@@ -179,9 +361,9 @@ export default function ConnectionsTable() {
         </h1>
         <div className='profileSettingbox relative rounded-3xl p-0 shadow-sm md:p-5'>
           {/* Table container with horizontal scroll for mobile */}
-          <div className='overflow-x-auto'>
+          <div className=''>
             {/* Header */}
-            <div className='mb-3 flex min-w-[700px] items-center rounded-xl bg-[#012F53] px-5 py-4 text-white'>
+            <div className='mb-3 flex min-w-[700px] items-center rounded-xl bg-[#012F53] px-5 py-4 text-white overflow-x-scroll'>
               <div className='w-8'>
                 <Edit className='h-4 w-4' />
               </div>
@@ -189,10 +371,11 @@ export default function ConnectionsTable() {
               <div className='w-32 font-medium'>Account code</div>
               <div className='w-48 font-medium'>Default order contact</div>
               <div className='w-32 font-medium'>Connected</div>
+              <div className='w-32 font-medium'>Status</div>
               <div className='w-10'></div>
             </div>
             {/* Table body */}
-            <div className='min-w-[700px]'>
+            <div className='min-w-[700px] overflow-x-scroll'>
               {suppliers.map(supplier => (
                 <div
                   key={supplier.id}
@@ -217,6 +400,9 @@ export default function ConnectionsTable() {
                     </div>
                     <div className='w-32 text-sm text-gray-500'>
                       {supplier.date}
+                    </div>
+                     <div className='w-32 text-sm text-gray-500'>
+                      {supplier.status}
                     </div>
                     <div className='w-10'>
                       <MenuPopover
@@ -254,7 +440,7 @@ export default function ConnectionsTable() {
               />
             </button>
           </div>
-          <div className='flex flex-wrap items-center justify-between gap-2 px-2 py-3 text-sm md:justify-end md:px-5'>
+          {/* <div className='flex flex-wrap items-center justify-between gap-2 px-2 py-3 text-sm md:justify-end md:px-5'>
             <div className='flex items-center gap-2'>
               <span className='text-gray-500'>Items per page:</span>
               <div className='relative'>
@@ -292,6 +478,62 @@ export default function ConnectionsTable() {
                 variant='ghost'
                 size='icon'
                 className='h-8 w-8 text-gray-500'
+              >
+                <ChevronRight size={16} />
+              </Button>
+            </div>
+          </div> */}
+          <div className='flex flex-wrap items-center justify-between gap-2 px-2 py-3 text-sm md:justify-end md:px-5'>
+            <div className='flex items-center gap-2'>
+              <span className='text-gray-500'>Items per page:</span>
+              <div className='relative'>
+                <select
+                  value={itemsPerPage}
+                  onChange={e =>
+                    handleItemsPerPageChange(Number(e.target.value))
+                  }
+                  className='appearance-none bg-transparent py-1 pl-2 pr-6 focus:outline-none'
+                >
+                  <option value={10}>10</option>
+                  <option value={20}>20</option>
+                  <option value={50}>50</option>
+                </select>
+                <div className='pointer-events-none absolute inset-y-0 right-0 flex items-center'>
+                  <svg
+                    className='h-4 w-4 text-gray-500'
+                    fill='none'
+                    viewBox='0 0 24 24'
+                    stroke='currentColor'
+                  >
+                    <path
+                      strokeLinecap='round'
+                      strokeLinejoin='round'
+                      strokeWidth={2}
+                      d='M19 9l-7 7-7-7'
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div className='flex items-center'>
+              <Button
+                variant='ghost'
+                size='icon'
+                className='h-8 w-8 text-gray-500'
+                onClick={() => handlePageChange(currentPage - 1)}
+                disabled={!pagination?.hasPrevPage}
+              >
+                <ChevronLeft size={16} />
+              </Button>
+              <span className='mx-2 text-gray-500'>
+                Page {currentPage} of {pagination?.totalPages || 1}
+              </span>
+              <Button
+                variant='ghost'
+                size='icon'
+                className='h-8 w-8 text-gray-500'
+                onClick={() => handlePageChange(currentPage + 1)}
+                disabled={!pagination?.hasNextPage}
               >
                 <ChevronRight size={16} />
               </Button>
@@ -374,6 +616,8 @@ export default function ConnectionsTable() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Add Connection Modal */}
       <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
         <DialogContent className='overflow-hidden border-none p-0 sm:max-w-md'>
           {/* Custom header with dark blue background */}
@@ -392,21 +636,85 @@ export default function ConnectionsTable() {
               ONESCP.
             </p>
 
-            <div className='flex items-center gap-2 space-y-1'>
+            <div className='space-y-1'>
               <Label
                 htmlFor='supplier-search'
-                className='mt-3 font-medium text-gray-700'
+                className='font-medium text-gray-700'
               >
                 Supplier
               </Label>
-              <input
-                id='supplier-search'
-                type='text'
-                placeholder='Search by name, company name or location'
-                // value={searchValue}
-                // onChange={(e) => setSearchValue(e.target.value)}
-                className='w-full rounded-lg border-gray-300 bg-white p-2 placeholder:text-gray-400'
-              />
+              <div className='relative'>
+                <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 transform text-gray-400' />
+                <input
+                  id='supplier-search'
+                  type='text'
+                  placeholder='Search by name, company name or location'
+                  value={addModalSearchQuery}
+                  onChange={handleAddModalSearchChange}
+                  className='w-full rounded-lg border border-gray-300 py-2 pl-10 pr-10 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
+                />
+                {addModalSearchQuery && (
+                  <X
+                    className='absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 transform cursor-pointer text-gray-400'
+                    onClick={clearAddModalSearch}
+                  />
+                )}
+              </div>
+
+              {/* Search Results in Add Modal */}
+              {showSearchResults && (
+                <div className='mt-2 h-[220px] overflow-y-auto rounded-md border border-gray-200 bg-white shadow-lg'>
+                  {loading ? (
+                    <div className='p-4 text-center text-gray-500'>
+                      Loading...
+                    </div>
+                  ) : error ? (
+                    <div className='p-4 text-center text-red-500'>{error}</div>
+                  ) : searchResults.length === 0 ? (
+                    <div className='p-4 text-center text-gray-500'>
+                      No companies found
+                    </div>
+                  ) : (
+                    <ul>
+                      {searchResults.map(company => (
+                        <li
+                          key={company._id}
+                          className='border-b border-gray-100 last:border-b-0'
+                        >
+                          <div className='p-3'>
+                            {company.users && company.users.length > 1 && (
+                              <div className='mt-2 space-y-2'>
+                                {company.users.slice(0).map(user => (
+                                  <div
+                                    key={user.email}
+                                    className='flex items-center justify-between hover:bg-gray-50'
+                                  >
+                                    <div className='text-sm text-gray-500'>
+                                      {user.name} • {user.email}
+                                    </div>
+                                    <Button
+                                      size='sm'
+                                      onClick={() =>
+                                        handleConnect(company, user?.email)
+                                      }
+                                      className='bg-slate-800 text-white hover:bg-slate-900'
+                                      disabled={creatingConnection}
+                                    >
+                                      {creatingConnection
+                                        ? 'Connecting...'
+                                        : 'Connect'}
+                                    </Button>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Action buttons */}
