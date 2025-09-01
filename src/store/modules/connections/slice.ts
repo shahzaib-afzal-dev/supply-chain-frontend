@@ -2,7 +2,8 @@ import { createSlice } from '@reduxjs/toolkit'
 import {
   searchCompaniesAsync,
   createConnectionAsync,
-  getConnectionsAsync
+  getConnectionsAsync,
+  deleteConnectionAsync
 } from './thunks'
 import { Company } from './thunks'
 // Add Connection type import or definition
@@ -17,10 +18,12 @@ interface ConnectionsState {
   count: number
   creatingConnection: boolean
   createConnectionError: string | null
-  connections: Connection[] 
-  connectionsLoading: boolean 
-  connectionsError: string | null 
-  pagination: PaginationInfo | null 
+  connections: Connection[]
+  connectionsLoading: boolean
+  connectionsError: string | null
+  pagination: PaginationInfo | null
+  deletingConnection: boolean
+  deleteConnectionError: string | null
 }
 
 const initialState: ConnectionsState = {
@@ -30,10 +33,12 @@ const initialState: ConnectionsState = {
   count: 0,
   creatingConnection: false,
   createConnectionError: null,
-  connections: [], 
-  connectionsLoading: false, 
-  connectionsError: null, 
-  pagination: null 
+  connections: [],
+  connectionsLoading: false,
+  connectionsError: null,
+  pagination: null,
+  deletingConnection: false,
+  deleteConnectionError: null
 }
 
 const ConnectionsSlice = createSlice({
@@ -67,7 +72,7 @@ const ConnectionsSlice = createSlice({
         state.creatingConnection = true
         state.createConnectionError = null
       })
-      .addCase(createConnectionAsync.fulfilled, (state) => {
+      .addCase(createConnectionAsync.fulfilled, state => {
         state.creatingConnection = false
         // state.connections.push(action.payload)
         // You might want to update your connections list here
@@ -88,6 +93,23 @@ const ConnectionsSlice = createSlice({
       .addCase(getConnectionsAsync.rejected, (state, action) => {
         state.connectionsLoading = false
         state.connectionsError = action.payload as string
+      })
+
+      //delete connection cases
+      .addCase(deleteConnectionAsync.pending, state => {
+        state.deletingConnection = true
+        state.deleteConnectionError = null
+      })
+      .addCase(deleteConnectionAsync.fulfilled, (state, action) => {
+        state.deletingConnection = false
+        // Remove the deleted connection from the state
+        state.connections = state.connections.filter(
+          conn => conn._id !== action.meta.arg
+        )
+      })
+      .addCase(deleteConnectionAsync.rejected, (state, action) => {
+        state.deletingConnection = false
+        state.deleteConnectionError = action.payload as string
       })
   }
 })

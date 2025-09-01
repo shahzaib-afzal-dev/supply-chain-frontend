@@ -3,6 +3,7 @@ import authReducer from './modules/auth/slice'
 import companyReducer from './modules/company/slice'
 import connectionReducer from './modules/connections/slice'
 import userReducer from './modules/user/slice'
+import taskReducer from './modules/task/slice'
 import { persistReducer } from 'redux-persist'
 import storage from './storage'
 
@@ -22,7 +23,8 @@ const rootReducer = combineReducers({
   auth: persistReducer(authPersistConfig, authReducer),
   company: companyReducer,
   user: persistReducer(userPersistConfig, userReducer),
-  connection: connectionReducer
+  connection: connectionReducer,
+  task: taskReducer
   // Add more reducers here, optionally wrapped with persistReducer
 })
 

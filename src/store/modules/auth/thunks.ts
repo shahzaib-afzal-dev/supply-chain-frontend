@@ -345,3 +345,21 @@ export const resendRegistrationOTPAsync = createAsyncThunk(
     }
   }
 )
+
+
+
+
+export const googleAuthAsync = createAsyncThunk(
+  'auth/googleAuthAsync',
+  async (_, { rejectWithValue }) => {
+    try {
+      // Redirect the browser to the Google OAuth endpoint
+      window.location.href = 'http://localhost:5000/api/auth/google';
+      // Return null as the redirect handles the flow
+      return null;
+    } catch (error: unknown) {
+      const err = error as AxiosError<{ message?: string }>;
+      return rejectWithValue(err.message || 'An error occurred');
+    }
+  }
+);

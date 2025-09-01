@@ -20,3 +20,7 @@ export const selectConnectionsError = (state: RootState) =>
   state.connection.connectionsError;
 export const selectPagination = (state: RootState) => 
   state.connection.pagination;
+export const selectDeletingConnection = (state: RootState) => 
+  state.connection.deletingConnection;
+export const selectDeleteConnectionError = (state: RootState) => 
+  state.connection.deleteConnectionError;

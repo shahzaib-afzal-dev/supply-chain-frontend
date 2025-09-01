@@ -13,6 +13,7 @@ import {
 } from '@/store/modules/connections/thunks'
 import {
   getConnectionsAsync,
+  deleteConnectionAsync
 } from '@/store/modules/connections/thunks'
 import {
   selectSearchResults,
@@ -21,7 +22,9 @@ import {
   selectCreatingConnection,
   selectConnections,
   // selectConnectionsLoading,
-  selectPagination
+  selectPagination,
+  selectDeletingConnection
+
   // selectCreateConnectionError
 } from '@/store/modules/connections/selectors'
 // import {selectUser} from '@/store/modules/user/selectors'
@@ -38,6 +41,7 @@ import { Button } from '@/components/ui/button'
 import Image from 'next/image'
 import userIcon from '@/assets/dashboard/network/userIcon.svg'
 import MenuPopover from '../../MenuPopover'
+import DeleteConfirmationDialog from '@/components/organism/dashboard/DeleteConfirmationDialog'
 import {
   Dialog,
   DialogContent,
@@ -46,6 +50,7 @@ import {
   DialogFooter
 } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
+import { selectUser } from '@/store/modules/user/selectors'
 
 interface Supplier {
   id: string
@@ -56,15 +61,19 @@ interface Supplier {
   status?: string
 }
 
-  import { toast } from 'react-toastify'
+import { toast } from 'react-toastify'
 
 export default function ConnectionsTable() {
   const dispatch = useAppDispatch()
+  const user = useAppSelector(selectUser)
+  const allowedRoles = ['super_admin', 'company_admin']
+  const canEdit = user && allowedRoles.includes(user.role)
   const searchResults = useAppSelector(selectSearchResults)
   const loading = useAppSelector(selectSearchLoading)
   const error = useAppSelector(selectSearchError)
   const creatingConnection = useAppSelector(selectCreatingConnection)
   const connections = useAppSelector(selectConnections)
+  const deletingConnection = useAppSelector(selectDeletingConnection)
   // const connectionsLoading = useAppSelector(selectConnectionsLoading)
   // const connectionsError = useAppSelector(selectConnectionsError)
   const pagination = useAppSelector(selectPagination)
@@ -72,7 +81,7 @@ export default function ConnectionsTable() {
   // Add state for pagination
   const [currentPage, setCurrentPage] = useState(1)
   const [itemsPerPage, setItemsPerPage] = useState(10)
-    // State for edit modal
+  // State for edit modal
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [currentSupplier, setCurrentSupplier] = useState<Supplier | null>(null)
 
@@ -81,7 +90,11 @@ export default function ConnectionsTable() {
   const [addModalSearchQuery, setAddModalSearchQuery] = useState('')
   const debouncedAddModalSearchQuery = useDebounce(addModalSearchQuery, 500)
   const [showSearchResults, setShowSearchResults] = useState(false)
-
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
+  const [connectionToDelete, setConnectionToDelete] = useState<string | null>(
+    null
+  )
+  const [deleting, setDeleting] = useState(false)
 
   // Handle page change
   const handlePageChange = (newPage: number) => {
@@ -97,96 +110,6 @@ export default function ConnectionsTable() {
   // const createConnectionError = useAppSelector(selectCreateConnectionError)
   // const user = useAppSelector(selectUser)
 
-  // State for suppliers data
-  // const [suppliers, setSuppliers] = useState<Supplier[]>([
-  //   {
-  //     id: "1",
-  //     name: 'Dummy supplier (Royal Home Brands)',
-  //     accountCode: '40000',
-  //     date: 'July 5, 2024',
-  //     defaultOrderContact: ''
-  //   },
-  //   {
-  //     id: "2",
-  //     name: 'Dummy supplier2 (Royal Home Brands)',
-  //     accountCode: '543433',
-  //     date: 'July 5, 2024',
-  //     defaultOrderContact: ''
-  //   },
-  //   {
-  //     id: "3",
-  //     name: 'Dummy supplier2 (Royal Home Brands)',
-  //     accountCode: '543433',
-  //     date: 'July 5, 2024',
-  //     defaultOrderContact: ''
-  //   },
-  //   {
-  //     id: "4",
-  //     name: 'Dummy supplier2 (Royal Home Brands)',
-  //     accountCode: '543433',
-  //     date: 'July 5, 2024',
-  //     defaultOrderContact: ''
-  //   },
-  //   {
-  //     id: "5",
-  //     name: 'Dummy supplier (Royal Home Brands)',
-  //     accountCode: '40000',
-  //     date: 'July 5, 2024',
-  //     defaultOrderContact: ''
-  //   },
-  //   {
-  //     id: "6",
-  //     name: 'Dummy supplier2 (Royal Home Brands)',
-  //     accountCode: '543433',
-  //     date: 'July 5, 2024',
-  //     defaultOrderContact: ''
-  //   },
-  //   {
-  //     id: "7",
-  //     name: 'Dummy supplier (Royal Home Brands)',
-  //     accountCode: '40000',
-  //     date: 'July 5, 2024',
-  //     defaultOrderContact: ''
-  //   },
-  //   {
-  //     id: "8",
-  //     name: 'Dummy supplier2 (Royal Home Brands)',
-  //     accountCode: '543433',
-  //     date: 'July 5, 2024',
-  //     defaultOrderContact: ''
-  //   },
-  //   // {
-  //   //   id: 9,
-  //   //   name: 'Dummy supplier (Royal Home Brands)',
-  //   //   accountCode: '40000',
-  //   //   date: 'July 5, 2024',
-  //   //   defaultOrderContact: ''
-  //   // },
-  //   // {
-  //   //   id: 10,
-  //   //   name: 'Dummy supplier2 (Royal Home Brands)',
-  //   //   accountCode: '543433',
-  //   //   date: 'July 5, 2024',
-  //   //   defaultOrderContact: ''
-  //   // },
-  //   // {
-  //   //   id: 11,
-  //   //   name: 'Dummy supplier (Royal Home Brands)',
-  //   //   accountCode: '40000',
-  //   //   date: 'July 5, 2024',
-  //   //   defaultOrderContact: ''
-  //   // },
-  //   // {
-  //   //   id: 12,
-  //   //   name: 'Dummy supplier2 (Royal Home Brands)',
-  //   //   accountCode: '543433',
-  //   //   date: 'July 5, 2024',
-  //   //   defaultOrderContact: ''
-  //   // }
-  // ])
-
-
-
   const suppliers: Supplier[] = connections.map(conn => ({
     id: conn._id,
     name: conn.connectedCompany.name,
@@ -200,12 +123,10 @@ export default function ConnectionsTable() {
     status: conn.status
   }))
 
-
-    useEffect(() => {
+  useEffect(() => {
     dispatch(getConnectionsAsync({ page: currentPage, limit: itemsPerPage }))
   }, [currentPage, itemsPerPage, dispatch])
 
-  
   // Handle search in add modal
   useEffect(() => {
     if (debouncedAddModalSearchQuery && isAddModalOpen) {
@@ -300,13 +221,12 @@ export default function ConnectionsTable() {
       const result = await dispatch(
         createConnectionAsync(connectionData)
       ).unwrap()
-      
 
       if (result.success) {
         toast.success('Connection Created Successfully!', {
-                  autoClose: 3000,
-                  position: 'top-right'
-                })
+          autoClose: 3000,
+          position: 'top-right'
+        })
         // Refresh the connections list
         dispatch(
           getConnectionsAsync({ page: currentPage, limit: itemsPerPage })
@@ -315,10 +235,10 @@ export default function ConnectionsTable() {
         setAddModalSearchQuery('')
       }
     } catch (error) {
-      toast.error('Failed to create connection. Please try again.', {
-              autoClose: 3000,
-              position: 'top-right'
-            })
+      toast.error(String(error), {
+        autoClose: 3000,
+        position: 'top-right'
+      })
       console.error('Failed to create connection:', error)
     }
   }
@@ -347,10 +267,67 @@ export default function ConnectionsTable() {
   }
 
   // Function to delete supplier
-  const handleDelete = (id: string) => {
-    // setSuppliers(suppliers.filter(s => s.id !== id))
+  // const handleDelete = (id: string) => {
+  //   // setSuppliers(suppliers.filter(s => s.id !== id))
 
-    console.log('Delete supplier with id:', id)
+  //   console.log('Delete supplier with id:', id)
+  // }
+
+  //   const handleDelete = async (id: string) => {
+  //   try {
+  //     const result = await dispatch(deleteConnectionAsync(id)).unwrap();
+  //     if (result.success) {
+  //       toast.success('Connection deleted successfully', {
+  //         autoClose: 3000,
+  //         position: 'top-right'
+  //       });
+  //       // Refresh the connections list
+  //       dispatch(getConnectionsAsync({ page: currentPage, limit: itemsPerPage }));
+  //     }
+  //   } catch (error) {
+  //     toast.error('Failed to delete connection. Please try again.', {
+  //       autoClose: 3000,
+  //       position: 'top-right'
+  //     });
+  //     console.error('Failed to delete connection:', error);
+  //   }
+  // };
+
+  const handleDelete = (id: string) => {
+    setConnectionToDelete(id)
+    setDeleteConfirmOpen(true)
+  }
+
+  const confirmDeleteConnection = async () => {
+    if (!connectionToDelete) return
+
+    try {
+      setDeleting(true)
+      const result = await dispatch(
+        deleteConnectionAsync(connectionToDelete)
+      ).unwrap()
+
+      if (result.success) {
+        toast.success('Connection deleted successfully', {
+          autoClose: 3000,
+          position: 'top-right'
+        })
+        // Refresh the connections list
+        dispatch(
+          getConnectionsAsync({ page: currentPage, limit: itemsPerPage })
+        )
+      }
+    } catch (error) {
+      toast.error('Failed to delete connection. Please try again.', {
+        autoClose: 3000,
+        position: 'top-right'
+      })
+      console.error('Failed to delete connection:', error)
+    } finally {
+      setDeleting(false)
+      setDeleteConfirmOpen(false)
+      setConnectionToDelete(null)
+    }
   }
 
   return (
@@ -359,35 +336,39 @@ export default function ConnectionsTable() {
         <h1 className='mb-2 ml-2 text-xl font-semibold text-[#0a3356] md:ml-6'>
           Connections
         </h1>
-        <div className='profileSettingbox relative rounded-3xl p-0 shadow-sm md:p-5'>
+        <div className='profileSettingbox relative rounded-3xl bg-slate-400 p-0 shadow-sm md:p-5'>
           {/* Table container with horizontal scroll for mobile */}
-          <div className=''>
+          <div className='element overflow-x-auto'>
             {/* Header */}
-            <div className='mb-3 flex min-w-[700px] items-center rounded-xl bg-[#012F53] px-5 py-4 text-white overflow-x-scroll'>
-              <div className='w-8'>
-                <Edit className='h-4 w-4' />
-              </div>
+            <div className='mb-3 flex min-w-[700px] items-center rounded-xl bg-[#012F53] px-5 py-4 text-white'>
+              {canEdit && (
+                <div className='w-8'>
+                  <Edit className='h-4 w-4' />
+                </div>
+              )}
               <div className='flex-1 font-medium'>Company</div>
               <div className='w-32 font-medium'>Account code</div>
-              <div className='w-48 font-medium'>Default order contact</div>
+              <div className='w-72 font-medium'>Default order contact</div>
               <div className='w-32 font-medium'>Connected</div>
               <div className='w-32 font-medium'>Status</div>
               <div className='w-10'></div>
             </div>
             {/* Table body */}
-            <div className='min-w-[700px] overflow-x-scroll'>
+            <div className='min-w-[700px]'>
               {suppliers.map(supplier => (
                 <div
                   key={supplier.id}
                   className='mb-1 rounded-lg bg-white hover:bg-gray-50'
                 >
                   <div className='flex items-center px-5 py-4'>
-                    <div className='w-8'>
-                      <Edit
-                        className='h-4 w-4 cursor-pointer'
-                        onClick={() => handleEditClick(supplier)}
-                      />
-                    </div>
+                    {canEdit && (
+                      <div className='w-8'>
+                        <Edit
+                          className='h-4 w-4 cursor-pointer'
+                          onClick={() => handleEditClick(supplier)}
+                        />
+                      </div>
+                    )}
                     <div className='flex flex-1 items-center gap-2'>
                       <div className='flex h-6 w-6 items-center justify-center rounded border text-[#0a3356]'>
                         <FileText size={14} />
@@ -395,13 +376,13 @@ export default function ConnectionsTable() {
                       <span className='text-sm'>{supplier.name}</span>
                     </div>
                     <div className='w-32 text-sm'>{supplier.accountCode}</div>
-                    <div className='w-48 text-sm'>
+                    <div className='w-72 text-sm'>
                       {supplier.defaultOrderContact}
                     </div>
                     <div className='w-32 text-sm text-gray-500'>
                       {supplier.date}
                     </div>
-                     <div className='w-32 text-sm text-gray-500'>
+                    <div className='w-32 text-sm text-gray-500'>
                       {supplier.status}
                     </div>
                     <div className='w-10'>
@@ -411,12 +392,14 @@ export default function ConnectionsTable() {
                             variant='ghost'
                             size='icon'
                             className='h-8 w-8'
+                            disabled={deletingConnection}
                           >
                             <MoreVertical size={16} />
                           </Button>
                         }
                         onDelete={() => handleDelete(supplier.id)}
                         onEdit={() => handleEditClick(supplier)}
+                        isDeleting={deletingConnection}
                       />
                     </div>
                   </div>
@@ -736,6 +719,14 @@ export default function ConnectionsTable() {
           </div>
         </DialogContent>
       </Dialog>
+      <DeleteConfirmationDialog
+        open={deleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        onConfirm={confirmDeleteConnection}
+        deleting={deleting}
+        title='Confirm Connection Deletion'
+        description='Are you sure you want to delete this connection? This action cannot be undone.'
+      />
     </div>
   )
 }

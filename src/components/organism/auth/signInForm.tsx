@@ -11,9 +11,14 @@ import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { toast } from 'react-toastify'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
-import { loginAsync } from '@/store/modules/auth/thunks'
-import { selectError, selectLoading, selectIsAuthenticated } from '@/store/modules/auth/selectors';
+// import { loginAsync } from '@/store/modules/auth/thunks'
+import {
+  selectError,
+  selectLoading,
+  selectIsAuthenticated
+} from '@/store/modules/auth/selectors'
 // import { BounceLoader } from 'react-spinners'
+import { loginAsync, googleAuthAsync } from '@/store/modules/auth/thunks'
 
 import dynamic from 'next/dynamic'
 
@@ -37,9 +42,8 @@ export default function SignInForm() {
   const [password, setPassword] = useState('')
   const isAuthenticated = useAppSelector(selectIsAuthenticated)
   // const loading = useAppSelector(state => state.auth.loading)
-   const loading = useAppSelector(selectLoading);
-  const error = useAppSelector(selectError);
-
+  const loading = useAppSelector(selectLoading)
+  const error = useAppSelector(selectError)
 
   // const user = useAppSelector(selectUser)
   // const [error, setError] = useState('');
@@ -58,63 +62,84 @@ export default function SignInForm() {
     }
   }, [isAuthenticated, router])
 
-// const handleLogin = async () => {
-//   try {
-//     const result = await dispatch(loginAsync({ username, password })).unwrap();
+  // const handleLogin = async () => {
+  //   try {
+  //     const result = await dispatch(loginAsync({ username, password })).unwrap();
 
-//     if (!result) throw new Error("Invalid login response");
+  //     if (!result) throw new Error("Invalid login response");
 
-//     // Store token or any other session data if needed
-//     localStorage.setItem("token", "authenticated");
+  //     // Store token or any other session data if needed
+  //     localStorage.setItem("token", "authenticated");
 
-//     toast.success(`Welcome, ${result}!`, {
-//       position: "top-left",
-//       autoClose: 3000,
-//     });
+  //     toast.success(`Welcome, ${result}!`, {
+  //       position: "top-left",
+  //       autoClose: 3000,
+  //     });
 
-//     // Redirect after short delay
-//     setTimeout(() => {
-//       router.push("/dashboard", { scroll: false });
-//     }, 1500);
-//   } catch{
-//     // console.error("Login failed:", error);
-//     toast.error("Invalid username or password!", {
-//       position: "top-left",
-//       autoClose: 3000,
-//     });
-//   }
-// };
+  //     // Redirect after short delay
+  //     setTimeout(() => {
+  //       router.push("/dashboard", { scroll: false });
+  //     }, 1500);
+  //   } catch{
+  //     // console.error("Login failed:", error);
+  //     toast.error("Invalid username or password!", {
+  //       position: "top-left",
+  //       autoClose: 3000,
+  //     });
+  //   }
+  // };
 
+  const handleLogin = async () => {
+    try {
+      const result = await dispatch(loginAsync({ email, password })).unwrap()
 
-const handleLogin = async () => {
-  try {
-    const result = await dispatch(loginAsync({ email, password })).unwrap();
+      if (result.twoFactorEnabled) {
+        toast.info(result.message || '2FA required. Please check your email.', {
+          position: 'top-left',
+          autoClose: 1500
+        })
+        router.push(`/otp-2fa?userId=${result.userId}`)
+        return
+      }
 
-    if (result.twoFactorEnabled) {
-      toast.info(result.message || '2FA required. Please check your email.', {
+      toast.success(`Welcome, ${result.user?.name || 'User'}!`, {
         position: 'top-left',
-        autoClose: 1500,
-      });
-      router.push(`/otp-2fa?userId=${result.userId}`);
-      return;
+        autoClose: 1500
+      })
+      router.push('/dashboard')
+    } catch {
+      toast.error(error || 'Invalid email or password!', {
+        position: 'top-left',
+        autoClose: 1500
+      })
     }
-
-    toast.success(`Welcome, ${result.user?.name || 'User'}!`, {
-      position: 'top-left',
-      autoClose: 1500,
-    });
-    router.push('/dashboard');
-  } catch {
-    toast.error(error || 'Invalid email or password!', {
-      position: 'top-left',
-      autoClose: 1500,
-    });
   }
-};
-
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword)
+  }
+
+  // Add this function to your SignInForm component
+ const handleGoogleSignIn = async () => {
+    try {
+      await dispatch(googleAuthAsync()).unwrap();
+      // The actual redirect happens in the thunk, so no further action needed here
+          } catch (error) {
+              const errorMessage =
+                typeof error === 'object' && error !== null && 'message' in error
+                  ? (error as { message?: string }).message
+                  : undefined;
+             toast.error(errorMessage || 'Google Sign-In failed. Please try again.', {
+        position: 'top-left',
+        autoClose: 3000
+      });
+            }
+    // } catch (error) {
+    //   toast.error('Google Sign-In failed. Please try again.', {
+    //     position: 'top-left',
+    //     autoClose: 3000
+    //   });
+    // }
   }
   //   if (username === 'demo' && password === 'demo') {
   //     localStorage.setItem("token", "authenticated");
@@ -150,6 +175,7 @@ const handleLogin = async () => {
       {/* Social Sign-In */}
       <div className='mb-4 flex flex-col gap-4'>
         <Button
+          onClick={handleGoogleSignIn}
           size={'md'}
           className='button flex items-center justify-center rounded-full bg-white p-3 text-xs text-black shadow-sm hover:bg-gray-200 sm:text-base'
         >

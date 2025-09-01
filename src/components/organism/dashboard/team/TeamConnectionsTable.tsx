@@ -62,6 +62,8 @@ export default function TeamConnectionsTable() {
   const dispatch = useAppDispatch()
   const user = useAppSelector(selectUser)
   const users = useAppSelector(selectUsers) // Get users from Redux
+  const allowedRoles = ['super_admin', 'company_admin']
+  const canEdit = user && allowedRoles.includes(user.role)
   const loading = useAppSelector(selectUserLoading)
   // const error = useAppSelector(selectUserError);
 
@@ -275,11 +277,13 @@ export default function TeamConnectionsTable() {
         </h1>
         <div className='profileSettingbox relative rounded-3xl p-0 shadow-sm md:p-5'>
           {loading && <p>Loading users...</p>}
-          <div className='overflow-x-auto'>
+          <div className='element overflow-x-auto'>
             <div className='mb-3 flex min-w-[700px] items-center rounded-xl bg-[#012F53] px-5 py-4 text-white'>
-              <div className='w-8'>
-                <Edit className='h-4 w-4' />
-              </div>
+              {canEdit && (
+                <div className='w-8'>
+                  <Edit className='h-4 w-4' />
+                </div>
+              )}
               <div className='ml-4 flex-1 font-medium'>Name</div>
               <div className='w-44 font-medium'>Position</div>
               <div className='w-32 font-medium'>Connected</div>
@@ -292,12 +296,14 @@ export default function TeamConnectionsTable() {
                   className='mb-1 rounded-lg bg-white hover:bg-gray-50'
                 >
                   <div className='flex items-center px-5 py-4'>
-                    <div className='w-8'>
-                      <Edit
-                        className='h-4 w-4 cursor-pointer text-gray-600'
-                        onClick={() => handleEditClick(supplier)}
-                      />
-                    </div>
+                    {canEdit && (
+                      <div className='w-8'>
+                        <Edit
+                          className='h-4 w-4 cursor-pointer text-gray-600'
+                          onClick={() => handleEditClick(supplier)}
+                        />
+                      </div>
+                    )}
                     <div className='ml-4 flex flex-1 items-center gap-2'>
                       <div className='flex h-6 w-6 items-center justify-center rounded bg-[#0a3356] text-white'>
                         <Avatar className='h-8 w-8'>
@@ -334,6 +340,8 @@ export default function TeamConnectionsTable() {
                         }
                         onDelete={() => handleDeleteClick(supplier.id)}
                         onEdit={() => handleEditClick(supplier)}
+                        userRole={user?.role}
+                        isConditionallyRendered={true}
                       />
                     </div>
                   </div>
@@ -344,19 +352,21 @@ export default function TeamConnectionsTable() {
         </div>
         {/* Pagination and Add Button */}
         <div className='flex justify-between'>
-          <div className='bottom-4 mb-2 ml-10 flex justify-start md:mb-4'>
-            <button
-              className='sideBar flex h-10 w-10 items-center justify-center rounded-full shadow-lg'
-              onClick={handleAddClick}
-            >
-              <Image
-                src={userIcon || '/placeholder.svg'}
-                alt='User Icon'
-                width={20}
-                height={20}
-              />
-            </button>
-          </div>
+          {canEdit && (
+            <div className='bottom-4 mb-2 ml-10 flex justify-start md:mb-4'>
+              <button
+                className='sideBar flex h-10 w-10 items-center justify-center rounded-full shadow-lg'
+                onClick={handleAddClick}
+              >
+                <Image
+                  src={userIcon || '/placeholder.svg'}
+                  alt='User Icon'
+                  width={20}
+                  height={20}
+                />
+              </button>
+            </div>
+          )}
           <div className='flex flex-wrap items-center justify-between gap-2 px-2 py-3 text-sm md:justify-end md:px-5'>
             <div className='flex items-center gap-2'>
               <span className='text-gray-500'>Items per page:</span>

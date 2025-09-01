@@ -10,8 +10,10 @@ import {
   // updateProfileAsync,
   // deleteProfileImageAsync,
   verifyRegistrationOTPAsync,
-  resendRegistrationOTPAsync
+  resendRegistrationOTPAsync,
+  googleAuthAsync
   // Remove: getCurrentUserAsync
+
 } from './thunks'
 
 const initialState: AuthState = {
@@ -185,6 +187,22 @@ const authSlice = createSlice({
         state.error = null
       })
       .addCase(resendRegistrationOTPAsync.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload as string
+      })
+
+      //case for google auth
+
+      .addCase(googleAuthAsync.pending, state => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(googleAuthAsync.fulfilled, state => {
+        state.loading = false
+        state.error = null
+        // Note: We don't set isAuthenticated here because the actual authentication happens in the callback
+      })
+      .addCase(googleAuthAsync.rejected, (state, action) => {
         state.loading = false
         state.error = action.payload as string
       })

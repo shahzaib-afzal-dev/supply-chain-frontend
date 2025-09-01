@@ -97,19 +97,18 @@ export default function SignUpForm() {
     const name = `${firstName} ${sureName}`.trim()
 
     try {
-      await dispatch(
-        registerAsync({ name, email, password })
-      ).unwrap()
+      await dispatch(registerAsync({ name, email, password })).unwrap()
       toast.success('Registration successful!', {
         position: 'top-left',
         autoClose: 3000,
         // onClose: () => router.push('/signup-otp')
-        onClose: () => router.push(`/signup-otp?email=${encodeURIComponent(email)}`)
+        onClose: () =>
+          router.push(`/signup-otp?email=${encodeURIComponent(email)}`)
       })
-//       setTimeout(() => {
-//   router.push('/') // Redirect after toast disappears
-// }, 1000) // same as toast autoClose
-      // router.push('/') 
+      //       setTimeout(() => {
+      //   router.push('/') // Redirect after toast disappears
+      // }, 1000) // same as toast autoClose
+      // router.push('/')
       // Redirect to login page
     } catch {
       toast.error('Registration failed. Please try again.', {

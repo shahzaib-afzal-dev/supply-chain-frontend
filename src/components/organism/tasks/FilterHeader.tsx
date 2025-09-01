@@ -1245,6 +1245,7 @@ import CoscoSvg from '@/assets/shipment/overview/carrier/Cosco.svg'
 import kimSvg from '@/assets/shipment/overview/carrier/kim.svg'
 import BellNotificationPopover from '../BellNotification'
 import { useTaskFilter } from '@/contexts/TaskFilterContext'
+import { TaskSummary } from '@/store/modules/task/types'
 
 export default function FiltersHeader() {
   const { filterState, updateFilter, clearAllFilters, addTask } =
@@ -1269,7 +1270,9 @@ export default function FiltersHeader() {
     taskType: '',
     createdAt: '',
     dueDate: '',
-    priority: 'P1' as 'P1' | 'P2' | 'P3'
+    priority: 'P1' as 'P1' | 'P2' | 'P3',
+    title: '',
+    description: ''
   })
 
   const [activeMaturityFilters, setMaturityFilters] = useState([
@@ -1326,34 +1329,44 @@ export default function FiltersHeader() {
 
   const handleAddTask = () => {
     if (newTask.createdBy && newTask.assignedTo && newTask.reference1) {
-      const task = {
-        id: Date.now(),
-        createdBy: {
+      const task: TaskSummary = {
+        _id: Date.now().toString(), // optional
+        title: newTask.title || 'Untitled Task',
+        description: newTask.description || 'No description',
+        status: 'Open', // or map from newTask
+        priority:
+          (newTask.priority?.toLowerCase() as 'p1' | 'p2' | 'p3') || 'p3',
+
+        assignedBy: {
+          _id: 'assignedBy_' + Date.now(),
           name: newTask.createdBy,
           avatar: '/placeholder.svg',
-          department: newTask.createdByDept || 'Ocean Electronic'
+          department: newTask.createdByDept || 'Ocean Electronic',
+          email: ''
         },
+
         assignedTo: {
+          _id: 'assignedTo_' + Date.now(),
           name: newTask.assignedTo,
-          avatar: '/placeholder.svg'
+          avatar: '/placeholder.svg',
+          email: ''
         },
+
         reference1: newTask.reference1,
         reference2: newTask.reference2 || 'N/A',
-        taskType: {
-          label: newTask.taskType || 'General Task',
-          status: 'Order' as const
-        },
-        createdAt: newTask.createdAt || new Date().toLocaleDateString(),
-        dueDate: newTask.dueDate || 'TBD',
-        priority: newTask.priority,
         type: newTask.taskType + ' Productions' || 'General Productions',
+        createdAt: newTask.createdAt || new Date().toISOString(),
+        dueDate: newTask.dueDate || 'TBD',
         orderNumber: newTask.reference1,
         supplier: 'Van Merksteijn',
         purchaseOrder: newTask.reference2 || 'N/A',
+
         buyer: {
           name: 'Zigmunt',
           department: 'Einkmarket'
-        }
+        },
+
+        relatedOrder: newTask.reference1 || 'N/A'
       }
       addTask(task)
       setNewTask({
@@ -1365,7 +1378,9 @@ export default function FiltersHeader() {
         taskType: '',
         createdAt: '',
         dueDate: '',
-        priority: 'P1'
+        priority: 'P1',
+        title: '',
+        description: ''
       })
       setIsPopoverOpen(false)
     }
@@ -1385,20 +1400,20 @@ export default function FiltersHeader() {
         alt='Map'
         className='w-full rounded-3xl'
       /> */}
-         <Image
-          src={MapImage3}
-          alt='Map'
-          width={1200}
-          height={600}
-          quality={75}
-          priority
-          placeholder="blur"
-          blurDataURL="/placeholder.svg"
-          className='w-full rounded-3xl'
-        />
+      <Image
+        src={MapImage3}
+        alt='Map'
+        width={1200}
+        height={600}
+        quality={75}
+        priority
+        placeholder='blur'
+        blurDataURL='/placeholder.svg'
+        className='w-full rounded-3xl'
+      />
       <div className='sideBar mt-4 space-y-4 rounded-xl p-3 sm:p-4 lg:p-5'>
         {/* Header */}
-        <header className='element flex flex-col gap-3 sm:pb-2 overflow-scroll sm:flex-row sm:items-center sm:justify-between sm:gap-4'>
+        <header className='element flex flex-col gap-3 overflow-scroll sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pb-2'>
           {/* Left Section - Main Controls */}
           <div className='min-[640px]:scrollable-non-mobile flex flex-col gap-2 sm:flex-1 min-[640px]:flex-row'>
             {/* First Group */}
@@ -1411,7 +1426,10 @@ export default function FiltersHeader() {
                 <span className='truncate'>In Order - Dashboard</span>
               </Button>
               <div className='relative w-full sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[150px]'>
-                <Search aria-label='search' className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
+                <Search
+                  aria-label='search'
+                  className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground'
+                />
                 <input
                   className='h-10 w-full rounded-3xl bg-white p-2 pl-9 pr-4 text-sm'
                   placeholder='Search by keyword'
@@ -1469,7 +1487,10 @@ export default function FiltersHeader() {
                 <BellNotificationPopover />
               </div>
               <Select defaultValue='100'>
-                <SelectTrigger aria-label='select pages' className='h-10 w-full bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-[120px]'>
+                <SelectTrigger
+                  aria-label='select pages'
+                  className='h-10 w-full bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-[120px]'
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className='productdevelopmentpopup'>
@@ -1572,7 +1593,7 @@ export default function FiltersHeader() {
                           }
                         />
                       </div>
-                      <div>
+                      {/* <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           CONTAINER Nr
                         </Label>
@@ -1584,7 +1605,7 @@ export default function FiltersHeader() {
                             updateFilter('containerNr', e.target.value)
                           }
                         />
-                      </div>
+                      </div> */}
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           BL NUMBER
@@ -1647,7 +1668,10 @@ export default function FiltersHeader() {
                           <Trash2 className='h-4 w-4' />
                           Clear All Filters
                         </Button>
-                        <Button aria-label='apply filters' className='sideBar rounded-lg px-6 py-2 text-white'>
+                        <Button
+                          aria-label='apply filters'
+                          className='sideBar rounded-lg px-6 py-2 text-white'
+                        >
                           Apply Filters
                         </Button>
                       </div>
@@ -1731,7 +1755,7 @@ export default function FiltersHeader() {
                       <div className='h-1 w-full rounded bg-gray-300' />
                       <div className='flex items-center justify-end gap-2 pt-2'>
                         <Button
-                         aria-label='save and continue'
+                          aria-label='save and continue'
                           className='sideBar w-full rounded-full px-4 py-2 text-white'
                           onClick={() => setIsSharePopoverOpen(false)}
                         >
