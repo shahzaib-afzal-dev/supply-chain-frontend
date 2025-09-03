@@ -1248,7 +1248,7 @@ import { useTaskFilter } from '@/contexts/TaskFilterContext'
 import { TaskSummary } from '@/store/modules/task/types'
 
 export default function FiltersHeader() {
-  const { filterState, updateFilter, clearAllFilters, addTask } =
+  const { filterState, updateFilter, clearAllFilters, addTask, filteredTasks } =
     useTaskFilter()
   const [isPopoverOpen, setIsPopoverOpen] = useState(false)
   const [isColumnPopoverOpen, setIsColumnPopoverOpen] = useState(false)
@@ -1392,6 +1392,23 @@ export default function FiltersHeader() {
     setIsPODPopoverOpen(false)
     setIsPriorityPopoverOpen(false)
   }
+  const taskHeaders: Array<{ key: keyof TaskSummary; label: string }> = [
+      { key: '_id', label: '_id' },
+      { key: 'title', label: 'Title' },
+      { key: 'description', label: 'Description' },
+      { key: 'status', label: 'Status' },
+      { key: 'priority', label: 'Priority' },
+      { key: 'assignedTo', label: 'Assigned To' },
+      { key: 'assignedBy', label: 'Assigned By' },
+      { key: 'reference1', label: 'Reference 1' },
+      { key: 'reference2', label: 'Reference 2' },
+      { key: 'orderNumber', label: 'Order Number' },
+      { key: 'purchaseOrder', label: 'Purchase Order' },
+      { key: 'type', label: 'Type' },
+      { key: 'createdAt', label: 'Created At' },
+      { key: 'dueDate', label: 'Due Date' },
+      { key: 'relatedOrder', label: 'Related Order' },
+    ]
 
   return (
     <div>
@@ -2610,7 +2627,13 @@ export default function FiltersHeader() {
           {/* Right Section */}
           <div className='flex items-center gap-2 overflow-x-auto sm:ml-auto sm:flex-shrink-0'>
             <ImportButton />
-            <ExportButton />
+            <ExportButton<TaskSummary>
+                          data={filteredTasks || []}
+                          headers={taskHeaders}
+                          fileName='tasks_export.csv'
+                          disabled={!filteredTasks || filteredTasks.length === 0}
+                        />
+            {/* <ExportButton /> */}
           </div>
         </div>
       </div>
