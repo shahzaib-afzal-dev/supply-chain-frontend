@@ -138,7 +138,6 @@
 //     </div>
 //   )
 // }
-
 'use client'
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -150,106 +149,22 @@ import TaskListViewTable from '@/components/organism/tasks/ListViewTable'
 import { LayoutDashboard, LayoutGrid, List } from 'lucide-react'
 import { TaskFilterProvider } from '@/contexts/TaskFilterContext'
 import TaskDataInitializer from '@/components/organism/TaskDataInitializer'
-// Add these imports to your main tasks page
 import { useAppSelector } from '@/store/hooks'
 import {
   selectTasks,
   selectTasksLoading,
   selectTasksError
 } from '@/store/modules/task/selectors'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react' // Add useState
 import { useAppDispatch } from '@/store/hooks'
 import { getTasksAsync } from '@/store/modules/task/thunks'
-// const tasks = [
-//   {
-//     createdBy: {
-//       name: "saad Carolos",
-//       avatar: "https://avatar.iran.liara.run/public/20",
-//       department: "Ocean Electronic",
-//     },
-//     assignedTo: {
-//       name: "ali Carolos",
-//       avatar: "https://avatar.iran.liara.run/public/21",
-//     },
-//     reference1: "RHB2412NL",
-//     reference2: "ETD 30-05-2024 NAC",
-//     taskType: {
-//       label: "Quantity approval",
-//       status: "Shipment" as const,
-//     },
-//     createdAt: "14 November",
-//     dueDate: "APR 13, 2024",
-//     priority: "P1" as const,
-//   },
-//   {
-//     createdBy: {
-//       name: "James Andre",
-//       avatar: "https://avatar.iran.liara.run/public/22",
-//       department: "Ocean Electronic",
-//     },
-//     assignedTo: {
-//       name: "Lisa Carolos",
-//       avatar: "https://avatar.iran.liara.run/public/23",
-//     },
-//     reference1: "RHB2418NL",
-//     reference2: "ETD 30-05-2024 NAC",
-//     taskType: {
-//       label: "Landing approval",
-//       status: "Order" as const,
-//     },
-//     createdAt: "9 November",
-//     dueDate: "JAN 23, 2024",
-//     priority: "P2" as const,
-//   },
-//   {
-//     createdBy: {
-//       name: "Ruther Ford",
-//       avatar: "https://avatar.iran.liara.run/public/24",
-//       department: "Ocean Electronic",
-//     },
-//     assignedTo: {
-//       name: "Lisa Carolos",
-//       avatar: "https://avatar.iran.liara.run/public/25",
-//     },
-//     reference1: "RHB2415NL",
-//     reference2: "ETD 30-05-2024 NAC",
-//     taskType: {
-//       label: "Inspection approval",
-//       status: "Shipment" as const,
-//     },
-//     createdAt: "14 November",
-//     dueDate: "DEC 13, 2024",
-//     priority: "P3" as const,
-//   },
-//   {
-//     createdBy: {
-//       name: "James Andre",
-//       avatar: "https://avatar.iran.liara.run/public/20",
-//       department: "Ocean Electronic",
-//     },
-//     assignedTo: {
-//       name: "Lisa Carolos",
-//       avatar: "https://avatar.iran.liara.run/public/26",
-//     },
-//     reference1: "RHB2418NM",
-//     reference2: "ETD 30-05-2024 NAC",
-//     taskType: {
-//       label: "Delivery approval",
-//       status: "Order" as const,
-//     },
-//     createdAt: "9 November",
-//     dueDate: "May 21, 2024",
-//     priority: "P1" as const,
-//   },
-// ]
 
-// Replace the component function with this
 export default function OverView() {
-  // Get tasks from Redux store
   const tasks = useAppSelector(selectTasks)
   const loading = useAppSelector(selectTasksLoading)
   const error = useAppSelector(selectTasksError)
   const dispatch = useAppDispatch()
+  const [activeTab, setActiveTab] = useState('List') // Add state for active tab
 
   useEffect(() => {
     dispatch(getTasksAsync({ page: 1, limit: 100 }))
@@ -276,7 +191,7 @@ export default function OverView() {
       <TaskDataInitializer initialTasks={tasks} />
       <div>
         <div className='mb-8 flex items-center justify-between'>
-          <Tabs defaultValue='List' className='w-full'>
+          <Tabs value={activeTab} onValueChange={setActiveTab} className='w-full'> {/* Use value and onValueChange */}
             <div className='mb-8 flex w-full justify-end lg:-mt-16'>
               <TabsList className='grid w-full grid-cols-3 rounded-sm border bg-gray-50 p-1 text-blue-900 shadow-lg lg:w-5/12'>
                 <TabsTrigger
@@ -305,19 +220,14 @@ export default function OverView() {
             <TabsContent value='List' className='flex flex-col gap-2'>
               <TaskListViewHeader />
               <TaskListViewTable />
-              {/* You can filter tasks for different sections if needed */}
               <TaskListViewTable
                 title='REJECTED TASKS'
                 filterFunction={task => task.status === 'Open'}
               />
-
-              {/* Priority-based table */}
               <TaskListViewTable
                 title='HIGH PRIORITY TASKS'
                 filterFunction={task => task.priority === 'p3'}
               />
-              {/* <TaskListViewTable title="EXCEPTIONS" tasks={tasks.filter(task => task.status === 'Rejected')} />
-              <TaskListViewTable title="NOTIFICATIONS" tasks={tasks.filter(task => task.priority === 'p1')} /> */}
             </TabsContent>
             <TabsContent value='Grid'>
               <FiltersHeader />

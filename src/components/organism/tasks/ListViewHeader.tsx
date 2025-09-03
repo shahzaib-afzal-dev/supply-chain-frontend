@@ -12,7 +12,8 @@ import {
 } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
-  ArrowLeftRight,
+  ChevronDown,
+  // ArrowLeftRight,
   AudioLines,
   ChevronRight,
   Equal,
@@ -42,7 +43,18 @@ import onesvg from '@/assets/productDevelopment/oneDrive.svg'
 import dropboxsvg from '@/assets/productDevelopment/dropbox.svg'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useTaskFilter } from '@/contexts/TaskFilterContext'
-
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { selectUser, selectUsers } from '@/store/modules/user/selectors'
+import { fetchUsersByCompanyAsync } from '@/store/modules/user/thunks'
+import { getAllPurchaseOrdersAsync } from '@/store/modules/purchaseorder/thunks'
+import {
+  selectPurchaseOrders,
+  selectPurchaseOrdersLoading
+} from '@/store/modules/purchaseorder/selectors'
+import type { PurchaseOrder } from '@/store/modules/purchaseorder/types' // If types are in a separate file; adjust path if needed
+import { createTaskAsync } from '@/store/modules/task/thunks'
+import { selectTaskCreateLoading } from '@/store/modules/task/selectors'
+import { TaskSummary } from '@/store/modules/task/types'
 // import { useAppDispatch, useAppSelector } from "@/store/hooks"
 // import { getTasksAsync } from "@/store/modules/task/thunks"
 // import { selectTasks, selectTasksLoading, selectTasksError } from "@/store/modules/task/selectors"
@@ -50,7 +62,15 @@ import { useTaskFilter } from '@/contexts/TaskFilterContext'
 // import { useCallback } from "react"
 
 export default function TaskListViewHeader() {
-  const { filterState, updateFilter, clearAllFilters } = useTaskFilter()
+  const { filterState, updateFilter, clearAllFilters, filteredTasks } = useTaskFilter()
+  const dispatch = useAppDispatch()
+  const currentUser = useAppSelector(selectUser)
+  const companyUsers = useAppSelector(selectUsers)
+  const orders = useAppSelector(selectPurchaseOrders)
+
+  const ordersLoading = useAppSelector(selectPurchaseOrdersLoading)
+  const createLoading = useAppSelector(selectTaskCreateLoading)
+  // const createError = useAppSelector(selectTaskCreateError);
 
   // const dispatch = useAppDispatch()
   // const tasks = useAppSelector(selectTasks)
@@ -62,6 +82,7 @@ export default function TaskListViewHeader() {
   const [showAddInput, setShowAddInput] = useState(false)
   const [isSharePopoverOpen, setIsSharePopoverOpen] = useState(false)
   const [isMenuPopoverOpen, setIsMenuPopoverOpen] = useState(false)
+  const [isPromotionPopoverOpen, setIsPromotionPopoverOpen] = useState(false)
   type AdvancedFilterKeys =
     | 'selectType'
     | 'reference1'
@@ -131,8 +152,104 @@ export default function TaskListViewHeader() {
   }
 
   useEffect(() => {
+    if (currentUser?.companyId && companyUsers.length === 0) {
+      dispatch(fetchUsersByCompanyAsync(currentUser.companyId))
+    }
+  }, [dispatch, currentUser?.companyId, companyUsers.length])
+  useEffect(() => {
+    // Only fetch if we have a company ID, not currently loading, and haven't fetched orders yet
+    if (currentUser?.companyId && !ordersLoading && orders.length === 0) {
+      dispatch(
+        getAllPurchaseOrdersAsync({
+          page: 1,
+          limit: 100
+        })
+      )
+    }
+  }, [dispatch, currentUser?.companyId, ordersLoading, orders.length]) // eslint-disable-next-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
     setActiveFilters(filterState.activeFilters)
   }, [filterState.activeFilters])
+  const [taskForm, setTaskForm] = useState({
+    orderId: '',
+    assignedTo: '',
+    reference1: '',
+    reference2: '',
+    taskType: '',
+    createdAt: new Date().toISOString().split('T')[0], // Default to today's date in yyyy-mm-dd format
+    dueDate: '',
+    priority: ''
+  })
+
+  const handleFormChange = (field: keyof typeof taskForm, value: string) => {
+    setTaskForm(prev => ({ ...prev, [field]: value }))
+  }
+
+const handleCreateTask = async () => {
+  if (!taskForm.orderId) {
+    alert('Please select an order ID');
+    return;
+  }
+
+  if (!taskForm.assignedTo) {
+    alert('Please select someone to assign the task to');
+    return;
+  }
+
+  try {
+    const result = await dispatch(createTaskAsync({
+      orderId: taskForm.orderId,
+      taskData: {
+        title: taskForm.taskType || 'New Task',
+        description: '', // Add appropriate description field if needed
+        assignedToId: taskForm.assignedTo, // Pass as ID string
+        assignedById: currentUser?.id || '', // Pass as ID string
+        reference1: taskForm.reference1,
+        reference2: taskForm.reference2,
+        type: taskForm.taskType,
+        dueDate: taskForm.dueDate ? new Date(taskForm.dueDate).toISOString() : undefined,
+        priority: taskForm.priority as 'p1' | 'p2' | 'p3',
+      }
+    })).unwrap();
+
+    console.log('Task created successfully:', result);
+    setIsPopoverOpen(false);
+    
+    // Reset form
+    setTaskForm({
+      orderId: '',
+      assignedTo: '',
+      reference1: '',
+      reference2: '',
+      taskType: '',
+      createdAt: new Date().toISOString().split('T')[0],
+      dueDate: '',
+      priority: ''
+    });
+    
+  } catch (error) {
+    console.error('Failed to create task:', error);
+  }
+};
+
+const taskHeaders: Array<{ key: keyof TaskSummary; label: string }> = [
+    { key: '_id', label: '_id' },
+    { key: 'title', label: 'Title' },
+    { key: 'description', label: 'Description' },
+    { key: 'status', label: 'Status' },
+    { key: 'priority', label: 'Priority' },
+    { key: 'assignedTo', label: 'Assigned To' },
+    { key: 'assignedBy', label: 'Assigned By' },
+    { key: 'reference1', label: 'Reference 1' },
+    { key: 'reference2', label: 'Reference 2' },
+    { key: 'orderNumber', label: 'Order Number' },
+    { key: 'purchaseOrder', label: 'Purchase Order' },
+    { key: 'type', label: 'Type' },
+    { key: 'createdAt', label: 'Created At' },
+    { key: 'dueDate', label: 'Due Date' },
+    { key: 'relatedOrder', label: 'Related Order' },
+  ]
 
   // In the fetchTasks function
   // const fetchTasks = useCallback(() => {
@@ -336,7 +453,7 @@ export default function TaskListViewHeader() {
                       </Button>
                     </div>
                     <div className='space-y-4'>
-                      <div>
+                      {/* <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           Created By
                         </Label>
@@ -344,16 +461,64 @@ export default function TaskListViewHeader() {
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter Created By'
                         />
+                      </div> */}
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>
+                          Order ID
+                        </Label>
+                        <Select
+                          value={taskForm.orderId}
+                          onValueChange={value =>
+                            handleFormChange('orderId', value)
+                          }
+                        >
+                          <SelectTrigger className='w-full rounded-lg bg-white'>
+                            <SelectValue placeholder='Select order ID' />
+                          </SelectTrigger>
+                          <SelectContent className='productdevelopmentpopup'>
+                            {ordersLoading ? (
+                              <SelectItem value='' disabled>
+                                Loading orders...
+                              </SelectItem>
+                            ) : orders && orders.length > 0 ? (
+                              orders.map((order: PurchaseOrder) => (
+                                <SelectItem key={order._id} value={order._id}>
+                                  {order.purchaseOrderNumber || order._id}
+                                </SelectItem>
+                              ))
+                            ) : (
+                              <SelectItem value='' disabled>
+                                No orders available
+                              </SelectItem>
+                            )}
+                          </SelectContent>
+                        </Select>
                       </div>
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           Assigned To
                         </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Assigned To'
-                        />
+                        <Select
+                          value={taskForm.assignedTo}
+                          onValueChange={value =>
+                            handleFormChange('assignedTo', value)
+                          }
+                        >
+                          <SelectTrigger className='w-full rounded-lg bg-white'>
+                            <SelectValue placeholder='Select user to assign' />
+                          </SelectTrigger>
+                          <SelectContent className='productdevelopmentpopup'>
+                            {companyUsers
+                              .filter(user => user.id !== currentUser?.id)
+                              .map(user => (
+                                <SelectItem key={user.id} value={user.id}>
+                                  {user.name}
+                                </SelectItem>
+                              ))}
+                          </SelectContent>
+                        </Select>
                       </div>
+                      {/*optional*/}
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           Reference 1
@@ -361,15 +526,26 @@ export default function TaskListViewHeader() {
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter Reference 1'
+                          value={taskForm.reference1}
+                          onChange={e =>
+                            handleFormChange('reference1', e.target.value)
+                          }
                         />
                       </div>
+
+                      {/*optional*/}
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           Reference 2
                         </Label>
                         <input
+                          type='text '
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter Reference 2'
+                          value={taskForm.reference2}
+                          onChange={e =>
+                            handleFormChange('reference2', e.target.value)
+                          }
                         />
                       </div>
                       <div>
@@ -377,8 +553,13 @@ export default function TaskListViewHeader() {
                           Task Type
                         </Label>
                         <input
+                          type='text'
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter Task Type'
+                          value={taskForm.taskType}
+                          onChange={e =>
+                            handleFormChange('taskType', e.target.value)
+                          }
                         />
                       </div>
                       <div>
@@ -386,8 +567,13 @@ export default function TaskListViewHeader() {
                           Created At
                         </Label>
                         <input
+                          type='date'
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter Created At'
+                          value={taskForm.createdAt}
+                          onChange={e =>
+                            handleFormChange('createdAt', e.target.value)
+                          }
                         />
                       </div>
                       <div>
@@ -395,8 +581,13 @@ export default function TaskListViewHeader() {
                           Due Date
                         </Label>
                         <input
+                          type='date'
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter Due Date'
+                          value={taskForm.dueDate}
+                          onChange={e =>
+                            handleFormChange('dueDate', e.target.value)
+                          }
                         />
                       </div>
                       <div>
@@ -406,17 +597,20 @@ export default function TaskListViewHeader() {
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter Priority'
-                          value={filterState.priority}
-                          onChange={value => updateFilter('priority', value)}
+                          value={taskForm.priority}
+                          onChange={e =>
+                            handleFormChange('priority', e.target.value)
+                          }
                         />
                       </div>
                       <div className='h-1 w-full rounded bg-gray-300'></div>
                       <div className='flex items-center justify-between pt-0'>
                         <Button
                           className='sideBar w-full rounded-lg px-6 py-2 text-white'
-                          onClick={() => setIsPopoverOpen(false)}
+                          onClick={handleCreateTask}
+                          disabled={createLoading}
                         >
-                          Save & Continue
+                          {createLoading ? 'Creating...' : 'Save & Continue'}
                         </Button>
                       </div>
                     </div>
@@ -856,19 +1050,19 @@ export default function TaskListViewHeader() {
           {/* Left Section */}
           <div className='min-[640px]:scrollable-non-mobile flex flex-col gap-2 sm:flex-1 min-[640px]:flex-row'>
             <Tabs
-              defaultValue='close'
+              value={filterState.status || 'open'} // Use filterState.status, default to 'open'
+              onValueChange={value => updateFilter('status', value)} // Update filter state on tab change
+              defaultValue='open'
               className='w-full rounded-full bg-gray-50 pb-1 shadow-lg sm:flex-shrink sm:flex-grow-0 min-[640px]:w-[150px]'
             >
               <TabsList className='grid w-full grid-cols-2 rounded-full bg-gray-50 px-2'>
                 <TabsTrigger
-                  aria-label='close'
                   value='close'
                   className='rounded-full px-4 py-2 text-sm data-[state=active]:bg-[#012f53] data-[state=active]:text-white sm:px-8'
                 >
                   Close
                 </TabsTrigger>
                 <TabsTrigger
-                  aria-label='open'
                   value='open'
                   className='rounded-full px-4 py-2 text-sm data-[state=active]:bg-[#012f53] data-[state=active]:text-white sm:px-8'
                 >
@@ -928,19 +1122,100 @@ export default function TaskListViewHeader() {
               </SelectContent>
             </Select>
 
-            <Button
+            {/* <Button
               variant='outline'
               className='h-10 w-full gap-2 bg-white text-sm font-medium hover:bg-gray-50 min-[640px]:w-auto min-[640px]:min-w-[140px] xl:flex-shrink xl:flex-grow-0'
             >
               <span className='truncate'>Promotion/NOOS</span>
               <ArrowLeftRight className='h-3.5 w-3.5 flex-shrink-0' />
-            </Button>
+            </Button> */}
+            <Popover
+              open={isPromotionPopoverOpen}
+              onOpenChange={setIsPromotionPopoverOpen}
+            >
+              <PopoverTrigger asChild>
+                <Button
+                  variant='outline'
+                  className='flex h-10 w-full items-center justify-between gap-2 bg-white text-sm font-medium hover:bg-gray-50 min-[640px]:w-auto min-[640px]:min-w-[140px] xl:flex-shrink xl:flex-grow-0'
+                >
+                  <span className='truncate'>Promotion/NOOS</span>
+                  <ChevronDown className='h-4 w-4 flex-shrink-0' />{' '}
+                  {/* Changed icon to ChevronDown for dropdown feel */}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent
+                className='productdevelopmentpopup w-80 p-0 text-[#012F53] md:w-96'
+                align='center'
+              >
+                <div className='p-4'>
+                  <div className='mb-6 flex items-center justify-between'>
+                    <h3 className='font-semibold'>Filter By Promotion</h3>
+                    <Button
+                      variant='link'
+                      className='h-auto p-0 text-sm text-blue-950'
+                      onClick={() => setIsPromotionPopoverOpen(false)}
+                    >
+                      <X />
+                    </Button>
+                  </div>
+                  <div className='space-y-4'>
+                    <div>
+                      <Label className='mb-2 block text-sm font-medium'>
+                        Select
+                      </Label>
+                      <Select
+                      // value={filterState.promotion || ''} {/* Assume 'promotion' in filterState; replace with advancedFilters.promotion if using local state */}
+                      // onValueChange={value => updateFilter('promotion', value)} {/* Update context */}
+                      >
+                        <SelectTrigger className='rounded-lg bg-white'>
+                          <SelectValue placeholder='Select' />
+                        </SelectTrigger>
+                        <SelectContent className=''>
+                          <SelectItem value='promotion'>Promotion</SelectItem>
+                          <SelectItem value='noos'>NOOS</SelectItem>
+                          {/* Add more options if needed, based on your domain */}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className='h-1 w-full rounded bg-gray-300' />{' '}
+                    {/* The center line (divider) */}
+                    <div className='flex items-center justify-end gap-4 pt-2'>
+                      {' '}
+                      {/* Buttons side by side */}
+                      <Button
+                        size='sm'
+                        className='rounded-full border-gray-300 bg-white px-6 py-2 text-gray-700 hover:shadow-none'
+                        onClick={() => setIsPromotionPopoverOpen(false)}
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        size='sm'
+                        className='rounded-full bg-blue-950 px-6 py-2 text-white hover:bg-blue-950'
+                        onClick={() => {
+                          // Optionally apply logic here; context is already updated via onValueChange
+                          setIsPromotionPopoverOpen(false)
+                        }}
+                      >
+                        Apply Filter
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </PopoverContent>
+            </Popover>
           </div>
 
           {/* Right Section */}
           <div className='flex items-center gap-2 overflow-x-auto sm:ml-auto sm:flex-shrink-0 min-[640px]:justify-end'>
             <ImportButton />
-            <ExportButton />
+            <ExportButton<TaskSummary>
+              data={filteredTasks || []}
+              headers={taskHeaders}
+              fileName='tasks_export.csv'
+              disabled={!filteredTasks || filteredTasks.length === 0}
+            />
+            {/* <ExportButton /> */}
           </div>
         </div>
       </div>

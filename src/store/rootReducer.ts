@@ -4,6 +4,7 @@ import companyReducer from './modules/company/slice'
 import connectionReducer from './modules/connections/slice'
 import userReducer from './modules/user/slice'
 import taskReducer from './modules/task/slice'
+import purchaseOrderReducer from './modules/purchaseorder/slice'
 import { persistReducer } from 'redux-persist'
 import storage from './storage'
 
@@ -24,7 +25,8 @@ const rootReducer = combineReducers({
   company: companyReducer,
   user: persistReducer(userPersistConfig, userReducer),
   connection: connectionReducer,
-  task: taskReducer
+  task: taskReducer,
+  purchaseorder: purchaseOrderReducer,
   // Add more reducers here, optionally wrapped with persistReducer
 })
 

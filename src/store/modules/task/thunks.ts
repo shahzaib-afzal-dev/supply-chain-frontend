@@ -76,11 +76,11 @@ export const getTasksAsync = createAsyncThunk(
   'task/getTasks',
   async (params: GetTasksParams, { rejectWithValue, getState }) => {
     try {
-      const state = getState() as RootState;
-      const token = state.auth?.token || localStorage.getItem('token');
+      const state = getState() as RootState
+      const token = state.auth?.token || localStorage.getItem('token')
 
       if (!token) {
-        return rejectWithValue('No token found');
+        return rejectWithValue('No token found')
       }
 
       const response = await api.get<TaskSummary[]>('/task/allTasks', {
@@ -88,14 +88,20 @@ export const getTasksAsync = createAsyncThunk(
           page: params.page || 1,
           limit: params.limit || 10,
           status: params.status,
-          priority: params.priority,
+          priority: params.priority
         },
         headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+          Authorization: `Bearer ${token}`
+        }
+      })
 
-      console.log('Tasks fetched:', response.data.map(task => ({ _id: task._id, relatedOrder: task.relatedOrder })));
+      console.log(
+        'Tasks fetched:',
+        response.data.map(task => ({
+          _id: task._id,
+          relatedOrder: task.relatedOrder
+        }))
+      )
 
       return {
         success: true,
@@ -103,23 +109,23 @@ export const getTasksAsync = createAsyncThunk(
         pagination: {
           page: params.page || 1,
           limit: params.limit || 10,
-          total: response.data.length,
-        },
-      };
+          total: response.data.length
+        }
+      }
     } catch (error: unknown) {
-      const err = error as AxiosError<{ message?: string }>;
+      const err = error as AxiosError<{ message?: string }>
       if (err.response) {
         return rejectWithValue(
           err.response.data?.message || 'Failed to fetch tasks'
-        );
+        )
       } else if (err.request) {
-        return rejectWithValue('No response from server');
+        return rejectWithValue('No response from server')
       } else {
-        return rejectWithValue(err.message || 'An error occurred');
+        return rejectWithValue(err.message || 'An error occurred')
       }
     }
   }
-);
+)
 // Add this after your existing getTasksAsync thunk
 export const getTaskByIdAsync = createAsyncThunk(
   'task/getTaskById',
@@ -164,13 +170,89 @@ export const getTaskByIdAsync = createAsyncThunk(
       }
     }
   }
-);
-
+)
 
 export const updateTaskAsync = createAsyncThunk(
   'task/updateTask',
   async (
     { id, taskData }: { id: string; taskData: Partial<TaskBase> },
+    { rejectWithValue, getState }
+  ) => {
+    try {
+      const state = getState() as RootState
+      const token = state.auth?.token || localStorage.getItem('token')
+
+      if (!token) {
+        return rejectWithValue('No token found')
+      }
+
+      const response = await api.put<TaskSummary>(
+        `/task/taskid/${id}`,
+        taskData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      )
+
+      return response.data
+    } catch (error: unknown) {
+      const err = error as AxiosError<{ message?: string }>
+      if (err.response) {
+        return rejectWithValue(
+          err.response.data?.message || 'Failed to update task'
+        )
+      } else if (err.request) {
+        return rejectWithValue('No response from server')
+      } else {
+        return rejectWithValue(err.message || 'An error occurred')
+      }
+    }
+  }
+)
+
+export const deleteTaskAsync = createAsyncThunk(
+  'task/deleteTask',
+  async (id: string, { rejectWithValue, getState }) => {
+    try {
+      const state = getState() as RootState
+      const token = state.auth?.token || localStorage.getItem('token')
+
+      if (!token) {
+        return rejectWithValue('No token found')
+      }
+
+      const response = await api.delete<{
+        success: boolean
+        message: string
+      }>(`/task/taskid/${id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      })
+
+      return { id, ...response.data }
+    } catch (error: unknown) {
+      const err = error as AxiosError<{ message?: string }>
+      if (err.response) {
+        return rejectWithValue(
+          err.response.data?.message || 'Failed to delete task'
+        )
+      } else if (err.request) {
+        return rejectWithValue('No response from server')
+      } else {
+        return rejectWithValue(err.message || 'An error occurred')
+      }
+    }
+  }
+)
+
+// Add to your existing thunks
+export const createTaskAsync = createAsyncThunk(
+  'task/createTask',
+  async (
+    { orderId, taskData }: { orderId: string; taskData: Partial<TaskBase> },
     { rejectWithValue, getState }
   ) => {
     try {
@@ -181,54 +263,37 @@ export const updateTaskAsync = createAsyncThunk(
         return rejectWithValue('No token found');
       }
 
-      const response = await api.put<TaskSummary>(`/task/taskid/${id}`, taskData, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      // Prepare the API payload with string IDs
+      const apiPayload = {
+        title: taskData.title,
+        description: taskData.description,
+        assignedTo: taskData.assignedToId, // Use the ID string
+        assignedBy: taskData.assignedById, // Use the ID string
+        priority: taskData.priority,
+        dueDate: taskData.dueDate,
+        reference1: taskData.reference1,
+        reference2: taskData.reference2,
+        type: taskData.type
+      };
+
+      // Make POST request to create task API
+      const response = await api.post<TaskSummary>(
+        `/task/${orderId}`,
+        apiPayload,
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        }
+      );
 
       return response.data;
     } catch (error: unknown) {
       const err = error as AxiosError<{ message?: string }>;
       if (err.response) {
         return rejectWithValue(
-          err.response.data?.message || 'Failed to update task'
-        );
-      } else if (err.request) {
-        return rejectWithValue('No response from server');
-      } else {
-        return rejectWithValue(err.message || 'An error occurred');
-      }
-    }
-  }
-);
-
-export const deleteTaskAsync = createAsyncThunk(
-  'task/deleteTask',
-  async (id: string, { rejectWithValue, getState }) => {
-    try {
-      const state = getState() as RootState;
-      const token = state.auth?.token || localStorage.getItem('token');
-
-      if (!token) {
-        return rejectWithValue('No token found');
-      }
-
-      const response = await api.delete<{
-        success: boolean;
-        message: string;
-      }>(`/task/taskid/${id}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      return { id, ...response.data };
-    } catch (error: unknown) {
-      const err = error as AxiosError<{ message?: string }>;
-      if (err.response) {
-        return rejectWithValue(
-          err.response.data?.message || 'Failed to delete task'
+          err.response.data?.message || 'Failed to create task'
         );
       } else if (err.request) {
         return rejectWithValue('No response from server');

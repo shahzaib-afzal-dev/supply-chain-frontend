@@ -437,7 +437,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { useState } from 'react'
 import { useAppDispatch } from '@/store/hooks'
 import {
-  getTasksAsync,
+  // getTasksAsync,
   updateTaskAsync,
   deleteTaskAsync
 } from '@/store/modules/task/thunks'
@@ -485,7 +485,7 @@ export default function TasksBoardView() {
       })
       setDeleteConfirmOpen(false)
       setSelectedTask(null)
-      dispatch(getTasksAsync({ page: 1, limit: 100 }))
+      // dispatch(getTasksAsync({ page: 1, limit: 100 }))
     } catch (error: unknown) {
       let errorMessage = 'Failed to delete task. Please try again.'
       if (error instanceof Error) {
@@ -525,7 +525,7 @@ export default function TasksBoardView() {
       setIsEditOpen(false)
       setFormData(null)
       setSelectedTask(null)
-      dispatch(getTasksAsync({ page: 1, limit: 100 }))
+      // dispatch(getTasksAsync({ page: 1, limit: 100 }))
     } catch (error: unknown) {
       let errorMessage = 'Failed to update task. Please try again.'
       if (error instanceof Error) {

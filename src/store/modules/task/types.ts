@@ -3,12 +3,48 @@
 
 
 
+// export interface TaskBase {
+//   _id?: string;
+//   title: string;
+//   description: string;
+//   status: 'Open' | 'In Progress' | 'Completed' | 'Rejected';
+//   priority: 'p1' | 'p2' | 'p3';
+//   assignedTo: {
+//     _id: string;
+//     name: string;
+//     avatar?: string;
+//     email?: string;
+//   };
+//   assignedBy: {
+//     _id: string;
+//     name: string;
+//     avatar?: string;
+//     department?: string;
+//     email?: string;
+//   };
+//   reference1?: string;
+//   reference2?: string;
+//   type?: string;
+//   createdAt: string;
+//   dueDate?: string;
+//   orderNumber?: string;
+//   supplier?: string;
+//   purchaseOrder?: string;
+//   buyer?: {
+//     name: string;
+//     department: string;
+//   };
+//   updatedAt?: string;
+//   __v?: number;
+// }
+
 export interface TaskBase {
-  _id?: string;
+  _id: string;
   title: string;
   description: string;
   status: 'Open' | 'In Progress' | 'Completed' | 'Rejected';
   priority: 'p1' | 'p2' | 'p3';
+  // For API responses (GET)
   assignedTo: {
     _id: string;
     name: string;
@@ -22,6 +58,9 @@ export interface TaskBase {
     department?: string;
     email?: string;
   };
+  // For API requests (POST/PUT)
+  assignedToId?: string; // For creating/updating tasks
+  assignedById?: string; // For creating/updating tasks
   reference1?: string;
   reference2?: string;
   type?: string;
