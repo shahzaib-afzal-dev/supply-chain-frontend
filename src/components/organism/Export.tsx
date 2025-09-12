@@ -1,16 +1,16 @@
+// components/ExportButton.tsx
 'use client'
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { FileDown, X } from 'lucide-react'
-import Papa from 'papaparse'
 
 interface ExportButtonProps<T> {
-  data: T[] // Generic data array
-  headers: Array<{ key: keyof T; label: string }> // Headers with key matching T's properties
-  fileName?: string // Optional custom filename
-  disabled?: boolean // Optional disabled prop
+  data: T[]
+  headers: Array<{ key: keyof T; label: string }>
+  fileName?: string
+  disabled?: boolean
 }
 
 export default function ExportButton<T>({
@@ -21,6 +21,30 @@ export default function ExportButton<T>({
 }: ExportButtonProps<T>) {
   const [isOpen, setIsOpen] = useState(false)
 
+  const convertToCSV = (data: T[]): string => {
+    if (!data || data.length === 0) return ''
+    
+    // Create CSV content with proper formatting
+    const headerRow = headers.map(header => `"${header.label}"`).join(',')
+    
+    const dataRows = data.map(item => {
+      return headers.map(header => {
+        const value = item[header.key]
+        // Handle various data types and ensure proper CSV formatting
+        if (value === null || value === undefined) return '""'
+        
+        let stringValue = String(value)
+        // Escape quotes and wrap in quotes if contains commas, quotes, or newlines
+        if (stringValue.includes('"') || stringValue.includes(',') || stringValue.includes('\n')) {
+          stringValue = `"${stringValue.replace(/"/g, '""')}"`
+        }
+        return stringValue
+      }).join(',')
+    })
+    
+    return [headerRow, ...dataRows].join('\r\n')
+  }
+
   const handleExport = () => {
     if (!data || data.length === 0) {
       alert('No data available to export.')
@@ -28,41 +52,19 @@ export default function ExportButton<T>({
       return
     }
 
-    // Map data to CSV-compatible format
-    const csvData = data.map(item =>
-      headers.reduce((row, header) => {
-        const value = item[header.key]
-        // Convert value to string, handling objects and null/undefined
-        const stringValue =
-          value == null
-            ? 'N/A'
-            : typeof value === 'object' && value && 'name' in value && typeof value.name === 'string'
-            ? value.name
-            : String(value)
-        return {
-          ...row,
-          [header.label]: stringValue,
-        }
-      }, {} as Record<string, string>)
-    )
-
-    // Generate CSV using PapaParse
-    const csv = Papa.unparse({
-      fields: headers.map(header => header.label),
-      data: csvData,
-    })
-
-    // Create a downloadable file
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-    const url = window.URL.createObjectURL(blob)
+    const csvContent = convertToCSV(data)
+    
+    // Create download link
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.setAttribute('href', url)
     link.setAttribute('download', fileName)
+    link.style.visibility = 'hidden'
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
-    window.URL.revokeObjectURL(url)
-
+    
     setIsOpen(false)
   }
 
@@ -76,25 +78,23 @@ export default function ExportButton<T>({
           </Button>
         </PopoverTrigger>
         <PopoverContent className='w-80 p-0 productdevelopmentpopup' align='end'>
-          <div className='py-3 px-6'>
-            <div className='flex items-center justify-between w-full'>
-              <h3 className='text-lg font-semibold text-gray-900'>Export Data</h3>
+          <div className='p-4'>
+            <div className='flex items-center justify-between'>
+              <h3 className='font-semibold'>Export Data</h3>
               <Button
                 variant='ghost'
                 size='icon'
-                className='h-6 w-6 rounded-sm'
+                className='h-6 w-6 rounded-full'
                 onClick={() => setIsOpen(false)}
               >
                 <X className='h-4 w-4' />
               </Button>
             </div>
-            <p className='mt-1 text-sm text-gray-500'>
-              Export data as a CSV file.
+            <p className='mt-2 text-sm text-muted-foreground'>
+              Export filtered data as a CSV file.
             </p>
-          </div>
-          <div className='p-6 pt-0'>
             <Button
-              className='w-full sideBar text-white hover:bg-blue-700'
+              className='w-full mt-4 sideBar text-white'
               onClick={handleExport}
               disabled={disabled}
             >

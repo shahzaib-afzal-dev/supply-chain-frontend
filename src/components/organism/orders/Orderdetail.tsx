@@ -1,14 +1,49 @@
+'use client'
+
+// import { useEffect } from 'react'
 import ActionsMenu from '@/components/molecules/orders/SideBarAction'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { ChevronDown } from 'lucide-react'
 import React from 'react'
+// import { useAppSelector, useAppDispatch } from '@/store/hooks'
+// import { getPurchaseOrderByIdAsync } from '@/store/modules/purchaseorder/thunks'
+// import {
+//   selectCurrentOrderLoading,
+//   selectCurrentOrderError,
+//   selectCurrentPurchaseOrder
+// } from '@/store/modules/purchaseorder/selectors'
 // import bgDetails from '@/assets/orders/bgDetailImage.svg'
+// import { useParams } from 'next/navigation'
 
+import { PurchaseOrder } from '@/store/modules/purchaseorder/types'
 interface OrderProgressProps {
   currentStep: number
+  order?: PurchaseOrder | null // Adjust to PurchaseOrder | null if it can be null
 }
-export default function Orderdetail({ currentStep = 2 }: OrderProgressProps) {
+export default function Orderdetail({
+  currentStep = 2,
+  order
+}: OrderProgressProps) {
+  // const order = useAppSelector(selectCurrentPurchaseOrder)
+  // console.log('order: ', order)
+  // const dispatch = useAppDispatch()
+  // const { slug } = useParams()
+  // console.log(slug)
+
+  // useEffect(() => {
+  //   if (slug && typeof slug === 'string') {
+  //     console.log('Fetching task with ID:', slug)
+  //     const result = dispatch(getPurchaseOrderByIdAsync(slug))
+  //     console.log('Dispatched getTaskByIdAsync, result:', result)
+  //   } else {
+  //     console.log('Invalid or missing task ID:', slug)
+  //   }
+
+  //   // return () => {
+  //   //   dispatch(clear())
+  //   // }
+  // }, [dispatch, slug])
   const messages = [
     {
       id: 1,
@@ -51,7 +86,7 @@ export default function Orderdetail({ currentStep = 2 }: OrderProgressProps) {
             </div>
           )} */}
 
-        <ActionsMenu/>
+          <ActionsMenu />
         </div>
 
         {/* Main Content Card  bg-gradient-to-br from-blue-100 to-purple-50*/}
@@ -73,42 +108,103 @@ export default function Orderdetail({ currentStep = 2 }: OrderProgressProps) {
               <h2 className='text-sm font-semibold text-gray-900'>Details</h2>
 
               <div className='space-y-2'>
-                <h3 className='text-sm text-gray-600'>Destination</h3>
+                <h3 className='text-sm font-medium text-gray-900'>
+                  Destination
+                </h3>
+                <p className='text-sm text-gray-600'>
+                  {order?.destination?.addressLines?.join(', ')}
+                </p>
+                <p className='text-sm text-gray-600'>
+                  {order?.destination?.city}, {order?.destination?.postalCode}
+                </p>
+                <p className='text-sm text-gray-600'>
+                  {order?.destination?.countryName} (
+                  {order?.destination?.countryCodeIso2})
+                </p>
               </div>
 
               <div className='space-y-2'>
-                <h3 className='text-sm text-gray-600'>Incoterms</h3>
+                <h3 className='text-sm font-medium text-gray-900'>Incoterms</h3>
+                <p className='text-sm text-gray-600'>
+                  {order?.terms}, {order?.destination?.postalCode}
+                </p>
               </div>
 
               <div className='space-y-2'>
-                <h3 className='text-sm text-gray-600'>Payment Terms</h3>
+                <h3 className='text-sm font-medium text-gray-900'>
+                  Payment Terms
+                </h3>
               </div>
             </div>
 
-            <div>
+            <div className='space-y-2'>
               <h2 className='mb-8 text-sm font-semibold text-gray-900'>
                 Buyer
               </h2>
+              <p className='text-sm text-gray-600'>
+                {order?.buyerParty?.names?.join(', ') ??
+                  order?.buyerParty?.name ??
+                  ''}
+              </p>
+              <p className='text-sm text-gray-600'>
+                {order?.buyerParty?.address?.addressLines?.join(', ')}
+              </p>
+              <p className='text-sm text-gray-600'>
+                {order?.buyerParty?.address?.city}{' '}
+                {order?.buyerParty?.address?.postalCode}
+              </p>
+              <p className='text-sm text-gray-600'>
+                {order?.buyerParty?.address?.countryName}
+              </p>
             </div>
 
-            <div className='space-y-4'>
+            <div className='space-y-4 sm:space-y-8'>
               <h2 className='text-sm font-semibold text-gray-900'>Supplier</h2>
 
               <div className='space-y-2'>
-                <p className='text-sm text-gray-600'>Name 1</p>
-                <p className='text-sm text-gray-600'>Name 2</p>
-                <p className='text-sm text-gray-600'>Address 1</p>
-                <p className='text-sm text-gray-600'>Address 2</p>
+                <p className='text-sm text-gray-600'>
+                  {order?.buyerParty?.names?.[0] ?? ''}
+                </p>
+                <p className='text-sm text-gray-600'>
+                  {order?.buyerParty?.names?.[1] ?? ''}
+                </p>
+                <p className='text-sm text-gray-600'>
+                  {order?.buyerParty?.address?.addressLines?.[0]}
+                </p>
+                <p className='text-sm text-gray-600'>
+                  {order?.buyerParty?.address?.addressLines?.[1]}
+                </p>
                 <p className='text-sm text-gray-600'>NL</p>
-                <p className='text-sm text-gray-600'>Supplier Premises</p>
+                <p className='text-sm font-medium text-gray-900'>
+                  Supplier Premises
+                </p>
+                <p className='text-sm text-gray-600'>
+                  {order?.supplierParty?.names?.join(', ') ??
+                    order?.supplierParty?.name ??
+                    ''}
+                </p>
+                <p className='text-sm text-gray-600'>
+                  {order?.supplierParty?.address?.addressLines?.join(', ')}
+                </p>
+                <p className='text-sm text-gray-600'>
+                  {order?.supplierParty?.address?.city}{' '}
+                  {order?.supplierParty?.address?.postalCode}
+                </p>
+                <p className='text-sm text-gray-600'>
+                  {order?.supplierParty?.address?.countryName}
+                </p>
               </div>
 
               <div className='space-y-2'>
-                <p className='text-sm text-gray-600'>Incoterms Code</p>
+                <p className='text-sm font-medium text-gray-900'>
+                  Incoterms Code
+                </p>
               </div>
 
               <div className='space-y-2'>
-                <p className='text-sm text-gray-600'>Payment Terms Code</p>
+                <p className='text-sm font-medium text-gray-900'>
+                  Payment Terms Code
+                </p>
               </div>
             </div>
           </div>

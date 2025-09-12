@@ -46,6 +46,8 @@ import CmaSvg from '@/assets/shipment/overview/carrier/Cma.svg'
 import CoscoSvg from '@/assets/shipment/overview/carrier/Cosco.svg'
 import kimSvg from '@/assets/shipment/overview/carrier/kim.svg'
 import BellNotificationPopover from '../BellNotification'
+import { useOrderFilter } from '@/contexts/OrderFilterContext'
+import { PurchaseOrder } from '@/store/modules/purchaseorder/types'
 
 export default function FiltersHeader() {
   const [isPopoverOpen, setIsPopoverOpen] = useState(false)
@@ -57,6 +59,84 @@ export default function FiltersHeader() {
   const [isCarrierPopoverOpen, setIsCarrierPopoverOpen] = useState(false)
   const [isETAPopoverOpen, setIsETAPopoverOpen] = useState(false)
   const [isPODPopoverOpen, setIsPODPopoverOpen] = useState(false)
+  const { filterState, updateFilter, clearAllFilters, filteredOrders } =
+    useOrderFilter()
+  // type AdvancedFilterKeys = 'createdBy' | 'reference1' | 'reference2' | 'status'
+
+  // const [advancedFilters, setAdvancedFilters] = useState({
+  //   createdBy: filterState.createdBy || '',
+  //   reference1: filterState.reference1 || '',
+  //   reference2: filterState.reference2 || '',
+  //   status: filterState.status || '',
+  //   recipient: filterState.etaRecipient || '',
+  //   carrier: filterState.carrier || '',
+  //   brand: filterState.brand || ''
+  // })
+
+  const [advancedFilters, setAdvancedFilters] = useState({
+    createdBy: filterState.createdBy || '',
+    reference1: filterState.reference1 || '',
+    reference2: filterState.reference2 || '',
+    status: filterState.status || '',
+    etaRecipient: filterState.etaRecipient || '',
+    carrier: filterState.carrier || '',
+    brand: filterState.brand || ''
+  })
+  // Function to apply all advanced filters
+  // Replace the function with this (use etaRecipient key):
+  const applyAdvancedFilters = () => {
+    Object.entries(advancedFilters).forEach(([key, value]) => {
+      updateFilter(key as keyof typeof filterState, value) // This now works since keys match FilterState
+    })
+    const newActive = Object.entries(advancedFilters)
+      .filter(([, value]) => value.trim() !== '')
+      .map(([key]) => ({ id: key.toUpperCase(), name: key.toUpperCase() }))
+    setActiveFilters(newActive)
+    setIsPopoverOpen(false)
+  }
+
+  // Function to clear all filters
+  // Replace the function:
+  const handleClearAllFilters = () => {
+    setAdvancedFilters({
+      createdBy: '',
+      reference1: '',
+      reference2: '',
+      status: '',
+      etaRecipient: '',
+      carrier: '',
+      brand: ''
+    })
+    setActiveFilters([])
+    clearAllFilters() // From context
+  }
+
+  const purchaseOrderHeaders: Array<{
+    key: keyof PurchaseOrder
+    label: string
+  }> = [
+    { key: '_id', label: 'ID' },
+    { key: 'purchaseOrderNumber', label: 'PO Number' },
+    { key: 'createdBy', label: 'Created By' },
+    { key: 'reference1', label: 'Reference 1' },
+    { key: 'reference2', label: 'Reference 2' },
+    { key: 'status', label: 'Status' },
+    { key: 'priority', label: 'Priority' },
+    // { key: 'recipient', label: 'Recipient' },
+    { key: 'carrier', label: 'Carrier' },
+    { key: 'brand', label: 'Brand' },
+    { key: 'createdAt', label: 'Created At' }
+    // Add other PurchaseOrder fields
+  ]
+
+  // Update individual filter fields
+  const handleFilterChange = (
+    field: keyof typeof advancedFilters,
+    value: string
+  ) => {
+    setAdvancedFilters(prev => ({ ...prev, [field]: value }))
+  }
+
   const [columns, setColumns] = useState([
     { id: 'CreatedBy', name: 'Created By', visible: true },
     { id: 'Assigned', name: 'Assigned By', visible: true },
@@ -75,11 +155,11 @@ export default function FiltersHeader() {
     { id: 'Brand', name: 'Brand' }
   ])
   const [activeMaturityFilters, setMaturityFilters] = useState([
-    { id: 'one', name: OneSvg },
-    { id: 'mearsk', name: MearskSvg },
-    { id: 'cma', name: CmaSvg },
-    { id: 'cosco', name: CoscoSvg },
-    { id: 'kim', name: kimSvg }
+    { id: 'DHL', label: 'DHL', name: OneSvg },
+    { id: 'mearsk', label: 'mearsk', name: MearskSvg },
+    { id: 'cma', label: 'cma', name: CmaSvg },
+    { id: 'cosco', label: 'cosco', name: CoscoSvg },
+    { id: 'kim', label: 'kim', name: kimSvg }
   ])
 
   const toggleColumnVisibility = (columnId: string) => {
@@ -111,9 +191,9 @@ export default function FiltersHeader() {
     setActiveFilters(activeFilters.filter(filter => filter.id !== filterId))
   }
 
-  const clearAllFilters = () => {
-    setActiveFilters([])
-  }
+  // const clearAllFilters = () => {
+  //   setActiveFilters([])
+  // }
 
   const removeMaturotyFilter = (filterId: string) => {
     setMaturityFilters(
@@ -126,6 +206,7 @@ export default function FiltersHeader() {
   }
 
   const applyFilters = () => {
+    updateFilter('carrier', activeMaturityFilters.map(f => f.id).join(','))
     setIsCarrierPopoverOpen(false)
     setIsETAPopoverOpen(false)
     setIsPODPopoverOpen(false)
@@ -138,17 +219,17 @@ export default function FiltersHeader() {
         alt='Map'
         className='w-full rounded-3xl'
       /> */}
-         <Image
-                src={MapImage3}
-                alt='Map'
-                width={1200}
-                height={600}
-                quality={75}
-                priority
-                placeholder="blur"
-                blurDataURL="/placeholder.svg"
-                className='w-full rounded-3xl'
-              />
+      <Image
+        src={MapImage3}
+        alt='Map'
+        width={1200}
+        height={600}
+        quality={75}
+        priority
+        placeholder='blur'
+        blurDataURL='/placeholder.svg'
+        className='w-full rounded-3xl'
+      />
       <div className='sideBar mt-4 space-y-4 rounded-xl p-3 sm:p-4 lg:p-5'>
         {/* Header */}
         <header className='element flex flex-col gap-3 overflow-scroll sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pb-2'>
@@ -169,6 +250,8 @@ export default function FiltersHeader() {
                   className='h-10 w-full rounded-3xl bg-white p-2 pl-9 pr-4 text-sm'
                   placeholder='Search by keyword'
                   type='search'
+                  value={filterState.searchKeyword}
+                  onChange={e => updateFilter('searchKeyword', e.target.value)}
                 />
               </div>
               <Select defaultValue='us'>
@@ -249,7 +332,8 @@ export default function FiltersHeader() {
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
-                  className='productdevelopmentpopup w-80 p-0 text-[#012F53] md:w-96'
+                  className='productdevelopmentpopup h-fit w-80 overflow-y-auto p-0 text-[#012F53] md:h-[500px] md:w-96'
+                  // className='productdevelopmentpopup w-80 p-0 text-[#012F53] md:w-96'
                   align='center'
                 >
                   <div className='p-4'>
@@ -267,7 +351,12 @@ export default function FiltersHeader() {
                         <Label className='mb-2 block text-sm font-medium'>
                           Created By
                         </Label>
-                        <Select>
+                        <Select
+                          value={advancedFilters.createdBy}
+                          onValueChange={value =>
+                            handleFilterChange('createdBy', value)
+                          }
+                        >
                           <SelectTrigger className='rounded-lg bg-white'>
                             <SelectValue placeholder='All Types' />
                           </SelectTrigger>
@@ -288,6 +377,10 @@ export default function FiltersHeader() {
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter Reference 1'
+                          value={advancedFilters.reference1}
+                          onChange={e =>
+                            handleFilterChange('reference1', e.target.value)
+                          }
                         />
                       </div>
                       <div>
@@ -297,17 +390,13 @@ export default function FiltersHeader() {
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter Reference 2'
+                          value={advancedFilters.reference2}
+                          onChange={e =>
+                            handleFilterChange('reference2', e.target.value)
+                          }
                         />
                       </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Status
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Status'
-                        />
-                      </div>
+
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           RECIPIENT
@@ -315,16 +404,39 @@ export default function FiltersHeader() {
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter RECIPIENT'
+                          value={advancedFilters.etaRecipient}
+                          onChange={e =>
+                            handleFilterChange('etaRecipient', e.target.value)
+                          }
                         />
                       </div>
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
-                          STATUS
+                          Status
                         </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter STATUS'
-                        />
+                        <Select
+                          value={advancedFilters.status}
+                          onValueChange={value =>
+                            handleFilterChange(
+                              'status',
+                              value === 'all' ? '' : value
+                            )
+                          }
+                        >
+                          <SelectTrigger className='rounded-lg bg-white'>
+                            <SelectValue placeholder='Select Status' />
+                          </SelectTrigger>
+                          <SelectContent className='productdevelopmentpopup'>
+                            <SelectItem value='all'>All</SelectItem>{' '}
+                            {/* Non-empty value */}
+                            <SelectItem value='Open'>Open</SelectItem>
+                            <SelectItem value='In Progress'>
+                              In Progress
+                            </SelectItem>
+                            <SelectItem value='Completed'>Completed</SelectItem>
+                            <SelectItem value='Rejected'>Rejected</SelectItem>
+                          </SelectContent>
+                        </Select>
                       </div>
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
@@ -333,6 +445,10 @@ export default function FiltersHeader() {
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter CARRIER'
+                          value={advancedFilters.carrier}
+                          onChange={e =>
+                            handleFilterChange('carrier', e.target.value)
+                          }
                         />
                       </div>
                       <div>
@@ -342,6 +458,10 @@ export default function FiltersHeader() {
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter Brand'
+                          value={advancedFilters.brand}
+                          onChange={e =>
+                            handleFilterChange('brand', e.target.value)
+                          }
                         />
                       </div>
                       {activeFilters.length > 0 && (
@@ -383,12 +503,16 @@ export default function FiltersHeader() {
                         <Button
                           variant='link'
                           className='flex h-auto items-center gap-1 p-0 text-sm text-red-600'
-                          onClick={clearAllFilters}
+                          onClick={handleClearAllFilters}
+                          // onClick={clearAllFilters}
                         >
                           <Trash2 className='h-4 w-4' />
                           Clear All Filters
                         </Button>
-                        <Button className='sideBar rounded-lg px-6 py-2 text-white'>
+                        <Button
+                          className='sideBar rounded-lg px-6 py-2 text-white'
+                          onClick={applyAdvancedFilters}
+                        >
                           Apply Filters
                         </Button>
                       </div>
@@ -755,6 +879,10 @@ export default function FiltersHeader() {
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter Created By'
+                          value={advancedFilters.createdBy}
+                          onChange={e =>
+                            handleFilterChange('createdBy', e.target.value)
+                          }
                         />
                       </div>
                       <div>
@@ -791,6 +919,10 @@ export default function FiltersHeader() {
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter Status'
+                          value={advancedFilters.status}
+                          onChange={e =>
+                            handleFilterChange('status', e.target.value)
+                          }
                         />
                       </div>
                       <div>
@@ -809,6 +941,8 @@ export default function FiltersHeader() {
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter Priority'
+                          // value={advancedFilters.priority}
+                          // onChange={e => handleFilterChange('priority', e.target.value)}
                         />
                       </div>
                       <div>
@@ -879,21 +1013,53 @@ export default function FiltersHeader() {
                         <Label className='mb-2 block text-sm font-medium'>
                           Select CARRIER
                         </Label>
-                        <Select>
-                          <SelectTrigger className='rounded-lg bg-white'>
-                            <SelectValue placeholder='Select' />
-                          </SelectTrigger>
-                          <SelectContent className=''>
-                            {activeMaturityFilters.map((item, index) => (
-                              <SelectItem key={index} value={item.id}>
-                                <Image
-                                  src={item.name || '/placeholder.svg'}
-                                  alt='img'
-                                />
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        <div className='space-y-2'>
+                          {[
+                            { id: 'DHL', label: 'DHL', name: OneSvg },
+                            { id: 'mearsk', label: 'Maersk', name: MearskSvg },
+                            { id: 'cma', label: 'CMA', name: CmaSvg },
+                            { id: 'cosco', label: 'Cosco', name: CoscoSvg },
+                            { id: 'kim', label: 'Kim', name: kimSvg }
+                          ].map(carrier => (
+                            <div
+                              key={carrier.id}
+                              className='flex items-center gap-2'
+                            >
+                              <Checkbox
+                                checked={activeMaturityFilters.some(
+                                  f => f.id === carrier.id
+                                )}
+                                onCheckedChange={checked => {
+                                  if (checked) {
+                                    setMaturityFilters([
+                                      ...activeMaturityFilters,
+                                      {
+                                        id: carrier.id,
+                                        label: carrier.label,
+                                        name: carrier.name
+                                      }
+                                    ])
+                                  } else {
+                                    setMaturityFilters(
+                                      activeMaturityFilters.filter(
+                                        f => f.id !== carrier.id
+                                      )
+                                    )
+                                  }
+                                }}
+                                className='h-4 w-4'
+                              />
+                              <Image
+                                src={carrier.name || '/placeholder.svg'}
+                                alt={carrier.label}
+                                width={24}
+                                height={24}
+                                className='h-6 w-6'
+                              />
+                              <Label className='text-sm'>{carrier.label}</Label>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                       {activeMaturityFilters.length > 0 && (
                         <div className='border-t border-gray-300 pt-1'>
@@ -911,12 +1077,14 @@ export default function FiltersHeader() {
                                 key={filter.id}
                                 className='flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-700'
                               >
-                                <span>
-                                  <Image
-                                    src={filter.name || '/placeholder.svg'}
-                                    alt=''
-                                  />
-                                </span>
+                                <Image
+                                  src={filter.name || '/placeholder.svg'}
+                                  alt={filter.label}
+                                  width={16}
+                                  height={16}
+                                  className='h-4 w-4'
+                                />
+                                <span>{filter.label}</span>
                                 <Button
                                   variant='ghost'
                                   size='icon'
@@ -1175,27 +1343,39 @@ export default function FiltersHeader() {
                   </div>
                 </PopoverContent>
               </Popover>
-              <Select>
+              <Select
+                value={filterState.priority || 'all'}
+                onValueChange={value => {
+                  updateFilter('priority', value === 'all' ? '' : value)
+                }}
+              >
                 <SelectTrigger className='h-10 w-full bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[140px]'>
                   <SelectValue placeholder='Filter By Priority' />
                 </SelectTrigger>
                 <SelectContent className='productdevelopmentpopup hover:cursor-pointer'>
-                  <SelectItem value='cat1'>
+                  <SelectItem value='all'>
                     <div className='flex items-center gap-2'>
-                      <Flag className='h-4 w-4 fill-current text-[#19A600]' />{' '}
-                      Low
+                      <Flag className='h-4 w-4 fill-current text-gray-500' />{' '}
+                      {/* Optional: Neutral flag for "All" */}
+                      All Priorities
                     </div>
                   </SelectItem>
-                  <SelectItem value='cat2'>
+                  <SelectItem value='p1'>
                     <div className='flex items-center gap-2'>
-                      <Flag className='h-4 w-4 fill-current text-[#D97E00]' />{' '}
+                      <Flag className='h-4 w-4 fill-current text-[#BD0000]' />
+                      High
+                    </div>
+                  </SelectItem>
+                  <SelectItem value='p2'>
+                    <div className='flex items-center gap-2'>
+                      <Flag className='h-4 w-4 fill-current text-[#D97E00]' />
                       Medium
                     </div>
                   </SelectItem>
-                  <SelectItem value='cat3'>
+                  <SelectItem value='p3'>
                     <div className='flex items-center gap-2'>
-                      <Flag className='h-4 w-4 fill-current text-[#BD0000]' />{' '}
-                      High
+                      <Flag className='h-4 w-4 fill-current text-[#19A600]' />
+                      Low
                     </div>
                   </SelectItem>
                 </SelectContent>
@@ -1205,7 +1385,13 @@ export default function FiltersHeader() {
           {/* Right Section */}
           <div className='flex items-center gap-2 overflow-x-auto sm:ml-auto sm:flex-shrink-0'>
             <ImportButton />
-            <ExportButton />
+            <ExportButton<PurchaseOrder>
+              data={filteredOrders || []}
+              headers={purchaseOrderHeaders}
+              fileName={`orders_export_${new Date().toISOString().split('T')[0]}.csv`}
+              disabled={!filteredOrders || filteredOrders.length === 0}
+            />
+            {/* <ExportButton /> */}
           </div>
         </div>
       </div>

@@ -2,16 +2,9 @@ import { createAsyncThunk } from '@reduxjs/toolkit'
 import type { AxiosError } from 'axios'
 import api from '../../../services/api'
 import { RootState } from '@/store'
-
+import { Company } from './types'
 // Define or import the Company type
-export interface Company {
-  _id: string
-  name: string
-  email: string
-  address?: string
-  phone?: string
-  website?: string
-}
+
 
 export interface CreateCompanyPayload {
   name: string

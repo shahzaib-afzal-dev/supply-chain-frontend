@@ -1,64 +1,118 @@
+'use client'
+
 import ProcessStatus from '@/components/organism/orders/productionStatus/ProcessStatusTable'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import LogisticsStatus from '@/components/organism/orders/productionStatus/LogisticalStatusGridView'
 import FiltersHeader from '@/components/organism/orders/FiltersHeader'
 import OrdersBoardView from '@/components/organism/orders/productionStatus/StatusBoardView'
 import { LayoutDashboard, LayoutGrid, List } from 'lucide-react'
-// import Image from 'next/image'
-// import MapImage3 from '@/assets/shipment/MapImage3.png'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import {
+  selectPurchaseOrders,
+  selectPurchaseOrdersLoading,
+  selectPurchaseOrdersError
+} from '@/store/modules/purchaseorder/selectors'
+import { getAllPurchaseOrdersAsync } from '@/store/modules/purchaseorder/thunks'
+import { OrderFilterProvider } from '@/contexts/OrderFilterContext'
+import OrderDataInitializer from '@/components/organism/orders/OrderDataInitializer'
+import { useEffect, useState } from 'react'
 
 export default function OverView() {
-  return (
-    <div>
-      <div className='mb-8 flex items-center justify-between'>
-        <Tabs defaultValue='List' className='w-full'>
-          <div className='mb-8 flex w-full justify-end lg:-mt-16'>
-            <TabsList className='grid w-full grid-cols-3 rounded-sm border bg-gray-50 p-1 text-blue-900 shadow-lg lg:w-5/12'>
-              <TabsTrigger
-                value='List'
-                className='flex items-center gap-1 rounded-sm border-r px-6 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
-              >
-                <List className='h-3 w-3' />
-                List View
-              </TabsTrigger>
-              <TabsTrigger
-                value='Grid'
-                className='flex items-center gap-1 rounded-sm border-r px-6 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
-              >
-                <LayoutGrid className='h-3 w-3 fill-current' />
-                Grid View
-              </TabsTrigger>
-              <TabsTrigger
-                value='Board'
-                className='flex items-center gap-1 rounded-sm px-6 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
-              >
-                <LayoutDashboard className='h-3 w-3 fill-current' />
-                Board View
-              </TabsTrigger>
-            </TabsList>
-          </div>
-          {/* <Image src={MapImage3} alt='Map' className='w-full rounded-3xl'/> */}
+  const dispatch = useAppDispatch()
+  const orders = useAppSelector(selectPurchaseOrders)
+  const loading = useAppSelector(selectPurchaseOrdersLoading)
+  const error = useAppSelector(selectPurchaseOrdersError)
+  const [activeTab, setActiveTab] = useState('List')
+  const [hasInitialLoad, setHasInitialLoad] = useState(false)
 
-          <TabsContent value='List' className=''>
-            <FiltersHeader />
-            <ProcessStatus title='Transit' />
-            <ProcessStatus title='Under Production Pre booked Cargo Ready Soon' />
-            <ProcessStatus title='Under Production Not Shipped Yet' />
-          </TabsContent>
-          <TabsContent value='Grid'>
-            <FiltersHeader />
-            <LogisticsStatus />
-          </TabsContent>
-          <TabsContent value='Board'>
-            <FiltersHeader />
-            <OrdersBoardView />
-          </TabsContent>
-        </Tabs>
+  useEffect(() => {
+    dispatch(
+      getAllPurchaseOrdersAsync({
+        page: 1,
+        limit: 100,
+        status: '',
+        orderType: ''
+      })
+    )
+      .unwrap()
+      .then(() => {
+        setHasInitialLoad(true)
+      })
+  }, [dispatch])
+
+  // Only show loading for initial load, not for updates
+  if (loading && !hasInitialLoad) {
+    return (
+      <div className='flex h-64 items-center justify-center'>
+        Loading orders...
       </div>
-    </div>
+    )
+  }
+
+  if (error && !hasInitialLoad) {
+    return (
+      <div className='flex h-64 items-center justify-center text-red-500'>
+        Error: {error}
+      </div>
+    )
+  }
+
+  return (
+    <OrderFilterProvider>
+      <OrderDataInitializer initialOrders={orders || []} />
+      <div>
+        <div className='mb-8 flex items-center justify-between'>
+          <Tabs
+            value={activeTab}
+            onValueChange={setActiveTab}
+            className='w-full'
+          >
+            <div className='mb-8 flex w-full justify-end lg:-mt-16'>
+              <TabsList className='grid w-full grid-cols-3 rounded-sm border bg-gray-50 p-1 text-blue-900 shadow-lg lg:w-5/12'>
+                <TabsTrigger
+                  value='List'
+                  className='flex items-center gap-1 rounded-sm border-r px-6 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
+                >
+                  <List className='h-3 w-3' />
+                  List View
+                </TabsTrigger>
+                <TabsTrigger
+                  value='Grid'
+                  className='flex items-center gap-1 rounded-sm border-r px-6 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
+                >
+                  <LayoutGrid className='h-3 w-3 fill-current' />
+                  Grid View
+                </TabsTrigger>
+                <TabsTrigger
+                  value='Board'
+                  className='flex items-center gap-1 rounded-sm px-6 data-[state=active]:bg-[#012f53] data-[state=active]:text-white'
+                >
+                  <LayoutDashboard className='h-3 w-3 fill-current' />
+                  Board View
+                </TabsTrigger>
+              </TabsList>
+            </div>
+
+            <TabsContent value='List' className=''>
+              <FiltersHeader />
+              <ProcessStatus title='Transit' />
+              <ProcessStatus title='Under Production Pre booked Cargo Ready Soon' />
+              <ProcessStatus title='Under Production Not Shipped Yet' />
+            </TabsContent>
+            <TabsContent value='Grid'>
+              <FiltersHeader />
+              <LogisticsStatus />
+            </TabsContent>
+            <TabsContent value='Board'>
+              <FiltersHeader />
+              <OrdersBoardView />
+            </TabsContent>
+          </Tabs>
+        </div>
+      </div>
+    </OrderFilterProvider>
   )
 }
-
 // 'use client'
 // import {
 //   Select,

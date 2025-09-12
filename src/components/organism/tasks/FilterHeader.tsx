@@ -2017,7 +2017,7 @@ export default function FiltersHeader() {
                 <PopoverTrigger asChild>
                   <Button
                     variant='outline'
-                    className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:min-w-[140px] min-[640px]:w-auto min-[640px]:min-w-[120px] xl:flex-shrink xl:flex-grow-0'
+                    className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:min-w-[140px] min-[640px]:w-auto xl:flex-shrink xl:flex-grow-0'
                   >
                     <PenSquare className='h-4 w-4 flex-shrink-0' />
                     <span className='truncate'>Add Task</span>

@@ -45,7 +45,7 @@ export default function SecuritySettings() {
   // Function to handle 2FA settings update
   const handleUpdateTwoFactor = async () => {
     if (!user?.id) {
-      toast.error('User not found')
+      toast.error('User not found2')
       return
     }
     const formData = new FormData()

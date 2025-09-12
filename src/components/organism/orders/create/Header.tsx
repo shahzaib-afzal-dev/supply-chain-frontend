@@ -1,5 +1,5 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   Select,
   SelectContent,
@@ -22,7 +22,7 @@ import {
   X
 } from 'lucide-react'
 import ImportButton from '../../Import'
-import ExportButton from '../../Export'
+// import ExportButton from '../../Export'
 import { Label } from '@/components/ui/label'
 import {
   Popover,
@@ -41,11 +41,19 @@ import googlesvg from '@/assets/productDevelopment/googleDrive.svg'
 import onesvg from '@/assets/productDevelopment/oneDrive.svg'
 import dropboxsvg from '@/assets/productDevelopment/dropbox.svg'
 import BellNotificationPopover from '../../BellNotification'
+import { useOrderFilter } from '@/contexts/OrderFilterContext'
 
 export default function CreateOrdersHeader() {
+  const {
+    filterState,
+    updateFilter,
+    clearAllFilters: contextClearAllFilters
+  } = useOrderFilter()
   const [isPODPopoverOpen, setIsPODPopoverOpen] = useState(false)
   const [isSharePopoverOpen, setIsSharePopoverOpen] = useState(false)
   const [isMenuPopoverOpen, setIsMenuPopoverOpen] = useState(false)
+  const [isAdvancedFilterPopoverOpen, setIsAdvancedFilterPopoverOpen] =
+    useState(false)
   const [activeMaturityFilters, setMaturityFilters] = useState([
     { id: 'one', name: OneSvg },
     { id: 'mearsk', name: MearskSvg },
@@ -59,22 +67,105 @@ export default function CreateOrdersHeader() {
     { id: 'CARRIER', name: 'CARRIER' },
     { id: 'Brand', name: 'Brand' }
   ])
+  const [advancedFilters, setAdvancedFilters] = useState({
+    createdBy: '',
+    reference1: '',
+    reference2: '',
+    status: '',
+    etaRecipient: '', // Match OrderFilterContext
+    carrier: '',
+    brand: ''
+  })
+
+  const handleFilterChange = (
+    field: keyof typeof advancedFilters,
+    value: string
+  ) => {
+    setAdvancedFilters(prev => ({ ...prev, [field]: value }))
+  }
+
+  const applyAdvancedFilters = () => {
+    Object.entries(advancedFilters).forEach(([key, value]) => {
+      updateFilter(key as keyof typeof filterState, value)
+    })
+    const newActive = Object.entries(advancedFilters)
+      .filter(([, value]) => value.trim() !== '')
+      .map(([key]) => ({ id: key.toUpperCase(), name: key.toUpperCase() }))
+    setActiveFilters(newActive)
+    setIsAdvancedFilterPopoverOpen(false)
+  }
 
   const removeFilter = (filterId: string) => {
+    const key = filterId.toLowerCase() as keyof typeof advancedFilters
+    setAdvancedFilters(prev => ({ ...prev, [key]: '' }))
+    updateFilter(key as keyof typeof filterState, '')
     setActiveFilters(activeFilters.filter(filter => filter.id !== filterId))
   }
 
   const clearAllFilters = () => {
+    setAdvancedFilters({
+      createdBy: '',
+      reference1: '',
+      reference2: '',
+      status: '',
+      etaRecipient: '',
+      carrier: '',
+      brand: ''
+    })
     setActiveFilters([])
+    contextClearAllFilters()
   }
 
   const clearAllMaturityFilters = () => {
     setMaturityFilters([])
   }
 
+  useEffect(() => {
+    if (isAdvancedFilterPopoverOpen) {
+      setAdvancedFilters({
+        createdBy: filterState.createdBy || '',
+        reference1: filterState.reference1 || '',
+        reference2: filterState.reference2 || '',
+        status: filterState.status || '',
+        etaRecipient: filterState.etaRecipient || '',
+        carrier: filterState.carrier || '',
+        brand: filterState.brand || ''
+      })
+      const newActive = Object.entries(filterState)
+        .filter(
+          ([key, value]) =>
+            [
+              'createdBy',
+              'reference1',
+              'reference2',
+              'status',
+              'etaRecipient',
+              'carrier',
+              'brand'
+            ].includes(key) &&
+            typeof value === 'string' &&
+            value.trim() !== ''
+        )
+        .map(([key]) => ({ id: key.toUpperCase(), name: key.toUpperCase() }))
+      setActiveFilters(newActive)
+    }
+  }, [isAdvancedFilterPopoverOpen, filterState])
+
+  // const removeFilter = (filterId: string) => {
+  //   setActiveFilters(activeFilters.filter(filter => filter.id !== filterId))
+  // }
+
+  // const clearAllFilters = () => {
+  //   setActiveFilters([])
+  // }
+
+  // const clearAllMaturityFilters = () => {
+  //   setMaturityFilters([])
+  // }
+
   return (
     <div>
-      <div className='sideBar space-y-4 sm:mb-6 rounded-xl p-3 sm:p-4 lg:p-5'>
+      <div className='sideBar space-y-4 rounded-xl p-3 sm:mb-6 sm:p-4 lg:p-5'>
         {/* Header */}
         <header className='element flex flex-col gap-3 overflow-scroll sm:flex-row sm:justify-between sm:gap-4 sm:pb-2 xl:items-center'>
           <div className='flex flex-col gap-2 sm:flex-1 min-[640px]:flex-row'>
@@ -92,6 +183,8 @@ export default function CreateOrdersHeader() {
                   className='h-10 w-full rounded-3xl bg-white p-2 pl-9 pr-4 text-sm'
                   placeholder='Search by keyword'
                   type='search'
+                  value={filterState.searchKeyword}
+                  onChange={e => updateFilter('searchKeyword', e.target.value)}
                 />
               </div>
             </div>
@@ -134,7 +227,8 @@ export default function CreateOrdersHeader() {
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
-                  className='productdevelopmentpopup w-80 p-0 text-[#012F53] md:w-96'
+                  // className='productdevelopmentpopup w-80 p-0 text-[#012F53] md:w-96'
+                  className='productdevelopmentpopup h-fit w-80 overflow-y-auto p-0 text-[#012F53] md:h-[500px] md:w-96'
                   align='center'
                 >
                   <div className='p-4'>
@@ -152,11 +246,20 @@ export default function CreateOrdersHeader() {
                         <Label className='mb-2 block text-sm font-medium'>
                           Created By
                         </Label>
-                        <Select>
+                        <Select
+                          value={advancedFilters.createdBy}
+                          onValueChange={value =>
+                            handleFilterChange(
+                              'createdBy',
+                              value === 'all' ? '' : value
+                            )
+                          }
+                        >
                           <SelectTrigger className='rounded-lg bg-white'>
                             <SelectValue placeholder='All Types' />
                           </SelectTrigger>
                           <SelectContent className=''>
+                            <SelectItem value='all'>All</SelectItem>
                             <SelectItem value='name1'>
                               Supplier Name 1
                             </SelectItem>
@@ -173,6 +276,10 @@ export default function CreateOrdersHeader() {
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter Reference 1'
+                          value={advancedFilters.reference1}
+                          onChange={e =>
+                            handleFilterChange('reference1', e.target.value)
+                          }
                         />
                       </div>
                       <div>
@@ -182,16 +289,38 @@ export default function CreateOrdersHeader() {
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter Reference 2'
+                          value={advancedFilters.reference2}
+                          onChange={e =>
+                            handleFilterChange('reference2', e.target.value)
+                          }
                         />
                       </div>
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
                           Status
                         </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Status'
-                        />
+                        <Select
+                          value={advancedFilters.status}
+                          onValueChange={value =>
+                            handleFilterChange(
+                              'status',
+                              value === 'all' ? '' : value
+                            )
+                          }
+                        >
+                          <SelectTrigger className='rounded-lg bg-white'>
+                            <SelectValue placeholder='Select Status' />
+                          </SelectTrigger>
+                          <SelectContent className='productdevelopmentpopup max-h-[300px] overflow-y-auto'>
+                            <SelectItem value='all'>All</SelectItem>
+                            <SelectItem value='Open'>Open</SelectItem>
+                            <SelectItem value='In Progress'>
+                              In Progress
+                            </SelectItem>
+                            <SelectItem value='Completed'>Completed</SelectItem>
+                            <SelectItem value='Rejected'>Rejected</SelectItem>
+                          </SelectContent>
+                        </Select>
                       </div>
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
@@ -200,6 +329,10 @@ export default function CreateOrdersHeader() {
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter RECIPIENT'
+                          value={advancedFilters.etaRecipient}
+                          onChange={e =>
+                            handleFilterChange('etaRecipient', e.target.value)
+                          }
                         />
                       </div>
                       <div>
@@ -209,6 +342,10 @@ export default function CreateOrdersHeader() {
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter CARRIER'
+                          value={advancedFilters.carrier}
+                          onChange={e =>
+                            handleFilterChange('carrier', e.target.value)
+                          }
                         />
                       </div>
                       <div>
@@ -218,6 +355,10 @@ export default function CreateOrdersHeader() {
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter Brand'
+                          value={advancedFilters.brand}
+                          onChange={e =>
+                            handleFilterChange('brand', e.target.value)
+                          }
                         />
                       </div>
                       {activeFilters.length > 0 && (
@@ -264,7 +405,10 @@ export default function CreateOrdersHeader() {
                           <Trash2 className='h-4 w-4' />
                           Clear All Filters
                         </Button>
-                        <Button className='sideBar rounded-lg px-6 py-2 text-white'>
+                        <Button
+                          className='sideBar rounded-lg px-6 py-2 text-white'
+                          onClick={applyAdvancedFilters}
+                        >
                           Apply Filters
                         </Button>
                       </div>
@@ -646,7 +790,7 @@ export default function CreateOrdersHeader() {
             </div>
             <div className='flex items-center gap-2 overflow-x-auto sm:ml-auto sm:flex-shrink-0'>
               <ImportButton />
-              <ExportButton />
+              {/* <ExportButton /> */}
             </div>
           </div>
         </div>

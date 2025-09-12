@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useState } from 'react'
+import { Fragment, useState, useEffect, useCallback } from 'react'
 import {
   Calendar,
   ChevronDown,
@@ -9,10 +9,11 @@ import {
   Maximize2,
   Minimize2,
   Plus,
-  Search
+  Search,
+  X
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-
+import { convertFormDataToPurchaseOrder } from '@/utils/orderConversion'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Separator } from '@/components/ui/separator'
 import OrderLineTable from '@/components/organism/orders/create/orderSlug/OrderLineTable'
@@ -40,59 +41,228 @@ import {
 import Image from 'next/image'
 import { Checkbox } from '@/components/ui/checkbox'
 import HorizrontalLine from '@/assets/supplier/horizontalLine.svg'
+import { createPurchaseOrderAsync } from '@/store/modules/purchaseorder/thunks'
+import { OrderFormData, OrderLine } from '@/types/order'
+import { useDebounce } from '@/hooks/useDebounce' // Add this for debouncing search input
+import { useAppDispatch, useAppSelector } from '@/store/hooks' // Already there, but confirm
+import { Company } from '@/store/modules/company/types'
+// import { PurchaseOrder } from '@/store/modules/purchaseorder/types'
+
+import { searchCompaniesAsync } from '@/store/modules/connections/thunks'
+import {
+  selectSearchResults,
+  selectSearchLoading,
+  selectSearchError
+} from '@/store/modules/connections/selectors'
 
 export default function Createorder() {
-  const [selectedAddress, setSelectedAddress] = useState('default')
-
+  const dispatch = useAppDispatch()
+  // const [selectedAddress, setSelectedAddress] = useState('default')
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [showDetails, setShowDetails] = useState(true)
 
-  const vendorData = [
-    {
-      id: '106039',
-      name: 'Evergreen Line',
-      locationCode: '',
-      address: 'Centrale Markt 5',
-      city: 'Zeewolde-west'
+  const [vendorSearchQuery, setVendorSearchQuery] = useState('') // Search input in dialog
+  const debouncedVendorSearchQuery = useDebounce(vendorSearchQuery, 500) // Debounce for API calls
+  const [showVendorSearchResults, setShowVendorSearchResults] = useState(false) // Toggle showing results
+
+  const companySearchResults = useAppSelector(selectSearchResults) // Array of companies with users
+  const companySearchLoading = useAppSelector(selectSearchLoading)
+  const companySearchError = useAppSelector(selectSearchError)
+  // const [selectedAddress, setSelectedAddress] = useState('default')
+
+  // const [isDialogOpen, setIsDialogOpen] = useState(false)
+  // const [showDetails, setShowDetails] = useState(true)
+
+  const [formData, setFormData] = useState<OrderFormData>({
+    // General section defaults
+    vendorName: '30000',
+    contact: 'Graphic Design Institute',
+    documentDate: '',
+    buyFrom: '',
+    address: '33 Hatch Drive',
+    address2: '',
+    city: 'Miami',
+    state: 'FL',
+    zipCode: '33125',
+    country: 'US',
+    contactNo: 'CT000015',
+    contactPerson: 'Bryan Jasso',
+    postingDate: '4/8/20',
+    dueDate: '4/8/20',
+    vendorInvoiceNo: '',
+    purchaserCode: '',
+    noOfArchivedVersions: '',
+    orderDate: '4/8/20',
+    quoteNo: '',
+    vendorOrderNo: '',
+    vendorShipmentNo: '',
+    alternateVendorAddress: '',
+    responsibilityCenter: '',
+    assignedUserId: '',
+    status: 'Open',
+
+    // Order lines - empty array to start
+    orderLines: [],
+
+    // Payment information defaults
+    shipTo: 'Default(Company Address)',
+    remitToCode: '',
+    payTo: 'Default(Vendor)',
+    transactionSpecial: 'Default(Vendor)',
+    transactionType: '',
+    entryPoint: '',
+    transportMethod: '',
+    area: '',
+    prepaymentPercent: '',
+    compressPrePay: true,
+    prepmtPayment: '30 DAGEN',
+    prepaymentDue: '4/8/701',
+    supplierCompany: '',
+    supplierId: '',
+    supplierAccountNumber: 'DEFAULT-ACCT-001'
+  })
+
+  const handleInputChange = useCallback(
+    (field: keyof OrderFormData, value: string) => {
+      setFormData(prev => ({
+        ...prev,
+        [field]: value
+      }))
     },
-    {
-      id: '106038',
-      name: 'Dick Vijn logistiek BV',
-      locationCode: '',
-      address: 'Parellaan 2',
-      city: 'Hoofddorp'
+    []
+  )
+  // Handler for general form field changes
+  // const handleInputChange = (field: keyof OrderFormData, value: string) => {
+  //   setFormData(prev => ({
+  //     ...prev,
+  //     [field]: value
+  //   }))
+  // }
+
+  // const handleOrderLinesUpdate = useCallback((orderLines: OrderLine[]) => {
+  //   setFormData(prev => ({
+  //     ...prev,
+  //     orderLines
+  //   }))
+  // }, [])
+
+  const handleOrderLinesUpdate = useCallback((orderLines: OrderLine[]) => {
+  setFormData(prev => ({
+    ...prev,
+    orderLines
+  }))
+}, [])
+  // Handler for order lines updates from child component
+  // const handleOrderLinesUpdate = (orderLines: OrderLine[]) => {
+  //   setFormData(prev => ({
+  //     ...prev,
+  //     orderLines
+  //   }))
+  // }
+
+  const handlePaymentFormUpdate = useCallback(
+    (paymentData: Partial<OrderFormData>) => {
+      setFormData(prev => ({
+        ...prev,
+        ...paymentData
+      }))
     },
-    {
-      id: '106039',
-      name: 'Eurobox Self Storage Hoofddorp',
-      locationCode: '',
-      address: 'Columbus 5',
-      city: 'Nieuw-Vennep'
+    []
+  )
+  // Handler for payment form updates from child component
+  // const handlePaymentFormUpdate = (paymentData: Partial<OrderFormData>) => {
+  //   setFormData(prev => ({
+  //     ...prev,
+  //     ...paymentData
+  //   }))
+  // }
+
+  const handleCitySelect = useCallback(
+    (cityLabel: string) => {
+      handleInputChange('city', cityLabel)
     },
-    {
-      id: '106039',
-      name: 'Eurobox Self Storage Hoofddorp',
-      locationCode: '',
-      address: 'Frankweg 20',
-      city: 'Zeewolde-west'
-    },
-    {
-      id: '106039',
-      name: 'Evergreen Line',
-      locationCode: '',
-      address: 'Centrale Markt 5',
-      city: 'Zeewolde-west'
+    [handleInputChange]
+  )
+
+  // const handleCitySelect = (cityLabel: string) => {
+  //   handleInputChange('city', cityLabel)
+  // }
+
+  // Submit handler
+  // Fix the handleCreateOrder function
+  const handleCreateOrder = async () => {
+    try {
+      // Convert form data to API format
+      const apiData = convertFormDataToPurchaseOrder(formData)
+
+      // Dispatch the create action
+      await dispatch(createPurchaseOrderAsync(apiData)).unwrap()
+
+      // Show success message or redirect
+      alert('Order created successfully!')
+    } catch (error) {
+      console.error('Failed to create order:', error)
+      alert('Failed to create order. Please try again.')
     }
-  ]
+  }
+
+  useEffect(() => {
+    if (debouncedVendorSearchQuery && isDialogOpen) {
+      dispatch(searchCompaniesAsync(debouncedVendorSearchQuery)) // Call API without role; filter client-side
+      setShowVendorSearchResults(true)
+    } else {
+      setShowVendorSearchResults(false)
+    }
+  }, [debouncedVendorSearchQuery, isDialogOpen, dispatch])
+
+  const handleVendorSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setVendorSearchQuery(e.target.value)
+  }
+
+  const clearVendorSearch = () => {
+    setVendorSearchQuery('')
+    setShowVendorSearchResults(false)
+  }
+
+  // const handleSelectVendor = (company: Company) => {
+  //   handleInputChange('vendorName', company._id) // Set to company ID (matches numeric-like default '30000')
+  //   handleInputChange('contact', company.name) // Set contact to company name (matches default example)
+  //   setIsDialogOpen(false) // Close dialog
+  // }
+  const handleSelectVendor = (company: Company) => {
+    const supplierUser = company.users?.find(u => u.role === 'supplier')
+    if (!supplierUser) {
+      alert('Selected company has no supplier user. Cannot select.')
+      return
+    }
+
+    // Set display fields
+    handleInputChange('vendorName', company.name) // Use name, not ID
+    handleInputChange('contact', supplierUser.name || company.name) // Prefer user name if available
+
+    // Set hidden IDs
+    handleInputChange('supplierCompany', company._id)
+    handleInputChange('supplierId', supplierUser._id)
+
+    // Optionally set address from company (professional: sync form with selected data)
+    // Optionally set address from company (professional: sync form with selected data)
+    if (company.address) {
+      handleInputChange('address', company.address || '')
+    }
+
+    // Close dialog
+    setIsDialogOpen(false)
+  }
+
   const city = [
     { id: 'default', label: 'Miami', hasEdit: true },
     { id: 'vendor', label: 'Jacksonville', hasEdit: false },
     { id: 'finance', label: 'Tampa', hasEdit: false },
     { id: 'external', label: 'Orlando', hasEdit: false }
   ]
-  const handleAddressChange = (addressId: string) => {
-    setSelectedAddress(addressId)
-  }
+  // const handleAddressChange = (addressId: string) => {
+  //   setSelectedAddress(addressId)
+  // }
 
   return (
     <div className='relative'>
@@ -168,6 +338,23 @@ export default function Createorder() {
                   <div className='grid h-[700px] grid-cols-1 gap-4 overflow-y-scroll md:grid-cols-2'>
                     {/* Left Column */}
                     <div className='space-y-4'>
+                      {/* <div className='space-y-1'>
+                        <label className='text-sm text-[#002b49]'>
+                          Vendor Name
+                        </label>
+                        <div className='relative'>
+                          <input
+                            type='text'
+                            value={formData.vendorName}
+                            onChange={e =>
+                              handleInputChange('vendorName', e.target.value)
+                            }
+                            className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
+                          />
+                          <ChevronDown className='absolute right-2 top-3 h-5 w-5 text-gray-500 hover:cursor-pointer' />
+                        </div>
+                      </div> */}
+
                       <div className='space-y-1'>
                         <label className='text-sm text-[#002b49]'>
                           Vendor Name
@@ -175,24 +362,12 @@ export default function Createorder() {
                         <div className='relative'>
                           <input
                             type='text'
-                            value='30000'
+                            value={formData.vendorName}
+                            onChange={e =>
+                              handleInputChange('vendorName', e.target.value)
+                            }
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
-                            readOnly
-                          />
-                          <ChevronDown className='absolute right-2 top-3 h-5 w-5 text-gray-500 hover:cursor-pointer' />
-                        </div>
-                      </div>
-
-                      <div className='space-y-1'>
-                        <label className='text-sm text-[#002b49]'>
-                          Contact
-                        </label>
-                        <div className='relative'>
-                          <input
-                            type='text'
-                            value='Graphic Design Institute'
-                            className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
-                            readOnly
+                            readOnly // Make it read-only so user selects from dialog
                           />
                           <button
                             className='absolute -top-1 right-2 text-3xl text-gray-500'
@@ -203,12 +378,77 @@ export default function Createorder() {
                         </div>
                       </div>
 
+                      <input
+                        type='hidden'
+                        value={formData.supplierCompany}
+                        onChange={e =>
+                          handleInputChange('supplierCompany', e.target.value)
+                        }
+                      />
+                      <input
+                        type='hidden'
+                        value={formData.supplierId}
+                        onChange={e =>
+                          handleInputChange('supplierId', e.target.value)
+                        }
+                      />
+                      <input
+                        type='hidden'
+                        value={formData.supplierAccountNumber}
+                        onChange={e =>
+                          handleInputChange(
+                            'supplierAccountNumber',
+                            e.target.value
+                          )
+                        }
+                      />
+
+                      <div className='space-y-1'>
+                        <label className='text-sm text-[#002b49]'>
+                          Contact
+                        </label>
+                        <input
+                          type='text'
+                          value={formData.contact}
+                          onChange={e =>
+                            handleInputChange('contact', e.target.value)
+                          }
+                          className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
+                        />
+                      </div>
+
+                      {/* <div className='space-y-1'>
+                        <label className='text-sm text-[#002b49]'>
+                          Contact
+                        </label>
+                        <div className='relative'>
+                          <input
+                            type='text'
+                            value={formData.contact}
+                            onChange={e =>
+                              handleInputChange('contact', e.target.value)
+                            }
+                            className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
+                          />
+                          <button
+                            className='absolute -top-1 right-2 text-3xl text-gray-500'
+                            onClick={() => setIsDialogOpen(true)}
+                          >
+                            ...
+                          </button>
+                        </div>
+                      </div> */}
+
                       <div className='space-y-1'>
                         <label className='text-sm text-[#002b49]'>
                           Document Date
                         </label>
                         <input
                           type='text'
+                          value={formData.documentDate}
+                          onChange={e =>
+                            handleInputChange('documentDate', e.target.value)
+                          }
                           className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
                         />
                       </div>
@@ -219,6 +459,10 @@ export default function Createorder() {
                         </label>
                         <input
                           type='text'
+                          value={formData.buyFrom}
+                          onChange={e =>
+                            handleInputChange('buyFrom', e.target.value)
+                          }
                           className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
                         />
                       </div>
@@ -230,9 +474,11 @@ export default function Createorder() {
                         <div className='relative'>
                           <input
                             type='text'
-                            value='33 Hatch Drive'
+                            value={formData.address}
+                            onChange={e =>
+                              handleInputChange('address', e.target.value)
+                            }
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
-                            readOnly
                           />
                           <button className='absolute -top-1.5 right-2 text-3xl text-gray-500'>
                             ...
@@ -246,6 +492,10 @@ export default function Createorder() {
                         </label>
                         <input
                           type='text'
+                          value={formData.address2}
+                          onChange={e =>
+                            handleInputChange('address2', e.target.value)
+                          }
                           className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
                         />
                       </div>
@@ -253,95 +503,83 @@ export default function Createorder() {
                       <div className='space-y-1'>
                         <label className='text-sm text-[#002b49]'>City</label>
                         <div className='relative'>
-                        <Popover>
-                          <PopoverTrigger asChild>
-                            <Button
-                              variant='outline'
-                              className='w-full justify-between bg-gray-100 text-left font-normal'
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <Button
+                                variant='outline'
+                                className='w-full justify-between bg-gray-100 text-left font-normal'
+                              >
+                                <span className='text-gray-700'>
+                                  {formData.city}
+                                </span>
+                                <ChevronDown className='h-4 w-4 text-gray-500' />
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent
+                              className='productdevelopmentpopup w-64 p-0'
+                              align='end'
                             >
-                              <span className='text-gray-700'></span>
-                              <ChevronDown className='h-4 w-4 text-gray-500' />
-                            </Button>
-                          </PopoverTrigger>
-                          <PopoverContent
-                            className='productdevelopmentpopup w-64 p-0'
-                            align='end'
-                          >
-                            <div className='p-4 '>
-                              <h3 className='mb-2 text-lg font-semibold text-[#003057]'>
-                                Select City
-                              </h3>
-                              <Image
-                                src={HorizrontalLine}
-                                alt=''
-                                className='mb-2 h-1 w-full text-gray-800'
-                              />
-                              <div className='relative py-2'>
-                                <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
-                                <input
-                                  className='rounded-lg p-2 pl-9 bg-gray-100 w-full'
-                                  placeholder='Search City'
-                                  type='search'
+                              <div className='p-4'>
+                                <h3 className='mb-2 text-lg font-semibold text-[#003057]'>
+                                  Select City
+                                </h3>
+                                <Image
+                                  src={HorizrontalLine}
+                                  alt=''
+                                  className='mb-2 h-1 w-full text-gray-800'
                                 />
-                              </div>
-                              <div className='space-y-3 px-1'>
-                                {city.map(city => (
-                                  <div
-                                    key={city.id}
-                                    className='flex items-center justify-between'
-                                  >
-                                    <div className='flex items-center space-x-3'>
-                                      <Checkbox
-                                        id={city.id}
-                                        checked={selectedAddress === city.id}
-                                        onCheckedChange={() =>
-                                          handleAddressChange(city.id)
-                                        }
-                                        className='data-[state=checked]:border-blue-950 data-[state=checked]:bg-blue-950'
-                                      />
-                                      <label
-                                        htmlFor={city.id}
-                                        className={`cursor-pointer text-sm ${
-                                          selectedAddress === city.id
-                                            ? 'font-medium text-blue-950'
-                                            : 'text-gray-600'
-                                        }`}
-                                      >
-                                        {city.label}
-                                      </label>
-                                    </div>
-                                    {city.hasEdit &&
-                                      selectedAddress === city.id && (
-                                        <Button
-                                          variant='ghost'
-                                          size='sm'
-                                          className='h-8 w-8 p-0 text-gray-400 hover:text-gray-600'
+                                <div className='relative py-2'>
+                                  <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
+                                  <input
+                                    className='w-full rounded-lg bg-gray-100 p-2 pl-9'
+                                    placeholder='Search City'
+                                    type='search'
+                                  />
+                                </div>
+                                <div className='space-y-3 px-1'>
+                                  {city.map(cityItem => (
+                                    <div
+                                      key={cityItem.id}
+                                      className='flex items-center justify-between'
+                                    >
+                                      <div className='flex items-center space-x-3'>
+                                        <Checkbox
+                                          id={cityItem.id}
+                                          checked={
+                                            formData.city === cityItem.label
+                                          }
+                                          onCheckedChange={() =>
+                                            handleCitySelect(cityItem.label)
+                                          }
+                                          className='data-[state=checked]:border-blue-950 data-[state=checked]:bg-blue-950'
+                                        />
+                                        <label
+                                          htmlFor={cityItem.id}
+                                          className={`cursor-pointer text-sm ${
+                                            formData.city === cityItem.label
+                                              ? 'font-medium text-blue-950'
+                                              : 'text-gray-600'
+                                          }`}
                                         >
-                                          <Edit3 className='h-4 w-4' />
-                                        </Button>
-                                      )}
-                                  </div>
-                                ))}
+                                          {cityItem.label}
+                                        </label>
+                                      </div>
+                                      {cityItem.hasEdit &&
+                                        formData.city === cityItem.label && (
+                                          <Button
+                                            variant='ghost'
+                                            size='sm'
+                                            className='h-8 w-8 p-0 text-gray-400 hover:text-gray-600'
+                                          >
+                                            <Edit3 className='h-4 w-4' />
+                                          </Button>
+                                        )}
+                                    </div>
+                                  ))}
+                                </div>
                               </div>
-
-                              {/* <div className='mt-6 flex justify-end space-x-2 border-t pt-4'>
-                                <Button
-                                  variant='ghost'
-                                  // onClick={handleCancel}
-                                  className='text-gray-500 hover:text-gray-700'
-                                >
-                                  Cancel
-                                </Button>
-                                <Button
-                                  // onClick={handleDone}
-                                  className='sideBar text-white hover:bg-blue-950'
-                                >
-                                  Done
-                                </Button>
-                              </div> */}
-                            </div>
-                          </PopoverContent>
-                        </Popover>
+                            </PopoverContent>
+                          </Popover>
                         </div>
                         {/* <div className='relative'>
                           <input
@@ -373,9 +611,11 @@ export default function Createorder() {
                         <div className='relative'>
                           <input
                             type='text'
-                            value='33125'
+                            value={formData.zipCode}
+                            onChange={e =>
+                              handleInputChange('zipCode', e.target.value)
+                            }
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
-                            readOnly
                           />
                           <button className='absolute -top-1.5 right-2 text-3xl text-gray-500'>
                             ...
@@ -390,9 +630,11 @@ export default function Createorder() {
                         <div className='relative'>
                           <input
                             type='text'
-                            value='US'
+                            value={formData.country}
+                            onChange={e =>
+                              handleInputChange('country', e.target.value)
+                            }
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
-                            readOnly
                           />
                           <ChevronDown className='absolute right-2 top-3 h-5 w-5 text-gray-500' />
                         </div>
@@ -405,9 +647,11 @@ export default function Createorder() {
                         <div className='relative'>
                           <input
                             type='text'
-                            value='CT000015'
+                            value={formData.contactNo}
+                            onChange={e =>
+                              handleInputChange('contactNo', e.target.value)
+                            }
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
-                            readOnly
                           />
                           <button className='absolute -top-1.5 right-2 text-3xl text-gray-500'>
                             ...
@@ -422,9 +666,11 @@ export default function Createorder() {
                         <div className='relative'>
                           <input
                             type='text'
-                            value='Bryan Jasso'
+                            value={formData.contactPerson}
+                            onChange={e =>
+                              handleInputChange('contactPerson', e.target.value)
+                            }
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
-                            readOnly
                           />
                           <button className='absolute -top-1.5 right-2 text-3xl text-gray-500'>
                             ...
@@ -439,9 +685,11 @@ export default function Createorder() {
                         <div className='relative'>
                           <input
                             type='text'
-                            value='4/8/20'
+                            value={formData.documentDate}
+                            onChange={e =>
+                              handleInputChange('documentDate', e.target.value)
+                            }
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
-                            readOnly
                           />
                           <Calendar className='absolute right-2 top-3.5 h-4 w-4 text-gray-500' />
                         </div>
@@ -454,9 +702,11 @@ export default function Createorder() {
                         <div className='relative'>
                           <input
                             type='text'
-                            value='4/8/20'
+                            value={formData.postingDate}
+                            onChange={e =>
+                              handleInputChange('postingDate', e.target.value)
+                            }
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
-                            readOnly
                           />
                           <Calendar className='absolute right-2 top-3.5 h-4 w-4 text-gray-500' />
                         </div>
@@ -472,9 +722,11 @@ export default function Createorder() {
                         <div className='relative'>
                           <input
                             type='text'
-                            value='4/8/20'
+                            value={formData.dueDate}
+                            onChange={e =>
+                              handleInputChange('dueDate', e.target.value)
+                            }
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
-                            readOnly
                           />
                           <Calendar className='absolute right-2 top-3.5 h-4 w-4 text-gray-500' />
                         </div>
@@ -486,6 +738,10 @@ export default function Createorder() {
                         </label>
                         <input
                           type='text'
+                          value={formData.vendorInvoiceNo}
+                          onChange={e =>
+                            handleInputChange('vendorInvoiceNo', e.target.value)
+                          }
                           className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
                         />
                       </div>
@@ -496,6 +752,10 @@ export default function Createorder() {
                         </label>
                         <input
                           type='text'
+                          value={formData.purchaserCode}
+                          onChange={e =>
+                            handleInputChange('purchaserCode', e.target.value)
+                          }
                           className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
                         />
                       </div>
@@ -506,6 +766,13 @@ export default function Createorder() {
                         </label>
                         <input
                           type='text'
+                          value={formData.noOfArchivedVersions}
+                          onChange={e =>
+                            handleInputChange(
+                              'noOfArchivedVersions',
+                              e.target.value
+                            )
+                          }
                           className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
                         />
                       </div>
@@ -517,9 +784,11 @@ export default function Createorder() {
                         <div className='relative'>
                           <input
                             type='text'
-                            value='4/8/20'
+                            value={formData.orderDate}
+                            onChange={e =>
+                              handleInputChange('orderDate', e.target.value)
+                            }
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
-                            readOnly
                           />
                           <Calendar className='absolute right-2 top-3.5 h-4 w-4 text-gray-500' />
                         </div>
@@ -531,6 +800,10 @@ export default function Createorder() {
                         </label>
                         <input
                           type='text'
+                          value={formData.quoteNo}
+                          onChange={e =>
+                            handleInputChange('quoteNo', e.target.value)
+                          }
                           className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
                         />
                       </div>
@@ -541,6 +814,10 @@ export default function Createorder() {
                         </label>
                         <input
                           type='text'
+                          value={formData.vendorOrderNo}
+                          onChange={e =>
+                            handleInputChange('vendorOrderNo', e.target.value)
+                          }
                           className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
                         />
                       </div>
@@ -551,6 +828,13 @@ export default function Createorder() {
                         </label>
                         <input
                           type='text'
+                          value={formData.vendorShipmentNo}
+                          onChange={e =>
+                            handleInputChange(
+                              'vendorShipmentNo',
+                              e.target.value
+                            )
+                          }
                           className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
                         />
                       </div>
@@ -562,6 +846,13 @@ export default function Createorder() {
                         <div className='relative'>
                           <input
                             type='text'
+                            value={formData.alternateVendorAddress}
+                            onChange={e =>
+                              handleInputChange(
+                                'alternateVendorAddress',
+                                e.target.value
+                              )
+                            }
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
                           />
                           <ChevronDown className='absolute right-2 top-3 h-5 w-5 text-gray-500' />
@@ -575,6 +866,13 @@ export default function Createorder() {
                         <div className='relative'>
                           <input
                             type='text'
+                            value={formData.responsibilityCenter}
+                            onChange={e =>
+                              handleInputChange(
+                                'responsibilityCenter',
+                                e.target.value
+                              )
+                            }
                             className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
                           />
                           <ChevronDown className='absolute right-2 top-3 h-5 w-5 text-gray-500' />
@@ -587,6 +885,10 @@ export default function Createorder() {
                         </label>
                         <input
                           type='text'
+                          value={formData.assignedUserId}
+                          onChange={e =>
+                            handleInputChange('assignedUserId', e.target.value)
+                          }
                           className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
                         />
                       </div>
@@ -595,9 +897,11 @@ export default function Createorder() {
                         <label className='text-sm text-[#002b49]'>Status</label>
                         <input
                           type='text'
-                          value='Open'
+                          value={formData.status}
+                          onChange={e =>
+                            handleInputChange('status', e.target.value)
+                          }
                           className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
-                          readOnly
                         />
                       </div>
                     </div>
@@ -688,15 +992,29 @@ export default function Createorder() {
                 </Tabs>
               </div>
             </div>
-            <OrderLineTable />
+            <OrderLineTable
+              onOrderLinesUpdate={handleOrderLinesUpdate}
+              initialLines={formData.orderLines}
+            />
             {/* <PrepaymentForm /> */}
             <div className='mt-4 flex flex-col gap-6 rounded-lg bg-white p-4 md:flex-row'>
               <div className='w-full md:w-3/5'>
-                <PaymentForm />
+                <PaymentForm
+                  onPaymentFormUpdate={handlePaymentFormUpdate}
+                  initialData={formData}
+                />
               </div>
               <div className='mt-4 w-full md:mt-0 md:w-2/5'>
                 <VendorHistory />
               </div>
+            </div>
+            <div className='mt-6 flex justify-end p-4'>
+              <Button
+                onClick={handleCreateOrder}
+                className='bg-[#00264c] px-6 py-2 text-white hover:bg-[#003a63]'
+              >
+                Create Order
+              </Button>
             </div>
           </div>
         </div>
@@ -706,7 +1024,8 @@ export default function Createorder() {
           <DialogTitle className='sr-only'>Select Vendors</DialogTitle>
           <div className='mt-2 flex items-center justify-between rounded-xl px-4 py-2 text-blue-950'>
             <div className='flex items-center gap-4'>
-              <h2 className='text-lg font-medium'>Vendors</h2>
+              <h2 className='text-lg font-medium'>Suppliers</h2>{' '}
+              {/* Changed to Suppliers */}
               <div className='flex items-center rounded-md border-none px-2 py-1 hover:cursor-pointer'>
                 <Search className='mr-1 h-4 w-4 text-blue-950' />
                 <ChevronDown className='h-4 w-4 text-blue-950' />
@@ -735,14 +1054,26 @@ export default function Createorder() {
               >
                 <Minimize2 className='h-3 w-3' />
               </Button>
-              {/* <Button
-                variant='ghost'
-                size='icon'
-                className='h-6 w-6 rounded-full border-white bg-[#004565] p-0 text-white hover:bg-[#004565] hover:text-[#00264c]'
-                onClick={() => setIsDialogOpen(false)}
-              >
-                <X className='h-3 w-3 text-white' />
-              </Button> */}
+            </div>
+          </div>
+
+          {/* Add Search Input Here */}
+          <div className='px-4 py-2'>
+            <div className='relative'>
+              <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
+              <input
+                type='text'
+                placeholder='Search suppliers by name or other details'
+                value={vendorSearchQuery}
+                onChange={handleVendorSearchChange}
+                className='w-full rounded-lg border border-gray-300 py-2 pl-10 pr-10'
+              />
+              {vendorSearchQuery && (
+                <X
+                  className='absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 cursor-pointer text-gray-400'
+                  onClick={clearVendorSearch}
+                />
+              )}
             </div>
           </div>
 
@@ -763,42 +1094,91 @@ export default function Createorder() {
                     <TableHead className='whitespace-nowrap p-2 text-left text-xs font-medium text-gray-600'>
                       Address
                     </TableHead>
+                    {/* Map to email or add field if needed */}
                     <TableHead className='whitespace-nowrap p-2 text-left text-xs font-medium text-gray-600'>
                       City
                     </TableHead>
+                    {/* Map to appropriate field */}
                   </TableRow>
                 </TableHeader>
-
                 <TableBody>
-                  {vendorData.map((vendor, index) => (
-                    <Fragment key={index}>
-                      <TableRow
-                        key={index}
-                        className='bg-[#EEEEEE] hover:cursor-pointer hover:bg-[#e5f0ff]'
-                      >
-                        <TableCell className='rounded-l-xl px-2 py-3 text-sm'>
-                          {vendor.id}
-                        </TableCell>
-                        <TableCell className='px-2 py-3 text-sm'>
-                          {vendor.name}
-                        </TableCell>
-                        <TableCell className='px-2 py-3 text-sm'>
-                          {/* You can add an <a> tag here if needed */}
-                          {vendor.locationCode}
-                        </TableCell>
-                        <TableCell className='px-2 py-3 text-sm'>
-                          {vendor.address}
-                        </TableCell>
-                        <TableCell className='rounded-r-xl px-2 py-3 text-sm'>
-                          {vendor.city}
+                  {showVendorSearchResults ? (
+                    companySearchLoading ? (
+                      <TableRow>
+                        <TableCell colSpan={5} className='p-4 text-center'>
+                          Loading...
                         </TableCell>
                       </TableRow>
-                      {/* Spacer Row */}
-                      <tr>
-                        <td colSpan={8} className='h-2 bg-transparent'></td>
-                      </tr>
-                    </Fragment>
-                  ))}
+                    ) : companySearchError ? (
+                      <TableRow>
+                        <TableCell
+                          colSpan={5}
+                          className='p-4 text-center text-red-500'
+                        >
+                          {companySearchError}
+                        </TableCell>
+                      </TableRow>
+                    ) : companySearchResults.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={5} className='p-4 text-center'>
+                          No suppliers found
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      (() => {
+                        const filteredCompanies = companySearchResults.filter(
+                          company =>
+                            company.users?.some(u => u.role === 'supplier')
+                        )
+                        return filteredCompanies.length === 0 ? (
+                          <TableRow>
+                            <TableCell colSpan={5} className='p-4 text-center'>
+                              No suppliers found
+                            </TableCell>
+                          </TableRow>
+                        ) : (
+                          filteredCompanies.map((company, index) => (
+                            <Fragment key={index}>
+                              <TableRow
+                                onClick={() => handleSelectVendor(company)} // Make row clickable to select
+                                className='bg-[#EEEEEE] hover:cursor-pointer hover:bg-[#e5f0ff]'
+                              >
+                                <TableCell className='rounded-l-xl px-2 py-3 text-sm'>
+                                  {company._id}
+                                </TableCell>
+                                <TableCell className='px-2 py-3 text-sm'>
+                                  {company.name}
+                                </TableCell>
+                                <TableCell className='px-2 py-3 text-sm'>
+                                  {''}{' '}
+                                  {/* No locationCode in API; leave empty */}
+                                </TableCell>
+                                <TableCell className='px-2 py-3 text-sm'>
+                                  {/* {company.address || company.email || ''}{' '} */}
+                                  {/* Use address if available, fallback to email */}
+                                </TableCell>
+                                <TableCell className='rounded-r-xl px-2 py-3 text-sm'>
+                                  {''} {/* No city in API; leave empty */}
+                                </TableCell>
+                              </TableRow>
+                              <tr>
+                                <td
+                                  colSpan={5}
+                                  className='h-2 bg-transparent'
+                                ></td>
+                              </tr>
+                            </Fragment>
+                          ))
+                        )
+                      })()
+                    )
+                  ) : (
+                    <TableRow>
+                      <TableCell colSpan={5} className='p-4 text-center'>
+                        Start searching for suppliers
+                      </TableCell>
+                    </TableRow>
+                  )}
                 </TableBody>
               </Table>
             </div>

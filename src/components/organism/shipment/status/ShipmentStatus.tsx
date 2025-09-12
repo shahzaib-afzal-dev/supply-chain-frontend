@@ -345,7 +345,7 @@ export default function ShipmentStatus() {
     <div className='mx-auto w-full p-4'>
       <h1 className='mb-4 text-xl font-bold text-blue-900'>Shipment Status</h1>
       <div className='sideBar rounded-3xl px-4 py-4 min-[640px]:px-6 min-[640px]:py-5 lg:px-8 lg:py-6'>
-        <div className='min-[640px]:scrollable-non-mobile flex flex-col gap-3 overflow-scroll sm:items-center sm:justify-between min-[640px]:flex-row'>
+        <div className='element min-[640px]:scrollable-non-mobile flex flex-col gap-3 overflow-scroll sm:items-center sm:justify-between min-[640px]:flex-row'>
           <div className='flex flex-col gap-2 sm:flex-1 min-[640px]:flex-row min-[640px]:gap-2'>
             <div className='flex-1 space-y-2'>
               <div className='text-sm font-medium text-white'>

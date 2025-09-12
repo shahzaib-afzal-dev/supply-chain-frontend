@@ -1,14 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit'
 import { createCompanyAsync, getCompanyAsync, updateCompanyAsync } from './thunks'
-
-export interface Company {
-  _id: string
-  name: string
-  email?: string
-  address?: string
-  phone?: string
-  website?: string
-}
+import { Company } from './types'
 
 interface CompanyState {
   loading: boolean

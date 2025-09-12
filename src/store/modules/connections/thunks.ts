@@ -4,9 +4,10 @@ import api from '../../../services/api'
 import { RootState } from '@/store'
 
 export interface CompanyUser {
-  name: string
-  email: string
-  role: string
+  _id: string;
+  name: string;
+  role: string;
+  email?: string;
 }
 
 export interface Company {

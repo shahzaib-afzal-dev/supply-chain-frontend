@@ -31,10 +31,34 @@ import { Checkbox } from '@/components/ui/checkbox'
 import HorizrontalLine from '@/assets/supplier/horizontalLine.svg'
 import StatusPopover from '@/components/molecules/orders/create/StatusPopover'
 import ManageContactPopover from '@/components/molecules/orders/create/ManageContact'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import {
+  selectPurchaseOrders,
+  selectPurchaseOrdersLoading,
+  selectPurchaseOrdersError
+} from '@/store/modules/purchaseorder/selectors'
+import { getAllPurchaseOrdersAsync } from '@/store/modules/purchaseorder/thunks'
+import OrderDataInitializer from '@/components/organism/orders/OrderDataInitializer'
+import { useEffect } from 'react'
 
 export default function PurchaseOrderDetails() {
   const [isMenuPopoverOpen, setIsMenuPopoverOpen] = useState(false)
   const router = useRouter()
+  const dispatch = useAppDispatch()
+  const orders = useAppSelector(selectPurchaseOrders)
+  const loading = useAppSelector(selectPurchaseOrdersLoading)
+  const error = useAppSelector(selectPurchaseOrdersError)
+
+  useEffect(() => {
+    dispatch(
+      getAllPurchaseOrdersAsync({
+        page: 1,
+        limit: 100,
+        status: '',
+        orderType: ''
+      })
+    )
+  }, [dispatch])
 
   return (
     <div className='mx-auto min-h-screen bg-slate-50 py-3'>
@@ -338,6 +362,17 @@ export default function PurchaseOrderDetails() {
         </div>
       </div>
       <CreateOrdersHeader />
+      {loading && (
+        <div className='flex h-64 items-center justify-center'>
+          Loading orders...
+        </div>
+      )}
+      {error && (
+        <div className='flex h-64 items-center justify-center text-red-500'>
+          Error: {error}
+        </div>
+      )}
+      <OrderDataInitializer initialOrders={orders || []} />
       <OrdersDataTable />
       <VendorStatistics />
       {/* <LineItemsTable />

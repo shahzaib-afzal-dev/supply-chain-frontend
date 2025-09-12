@@ -49,7 +49,8 @@ import { fetchUsersByCompanyAsync } from '@/store/modules/user/thunks'
 import { getAllPurchaseOrdersAsync } from '@/store/modules/purchaseorder/thunks'
 import {
   selectPurchaseOrders,
-  selectPurchaseOrdersLoading
+  selectPurchaseOrdersLoading,
+  selectHasFetchedOrders
 } from '@/store/modules/purchaseorder/selectors'
 import type { PurchaseOrder } from '@/store/modules/purchaseorder/types' // If types are in a separate file; adjust path if needed
 import { createTaskAsync } from '@/store/modules/task/thunks'
@@ -67,6 +68,7 @@ export default function TaskListViewHeader() {
   const currentUser = useAppSelector(selectUser)
   const companyUsers = useAppSelector(selectUsers)
   const orders = useAppSelector(selectPurchaseOrders)
+  const hasFetchedOrders = useAppSelector(selectHasFetchedOrders)
 
   const ordersLoading = useAppSelector(selectPurchaseOrdersLoading)
   const createLoading = useAppSelector(selectTaskCreateLoading)
@@ -158,7 +160,7 @@ export default function TaskListViewHeader() {
   }, [dispatch, currentUser?.companyId, companyUsers.length])
   useEffect(() => {
     // Only fetch if we have a company ID, not currently loading, and haven't fetched orders yet
-    if (currentUser?.companyId && !ordersLoading && orders.length === 0) {
+    if (currentUser?.companyId && !ordersLoading && orders.length === 0 && !hasFetchedOrders) {
       dispatch(
         getAllPurchaseOrdersAsync({
           page: 1,
@@ -166,7 +168,7 @@ export default function TaskListViewHeader() {
         })
       )
     }
-  }, [dispatch, currentUser?.companyId, ordersLoading, orders.length]) // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatch, currentUser?.companyId, ordersLoading, orders.length, hasFetchedOrders]) // eslint-disable-next-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     setActiveFilters(filterState.activeFilters)
@@ -478,7 +480,7 @@ const taskHeaders: Array<{ key: keyof TaskSummary; label: string }> = [
                           <SelectContent className='productdevelopmentpopup'>
                             {ordersLoading ? (
                               <SelectItem value='' disabled>
-                                Loading orders...
+                                Loading tasks...
                               </SelectItem>
                             ) : orders && orders.length > 0 ? (
                               orders.map((order: PurchaseOrder) => (

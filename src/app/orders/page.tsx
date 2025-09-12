@@ -16,7 +16,7 @@ export default function Orders() {
       <StatusBar currentStep={currentSteps} />
       <Orderdetail currentStep= {currentSteps}/>
       {
-        currentSteps == 2 ?<PurchaseOrdersTable/>:<div></div>
+        currentSteps == 2 ?<PurchaseOrdersTable order={null}/>:<div></div>
       }
       
     </div>

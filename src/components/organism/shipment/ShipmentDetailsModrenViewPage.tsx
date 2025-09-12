@@ -296,7 +296,7 @@ export default function ShipmentDetailsModrenViewPage() {
 
               <ShippingTimeline />
             </div>
-            <PurchaseOrdersTable />
+            <PurchaseOrdersTable order={null}/>
           </TabsContent>
           <TabsContent value='plan'>
             <ModrenViewPlan />

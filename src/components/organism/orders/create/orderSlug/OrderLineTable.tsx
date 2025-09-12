@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useState } from 'react'
+import { Fragment, useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -32,70 +32,133 @@ import {
   Eye,
   HelpCircle
 } from 'lucide-react'
+import { OrderLine } from '@/types/order'
 
-interface InventoryItem {
-  id: number
-  selected: boolean
-  type: string
-  no: string
-  hasError: boolean
-  description: string
-  locationCode: string
-  binCode1: string
-  binCode2: string
-  quantity: string
-  reservedQuantity: string
-  Unitofmeasurecode: string
-  DirectUnit: string
-  LineAmount: string
-  QtyToReceive: string
-  QtyToInvoice: string
+interface OrderLineTableProps {
+  onOrderLinesUpdate: (orderLines: OrderLine[]) => void
+  initialLines: OrderLine[]
 }
 
-export default function OrderLineTable() {
-  const [items, setItems] = useState<InventoryItem[]>([
-    {
-      id: 1,
-      selected: false,
-      type: 'Item',
-      no: '',
-      hasError: true,
-      description: 'Blue armless',
-      locationCode: '',
-      binCode1: '',
-      binCode2: '',
-      quantity: '',
-      reservedQuantity: '',
-      Unitofmeasurecode: '',
-      DirectUnit: '',
-      LineAmount: '',
-      QtyToReceive: '',
-      QtyToInvoice: ''
-    },
-    ...Array(10)
-      .fill(0)
-      .map((_, i) => ({
-        id: i + 2,
-        selected: false,
-        type: '',
-        no: '',
-        hasError: false,
-        description: '',
-        locationCode: '',
-        binCode1: '',
-        binCode2: '',
-        quantity: '',
-        reservedQuantity: '',
-        Unitofmeasurecode: '',
-        DirectUnit: '',
-        LineAmount: '',
-        QtyToReceive: '',
-        QtyToInvoice: ''
-      }))
-  ])
+// interface InventoryItem {
+//   id: number
+//   selected: boolean
+//   type: string
+//   no: string
+//   hasError: boolean
+//   description: string
+//   locationCode: string
+//   binCode1: string
+//   binCode2: string
+//   quantity: string
+//   reservedQuantity: string
+//   Unitofmeasurecode: string
+//   DirectUnit: string
+//   LineAmount: string
+//   QtyToReceive: string
+//   QtyToInvoice: string
+// }
+
+export default function OrderLineTable({
+  onOrderLinesUpdate,
+  initialLines
+}: OrderLineTableProps) {
+  const [items, setItems] = useState<OrderLine[]>(
+    initialLines.length > 0
+      ? initialLines
+      : [
+          {
+            id: 1,
+            selected: false,
+            type: 'Item',
+            no: '',
+            hasError: true,
+            description: 'Blue armless',
+            locationCode: '',
+            binCode1: '',
+            binCode2: '',
+            quantity: '',
+            reservedQuantity: '',
+            unitOfMeasureCode: '',
+            directUnitCost: '',
+            lineAmount: '',
+            qtyToReceive: '',
+            qtyToInvoice: ''
+          },
+          ...Array(10)
+            .fill(0)
+            .map((_, i) => ({
+              id: i + 2,
+              selected: false,
+              type: '',
+              no: '',
+              hasError: false,
+              description: '',
+              locationCode: '',
+              binCode1: '',
+              binCode2: '',
+              quantity: '',
+              reservedQuantity: '',
+              unitOfMeasureCode: '',
+              directUnitCost: '',
+              lineAmount: '',
+              qtyToReceive: '',
+              qtyToInvoice: ''
+            }))
+        ]
+  )
+
+  useEffect(() => {
+    if (initialLines.length > 0) {
+      setItems(initialLines)
+    }
+  }, [initialLines])
+  // const [items, setItems] = useState<InventoryItem[]>([
+  //   {
+  //     id: 1,
+  //     selected: false,
+  //     type: 'Item',
+  //     no: '',
+  //     hasError: true,
+  //     description: 'Blue armless',
+  //     locationCode: '',
+  //     binCode1: '',
+  //     binCode2: '',
+  //     quantity: '',
+  //     reservedQuantity: '',
+  //     Unitofmeasurecode: '',
+  //     DirectUnit: '',
+  //     LineAmount: '',
+  //     QtyToReceive: '',
+  //     QtyToInvoice: ''
+  //   },
+  //   ...Array(10)
+  //     .fill(0)
+  //     .map((_, i) => ({
+  //       id: i + 2,
+  //       selected: false,
+  //       type: '',
+  //       no: '',
+  //       hasError: false,
+  //       description: '',
+  //       locationCode: '',
+  //       binCode1: '',
+  //       binCode2: '',
+  //       quantity: '',
+  //       reservedQuantity: '',
+  //       Unitofmeasurecode: '',
+  //       DirectUnit: '',
+  //       LineAmount: '',
+  //       QtyToReceive: '',
+  //       QtyToInvoice: ''
+  //     }))
+  // ])
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   //   const [activeItemId, setActiveItemId] = useState<number | null>(null)
   const [showSortDropdown, setShowSortDropdown] = useState(false)
+
+  useEffect(() => {
+    onOrderLinesUpdate(items)
+  }, [items,onOrderLinesUpdate])
 
   const handleCheckboxChange = (id: number) => {
     setItems(
@@ -107,7 +170,7 @@ export default function OrderLineTable() {
 
   const handleInputChange = (
     id: number,
-    field: keyof InventoryItem,
+    field: keyof OrderLine,
     value: string
   ) => {
     setItems(
@@ -368,11 +431,11 @@ export default function OrderLineTable() {
                   <td className='border border-gray-200 p-2'>
                     <input
                       type='text'
-                      value={item.Unitofmeasurecode}
+                      value={item.unitOfMeasureCode}
                       onChange={e =>
                         handleInputChange(
                           item.id,
-                          'Unitofmeasurecode',
+                          'unitOfMeasureCode',
                           e.target.value
                         )
                       }
@@ -382,31 +445,11 @@ export default function OrderLineTable() {
                   <td className='border border-gray-200 p-2'>
                     <input
                       type='text'
-                      value={item.DirectUnit}
-                      onChange={e =>
-                        handleInputChange(item.id, 'DirectUnit', e.target.value)
-                      }
-                      className='w-full border-0 bg-transparent focus:outline-none'
-                    />
-                  </td>
-                  <td className='border border-gray-200 p-2'>
-                    <input
-                      type='text'
-                      value={item.LineAmount}
-                      onChange={e =>
-                        handleInputChange(item.id, 'LineAmount', e.target.value)
-                      }
-                      className='w-full border-0 bg-transparent focus:outline-none'
-                    />
-                  </td>
-                  <td className='border border-gray-200 p-2'>
-                    <input
-                      type='text'
-                      value={item.QtyToReceive}
+                      value={item.directUnitCost}
                       onChange={e =>
                         handleInputChange(
                           item.id,
-                          'QtyToReceive',
+                          'directUnitCost',
                           e.target.value
                         )
                       }
@@ -416,11 +459,35 @@ export default function OrderLineTable() {
                   <td className='border border-gray-200 p-2'>
                     <input
                       type='text'
-                      value={item.QtyToInvoice}
+                      value={item.lineAmount}
+                      onChange={e =>
+                        handleInputChange(item.id, 'lineAmount', e.target.value)
+                      }
+                      className='w-full border-0 bg-transparent focus:outline-none'
+                    />
+                  </td>
+                  <td className='border border-gray-200 p-2'>
+                    <input
+                      type='text'
+                      value={item.qtyToReceive}
                       onChange={e =>
                         handleInputChange(
                           item.id,
-                          'QtyToInvoice',
+                          'qtyToReceive',
+                          e.target.value
+                        )
+                      }
+                      className='w-full border-0 bg-transparent focus:outline-none'
+                    />
+                  </td>
+                  <td className='border border-gray-200 p-2'>
+                    <input
+                      type='text'
+                      value={item.qtyToInvoice}
+                      onChange={e =>
+                        handleInputChange(
+                          item.id,
+                          'qtyToInvoice',
                           e.target.value
                         )
                       }

@@ -8,379 +8,499 @@ body,
   height: 100vh;
 } */
 /* Priority 3 card footer */
-.selectbtnwithShadow{
-  background: #FFFFFF;
+.selectbtnwithShadow {
+  background: #ffffff;
 
-  box-shadow: 7.92px 6.64px 20.67px 0px #3333331C;
+  box-shadow: 7.92px 6.64px 20.67px 0px #3333331c;
 
-box-shadow: 4.03px 3.38px 5.26px 0px #FFFFFF inset;
+  box-shadow: 4.03px 3.38px 5.26px 0px #ffffff inset;
 
-box-shadow: -4.03px -3.38px 5.26px 0px #D7D7D7 inset;
-
+  box-shadow: -4.03px -3.38px 5.26px 0px #d7d7d7 inset;
 }
-.productdevelopmentpopup{
-  background: #D0D9E2;
-border: 2px solid #FFFFFF;
-box-shadow: 0px 4px 63.7px 0px #00000054;
+.productdevelopmentpopup {
+  background: #d0d9e2;
+  border: 2px solid #ffffff;
+  box-shadow: 0px 4px 63.7px 0px #00000054;
 }
-.profileActivebtn{
-  background: linear-gradient(0deg, #4C43CD, #4C43CD),
-radial-gradient(65.28% 65.28% at 26.39% 20.83%, rgba(255, 255, 255, 0.413) 0%, rgba(255, 255, 255, 0) 76.6%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
-radial-gradient(92.09% 85.42% at 86.3% 87.5%, rgba(0, 0, 0, 0.23) 0%, rgba(0, 0, 0, 0) 86.18%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
-box-shadow: -3px -4px 7px 0px #FFFFFF26 inset;
+.profileActivebtn {
+  background:
+    linear-gradient(0deg, #4c43cd, #4c43cd),
+    radial-gradient(
+        65.28% 65.28% at 26.39% 20.83%,
+        rgba(255, 255, 255, 0.413) 0%,
+        rgba(255, 255, 255, 0) 76.6%,
+        rgba(255, 255, 255, 0) 100%
+      )
+      /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
+    radial-gradient(
+        92.09% 85.42% at 86.3% 87.5%,
+        rgba(0, 0, 0, 0.23) 0%,
+        rgba(0, 0, 0, 0) 86.18%
+      )
+      /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+  box-shadow: -3px -4px 7px 0px #ffffff26 inset;
 
-box-shadow: 0px 4px 10.6px 0px #00000040;
-
+  box-shadow: 0px 4px 10.6px 0px #00000040;
 }
-.profileSettingBtn{
-  background: linear-gradient(185deg, #FEFEFE 0%, #CAD1DC 92.31%);
-  box-shadow: -0.63px 7.21px 7.24px 0px #E7E7E7 inset;
-  box-shadow: 0.63px -7.21px 7.24px 0px #D4E4EF inset;
+.profileSettingBtn {
+  background: linear-gradient(185deg, #fefefe 0%, #cad1dc 92.31%);
+  box-shadow: -0.63px 7.21px 7.24px 0px #e7e7e7 inset;
+  box-shadow: 0.63px -7.21px 7.24px 0px #d4e4ef inset;
 }
-.profileSettingbox{
-  background: #DEDEDE22;
-  box-shadow: -14.89px 14.89px 14.89px 0px #B2B2B221 inset;
+.profileSettingbox {
+  background: #dedede22;
+  box-shadow: -14.89px 14.89px 14.89px 0px #b2b2b221 inset;
 
-box-shadow: -7.44px 7.44px 7.44px 0px #FFFFFF00 inset;
+  box-shadow: -7.44px 7.44px 7.44px 0px #ffffff00 inset;
 
-box-shadow: 14.89px -14.89px 14.89px 0px #FFFFFF08 inset;
+  box-shadow: 14.89px -14.89px 14.89px 0px #ffffff08 inset;
 
-box-shadow: 7.44px -7.44px 7.44px 0px #B2B2B22B inset;
+  box-shadow: 7.44px -7.44px 7.44px 0px #b2b2b22b inset;
 
-backdrop-filter: blur(54.34008026123047px)
+  backdrop-filter: blur(54.34008026123047px);
 }
-.FinancialExpand{
-  background: linear-gradient(0deg, #001F83, #001F83),
-radial-gradient(65.28% 65.28% at 26.39% 20.83%, rgba(255, 255, 255, 0.59) 0%, rgba(255, 255, 255, 0) 69.79%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
-
+.FinancialExpand {
+  background:
+    linear-gradient(0deg, #001f83, #001f83),
+    radial-gradient(
+        65.28% 65.28% at 26.39% 20.83%,
+        rgba(255, 255, 255, 0.59) 0%,
+        rgba(255, 255, 255, 0) 69.79%,
+        rgba(255, 255, 255, 0) 100%
+      )
+      /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
 }
-.financialcard{
-  background: #FFFFFF1E;
-  border: 3.29px solid #FFFFFF3C;
+.financialcard {
+  background: #ffffff1e;
+  border: 3.29px solid #ffffff3c;
   backdrop-filter: blur(43.20866775512695px);
 }
-.financialActiveCard{
-  background: #012F53;
+.financialActiveCard {
+  background: #012f53;
   box-shadow: 0px 21.93px 43.87px 0px #00091138;
 
-  box-shadow: 0px 9.85px 9.85px 0px #01345C inset;
-  
+  box-shadow: 0px 9.85px 9.85px 0px #01345c inset;
+
   box-shadow: -0px -9.85px 9.85px 0px #012948 inset;
-  
 }
-.btn2{
-  background: linear-gradient(0deg, #FDFDFD, #FDFDFD),
-radial-gradient(63.11% 63.11% at 31.97% 19.67%, #FFFFFF 0%, rgba(255, 255, 255, 0) 69.79%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
-box-shadow: 0.96px 1.28px 2.55px 0px #FFFFFFB2 inset;
+.btn2 {
+  background:
+    linear-gradient(0deg, #fdfdfd, #fdfdfd),
+    radial-gradient(
+        63.11% 63.11% at 31.97% 19.67%,
+        #ffffff 0%,
+        rgba(255, 255, 255, 0) 69.79%,
+        rgba(255, 255, 255, 0) 100%
+      )
+      /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+  box-shadow: 0.96px 1.28px 2.55px 0px #ffffffb2 inset;
 
-box-shadow: -3.19px -3.83px 5.74px 0px #00000040 inset;
+  box-shadow: -3.19px -3.83px 5.74px 0px #00000040 inset;
 
-box-shadow: 0px 0.64px 0.64px 0px #FFFFFF99 inset;
+  box-shadow: 0px 0.64px 0.64px 0px #ffffff99 inset;
 
-box-shadow: 1.91px 2.87px 2.87px 0px #FFFFFF99 inset;
+  box-shadow: 1.91px 2.87px 2.87px 0px #ffffff99 inset;
 
-box-shadow: 0px -0.96px 2.55px 0px #FFFFFF40 inset;
-
+  box-shadow: 0px -0.96px 2.55px 0px #ffffff40 inset;
 }
-.simpleBtn{
-  background: linear-gradient(0deg, #FDFDFD, #FDFDFD),
-radial-gradient(63.11% 63.11% at 31.97% 19.67%, #FFFFFF 0%, rgba(255, 255, 255, 0) 69.79%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
-box-shadow: 1.13px 1.51px 3.02px 0px #FFFFFFB2 inset;
+.simpleBtn {
+  background:
+    linear-gradient(0deg, #fdfdfd, #fdfdfd),
+    radial-gradient(
+        63.11% 63.11% at 31.97% 19.67%,
+        #ffffff 0%,
+        rgba(255, 255, 255, 0) 69.79%,
+        rgba(255, 255, 255, 0) 100%
+      )
+      /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+  box-shadow: 1.13px 1.51px 3.02px 0px #ffffffb2 inset;
 
-box-shadow: -3.77px -4.52px 6.79px 0px #00000040 inset;
+  box-shadow: -3.77px -4.52px 6.79px 0px #00000040 inset;
 
-box-shadow: 0px 0.75px 0.75px 0px #FFFFFF99 inset;
+  box-shadow: 0px 0.75px 0.75px 0px #ffffff99 inset;
 
-box-shadow: 2.26px 3.39px 3.39px 0px #FFFFFF99 inset;
+  box-shadow: 2.26px 3.39px 3.39px 0px #ffffff99 inset;
 
-box-shadow: 0px -1.13px 3.02px 0px #FFFFFF40 inset;
-
+  box-shadow: 0px -1.13px 3.02px 0px #ffffff40 inset;
 }
-.samplingUploadBtn{
-  background: linear-gradient(0deg, #47AD46, #47AD46),
-  radial-gradient(65.28% 65.28% at 26.39% 20.83%, rgba(255, 255, 255, 0.59) 0%, rgba(255, 255, 255, 0) 69.79%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
-  radial-gradient(92.09% 85.42% at 86.3% 87.5%, rgba(0, 0, 0, 0.23) 0%, rgba(0, 0, 0, 0) 86.18%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
-  box-shadow: -0.88px -1.18px 2.06px 0px #FFFFFF26 inset;
-
+.samplingUploadBtn {
+  background:
+    linear-gradient(0deg, #47ad46, #47ad46),
+    radial-gradient(
+        65.28% 65.28% at 26.39% 20.83%,
+        rgba(255, 255, 255, 0.59) 0%,
+        rgba(255, 255, 255, 0) 69.79%,
+        rgba(255, 255, 255, 0) 100%
+      )
+      /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
+    radial-gradient(
+        92.09% 85.42% at 86.3% 87.5%,
+        rgba(0, 0, 0, 0.23) 0%,
+        rgba(0, 0, 0, 0) 86.18%
+      )
+      /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+  box-shadow: -0.88px -1.18px 2.06px 0px #ffffff26 inset;
 }
-.productBoardResponBtn{
-  background: linear-gradient(0deg, #3EBB61, #3EBB61),
-  radial-gradient(65.28% 65.28% at 26.39% 20.83%, rgba(255, 255, 255, 0.59) 0%, rgba(255, 255, 255, 0) 69.79%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
-  radial-gradient(92.09% 85.42% at 86.3% 87.5%, rgba(0, 0, 0, 0.23) 0%, rgba(0, 0, 0, 0) 86.18%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
-  box-shadow: 0px 1px 5px 0px #FFFFFF99 inset;
+.productBoardResponBtn {
+  background:
+    linear-gradient(0deg, #3ebb61, #3ebb61),
+    radial-gradient(
+        65.28% 65.28% at 26.39% 20.83%,
+        rgba(255, 255, 255, 0.59) 0%,
+        rgba(255, 255, 255, 0) 69.79%,
+        rgba(255, 255, 255, 0) 100%
+      )
+      /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
+    radial-gradient(
+        92.09% 85.42% at 86.3% 87.5%,
+        rgba(0, 0, 0, 0.23) 0%,
+        rgba(0, 0, 0, 0) 86.18%
+      )
+      /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+  box-shadow: 0px 1px 5px 0px #ffffff99 inset;
 
-box-shadow: 0px -8px 26px 0px #00000087 inset;
+  box-shadow: 0px -8px 26px 0px #00000087 inset;
 
-box-shadow: 0px 1px 1px 0px #FFFFFF99 inset;
+  box-shadow: 0px 1px 1px 0px #ffffff99 inset;
 
-box-shadow: 0px 3px 9px 0px #FFFFFF4D inset;
+  box-shadow: 0px 3px 9px 0px #ffffff4d inset;
 
-box-shadow: -3px -3px 9px 0px #FFFFFF40 inset;
-
-
+  box-shadow: -3px -3px 9px 0px #ffffff40 inset;
 }
-.productBoardResponBtn2{
-  background: linear-gradient(0deg, #38D2D2, #38D2D2),
-  radial-gradient(65.28% 65.28% at 26.39% 20.83%, rgba(255, 255, 255, 0.59) 0%, rgba(255, 255, 255, 0) 69.79%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
-  radial-gradient(92.09% 85.42% at 86.3% 87.5%, rgba(0, 0, 0, 0.23) 0%, rgba(0, 0, 0, 0) 86.18%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
-  box-shadow: -3px -4px 7px 0px #FFFFFF26 inset;
-
+.productBoardResponBtn2 {
+  background:
+    linear-gradient(0deg, #38d2d2, #38d2d2),
+    radial-gradient(
+        65.28% 65.28% at 26.39% 20.83%,
+        rgba(255, 255, 255, 0.59) 0%,
+        rgba(255, 255, 255, 0) 69.79%,
+        rgba(255, 255, 255, 0) 100%
+      )
+      /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
+    radial-gradient(
+        92.09% 85.42% at 86.3% 87.5%,
+        rgba(0, 0, 0, 0.23) 0%,
+        rgba(0, 0, 0, 0) 86.18%
+      )
+      /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+  box-shadow: -3px -4px 7px 0px #ffffff26 inset;
 }
-.productTaskGoogleDriveBtn{
-  background: linear-gradient(0deg, #0D0D11, #0D0D11),
-radial-gradient(65.28% 65.28% at 26.39% 20.83%, rgba(255, 255, 255, 0.413) 0%, rgba(255, 255, 255, 0) 76.6%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
-radial-gradient(92.09% 85.42% at 86.3% 87.5%, rgba(0, 0, 0, 0.23) 0%, rgba(0, 0, 0, 0) 86.18%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
-box-shadow: -3px -4px 7px 0px #FFFFFF26 inset;
-
+.productTaskGoogleDriveBtn {
+  background:
+    linear-gradient(0deg, #0d0d11, #0d0d11),
+    radial-gradient(
+        65.28% 65.28% at 26.39% 20.83%,
+        rgba(255, 255, 255, 0.413) 0%,
+        rgba(255, 255, 255, 0) 76.6%,
+        rgba(255, 255, 255, 0) 100%
+      )
+      /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
+    radial-gradient(
+        92.09% 85.42% at 86.3% 87.5%,
+        rgba(0, 0, 0, 0.23) 0%,
+        rgba(0, 0, 0, 0) 86.18%
+      )
+      /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+  box-shadow: -3px -4px 7px 0px #ffffff26 inset;
 }
-.supplierSelectionBox{
-  background: linear-gradient(185deg, #FEFEFE 0%, #CAD1DC 92.31%);
-  box-shadow: -0.63px 7.21px 7.24px 0px #E7E7E7 inset;
+.supplierSelectionBox {
+  background: linear-gradient(185deg, #fefefe 0%, #cad1dc 92.31%);
+  box-shadow: -0.63px 7.21px 7.24px 0px #e7e7e7 inset;
 
-box-shadow: 0.63px -7.21px 7.24px 0px #D4E4EF inset;
-
+  box-shadow: 0.63px -7.21px 7.24px 0px #d4e4ef inset;
 }
-.supplierInput{
-  background: #FFFFFF8C;
+.supplierInput {
+  background: #ffffff8c;
 
-  box-shadow: -2.58px 2.58px 2.58px 0px #FFFFFF99 inset;
+  box-shadow: -2.58px 2.58px 2.58px 0px #ffffff99 inset;
 
-box-shadow: 2.58px -2.58px 2.58px 0px #D6D6D699 inset;
+  box-shadow: 2.58px -2.58px 2.58px 0px #d6d6d699 inset;
 
-backdrop-filter: blur(77.4000015258789px)
+  backdrop-filter: blur(77.4000015258789px);
 }
-.vendorProfileData{
-  background: #FFFFFF2C;
-  box-shadow: -1.9px 1.9px 1.9px 0px #D3D3D38B inset;
+.vendorProfileData {
+  background: #ffffff2c;
+  box-shadow: -1.9px 1.9px 1.9px 0px #d3d3d38b inset;
 
-box-shadow: 0.73px -1.47px 1.9px 0px #D6D6D68B inset;
+  box-shadow: 0.73px -1.47px 1.9px 0px #d6d6d68b inset;
 
-backdrop-filter: blur(54.49336624145508px)
-
+  backdrop-filter: blur(54.49336624145508px);
 }
-.vendorProfile{
-  background: #FFFFFF33;
-  box-shadow: -6.85px 6.85px 6.85px 0px #FFFFFF98 inset;
+.vendorProfile {
+  background: #ffffff33;
+  box-shadow: -6.85px 6.85px 6.85px 0px #ffffff98 inset;
 
-box-shadow: 6.85px -6.85px 6.85px 0px #D6D6D698 inset;
+  box-shadow: 6.85px -6.85px 6.85px 0px #d6d6d698 inset;
 
-backdrop-filter: blur(205.39999389648438px)
+  backdrop-filter: blur(205.39999389648438px);
+}
+.productWorkOut {
+  background: linear-gradient(180deg, #ffd9fe 0%, #ffb1f9 100%);
+  box-shadow: 0px 19.19px 38.38px 0px #1a192a2e;
+  box-shadow: 0px 6.4px 6.4px 0px #f9a6ff inset;
+  box-shadow: 0px -6.4px 6.4px 0px #da8ad4 inset;
+}
+.productPriority6 {
+  background: linear-gradient(180deg, #99e2ed 0%, #97b3d5 100%);
+  box-shadow: 0px 23.4px 46.8px 0px #2a2e332b;
+  box-shadow: 0px 6.24px 6.24px 0px #b2eeee inset;
+  box-shadow: -0px -6.24px 6.24px 0px #9db9db inset;
+}
+.productPriority5 {
+  background: linear-gradient(180deg, #f6fff1 0%, #a5f297 100%);
+  box-shadow: 0px 23.4px 46.8px 0px #2e332d25;
+  box-shadow: 0px 5.88px 5.88px 0px #dffda5 inset;
+  box-shadow: -0px -5.88px 5.88px 0px #a5d79c inset;
+}
+.productPriority3 {
+  background: linear-gradient(180deg, #edffff 0%, #7dc9dc 100%);
+  box-shadow: 0px 21.63px 43.26px 0px #2c323324;
+  box-shadow: 0px 5.38px 5.38px 0px #d7e9e9 inset;
+  box-shadow: -0px -5.38px 5.38px 0px #aedbe7 inset;
+}
+.itemGridPending {
+  background: linear-gradient(180deg, #ff888b 0%, #c76668 100%);
+  box-shadow: 0px 20.73px 41.47px 0px #2f181940;
+  box-shadow: 0px 6.91px 6.91px 0px #ff8c90 inset;
+  box-shadow: 0px -6.91px 6.91px 0px #be6163 inset;
+}
+.itemGridUnderApproval {
+  background: linear-gradient(180deg, #928cea 0%, #6d69b0 100%);
+  box-shadow: 0px 20.73px 41.47px 0px #1a192a40;
 
-}
-.productWorkOut{
-  background: linear-gradient(180deg, #FFD9FE 0%, #FFB1F9 100%);
-  box-shadow: 0px 19.19px 38.38px 0px #1A192A2E;
-  box-shadow: 0px 6.4px 6.4px 0px #F9A6FF inset;
-  box-shadow: 0px -6.4px 6.4px 0px #DA8AD4 inset;
-}
-.productPriority6{
-  background: linear-gradient(180deg, #99E2ED 0%, #97B3D5 100%);
-  box-shadow: 0px 23.4px 46.8px 0px #2A2E332B;
-box-shadow: 0px 6.24px 6.24px 0px #B2EEEE inset;
-box-shadow: -0px -6.24px 6.24px 0px #9DB9DB inset;
-}
-.productPriority5{
-  background: linear-gradient(180deg, #F6FFF1 0%, #A5F297 100%);
-  box-shadow: 0px 23.4px 46.8px 0px #2E332D25;
-box-shadow: 0px 5.88px 5.88px 0px #DFFDA5 inset;
-box-shadow: -0px -5.88px 5.88px 0px #A5D79C inset;
-}
-.productPriority3{
-  background: linear-gradient(180deg, #EDFFFF 0%, #7DC9DC 100%);
-  box-shadow: 0px 21.63px 43.26px 0px #2C323324;
-box-shadow: 0px 5.38px 5.38px 0px #D7E9E9 inset;
-box-shadow: -0px -5.38px 5.38px 0px #AEDBE7 inset;
-}
-.itemGridPending{
-  background: linear-gradient(180deg, #FF888B 0%, #C76668 100%);
-  box-shadow: 0px 20.73px 41.47px 0px #2F181940;
-  box-shadow: 0px 6.91px 6.91px 0px #FF8C90 inset;
-  box-shadow: 0px -6.91px 6.91px 0px #BE6163 inset;
-}
-.itemGridUnderApproval{
-  background: linear-gradient(180deg, #928CEA 0%, #6D69B0 100%);
-  box-shadow: 0px 20.73px 41.47px 0px #1A192A40;
+  box-shadow: 0px 6.91px 6.91px 0px #9791f2 inset;
 
-box-shadow: 0px 6.91px 6.91px 0px #9791F2 inset;
-
-box-shadow: 0px -6.91px 6.91px 0px #6864A7 inset;
-
+  box-shadow: 0px -6.91px 6.91px 0px #6864a7 inset;
 }
-.itemGridProcessed{
-  background: linear-gradient(180deg, #E69A23 0%, #A26D19 100%);
-  box-shadow: 0px 20.73px 41.47px 0px #281B064B;
+.itemGridProcessed {
+  background: linear-gradient(180deg, #e69a23 0%, #a26d19 100%);
+  box-shadow: 0px 20.73px 41.47px 0px #281b064b;
 
-box-shadow: 0px 7.19px 7.19px 0px #F0A125 inset;
+  box-shadow: 0px 7.19px 7.19px 0px #f0a125 inset;
 
-box-shadow: -0px -7.19px 7.19px 0px #996718 inset;
-
+  box-shadow: -0px -7.19px 7.19px 0px #996718 inset;
 }
-.prdouctboardviewcardBottom{
-  background: linear-gradient(0deg, #71CD43, #71CD43),
-radial-gradient(65.28% 65.28% at 26.39% 20.83%, rgba(255, 255, 255, 0.413) 0%, rgba(255, 255, 255, 0) 76.6%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
-radial-gradient(92.09% 85.42% at 86.3% 87.5%, rgba(0, 0, 0, 0.23) 0%, rgba(0, 0, 0, 0) 86.18%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
-box-shadow: -2.25px -3px 5.25px 0px #FFFFFF26 inset;
+.prdouctboardviewcardBottom {
+  background:
+    linear-gradient(0deg, #71cd43, #71cd43),
+    radial-gradient(
+        65.28% 65.28% at 26.39% 20.83%,
+        rgba(255, 255, 255, 0.413) 0%,
+        rgba(255, 255, 255, 0) 76.6%,
+        rgba(255, 255, 255, 0) 100%
+      )
+      /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
+    radial-gradient(
+        92.09% 85.42% at 86.3% 87.5%,
+        rgba(0, 0, 0, 0.23) 0%,
+        rgba(0, 0, 0, 0) 86.18%
+      )
+      /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+  box-shadow: -2.25px -3px 5.25px 0px #ffffff26 inset;
 }
-.productBoardNotCompletedstatus{
-  background: linear-gradient(0deg, #A80300, #A80300),
-radial-gradient(65.28% 65.28% at 26.39% 20.83%, rgba(255, 255, 255, 0.413) 0%, rgba(255, 255, 255, 0) 76.6%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
-radial-gradient(92.09% 85.42% at 86.3% 87.5%, rgba(0, 0, 0, 0.23) 0%, rgba(0, 0, 0, 0) 86.18%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
-box-shadow: -1.04px -1.39px 2.44px 0px #FFFFFF26 inset;
-
+.productBoardNotCompletedstatus {
+  background:
+    linear-gradient(0deg, #a80300, #a80300),
+    radial-gradient(
+        65.28% 65.28% at 26.39% 20.83%,
+        rgba(255, 255, 255, 0.413) 0%,
+        rgba(255, 255, 255, 0) 76.6%,
+        rgba(255, 255, 255, 0) 100%
+      )
+      /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
+    radial-gradient(
+        92.09% 85.42% at 86.3% 87.5%,
+        rgba(0, 0, 0, 0.23) 0%,
+        rgba(0, 0, 0, 0) 86.18%
+      )
+      /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+  box-shadow: -1.04px -1.39px 2.44px 0px #ffffff26 inset;
 }
-.productBoardCompletedstatus{
-  background: linear-gradient(0deg, #00A843, #00A843),
-radial-gradient(65.28% 65.28% at 26.39% 20.83%, rgba(255, 255, 255, 0.413) 0%, rgba(255, 255, 255, 0) 76.6%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
-radial-gradient(92.09% 85.42% at 86.3% 87.5%, rgba(0, 0, 0, 0.23) 0%, rgba(0, 0, 0, 0) 86.18%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
-box-shadow: -1.04px -1.39px 2.44px 0px #FFFFFF26 inset;
+.productBoardCompletedstatus {
+  background:
+    linear-gradient(0deg, #00a843, #00a843),
+    radial-gradient(
+        65.28% 65.28% at 26.39% 20.83%,
+        rgba(255, 255, 255, 0.413) 0%,
+        rgba(255, 255, 255, 0) 76.6%,
+        rgba(255, 255, 255, 0) 100%
+      )
+      /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */,
+    radial-gradient(
+        92.09% 85.42% at 86.3% 87.5%,
+        rgba(0, 0, 0, 0.23) 0%,
+        rgba(0, 0, 0, 0) 86.18%
+      )
+      /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+  box-shadow: -1.04px -1.39px 2.44px 0px #ffffff26 inset;
 }
-.insertModal{
-  background: linear-gradient(180deg, #F4F4F4 100%, #D3D3D3 0%);
-  box-shadow: -0px -6.07px 6.07px 0px #F9F9F980 inset;
-  box-shadow: 0px 6.07px 6.07px 0px #CECECE80 inset;
+.insertModal {
+  background: linear-gradient(180deg, #f4f4f4 100%, #d3d3d3 0%);
+  box-shadow: -0px -6.07px 6.07px 0px #f9f9f980 inset;
+  box-shadow: 0px 6.07px 6.07px 0px #cecece80 inset;
 }
 .priority3CardFooter {
-  background: linear-gradient(180deg, #F6FFFF 0%, #B9D0D6 100%);
-  box-shadow: 0px 8.12px 8.12px 0px #FFFFFF inset;
-  box-shadow: 0px -8.12px 8.12px 0px #B0C6CC inset;
+  background: linear-gradient(180deg, #f6ffff 0%, #b9d0d6 100%);
+  box-shadow: 0px 8.12px 8.12px 0px #ffffff inset;
+  box-shadow: 0px -8.12px 8.12px 0px #b0c6cc inset;
 }
 
 /* Priority 4 card footer */
 .priority4CardFooter {
-  background: linear-gradient(180deg, #FFFFFA 0%, #C0D6BB 100%);
-  box-shadow: 0px 8.12px 8.12px 0px #FFFFFF inset;
-  box-shadow: 0px -8.12px 8.12px 0px #B6CCB2 inset;
+  background: linear-gradient(180deg, #fffffa 0%, #c0d6bb 100%);
+  box-shadow: 0px 8.12px 8.12px 0px #ffffff inset;
+  box-shadow: 0px -8.12px 8.12px 0px #b6ccb2 inset;
 }
 
 /* Worked out but prices card footer */
 .workedOutCardFooter {
-  background: linear-gradient(180deg, #ECFFFF 0%, #B1C2D6 100%);
-  box-shadow: 0px 8.12px 8.12px 0px #F5FFFF inset;
-  box-shadow: 0px -8.12px 8.12px 0px #A9B9CC inset;
+  background: linear-gradient(180deg, #ecffff 0%, #b1c2d6 100%);
+  box-shadow: 0px 8.12px 8.12px 0px #f5ffff inset;
+  box-shadow: 0px -8.12px 8.12px 0px #a9b9cc inset;
 }
 
-.ledendaCard1Footer{
-  background: linear-gradient(180deg, #013862 0%, #01243F 100%);
+.ledendaCard1Footer {
+  background: linear-gradient(180deg, #013862 0%, #01243f 100%);
   box-shadow: 0px 26.53px 53.07px 0px #00091163;
-  box-shadow: 0px 10.73px 10.73px 0px #013B67 inset;
-  box-shadow: -0px -10.73px 10.73px 0px #01213A inset;
+  box-shadow: 0px 10.73px 10.73px 0px #013b67 inset;
+  box-shadow: -0px -10.73px 10.73px 0px #01213a inset;
 }
-.legendaCardFooter{
-  background: linear-gradient(180deg, #E3E3FF 0%, #B0B0DB 100%);
-  box-shadow: 0px 7.04px 7.04px 0px #EAEAFF inset;
-  box-shadow: -0px -7.04px 7.04px 0px #A9A9D2 inset;
+.legendaCardFooter {
+  background: linear-gradient(180deg, #e3e3ff 0%, #b0b0db 100%);
+  box-shadow: 0px 7.04px 7.04px 0px #eaeaff inset;
+  box-shadow: -0px -7.04px 7.04px 0px #a9a9d2 inset;
 }
-.priority1cardFooter{
-  background: linear-gradient(180deg, #FFE0FF 0%, #DBB4DF 100%);
-  box-shadow: 0px 6.61px 6.61px 0px #FFE7FF inset;
-  box-shadow: -0px -6.61px 6.61px 0px #D3ADD7 inset;
+.priority1cardFooter {
+  background: linear-gradient(180deg, #ffe0ff 0%, #dbb4df 100%);
+  box-shadow: 0px 6.61px 6.61px 0px #ffe7ff inset;
+  box-shadow: -0px -6.61px 6.61px 0px #d3add7 inset;
 }
-.priorityCardHeader{
-  background: #FFDCCD94;
+.priorityCardHeader {
+  background: #ffdccd94;
   /* border: solid #E9E9E9 */
 }
-.priority2CardFooter{
-  background: linear-gradient(180deg, #FFF7E6 0%, #D6B9AC 100%);
-  box-shadow: 0px 8.12px 8.12px 0px #FFFFEE inset;
-  box-shadow: 0px -8.12px 8.12px 0px #CCB0A4 inset;
+.priority2CardFooter {
+  background: linear-gradient(180deg, #fff7e6 0%, #d6b9ac 100%);
+  box-shadow: 0px 8.12px 8.12px 0px #ffffee inset;
+  box-shadow: 0px -8.12px 8.12px 0px #ccb0a4 inset;
 }
-.productMenuButton{
-  background: linear-gradient(0deg, #E2E2E2, #E2E2E2),
-  radial-gradient(63.11% 63.11% at 31.97% 19.67%, #FFFFFF 0%, rgba(255, 255, 255, 0) 69.79%, rgba(255, 255, 255, 0) 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
-  box-shadow: 0.95px 1.27px 2.54px 0px #FFFFFFB2 inset;
+.productMenuButton {
+  background:
+    linear-gradient(0deg, #e2e2e2, #e2e2e2),
+    radial-gradient(
+        63.11% 63.11% at 31.97% 19.67%,
+        #ffffff 0%,
+        rgba(255, 255, 255, 0) 69.79%,
+        rgba(255, 255, 255, 0) 100%
+      )
+      /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+  box-shadow: 0.95px 1.27px 2.54px 0px #ffffffb2 inset;
   box-shadow: -3.17px -3.8px 5.71px 0px #00000040 inset;
-  box-shadow: 0px 0.63px 0.63px 0px #FFFFFF99 inset;
-  box-shadow: 1.9px 2.85px 2.85px 0px #FFFFFF99 inset;
-  box-shadow: 0px -0.95px 2.54px 0px #FFFFFF40 inset;
+  box-shadow: 0px 0.63px 0.63px 0px #ffffff99 inset;
+  box-shadow: 1.9px 2.85px 2.85px 0px #ffffff99 inset;
+  box-shadow: 0px -0.95px 2.54px 0px #ffffff40 inset;
 }
-.importExportBtn{
-  background: radial-gradient(49.71% 64.1% at 30.95% 19.23%, #E1E1E1 0%, #9DDDAB 45.67%, #38C558 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
-  box-shadow: 0px 11px 29.3px -7px #000000C9;
+.importExportBtn {
+  background: radial-gradient(
+      49.71% 64.1% at 30.95% 19.23%,
+      #e1e1e1 0%,
+      #9dddab 45.67%,
+      #38c558 100%
+    )
+    /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+  box-shadow: 0px 11px 29.3px -7px #000000c9;
 }
-.itemProcessed{
-  background: linear-gradient(180deg, #FFC22D 100%, #B8741B 0%);
+.itemProcessed {
+  background: linear-gradient(180deg, #ffc22d 100%, #b8741b 0%);
   box-shadow: 0px 13.73px 27.47px 0px #33200773;
-  box-shadow: 0px 6.1px 6.1px 0px #FFCD2F inset;
-  box-shadow: -0px -6.1px 6.1px 0px #A66818 inset;
+  box-shadow: 0px 6.1px 6.1px 0px #ffcd2f inset;
+  box-shadow: -0px -6.1px 6.1px 0px #a66818 inset;
 }
-.itemUnderApproval{
-  background: linear-gradient(180deg, #B1AAFF 100%, #6D69BC 0%);
-  box-shadow: 0px 13px 27px 0px #1E1C3373;
-  box-shadow: 0px 8px 13.65px 0px #BEB7FF inset;
-  box-shadow: -0px -13.65px 13.65px 0px #635FAB inset;
+.itemUnderApproval {
+  background: linear-gradient(180deg, #b1aaff 100%, #6d69bc 0%);
+  box-shadow: 0px 13px 27px 0px #1e1c3373;
+  box-shadow: 0px 8px 13.65px 0px #beb7ff inset;
+  box-shadow: -0px -13.65px 13.65px 0px #635fab inset;
 }
-.itemsPending{
-  background: linear-gradient(180deg, #FF8487 100%, #C9595C 0%);
+.itemsPending {
+  background: linear-gradient(180deg, #ff8487 100%, #c9595c 0%);
   box-shadow: 0px 13px 27px 0px #33171773;
-  box-shadow: 0px 11px 15.96px 0px #FF8A8D inset;
-  box-shadow: -0px -15.96px 15.96px 0px #BB5355 inset;
+  box-shadow: 0px 11px 15.96px 0px #ff8a8d inset;
+  box-shadow: -0px -15.96px 15.96px 0px #bb5355 inset;
 }
-.tabBorder{
+.tabBorder {
   border: 1px solid;
-  border-image-source: linear-gradient(90deg, #FFFFFF 0%, #7E7E7E 52.5%, #D1D1D1 100%);
+  border-image-source: linear-gradient(
+    90deg,
+    #ffffff 0%,
+    #7e7e7e 52.5%,
+    #d1d1d1 100%
+  );
 }
-.shipmentTabsButton{
-  background: linear-gradient(180deg, #013E6D 100%, #011B30 0%);
+.shipmentTabsButton {
+  background: linear-gradient(180deg, #013e6d 100%, #011b30 0%);
   box-shadow: -0px -7.77px 7.77px 0px #02437680 inset;
 
   box-shadow: 0px 7.77px 7.77px 0px #01162880 inset;
-  
 }
-.shipmentTabsContainer{
-  background: linear-gradient(180deg, #FFFFFF 0%, #DADADA 100%);
+.shipmentTabsContainer {
+  background: linear-gradient(180deg, #ffffff 0%, #dadada 100%);
   box-shadow: 0px 46.87px 93.73px 0px #33333336;
 
-  box-shadow: 0px 13.75px 13.75px 0px #FFFFFF inset;
-  
-  box-shadow: -0px -13.75px 13.75px 0px #D1D1D1 inset;  
+  box-shadow: 0px 13.75px 13.75px 0px #ffffff inset;
+
+  box-shadow: -0px -13.75px 13.75px 0px #d1d1d1 inset;
 }
-.purchaseorderPopoverRightside{
-  background: linear-gradient(90deg, rgba(239, 239, 255, 0.67) 0%, rgba(237, 247, 255, 0.67) 100%);
- }
-.createpurchaseOrderPopover{
-  box-shadow: -24px 110.37px 250px 0px #333333BD;
-  background: #FFFFFF;
+.purchaseorderPopoverRightside {
+  background: linear-gradient(
+    90deg,
+    rgba(239, 239, 255, 0.67) 0%,
+    rgba(237, 247, 255, 0.67) 100%
+  );
 }
-.createOrdercardblue{
-  background: #012F53;
+.createpurchaseOrderPopover {
+  box-shadow: -24px 110.37px 250px 0px #333333bd;
+  background: #ffffff;
+}
+.createOrdercardblue {
+  background: #012f53;
   box-shadow: 0px 31.07px 62.13px 0px #00091108;
   box-shadow: 0px 19.88px 19.88px 0px #013761 inset;
   box-shadow: -0px -19.88px 19.88px 0px #012541 inset;
 }
-.createOrdercards{
-  background: #FFFFFF;
-  box-shadow: 14.99px 22.48px 43.57px 0px #3333330D;
-  box-shadow: 0px 10.88px 10.88px 0px #FFFFFF inset;
-  box-shadow: -0px -10.88px 10.88px 0px #ECECEC inset;
+.createOrdercards {
+  background: #ffffff;
+  box-shadow: 14.99px 22.48px 43.57px 0px #3333330d;
+  box-shadow: 0px 10.88px 10.88px 0px #ffffff inset;
+  box-shadow: -0px -10.88px 10.88px 0px #ececec inset;
 }
-.dashboardFilter{
-  background: #D9D9D927;
-  box-shadow: -7.43px 7.43px 7.43px 0px #FFFFFF82 inset;
+.dashboardFilter {
+  background: #d9d9d927;
+  box-shadow: -7.43px 7.43px 7.43px 0px #ffffff82 inset;
 
-  box-shadow: 14.85px -14.85px 14.85px 0px #FFFFFF82 inset;
-  
-  box-shadow: 7.43px -7.43px 7.43px 0px #AEAEAE82 inset;
-  
+  box-shadow: 14.85px -14.85px 14.85px 0px #ffffff82 inset;
+
+  box-shadow: 7.43px -7.43px 7.43px 0px #aeaeae82 inset;
+
   backdrop-filter: blur(190.86532592773438px);
-  
+
   box-shadow: 3px 4px 35.9px 0px #00000087;
 }
-.dashboardFilterButton{
-  background: linear-gradient(180deg, #FFFFFF 0%, #EAEAEA 100%);
-  box-shadow: 0px 3.92px 3.92px 0px #FFFFFF inset;
-  box-shadow: -0px -3.92px 3.92px 0px #E5E5E5 inset;
+.dashboardFilterButton {
+  background: linear-gradient(180deg, #ffffff 0%, #eaeaea 100%);
+  box-shadow: 0px 3.92px 3.92px 0px #ffffff inset;
+  box-shadow: -0px -3.92px 3.92px 0px #e5e5e5 inset;
 }
-.shipmentDocumentTable{
-  background: #012F53;
+.shipmentDocumentTable {
+  background: #012f53;
   box-shadow: 0px 28.84px 28.84px 0px #013760 inset;
 
   box-shadow: 0px -28.84px 28.84px 0px #012642 inset;
-  
 }
-.shipmentDocumentPopover{
-  background: #012F53;
-  box-shadow: -5px 4px 6.59px 0px #FFFFFF93 inset;
-  box-shadow: -4px 1px 6.59px 0px #012F53 inset;
+.shipmentDocumentPopover {
+  background: #012f53;
+  box-shadow: -5px 4px 6.59px 0px #ffffff93 inset;
+  box-shadow: -4px 1px 6.59px 0px #012f53 inset;
   box-shadow: 2px 10px 17.3px 0px #00000070;
 }
 .shipmentSummaryTabHover {
@@ -722,41 +842,54 @@ body {
   }
 }
 
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #012f53 #e5e7eb;
+}
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #e5e7eb;
+  border-radius: 3px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #012f53;
+  border-radius: 3px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #024a7a;
+}
+@media (max-width: 639px) {
+  .scrollable-mobile {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+}
+@media (min-width: 640px) {
+  .scrollable-non-mobile {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    display: flex;
+    gap: 8px; /* Maintain consistent spacing */
+  }
+  .scrollable-non-mobile > * {
+    flex-shrink: 0; /* Prevent buttons from shrinking */
+  }
+}
 
-  .custom-scrollbar {
-    scrollbar-width: thin;
-    scrollbar-color: #012F53 #E5E7EB;
-  }
-  .custom-scrollbar::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-track {
-    background: #E5E7EB;
-    border-radius: 3px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #012F53;
-    border-radius: 3px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #024a7a;
-  }
-  @media (max-width: 639px) {
-    .scrollable-mobile {
-      overflow-x: auto;
-      flex-wrap: nowrap;
-      white-space: nowrap;
-    }
-  }
-  @media (min-width: 640px) {
-    .scrollable-non-mobile {
-      flex-wrap: nowrap;
-      white-space: nowrap;
-      display: flex;
-      gap: 8px; /* Maintain consistent spacing */
-    }
-    .scrollable-non-mobile > * {
-      flex-shrink: 0; /* Prevent buttons from shrinking */
-    }
-  }
+.status-badge {
+  width: 73px;
+  height: 22px;
+  border-radius: 23px; /* pill shape */
+  opacity: 1;
+  font-weight: 600; /* SemiBold */
+  font-size: 8px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px; /* space for icon if any */
+}

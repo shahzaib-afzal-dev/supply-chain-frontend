@@ -1,8 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Calendar, ChevronDown, Edit3 } from 'lucide-react'
 import { Switch } from '@/components/ui/switch'
+import { OrderFormData } from '@/types/order'
+
 import {
   Select,
   SelectContent,
@@ -19,11 +21,50 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import Image from 'next/image'
 import HorizrontalLine from '@/assets/supplier/horizontalLine.svg'
+import { useCallback } from 'react'
+interface PaymentFormProps {
+  onPaymentFormUpdate: (paymentData: Partial<OrderFormData>) => void
+  initialData: OrderFormData
+}
 
-export default function PaymentForm() {
+export default function PaymentForm({
+  onPaymentFormUpdate,
+  initialData
+}: PaymentFormProps) {
   const [compressPrePay, setCompressPrePay] = useState(true)
   const [selectedAddress, setSelectedAddress] = useState('default')
   const [isOpen, setIsOpen] = useState(false)
+
+  useEffect(() => {
+    setCompressPrePay(initialData.compressPrePay)
+  }, [initialData.compressPrePay])
+
+  const handleInputChange = useCallback(
+    (field: keyof OrderFormData, value: string | boolean) => {
+      onPaymentFormUpdate({ [field]: value })
+    },
+    [onPaymentFormUpdate]
+  )
+
+  // const handleInputChange = (
+  //   field: keyof OrderFormData,
+  //   value: string | boolean
+  // ) => {
+  //   onPaymentFormUpdate({ [field]: value })
+  // }
+
+  const handleSwitchChange = useCallback(
+    (checked: boolean) => {
+      setCompressPrePay(checked)
+      handleInputChange('compressPrePay', checked)
+    },
+    [handleInputChange]
+  )
+
+  // const handleSwitchChange = (checked: boolean) => {
+  //   setCompressPrePay(checked)
+  //   handleInputChange('compressPrePay', checked)
+  // }
 
   const addresses = [
     { id: 'default', label: 'Default (Address)', hasEdit: true },
@@ -743,9 +784,14 @@ export default function PaymentForm() {
               Compress Prepay...
             </label>
             <div className='flex-1'>
-              <Switch
+              {/* <Switch
                 checked={compressPrePay}
                 onCheckedChange={setCompressPrePay}
+                className='data-[state=checked]:bg-blue-600'
+              /> */}
+              <Switch
+                checked={compressPrePay}
+                onCheckedChange={handleSwitchChange}
                 className='data-[state=checked]:bg-blue-600'
               />
             </div>

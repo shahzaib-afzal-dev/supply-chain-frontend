@@ -10,15 +10,14 @@ import {
   TableRow
 } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
-import { ChevronDown, Clock3, Flag, MoreHorizontal } from 'lucide-react'
+import { ChevronDown, Flag, MoreHorizontal } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useTaskFilter } from '@/contexts/TaskFilterContext'
 import { Button } from '@/components/ui/button'
 import MenuPopover from '../MenuPopover'
-import { useAppSelector } from '@/store/hooks'
+import { useAppSelector, useAppDispatch } from '@/store/hooks'
 import { selectUser } from '@/store/modules/user/selectors'
 import { useState } from 'react'
-import { useAppDispatch } from '@/store/hooks'
 import {
   getTasksAsync,
   updateTaskAsync,
@@ -307,27 +306,15 @@ export default function TaskListViewTable({
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell>
-                    <div className='flex flex-col gap-1 whitespace-nowrap'>
-                      <Badge
-                        variant='secondary'
-                        className={cn(
-                          'w-20 text-center',
-                          task.status === 'Completed' ||
-                            task.status === 'Rejected'
-                            ? 'flex justify-center gap-1 bg-[#BDFFB77A] text-blue-950'
-                            : 'bg-[#FFB7B77D] text-center text-blue-950'
-                        )}
-                      >
-                        {task.status === 'In Progress' ? (
-                          <Clock3 size={12} className='' />
-                        ) : (
-                          ''
-                        )}
-                        {task.status}
-                      </Badge>
+                  <TableCell className="text-center">
+                     <div className='flex items-center gap-2 whitespace-nowrap'>
+                    <Badge className="bg-[#D4F8E8] text-[#1E5631] px-3 py-1">
+                      {task?.type}
+                    </Badge>
                     </div>
                   </TableCell>
+
+
                   <TableCell>
                     <div className='flex items-center gap-1 whitespace-nowrap'>
                       {formatDate(task.createdAt)}

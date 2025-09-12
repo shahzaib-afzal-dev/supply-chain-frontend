@@ -1,7 +1,6 @@
 'use client'
 
 import type React from 'react'
-
 import {
   Popover,
   PopoverContent,
@@ -18,8 +17,10 @@ interface MenuTrigger {
   onDelete?: () => void
   onEdit?: () => void
   isDeleting?: boolean
-  userRole?: string // Add userRole prop
+  userRole?: string
   isConditionallyRendered?: boolean
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }
 
 export default function MenuPopover({
@@ -29,15 +30,26 @@ export default function MenuPopover({
   onEdit,
   isDeleting,
   userRole,
-  isConditionallyRendered
+  isConditionallyRendered,
+  open,
+  onOpenChange
 }: MenuTrigger) {
   const allowedRoles = ['super_admin', 'company_admin']
   const canEditDelete =
     !isConditionallyRendered || (userRole && allowedRoles.includes(userRole))
-  // const canEditDelete = isConditionallyRendered && userRole && allowedRoles.includes(userRole)
+
+  const handleEditClick = () => {
+    onEdit?.()
+    onOpenChange?.(false) // Close the popover when edit is clicked
+  }
+
+  const handleDeleteClick = () => {
+    onDelete?.()
+    onOpenChange?.(false) // Close the popover when delete is clicked
+  }
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent
         className='productdevelopmentpopup mb-10 w-48 rounded-2xl p-1'
@@ -61,7 +73,7 @@ export default function MenuPopover({
           {canEditDelete && (
             <button
               className='flex w-full items-center gap-3 rounded-sm px-3 py-2 text-left text-sm transition-colors hover:bg-gray-50'
-              onClick={onDelete}
+              onClick={handleDeleteClick}
             >
               <Trash2 className='h-4 w-4 text-gray-600' />
               <span className='text-gray-700'>
@@ -74,7 +86,7 @@ export default function MenuPopover({
           {canEditDelete && (
             <button
               className='flex w-full items-center gap-3 rounded-sm px-3 py-2 text-left text-sm transition-colors hover:bg-gray-50'
-              onClick={onEdit}
+              onClick={handleEditClick}
             >
               <Edit className='h-4 w-4 text-gray-600' />
               <span className='text-gray-700'>Edit</span>

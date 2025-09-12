@@ -1,26 +1,157 @@
 'use client'
 // import { Checkbox } from "@/components/ui/checkbox"
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import Image from 'next/image'
-import NLFlag from '@/assets/shipment/overview/flags/NL.svg'
-import GRFlag from '@/assets/shipment/overview/flags/GR.svg'
-import PKFlag from '@/assets/shipment/overview/flags/Pak.svg'
-import CHFlag from '@/assets/shipment/overview/flags/CH.svg'
-import FRFlag from '@/assets/shipment/overview/flags/FR.svg'
-import ScSvg from '@/assets/shipment/overview/carrier/SC.svg'
-import CmaSvg from '@/assets/shipment/overview/carrier/Cma.svg'
-import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
 import { useRouter } from 'next/navigation'
 import { Flag, SquarePen } from 'lucide-react'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Avatar, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
+import { useOrderFilter } from '@/contexts/OrderFilterContext'
+import dayjs from 'dayjs'
+import { useState } from 'react'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { selectUser } from '@/store/modules/user/selectors'
+import { toast } from 'react-toastify'
+import {
+  updatePurchaseOrderAsync,
+  deletePurchaseOrderAsync
+} from '@/store/modules/purchaseorder/thunks'
+import MenuPopover from '../../MenuPopover'
+import DeleteConfirmationDialog from '@/components/organism/dashboard/DeleteConfirmationDialog'
+import { PurchaseOrder } from '@/store/modules/purchaseorder/types'
+import OrderDetailModal from '@/components/molecules/orders/OrderDetailModal'
+import { Loader2 } from 'lucide-react'
+import ReactCountryFlag from 'react-country-flag'
+import { Button } from '@/components/ui/button'
+import { MoreHorizontal } from 'lucide-react'
+import { isParty } from '@/store/modules/purchaseorder/types'
 
+interface OrderLoadingState {
+  [key: string]: boolean
+}
 interface ProcessStatusProps {
   title: string
 }
 export default function ProcessStatus({ title }: ProcessStatusProps) {
+  const [orderModalOpen, setOrderModalOpen] = useState(false)
+  // const [selectedOrder, setSelectedOrder] = useState<PurchaseOrder>()
+  const { filteredOrders } = useOrderFilter()
   const router = useRouter()
+  const User = useAppSelector(selectUser)
+  const dispatch = useAppDispatch()
+  // const [priorityDialogOpen, setPriorityDialogOpen] = useState(false)
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
+  const [selectedOrder, setSelectedOrder] = useState<PurchaseOrder>()
+  // const [updating, setUpdating] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  // const [menuPopoverOpen, setMenuPopoverOpen] = useState<string | null>(null)
+  const [menuPopoverOpenId, setMenuPopoverOpenId] = useState<string | null>(
+    null
+  )
+  const [loadingOrders, setLoadingOrders] = useState<OrderLoadingState>({})
+
+
+  const handleOrderUpdate = async (updatedOrder: PurchaseOrder) => {
+    // Check if _id exists before dispatching
+    if (!updatedOrder._id) {
+      toast.error('Order ID is missing', {
+        autoClose: 3000,
+        position: 'top-right'
+      })
+      return
+    }
+
+    setLoadingOrders(prev => ({ ...prev, [updatedOrder._id]: true }))
+    try {
+      // Dispatch the update to the store
+      await dispatch(
+        updatePurchaseOrderAsync({
+          id: updatedOrder._id,
+          updateData: { priority: updatedOrder.priority }
+        })
+      ).unwrap()
+
+      // Update the selectedOrder state to reflect the change
+      setSelectedOrder(updatedOrder)
+
+      // Show success message
+      toast.success('Order updated successfully!', {
+        autoClose: 3000,
+        position: 'top-right'
+      })
+    } catch (error: unknown) {
+      // Handle error
+      let errorMessage = 'Failed to update order. Please try again.'
+      if (error instanceof Error) {
+        errorMessage = error.message
+      } else if (typeof error === 'string') {
+        errorMessage = error
+      } else if (error && typeof error === 'object' && 'message' in error) {
+        errorMessage = (error as { message: string }).message
+      }
+      toast.error(errorMessage, {
+        autoClose: 3000,
+        position: 'top-right'
+      })
+    } finally {
+      // Clear loading state for this order
+      setLoadingOrders(prev => ({ ...prev, [updatedOrder._id]: false }))
+    }
+  }
+
+  const handleDeleteOrder = (order: PurchaseOrder) => {
+    setSelectedOrder(order)
+    setDeleteConfirmOpen(true)
+  }
+
+  const confirmDelete = async () => {
+    if (!selectedOrder?._id) return
+
+    setLoadingOrders(prev => ({ ...prev, [selectedOrder._id]: true }))
+    setDeleting(true)
+    try {
+      await dispatch(deletePurchaseOrderAsync(selectedOrder._id)).unwrap()
+
+      toast.success('Order deleted successfully!', {
+        autoClose: 3000,
+        position: 'top-right'
+      })
+      setDeleteConfirmOpen(false)
+      setSelectedOrder(undefined)
+
+      // Optionally refresh the orders list
+      // You might need to dispatch getAllPurchaseOrdersAsync here if needed
+    } catch (error: unknown) {
+      let errorMessage = 'Failed to delete order. Please try again.'
+      if (error instanceof Error) {
+        errorMessage = error.message
+      } else if (typeof error === 'string') {
+        errorMessage = error
+      } else if (error && typeof error === 'object' && 'message' in error) {
+        errorMessage = (error as { message: string }).message
+      }
+      toast.error(errorMessage, {
+        autoClose: 3000,
+        position: 'top-right'
+      })
+    } finally {
+      setLoadingOrders(prev => ({ ...prev, [selectedOrder._id]: false }))
+      setDeleting(false)
+    }
+  }
+
+  // Filter based on title (adapt as needed; example logic)
+  const ordersToDisplay = filteredOrders.filter(order => {
+    if (title === 'Transit') return order.logisticalStatus === 'Open'
+    if (title === 'Under Production Pre booked Cargo Ready Soon')
+      return order.status === 'Issued' // Example
+    if (title === 'Under Production Not Shipped Yet')
+      return order.logisticalStatus === 'Open' && order.status !== 'Issued' // Example
+    return true // Default: all
+  })
+
+  // Country to flag map (expand as needed)
+
   return (
     <div className='mx-auto w-full p-1 lg:py-3'>
       <div className='my-4 flex flex-col items-center justify-between lg:-mb-6 lg:flex-row'>
@@ -45,134 +176,7 @@ export default function ProcessStatus({ title }: ProcessStatusProps) {
           </TabsList>
         </Tabs>
       </div>
-
-      {/* <div className="rounded-xl overflow-hidden border border-gray-200">
-        <div className="grid grid-cols-[auto_2fr_1fr_1fr_1fr] bg-[#003366] text-white p-4 gap-4">
-          <div className="font-medium">REFERENCE 1</div>
-          <div className="font-medium">REFERENCE 2</div>
-          <div className="font-medium">STATUS</div>
-          <div className="font-medium flex items-center gap-2">
-            RECIPIENT
-            <span className="text-red-500">↑</span>
-          </div>
-          <div className="font-medium">CARRIER</div>
-        </div>
-
-        <div className="divide-y">
-          {[
-            {
-              ref: "RHB2412NL",
-              etd: "ETD 30-05-2024 NAC",
-              code: "92072 XPR-0108-0063",
-              product: "Knee Pillow Anthra + WhiteX",
-              status: "Delivered",
-              date: "5 AUG - Delivered At Font",
-              from: "NL",
-              to: "GR",
-              carrier: ScSvg,
-            },
-            {
-              ref: "RHB2412NL",
-              etd: "ETD 30-05-2024 NAC",
-              code: "92072 XPR-0108-0063",
-              product: "Knee Pillow Anthra + WhiteX",
-              status: "In Transit",
-              date: "5 AUG - Delivered At Font",
-              from: "PK",
-              to: "NL",
-              carrier: CmaSvg,
-            },
-            {
-              ref: "RHB2412NL",
-              etd: "ETD 30-05-2024 NAC",
-              code: "92072 XPR-0108-0063",
-              product: "Knee Pillow Anthra + WhiteX",
-              status: "In Transit",
-              date: "5 AUG - Delivered At Font",
-              from: "CH",
-              to: "NL",
-              carrier: OneSvg
-            },
-            {
-              ref: "RHB2412NL",
-              etd: "ETD 30-05-2024 NAC",
-              code: "92072 XPR-0108-0063",
-              product: "Knee Pillow Anthra + WhiteX",
-              status: "Delivered",
-              date: "5 AUG - Delivered At Font",
-              from: "NL",
-              to: "FR",
-              carrier: ScSvg,
-            },
-          ].map((item, index) => (
-            <div
-              key={index}
-              className={`grid grid-cols-[auto_2fr_1fr_1fr_1fr] p-4 gap-4 items-center ${
-                index % 2 === 0 ? "bg-[#f8f0ff]" : "bg-[#f0f7ff]"
-              }`}
-            >
-              <div className="flex items-center gap-4">
-                <Checkbox />
-                <span className="text-gray-600">{item.ref}</span>
-              </div>
-
-              <div className="space-y-1">
-                <div className="text-gray-600">{item.etd}</div>
-                <div className="text-gray-500 text-sm">{item.code}</div>
-                <div className="text-gray-600">{item.product}</div>
-              </div>
-
-              <div className="space-y-2">
-                <span
-                  className={`inline-flex items-center px-3 py-1 rounded-full text-sm ${
-                    item.status === "Delivered" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"
-                  }`}
-                >
-                  • {item.status}
-                </span>
-                <div className="text-gray-500 text-sm">{item.date}</div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1">
-                  <Image
-                    src={NLFlag}
-                    width={24}
-                    height={16}
-                    alt={`${item.from} flag`}
-                    className="rounded"
-                  />
-                  <span className="text-gray-600">{item.from}</span>
-                </div>
-                <span className="text-gray-400 mx-2">→</span>
-                <div className="flex items-center gap-1">
-                  <Image
-                    src={GRFlag}
-                    width={24}
-                    height={16}
-                    alt={`${item.to} flag`}
-                    className="rounded"
-                  />
-                  <span className="text-gray-600">{item.to}</span>
-                </div>
-              </div>
-
-              <div className="flex justify-center">
-                <div className="pr-32 flex items-center justify-center">
-                  <Image
-                    src={item.carrier || "/placeholder.svg"}
-                    width={40}
-                    height={40}
-                    alt="Carrier logo"
-                    className="opacity-70"
-                  />
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div> */}
-      <div className='overflow-scroll rounded-xl lg:overflow-y-hidden lg:overflow-x-scroll'>
+      <div className='element overflow-scroll rounded-xl lg:overflow-y-hidden lg:overflow-x-scroll'>
         {title && (
           <div
             className={`w-fit rounded-lg pb-5 lg:-mb-4 ${title == 'Transit' ? 'itemsPending' : title == 'Under Production Pre booked Cargo Ready Soon' ? 'itemUnderApproval' : 'itemProcessed'} px-4 py-2`}
@@ -204,208 +208,183 @@ export default function ProcessStatus({ title }: ProcessStatusProps) {
               </th>
               <th className='p-4 text-center font-medium'>CARRIER</th>
               <th className='p-4 text-center font-medium'>BRAND</th>
+              <th className='p-4 text-center font-medium'>PRIORITY</th>
               <th className='rounded-r-2xl p-4 text-center font-medium'>
-                PRIORITY
+                ACTIONS
               </th>
             </tr>
           </thead>
           <tbody>
-            {[
-              {
-                createdBy: 'Lisa Carolos',
-                assignedTo: 'Lisa Carolos',
-                brand: `Nightcare The Netherlands`,
-                priority: 'P1',
-                ref: 'RHB2412NL',
-                etd: 'ETD 30-05-2024 NAC',
-                code: '92072 XPR-0108-0063',
-                product: 'Knee Pillow Anthra + WhiteX',
-                status: 'Delivered',
-                date: '5 AUG - Delivered At Font',
-                from: 'NL',
-                to: 'GR',
-                fromFlag: NLFlag,
-                toFlag: GRFlag,
-                carrier: ScSvg
-              },
-              {
-                createdBy: 'Lisa Carolos',
-                assignedTo: 'Lisa Carolos',
-                brand: 'V Pack TheNetherlands',
-                priority: 'P2',
-                ref: 'RHB2412NL',
-                etd: 'ETD 30-05-2024 NAC',
-                code: '92072 XPR-0108-0063',
-                product: 'Knee Pillow Anthra + WhiteX',
-                status: 'In Transit',
-                date: '5 AUG - Delivered At Font',
-                from: 'PK',
-                to: 'NL',
-                fromFlag: PKFlag,
-                toFlag: NLFlag,
-                carrier: CmaSvg
-              },
-              {
-                createdBy: 'Lisa Carolos',
-                assignedTo: 'Lisa Carolos',
-                brand: 'PRO VBI Netherlands',
-                priority: 'P3',
-                ref: 'RHB2412NL',
-                etd: 'ETD 30-05-2024 NAC',
-                code: '92072 XPR-0108-0063',
-                product: 'Knee Pillow Anthra + WhiteX',
-                status: 'In Transit',
-                date: '5 AUG - Delivered At Font',
-                from: 'CH',
-                to: 'NL',
-                fromFlag: CHFlag,
-                toFlag: NLFlag,
-                carrier: OneSvg
-              },
-              {
-                createdBy: 'Lisa Carolos',
-                assignedTo: 'Lisa Carolos',
-                brand: 'Nightcare The Netherlands',
-                priority: 'P1',
-                ref: 'RHB2412NL',
-                etd: 'ETD 30-05-2024 NAC',
-                code: '92072 XPR-0108-0063',
-                product: 'Knee Pillow Anthra + WhiteX',
-                status: 'Delivered',
-                date: '5 AUG - Delivered At Font',
-                from: 'NL',
-                to: 'FR',
-                fromFlag: NLFlag,
-                toFlag: FRFlag,
-                carrier: ScSvg
-              }
-            ].map((item, index) => (
-              <tr
-                key={index}
-                className={`${index % 2 === 0 ? 'bg-[#FDE2FD80]' : 'bg-[#00C8FF0D]'} text-center text-sm hover:cursor-pointer`}
-                onClick={() => router.push(`/orders`, { scroll: false })}
-              >
-                <td className='p-4'>
-                  <div className='flex items-center gap-4'>
-                    <SquarePen className='h-4 w-4' />
-                    <div className='flex items-center gap-2'>
-                      <Avatar className='h-8 w-8'>
-                        <AvatarImage src='https://avatar.iran.liara.run/public/86' />
-                        <AvatarFallback>
-                          {item.createdBy.charAt(0)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className='flex flex-col whitespace-nowrap text-start'>
-                        <span className='text-sm font-medium'>
-                          {item.createdBy}
-                        </span>
-                        <span className='text-xs text-muted-foreground'>
-                          Ocean Electronic
-                        </span>
+      {ordersToDisplay.map((order, index) => {
+              // Normalize flags inside the map
+              const normalizedBuyerFlag = order.buyerParty?.flag?.toUpperCase() || 'UN';
+              console.log('flag: ',normalizedBuyerFlag)
+            
+              const normalizedSupplierFlag = order.supplierParty?.flag?.toUpperCase() || 'UN';
+
+              return (
+                <tr
+                  key={order._id}
+                  className={`${index % 2 === 0 ? 'bg-[#FDE2FD80]' : 'bg-[#00C8FF0D]'} text-center text-sm hover:cursor-pointer`}
+                  onClick={() => router.push(`/orders/${order._id}`, { scroll: false })}
+                >
+                  {loadingOrders[order._id!] && (
+                    <div className='absolute inset-0 z-10 flex items-center justify-center bg-white bg-opacity-70'>
+                      <Loader2 className='h-6 w-6 animate-spin text-[#1B2559]' />
+                    </div>
+                  )}
+                  <td className='p-4'>
+                    <div className='flex items-center gap-4'>
+                      <SquarePen className='h-4 w-4' />
+                      <div className='flex items-center gap-2'>
+                        <Avatar className='h-8 w-8'>
+                          <AvatarImage src='https://avatar.iran.liara.run/public/86' />
+                        </Avatar>
+                        <div className='flex flex-col whitespace-nowrap text-start'>
+                          <span className='text-sm font-medium'>{isParty(order.supplierId) ? order.supplierId.name : order.supplierId || 'N/A'}</span>
+                          <span className='text-xs text-muted-foreground'>Ocean Electronic</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </td>
-                <td className='px-4 py-1'>
-                  <div className='flex items-center gap-2'>
-                    <Avatar className='h-8 w-8'>
-                      <AvatarImage src='https://avatar.iran.liara.run/public/68' />
-                      <AvatarFallback>
-                        {item.createdBy.charAt(0)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className='flex flex-col whitespace-nowrap text-start'>
-                      <span className='text-sm font-medium'>
-                        {item.assignedTo}
+                  </td>
+                  <td className='px-4 py-1'>
+                    <div className='flex items-center gap-2'>
+                      <Avatar className='h-8 w-8'>
+                        <AvatarImage src='https://avatar.iran.liara.run/public/68' />
+                      </Avatar>
+                      <div className='flex flex-col whitespace-nowrap text-start'>
+                        <span className='text-sm font-medium'>{isParty(order.supplierId) ? order.supplierId.name : order.supplierId || 'N/A'}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td className='px-4 py-1'>{order.reference1}</td>
+                  <td className='px-4 py-1'>
+                    <div className='whitespace-nowrap'>
+                      <div className='text-gray-600'>{order.reference2 || 'N/A'}</div>
+                      <div className='text-sm text-gray-500'>{order.lines?.[0]?.item?.number || 'N/A'}</div>
+                      <div className='text-gray-600'>{order.lines?.[0]?.item?.name || 'N/A'}</div>
+                    </div>
+                  </td>
+                  <td className='px-4'>
+                    <div className='space-y-2 whitespace-nowrap'>
+                      <span
+                        className={`inline-flex items-center rounded-full px-3 py-1 text-sm ${
+                          order.status === 'Issued' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
+                        }`}
+                      >
+                        • {order.status}
                       </span>
-                      {/* <span className="text-xs text-muted-foreground">Ocean Electronic</span> */}
+                      <br />
+                      <span className='text-sm text-gray-500'>{dayjs(order.createdAt).format('DD MMM YYYY')}</span>
                     </div>
-                  </div>
-                </td>
-                <td className='px-4 py-1'>
-                  <div>{item.ref}</div>
-                </td>
-                <td className='px-4 py-1'>
-                  <div className='whitespace-nowrap'>
-                    <div className='text-gray-600'>{item.etd}</div>
-                    <div className='text-sm text-gray-500'>{item.code}</div>
-                    <div className='text-gray-600'>{item.product}</div>
-                  </div>
-                </td>
-                <td className='px-4'>
-                  <div className='space-y-2 whitespace-nowrap'>
-                    <span
-                      className={`inline-flex items-center rounded-full px-3 py-1 text-sm ${
-                        item.status === 'Delivered'
-                          ? 'bg-green-100 text-green-700'
-                          : 'bg-yellow-100 text-yellow-700'
-                      }`}
-                    >
-                      • {item.status}
-                    </span>
-                    <div className='text-sm text-gray-500'>{item.date}</div>
-                  </div>
-                </td>
-                <td className='px-4'>
-                  <div className='flex items-center gap-2'>
-                    <div className='flex items-center gap-1'>
-                      <Image
-                        src={item.fromFlag || '/placeholder.svg'}
-                        width={24}
-                        height={16}
-                        alt={`${item.from} flag`}
-                        className='rounded'
-                      />
-                      <span className='text-gray-600'>{item.from}</span>
+                  </td>
+                  <td className='px-4'>
+                    <div className='flex items-center gap-2'>
+                      <div className='flex items-center gap-1'>
+                        <ReactCountryFlag
+                          countryCode={normalizedBuyerFlag}
+                          svg
+                          style={{ width: '24px', height: '16px', borderRadius: '2px' }}
+                          title={`${normalizedBuyerFlag} flag`}
+                          aria-label={`${normalizedBuyerFlag} flag`}
+                        />
+                        <span className='text-gray-600'>{order.buyerParty?.flag}</span>
+                      </div>
+                      <span className='mx-2 text-gray-400'>→</span>
+                      <div className='flex items-center gap-1'>
+                        <ReactCountryFlag
+                          countryCode={normalizedSupplierFlag}
+                          svg
+                          style={{ width: '24px', height: '16px', borderRadius: '2px' }}
+                          title={`${normalizedSupplierFlag} flag`}
+                          aria-label={`${normalizedSupplierFlag} flag`}
+                        />
+                        <span className='text-gray-600'>{order.supplierParty.flag}</span>
+                      </div>
                     </div>
-                    <span className='mx-2 text-gray-400'>→</span>
-                    <div className='flex items-center gap-1'>
-                      <Image
-                        src={item.toFlag || '/placeholder.svg'}
-                        width={24}
-                        height={16}
-                        alt={`${item.to} flag`}
-                        className='rounded'
-                      />
-                      <span className='text-gray-600'>{item.to}</span>
+                  </td>
+                  <td className='px-4'>
+                    <div className='flex items-center justify-center'>
+                      <span className='text-gray-600'>{order.carrier || 'N/A'}</span>
                     </div>
-                  </div>
-                </td>
-                <td className='px-4'>
-                  <div className='flex items-center justify-center'>
-                    <Image
-                      src={item.carrier || '/placeholder.svg'}
-                      width={40}
-                      height={40}
-                      alt='Carrier logo'
-                      className='opacity-70'
-                    />
-                  </div>
-                </td>
-                <td className='px-4'>
-                  <div>{item.brand}</div>
-                </td>
-                <td className='px-4'>
-                  <Badge
-                    variant='secondary'
-                    className={cn(
-                      'flex h-6 w-fit items-center gap-1 rounded-sm',
-                      item.priority === 'P1'
-                        ? 'border-red-400 bg-red-100 text-red-700'
-                        : item.priority === 'P2'
+                  </td>
+                  <td className='px-4'>{order.brand || 'N/A'}</td>
+                  <td className='px-4'>
+                    <Badge
+                      variant='secondary'
+                      className={cn(
+                        'flex h-6 w-12 gap-1 rounded-sm',
+                        order.priority === 'p1'
+                          ? 'border-red-400 bg-red-100 text-red-700'
+                          : order.priority === 'p2'
                           ? 'border-orange-400 bg-orange-100 text-orange-700'
                           : 'border-blue-400 bg-blue-100 text-blue-700'
-                    )}
-                  >
-                    <Flag size={12} className='fill-current' />
-                    {item.priority}
-                  </Badge>
-                </td>
-              </tr>
-            ))}
+                      )}
+                    >
+                      <Flag size={12} className='fill-current' />
+                      {order.priority.toUpperCase()}
+                    </Badge>
+                  </td>
+                  <td className='px-4'>
+                    <MenuPopover
+                      trigger={
+                        <Button
+                          onClick={e => {
+                            e.stopPropagation();
+                            setMenuPopoverOpenId(menuPopoverOpenId === order._id ? null : order._id ?? null);
+                          }}
+                          variant='ghost'
+                          size='icon'
+                          className='h-8 w-8'
+                        >
+                          <MoreHorizontal className='h-4 w-4' />
+                        </Button>
+                      }
+                      open={menuPopoverOpenId === order._id}
+                      onOpenChange={open => setMenuPopoverOpenId(open && order._id ? order._id : null)}
+                      onEdit={() => {
+                        setSelectedOrder(order);
+                        setOrderModalOpen(true);
+                        setMenuPopoverOpenId(null);
+                      }}
+                      onDelete={() => {
+                        handleDeleteOrder(order);
+                        setMenuPopoverOpenId(null);
+                      }}
+                      userRole={User?.role}
+                      isConditionallyRendered={false}
+                    />
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
+      {/* <UpdatePriorityDialog
+        open={priorityDialogOpen}
+        onOpenChange={setPriorityDialogOpen}
+        currentPriority={selectedOrder?.priority || 'p1'}
+        onPriorityChange={handlePriorityUpdate}
+        updating={updating}
+      /> */}
+
+      <DeleteConfirmationDialog
+        open={deleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        onConfirm={confirmDelete}
+        deleting={deleting}
+        title='Confirm Order Deletion'
+        description='Are you sure you want to delete this order? This action cannot be undone.'
+      />
+      {selectedOrder && (
+        <OrderDetailModal
+          isOpen={orderModalOpen}
+          onClose={() => setOrderModalOpen(false)}
+          order={selectedOrder}
+          onOrderUpdate={handleOrderUpdate}
+        />
+      )}
     </div>
   )
 }
