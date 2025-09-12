@@ -241,7 +241,7 @@ export default function ProcessStatus({ title }: ProcessStatusProps) {
                           <AvatarImage src='https://avatar.iran.liara.run/public/86' />
                         </Avatar>
                         <div className='flex flex-col whitespace-nowrap text-start'>
-                          <span className='text-sm font-medium'>{isParty(order.supplierId) ? order.supplierId.name : order.supplierId || 'N/A'}</span>
+                          <span className='text-sm font-medium'>{isParty(order.createdBy) ? order.createdBy.name : order.createdBy || 'N/A'}</span>
                           <span className='text-xs text-muted-foreground'>Ocean Electronic</span>
                         </div>
                       </div>
