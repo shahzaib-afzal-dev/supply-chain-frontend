@@ -7,7 +7,7 @@ type CarrierLogoProps = {
 };
 
 export default function CarrierLogo({ name, size = 40 }: CarrierLogoProps) {
-  const logo = carrierLogos[name.toUpperCase()];
+  const logo = carrierLogos[name?.toUpperCase()];
 
   return logo ? (
     <Image

@@ -44,90 +44,88 @@ import HorizrontalLine from '@/assets/supplier/horizontalLine.svg'
 // import dropboxsvg from '@/assets/productDevelopment/dropbox.svg'
 import SearchPopover from './popovers/SearchPopover'
 import SharedLinkComponent from '../product-development/boardView/sharedLink'
-
-// interface OrderLineDetail {
-//   item: string
-//   itemNumber: string
-//   supplierItem: string
-//   quantity: string
-//   delivery: {
-//     date: string
-//     pieces: string
-//   }[]
-//   grossDiscount: string
-//   price: string
-// }
-
-// interface Task {
-//   id: string
-//   user: {
-//     name: string
-//     company: string
-//     avatar: string
-//   }
-//   changeDescription: string
-//   orderDetails: OrderLineDetail[]
-// }
-// interface Task {
-//   _id: string;
-//   title: string;
-//   priority: 'p1' | 'p2' | 'p3';
-//   description: string;
-//   status: 'Open' | 'In Progress' | 'Completed' | 'Rejected';
-//   assignedTo: {
-//     _id: string;
-//     name: string;
-//     email: string;
-//   };
-//   assignedBy: {
-//     _id: string;
-//     name: string;
-//     email: string;
-//   };
-
-//   relatedOrder: {
-//     _id: string;
-//     orderType: string; //
-//     lines: {
-//       item: {
-//         name: string;
-//         supplierItemNumber: string;
-//       };
-//       deliverySchedule: {
-//         date: string;
-//         quantity: number;
-//       }[];
-//       prices: {
-//         grossPrice: number;
-//         discountPercentage: number;
-//         netPrice: number;
-//         priceInTransactionCurrency: {
-//           value: number;
-//         };
-//       };
-//     }[];
-//   };
-
-//   createdAt: string;
-//   updatedAt: string;
-//   __v?: number;
-//   type?: string;
-//   referance1?: string;
-//   referance2?: string;
-//   dueDate?: string;
-// }
+import dayjs from 'dayjs'
+import { updatePurchaseOrderAsync } from '@/store/modules/purchaseorder/thunks'
+import { deleteTaskAsync } from '@/store/modules/task/thunks'
+import { toast } from 'react-toastify';
+import { useRouter } from 'next/navigation';
 
 export default function SingleTask() {
-  const param = useParams()
-  console.log('useParams result:', param)
-  const { slug } = useParams() // Get task ID from URL
-  console.log('Task ID from URL:', slug)
+
+  const router = useRouter()
+
+  const { slug } = useParams()
+
   const dispatch = useAppDispatch()
   const task = useAppSelector(selectCurrentTask)
-  console.log('Current Task from Redux:', task)
   const loading = useAppSelector(selectCurrentTaskLoading)
   const error = useAppSelector(selectCurrentTaskError)
+  const [isProcessing, setIsProcessing] = useState(false)
   // const [isSharePopoverOpen, setIsSharePopoverOpen] = useState(false)
+
+  const handleApprove = async () => {
+    if (isProcessing || !task?.relatedOrder?._id) return
+    setIsProcessing(true)
+    try {
+      // Update order status to 'Confirmed'
+      await dispatch(updatePurchaseOrderAsync({
+        id: task?.relatedOrder._id,
+        updateData: { status: 'Confirmed' }
+      })).unwrap() // .unwrap() to handle promise rejection in try-catch
+
+      // Delete the task
+      await dispatch(deleteTaskAsync(task?._id)).unwrap()
+
+      toast.success('Order approved and task removed successfully')
+      router.push('/tasks/overview') // Redirect to tasks list or wherever appropriate
+    } catch (error) {
+      // toast.error(`Error: ${error.message || 'Failed to approve'}`)
+
+      const errorMessage =
+        typeof error === 'object' && error !== null && 'message' in error
+          ? (error as { message?: string }).message
+          : undefined;
+      toast.error(errorMessage || 'Failed to approve', {
+        position: 'top-left',
+        autoClose: 3000,
+      });
+    } finally {
+      setIsProcessing(false)
+    }
+  }
+
+  const handleReject = async () => {
+    if (isProcessing || !task?.relatedOrder?._id) return
+    setIsProcessing(true)
+    try {
+      // Update order status to 'Rejected'
+      await dispatch(updatePurchaseOrderAsync({
+        id: task?.relatedOrder?._id,
+        updateData: { status: 'Rejected' }
+      })).unwrap()
+
+      // Delete the task
+      await dispatch(deleteTaskAsync(task?._id)).unwrap()
+
+      toast.success('Order rejected and task removed successfully')
+      router.push('/tasks/overview') // Redirect to tasks list or wherever appropriate
+    } catch (error) {
+      // toast.error(`Error: ${error.message || 'Failed to reject'}`)
+
+      const errorMessage =
+        typeof error === 'object' && error !== null && 'message' in error
+          ? (error as { message?: string }).message
+          : undefined;
+      toast.error(errorMessage || 'Failed to reject', {
+        position: 'top-left',
+        autoClose: 3000,
+      });
+    } finally {
+      setIsProcessing(false)
+    }
+  }
+
+
   const [activeFilters, setActiveFilters] = useState([
     { id: 'SupplierItem', name: 'Supplier Item' },
     { id: 'TaskType', name: 'Task Type' },
@@ -181,57 +179,6 @@ export default function SingleTask() {
       </div>
     )
   }
-
-  // const tasks: Task[] = [
-  //   {
-  //     id: '98000000000002',
-  //     user: {
-  //       name: 'Van Egmont Eliktroet',
-  //       company: 'Ocean Electronic',
-  //       avatar: '/placeholder.svg'
-  //     },
-  //     changeDescription: 'Changed Proposed: "We sell this product per 5"',
-  //     orderDetails: [
-  //       {
-  //         item: 'Van Egmont Eliktroet Ocean Electronic digital compass boat car',
-  //         itemNumber: '7634-232',
-  //         supplierItem: '23423-3333',
-  //         quantity: '20 Piece',
-  //         delivery: [
-  //           { date: '12 Dec 2013', pieces: '16 Piece' },
-  //           { date: '12 Dec 2013', pieces: '3 Piece' }
-  //         ],
-  //         grossDiscount:
-  //           'Van Egmont Eliktroet Ocean Electronic digital compass boat car',
-  //         price: ''
-  //       }
-  //     ]
-  //   }
-  //   ,
-  //   {
-  //     id: "98-000000-003",
-  //     user: {
-  //       name: "Dane Croker Mouse",
-  //       company: "Ocean Electroniccc",
-  //       avatar: "/placeholder.svg"
-  //     },
-  //     changeDescription: 'Changed Proposed: "We sell this product per 5"',
-  //     orderDetails: [
-  //       {
-  //         item: "Van Egmont Eliktroet Ocean Electronic digital compass boat car",
-  //         itemNumber: "7634-232",
-  //         supplierItem: "23423-3333",
-  //         quantity: "20 Piece",
-  //         delivery: [
-  //           { date: "12 Dec 2013", pieces: "16 Piece" },
-  //           { date: "12 Dec 2013", pieces: "3 Piece" }
-  //         ],
-  //         grossDiscount: "Van Egmont Eliktroet Ocean Electronic digital compass boat car",
-  //         price: ""
-  //       }
-  //     ]
-  //   }
-  // ]
 
   return (
     <div className='tasktable rounded-lg bg-gray-50 px-2 py-4 sm:rounded-3xl sm:px-6'>
@@ -322,7 +269,7 @@ export default function SingleTask() {
                       <Button
                         variant='link'
                         className='h-auto p-0 text-sm text-blue-950'
-                        // onClick={() => setIsSharePopoverOpen(false)}
+                      // onClick={() => setIsSharePopoverOpen(false)}
                       >
                         <X />
                       </Button>
@@ -340,7 +287,7 @@ export default function SingleTask() {
                       {/* Action Buttons */}
                       <div
                         className='flex items-center justify-end gap-2 pt-2'
-                        // onClick={() => setIsSharePopoverOpen(false)}
+                      // onClick={() => setIsSharePopoverOpen(false)}
                       >
                         <Button className='sideBar w-full rounded-full px-4 py-2 text-white'>
                           Save & Continue
@@ -555,7 +502,7 @@ export default function SingleTask() {
                         <div>
                           {task.assignedBy.name}
                           <div className='mt-1 text-sm text-gray-500'>
-                            {task.relatedOrder.lines?.[0].item.name}
+                            {task.relatedOrder?.lines?.[0].item.name}
                           </div>
                         </div>
                       </TableCell>
@@ -577,11 +524,10 @@ export default function SingleTask() {
                       <TableCell className='text-left'>
                         {' '}
                         {/* Removed 'w-1/7' */}
-                        {
-                          task.relatedOrder.lines?.[0].deliverySchedule?.[0]
-                            .date
-                        }
-                        asdas
+                        {dayjs(task.relatedOrder.lines?.[0].deliverySchedule?.[0]
+                          .date).format(
+                            'DD MMM YYYY'
+                          )}
                       </TableCell>
                       <TableCell className='text-left'>
                         {' '}
@@ -612,6 +558,8 @@ export default function SingleTask() {
                 <Button
                   variant='ghost'
                   className='rounded-full px-6 text-green-500 hover:bg-green-100 hover:text-green-600'
+                  onClick={handleApprove}
+                  disabled={isProcessing}
                 >
                   <ThumbsUp className='mr-2 h-5 w-5' />
                   Approve
@@ -619,6 +567,8 @@ export default function SingleTask() {
                 <Button
                   variant='ghost'
                   className='rounded-full px-6 text-red-500 hover:bg-red-100 hover:text-red-600'
+                  onClick={handleReject}
+                  disabled={isProcessing}
                 >
                   <ThumbsDown className='mr-2 h-5 w-5' />
                   Reject
