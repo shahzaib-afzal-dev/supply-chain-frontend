@@ -13,7 +13,7 @@ import { toast } from 'react-toastify'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 // import { loginAsync } from '@/store/modules/auth/thunks'
 import {
-  selectError,
+  // selectError,
   selectLoading,
   selectIsAuthenticated
 } from '@/store/modules/auth/selectors'
@@ -43,7 +43,7 @@ export default function SignInForm() {
   const isAuthenticated = useAppSelector(selectIsAuthenticated)
   // const loading = useAppSelector(state => state.auth.loading)
   const loading = useAppSelector(selectLoading)
-  const error = useAppSelector(selectError)
+  // const error = useAppSelector(selectError)
 
   // const user = useAppSelector(selectUser)
   // const [error, setError] = useState('');
@@ -99,7 +99,7 @@ export default function SignInForm() {
           autoClose: 1500
         })
         router.push(`/otp-2fa?userId=${result.userId}`)
-        return
+    
       }
 
       toast.success(`Welcome, ${result.user?.name || 'User'}!`, {
@@ -107,11 +107,15 @@ export default function SignInForm() {
         autoClose: 1500
       })
       router.push('/dashboard')
-    } catch {
-      toast.error(error || 'Invalid email or password!', {
-        position: 'top-left',
-        autoClose: 1500
-      })
+    } catch (error){
+       toast.error(String(error), {
+              autoClose: 3000,
+              position: 'top-right'
+            })
+      // toast.error(error || 'Invalid email or password!', {
+      //   position: 'top-left',
+      //   autoClose: 1500
+      // })
     }
   }
 

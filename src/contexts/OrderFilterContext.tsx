@@ -109,7 +109,7 @@ export function OrderFilterProvider({ children }: { children: ReactNode }) {
     if (filterState.searchKeyword) {
       const keyword = filterState.searchKeyword.toLowerCase()
       const searchableText = [
-        order.createdBy.name,
+       isParty(order.createdBy) ? order.createdBy.name : order.createdBy,
        isParty(order.supplierId) ? order.supplierId.name : order.supplierId || '',
         order.purchaseOrderNumber,
         order.status,
@@ -128,7 +128,11 @@ export function OrderFilterProvider({ children }: { children: ReactNode }) {
     }
     if (
       filterState.createdBy &&
-      !order.createdBy?.name?.includes(filterState.createdBy)
+       (
+      isParty(order.createdBy)
+        ? !order.createdBy.name?.includes(filterState.createdBy)
+        : !order.createdBy?.includes(filterState.createdBy) // 
+    )
     ) {
       console.log('Filtering out order due to createdBy mismatch:', order)
       return false

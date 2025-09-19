@@ -17,7 +17,7 @@ const authPersistConfig = {
 const userPersistConfig = {
   key: 'user',
   storage,
-  whitelist: ['user'] // Persist user data separately
+  whitelist: ['user']
 }
 
 const rootReducer = combineReducers({
@@ -26,7 +26,7 @@ const rootReducer = combineReducers({
   user: persistReducer(userPersistConfig, userReducer),
   connection: connectionReducer,
   task: taskReducer,
-  purchaseorder: purchaseOrderReducer,
+  purchaseorder: purchaseOrderReducer
   // Add more reducers here, optionally wrapped with persistReducer
 })
 

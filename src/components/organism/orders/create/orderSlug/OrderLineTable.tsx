@@ -30,49 +30,63 @@ import {
   ArrowDown,
   Filter,
   Eye,
-  HelpCircle
+  HelpCircle,
+  Upload,
+  Calendar
 } from 'lucide-react'
 import { OrderLine } from '@/types/order'
 
 interface OrderLineTableProps {
   onOrderLinesUpdate: (orderLines: OrderLine[]) => void
   initialLines: OrderLine[]
+  onOpenUploadDialog: (lineIndex: number) => void
+  onOpenLineCustomManager: (lineIndex: number) => void
+  errors?: { [key: string]: string };
 }
-
-// interface InventoryItem {
-//   id: number
-//   selected: boolean
-//   type: string
-//   no: string
-//   hasError: boolean
-//   description: string
-//   locationCode: string
-//   binCode1: string
-//   binCode2: string
-//   quantity: string
-//   reservedQuantity: string
-//   Unitofmeasurecode: string
-//   DirectUnit: string
-//   LineAmount: string
-//   QtyToReceive: string
-//   QtyToInvoice: string
-// }
 
 export default function OrderLineTable({
   onOrderLinesUpdate,
-  initialLines
+  initialLines,
+  onOpenUploadDialog,
+  onOpenLineCustomManager,
+  errors = {},
 }: OrderLineTableProps) {
   const [items, setItems] = useState<OrderLine[]>(
     initialLines.length > 0
       ? initialLines
       : [
-          {
-            id: 1,
+        {
+          id: 1,
+          selected: false,
+          type: 'Item',
+          no: '',
+          hasError: true,
+          description: 'Blue armless',
+          locationCode: '',
+          binCode1: '',
+          binCode2: '',
+          quantity: '',
+          reservedQuantity: '',
+          unitOfMeasureCode: '',
+          directUnitCost: '',
+          lineAmount: '',
+          qtyToReceive: '',
+          qtyToInvoice: '',
+          documents: [],
+          customFields: [],
+          scheduledDate: '',
+          scheduledLocation: '',
+          grossWeight: ''
+        },
+        ...Array(10)
+          .fill(0)
+          .map((_, i) => ({
+            id: i + 2,
             selected: false,
-            type: 'Item',
+            type: '',
             no: '',
-            hasError: true,
-            description: 'Blue armless',
+            hasError: false,
+            description: '',
             locationCode: '',
             binCode1: '',
             binCode2: '',
@@ -82,104 +96,82 @@ export default function OrderLineTable({
             directUnitCost: '',
             lineAmount: '',
             qtyToReceive: '',
-            qtyToInvoice: ''
-          },
-          ...Array(10)
-            .fill(0)
-            .map((_, i) => ({
-              id: i + 2,
-              selected: false,
-              type: '',
-              no: '',
-              hasError: false,
-              description: '',
-              locationCode: '',
-              binCode1: '',
-              binCode2: '',
-              quantity: '',
-              reservedQuantity: '',
-              unitOfMeasureCode: '',
-              directUnitCost: '',
-              lineAmount: '',
-              qtyToReceive: '',
-              qtyToInvoice: ''
-            }))
-        ]
+            qtyToInvoice: '',
+            documents: [],
+            customFields: [],
+            scheduledDate: '',
+            scheduledLocation: '',
+            grossWeight: ''
+          }))
+      ]
   )
+
+  const [showSortDropdown, setShowSortDropdown] = useState(false)
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
 
   useEffect(() => {
     if (initialLines.length > 0) {
-      setItems(initialLines)
+      setItems(initialLines);
     }
-  }, [initialLines])
-  // const [items, setItems] = useState<InventoryItem[]>([
-  //   {
-  //     id: 1,
-  //     selected: false,
-  //     type: 'Item',
-  //     no: '',
-  //     hasError: true,
-  //     description: 'Blue armless',
-  //     locationCode: '',
-  //     binCode1: '',
-  //     binCode2: '',
-  //     quantity: '',
-  //     reservedQuantity: '',
-  //     Unitofmeasurecode: '',
-  //     DirectUnit: '',
-  //     LineAmount: '',
-  //     QtyToReceive: '',
-  //     QtyToInvoice: ''
-  //   },
-  //   ...Array(10)
-  //     .fill(0)
-  //     .map((_, i) => ({
-  //       id: i + 2,
-  //       selected: false,
-  //       type: '',
-  //       no: '',
-  //       hasError: false,
-  //       description: '',
-  //       locationCode: '',
-  //       binCode1: '',
-  //       binCode2: '',
-  //       quantity: '',
-  //       reservedQuantity: '',
-  //       Unitofmeasurecode: '',
-  //       DirectUnit: '',
-  //       LineAmount: '',
-  //       QtyToReceive: '',
-  //       QtyToInvoice: ''
-  //     }))
-  // ])
-  const [isDialogOpen, setIsDialogOpen] = useState(false)
-  //   const [activeItemId, setActiveItemId] = useState<number | null>(null)
-  const [showSortDropdown, setShowSortDropdown] = useState(false)
+  }, [initialLines]);
 
   useEffect(() => {
-    onOrderLinesUpdate(items)
-  }, [items,onOrderLinesUpdate])
+    const handler = setTimeout(() => {
+      onOrderLinesUpdate(items);
+    }, 100);
+    return () => clearTimeout(handler);
+  }, [items, onOrderLinesUpdate]);
+
 
   const handleCheckboxChange = (id: number) => {
-    setItems(
-      items.map(item =>
-        item.id === id ? { ...item, selected: !item.selected } : item
-      )
-    )
-  }
+    const updatedItems = items.map(item => {
+      if (item.id === id) {
+        if (item.selected) {
+          // Clear all fields when deselecting to avoid partial data
+          return {
+            ...item,
+            selected: false,
+            type: '',
+            no: '',
+            description: '',
+            locationCode: '',
+            binCode1: '',
+            binCode2: '',
+            quantity: '',
+            reservedQuantity: '',
+            unitOfMeasureCode: '',
+            directUnitCost: '',
+            lineAmount: '',
+            qtyToReceive: '',
+            qtyToInvoice: '',
+            grossWeight: '',
+            scheduledDate: '',
+            scheduledLocation: '',
+            documents: [],
+            customFields: [],
+            hasError: false
+          };
+        }
+        return { ...item, selected: !item.selected };
+      }
+      return item;
+    });
+    setItems(updatedItems);
+  };
 
   const handleInputChange = (
     id: number,
     field: keyof OrderLine,
     value: string
   ) => {
-    setItems(
-      items.map(item => (item.id === id ? { ...item, [field]: value } : item))
-    )
-  }
+    setItems(prevItems =>
+      prevItems.map(item =>
+        item.id === id && item[field] !== value ? { ...item, [field]: value } : item
+      )
+    );
+  };
 
   const openItemDialog = () => {
-    // setActiveItemId(id)
     setIsDialogOpen(true)
   }
 
@@ -279,9 +271,6 @@ export default function OrderLineTable({
                   Bin Code
                 </th>
                 <th className='border border-gray-200 p-2 text-left font-medium text-gray-600'>
-                  Bin Code
-                </th>
-                <th className='border border-gray-200 p-2 text-left font-medium text-gray-600'>
                   Quantity
                 </th>
                 <th className='border border-gray-200 p-2 text-left font-medium text-gray-600'>
@@ -305,12 +294,27 @@ export default function OrderLineTable({
                 <th className='border border-gray-200 p-2 text-left font-medium text-gray-600'>
                   Qty. to Invoice
                 </th>
+                <th className='border border-gray-200 p-2 text-left font-medium text-gray-600'>
+                  Gross Weight
+                </th>
+                <th className='border border-gray-200 p-2 text-left font-medium text-gray-600'>
+                  Scheduled Date
+                </th>
+                <th className='border border-gray-200 p-2 text-left font-medium text-gray-600'>
+                  Scheduled Location
+                </th>
+                <th className='border border-gray-200 p-2 text-left font-medium text-gray-600'>
+                  Custom Fields
+                </th>
+                <th className='border border-gray-200 p-2 text-left font-medium text-gray-600'>
+                  Documents
+                </th>
               </tr>
             </thead>
             <tbody>
               {items.map(item => (
-                <tr key={item.id} className='hover:bg-gray-50'>
-                  <td className='border border-gray-200 p-2'>
+                <tr key={item.id} className={`hover:bg-gray-50 ${Object.keys(errors).some(k => k.startsWith(`line${item.id}.`)) ? 'bg-red-50' : ''}`}>
+                  <td className={`border border-gray-200 p-2 ${errors[`line${item.id}`] ? 'border-red-500' : ''}`}>
                     <input
                       type='checkbox'
                       checked={item.selected}
@@ -318,7 +322,7 @@ export default function OrderLineTable({
                       className='h-4 w-4'
                     />
                   </td>
-                  <td className='border border-gray-200 p-2'>
+                  <td className={`border border-gray-200 p-2 ${errors[`line${item.id}.type`] ? 'border-red-500' : ''}`}>
                     <div className='flex items-center'>
                       {item.type && <span className='mr-2'>→</span>}
                       <input
@@ -327,11 +331,11 @@ export default function OrderLineTable({
                         onChange={e =>
                           handleInputChange(item.id, 'type', e.target.value)
                         }
-                        className='w-full border-0 bg-transparent focus:outline-none'
+                        className={`w-full border-0 bg-transparent focus:outline-none ${errors[`line${item.id}.type`] ? 'text-red-500' : ''}`}
                       />
                     </div>
                   </td>
-                  <td className='relative border border-gray-200 p-2'>
+                  <td className={`border border-gray-200 p-2 ${errors[`line${item.id}.no`] ? 'border-red-500' : ''}`}>
                     <div className='flex items-center'>
                       <input
                         type='text'
@@ -339,7 +343,7 @@ export default function OrderLineTable({
                         onChange={e =>
                           handleInputChange(item.id, 'no', e.target.value)
                         }
-                        className='w-full border-0 bg-transparent focus:outline-none'
+                        className={`w-full border-0 bg-transparent focus:outline-none ${errors[`line${item.id}.no`] ? 'text-red-500' : ''}`}
                       />
                       {item.id === 1 && (
                         <div className='flex items-center'>
@@ -356,7 +360,7 @@ export default function OrderLineTable({
                       )}
                     </div>
                   </td>
-                  <td className='border border-gray-200 p-2'>
+                  <td className={`border border-gray-200 p-2 ${errors[`line${item.id}.description`] ? 'border-red-500' : ''}`}>
                     <input
                       type='text'
                       value={item.description}
@@ -367,10 +371,10 @@ export default function OrderLineTable({
                           e.target.value
                         )
                       }
-                      className='w-full border-0 bg-transparent focus:outline-none'
+                      className={`w-full border-0 bg-transparent focus:outline-none ${errors[`line${item.id}.description`] ? 'text-red-500' : ''}`}
                     />
                   </td>
-                  <td className='border border-gray-200 p-2'>
+                  <td className={`p-2 ${errors[`line${item.id}.locationCode`] ? 'border-2 border-solid border-red-200' : 'border border-gray-200'}`}>
                     <input
                       type='text'
                       value={item.locationCode}
@@ -381,40 +385,31 @@ export default function OrderLineTable({
                           e.target.value
                         )
                       }
-                      className='w-full border-0 bg-transparent focus:outline-none'
+                      className={`w-full border-0 bg-transparent focus:outline-none ${errors[`line${item.id}.locationCode`] ? 'text-red-500' : ''}`}
                     />
                   </td>
-                  <td className='border border-gray-200 p-2'>
+                  <td className={`border border-gray-200 p-2 ${errors[`line${item.id}.binCode1`] ? 'border-red-500' : ''}`}>
                     <input
                       type='text'
                       value={item.binCode1}
                       onChange={e =>
                         handleInputChange(item.id, 'binCode1', e.target.value)
                       }
-                      className='w-full border-0 bg-transparent focus:outline-none'
+                      className={`w-full border-0 bg-transparent focus:outline-none ${errors[`line${item.id}.binCode1`] ? 'text-red-500' : ''}`}
                     />
                   </td>
-                  <td className='border border-gray-200 p-2'>
-                    <input
-                      type='text'
-                      value={item.binCode2}
-                      onChange={e =>
-                        handleInputChange(item.id, 'binCode2', e.target.value)
-                      }
-                      className='w-full border-0 bg-transparent focus:outline-none'
-                    />
-                  </td>
-                  <td className='border border-gray-200 p-2'>
+                  <td className={`p-2 ${errors[`line${item.id}.quantity`] ? 'border-2 border-solid border-red-200' : 'border border-gray-200'}`}>
+
                     <input
                       type='text'
                       value={item.quantity}
                       onChange={e =>
                         handleInputChange(item.id, 'quantity', e.target.value)
                       }
-                      className='w-full border-0 bg-transparent focus:outline-none'
+                      className={`w-full border-0 bg-transparent focus:outline-none ${errors[`line${item.id}.quantity`] ? 'text-red-500' : ''}`}
                     />
                   </td>
-                  <td className='border border-gray-200 p-2'>
+                  <td className={`p-2 ${errors[`line${item.id}.reservedQuantity`] ? 'border-2 border-solid border-red-200' : 'border border-gray-200'}`}>
                     <input
                       type='text'
                       value={item.reservedQuantity}
@@ -425,10 +420,10 @@ export default function OrderLineTable({
                           e.target.value
                         )
                       }
-                      className='w-full border-0 bg-transparent focus:outline-none'
+                      className={`w-full border-0 bg-transparent focus:outline-none ${errors[`line${item.id}.reservedQuantity`] ? 'text-red-500' : ''}`}
                     />
                   </td>
-                  <td className='border border-gray-200 p-2'>
+                  <td className={`p-2 ${errors[`line${item.id}.unitOfMeasureCode`] ? 'border-2 border-solid border-red-200' : 'border border-gray-200'}`}>
                     <input
                       type='text'
                       value={item.unitOfMeasureCode}
@@ -439,10 +434,10 @@ export default function OrderLineTable({
                           e.target.value
                         )
                       }
-                      className='w-full border-0 bg-transparent focus:outline-none'
+                      className={`w-full border-0 bg-transparent focus:outline-none ${errors[`line${item.id}.unitOfMeasureCode`] ? 'text-red-500' : ''}`}
                     />
                   </td>
-                  <td className='border border-gray-200 p-2'>
+                  <td className={`p-2 ${errors[`line${item.id}.directUnitCost`] ? 'border-2 border-solid border-red-200' : 'border border-gray-200'}`}>
                     <input
                       type='text'
                       value={item.directUnitCost}
@@ -453,20 +448,20 @@ export default function OrderLineTable({
                           e.target.value
                         )
                       }
-                      className='w-full border-0 bg-transparent focus:outline-none'
+                      className={`w-full border-0 bg-transparent focus:outline-none ${errors[`line${item.id}.directUnitCost`] ? 'text-red-500' : ''}`}
                     />
                   </td>
-                  <td className='border border-gray-200 p-2'>
+                  <td className={`p-2 ${errors[`line${item.id}.lineAmount`] ? 'border-2 border-solid border-red-200' : 'border border-gray-200'}`}>
                     <input
                       type='text'
                       value={item.lineAmount}
                       onChange={e =>
                         handleInputChange(item.id, 'lineAmount', e.target.value)
                       }
-                      className='w-full border-0 bg-transparent focus:outline-none'
+                      className={`w-full border-0 bg-transparent focus:outline-none ${errors[`line${item.id}.lineAmount`] ? 'text-red-500' : ''}`}
                     />
                   </td>
-                  <td className='border border-gray-200 p-2'>
+                  <td className={`p-2 ${errors[`line${item.id}.qtyToReceive`] ? 'border-2 border-solid border-red-200' : 'border border-gray-200'}`}>
                     <input
                       type='text'
                       value={item.qtyToReceive}
@@ -477,10 +472,10 @@ export default function OrderLineTable({
                           e.target.value
                         )
                       }
-                      className='w-full border-0 bg-transparent focus:outline-none'
+                      className={`w-full border-0 bg-transparent focus:outline-none ${errors[`line${item.id}.qtyToReceive`] ? 'text-red-500' : ''}`}
                     />
                   </td>
-                  <td className='border border-gray-200 p-2'>
+                  <td className={`p-2 ${errors[`line${item.id}.qtyToInvoice`] ? 'border-2 border-solid border-red-200' : 'border border-gray-200'}`}>
                     <input
                       type='text'
                       value={item.qtyToInvoice}
@@ -491,8 +486,64 @@ export default function OrderLineTable({
                           e.target.value
                         )
                       }
-                      className='w-full border-0 bg-transparent focus:outline-none'
+                      className={`w-full border-0 bg-transparent focus:outline-none ${errors[`line${item.id}.qtyToInvoice`] ? 'text-red-500' : ''}`}
                     />
+                  </td>
+                  <td className={`p-2 ${errors[`line${item.id}.grossWeight`] ? 'border-2 border-solid border-red-200' : 'border border-gray-200'}`}>
+                    <input
+                      type='text'
+                      value={item.grossWeight}
+                      onChange={e => handleInputChange(item.id, 'grossWeight', e.target.value)}
+                      className={`w-full border-0 bg-transparent focus:outline-none ${errors[`line${item.id}.grossWeight`] ? 'text-red-500' : ''}`}
+                    />
+                  </td>
+                  <td className={`p-2 ${errors[`line${item.id}.scheduledDate`] ? 'border-2 border-solid border-red-200' : 'border border-gray-200'}`}>
+                    <div className='relative'>
+                      <input
+                        type='date'
+                        value={item.scheduledDate}
+                        onChange={e => handleInputChange(item.id, 'scheduledDate', e.target.value)}
+                        className={`w-full rounded-lg text-gray-400 border border-gray-200 p-2 pr-8 
+                          [&::-webkit-calendar-picker-indicator]:opacity-0 
+                          [&::-webkit-calendar-picker-indicator]:absolute 
+                          [&::-webkit-calendar-picker-indicator]:w-full 
+                          [&::-webkit-calendar-picker-indicator]:h-full 
+                          cursor-pointer ${errors[`line${item.id}.scheduledDate`] ? 'text-red-500 border-red-500' : ''}`}
+                      />
+                      <Calendar className='absolute right-2 top-3.5 h-4 w-4 text-gray-500' />
+                    </div>
+                  </td>
+                  <td className={`p-2 ${errors[`line${item.id}.scheduledLocation`] ? 'border-2 border-solid border-red-200' : 'border border-gray-200'}`}>
+                    <input
+                      type='text'
+                      value={item.scheduledLocation}
+                      onChange={e => handleInputChange(item.id, 'scheduledLocation', e.target.value)}
+                      className={`w-full border-0 bg-transparent focus:outline-none ${errors[`line${item.id}.scheduledLocation`] ? 'text-red-500' : ''}`}
+                    />
+                  </td>
+                  <td className='border border-gray-200 p-2'>
+                    <Button
+                      variant='ghost'
+                      size='sm'
+                      onClick={() => onOpenLineCustomManager(item.id - 1)}
+                      className='h-8 w-8 p-0'
+                    >
+                      <Plus className='h-4 w-4' />
+                    </Button>
+                    {item.customFields.length > 0 && <span className='ml-2 text-xs'>({item.customFields.length})</span>}
+                  </td>
+                  <td className='border border-gray-200 p-2'>
+                    <Button
+                      variant='ghost'
+                      size='sm'
+                      onClick={() => onOpenUploadDialog(item.id - 1)}
+                      className='h-8 w-8 p-0'
+                    >
+                      <Upload className='h-4 w-4' />
+                    </Button>
+                    {item.documents && item.documents.length > 0 && (
+                      <span className='ml-2 text-xs'>({item.documents.length})</span>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -501,253 +552,6 @@ export default function OrderLineTable({
         </div>
       </Card>
 
-      {/* <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className='max-w-4xl rounded-none p-0 px-2'>
-          <DialogTitle className='sr-only'>Select Item</DialogTitle>
-          <div className='sideBar mt-2 flex items-center justify-between rounded-xl px-4 py-2 text-white'>
-            <div className='flex items-center gap-4'>
-              <h2 className='text-lg font-medium'>Select-Item</h2>
-              <div className='flex items-center rounded-md border-none bg-[#00264c] px-2 py-1 hover:cursor-pointer'>
-                <Search className='mr-1 h-4 w-4 text-white' />
-                <ChevronDown className='h-4 w-4 text-white' />
-              </div>
-              <Button
-                variant='outline'
-                size='sm'
-                className='flex items-center gap-1 border-none bg-transparent text-white hover:bg-[#003a63] hover:text-white'
-              >
-                <Plus className='h-3 w-3' />
-                <span>New</span>
-              </Button>
-            </div>
-            <div className='flex items-center gap-2'>
-              <Button
-                variant='ghost'
-                size='icon'
-                className='button h-6 w-6 rounded-full bg-white p-0 text-[#00264c] hover:bg-gray-200 hover:text-[#00264c]'
-              >
-                <Maximize2 className='h-3 w-3' />
-              </Button>
-              <Button
-                variant='ghost'
-                size='icon'
-                className='button h-6 w-6 rounded-full bg-white p-0 text-[#00264c] hover:bg-gray-200 hover:text-[#00264c]'
-              >
-                <Minimize2 className='h-3 w-3' />
-              </Button>
-              <Button
-                variant='ghost'
-                size='icon'
-                className='h-6 w-6 rounded-full border-white bg-[#004565] p-0 text-white hover:bg-[#004565] hover:text-[#00264c]'
-                onClick={() => setIsDialogOpen(false)}
-              >
-                <X className='h-3 w-3 text-white' />
-              </Button>
-            </div>
-          </div>
-
-          <div className='overflow-x-auto'>
-            <div className='max-h-[400px] overflow-auto'>
-              <Table className='min-w-[800px]'>
-                <TableHeader>
-                  <TableRow className='bg-gray-100 hover:bg-gray-100'>
-                    <TableHead className='whitespace-nowrap border border-gray-200 p-2 text-left text-xs font-medium text-gray-600'>
-                      NO.
-                    </TableHead>
-                    <TableHead className='whitespace-nowrap border border-gray-200 p-2 text-left text-xs font-medium text-gray-600'>
-                      DESCRIPTION
-                    </TableHead>
-                    <TableHead className='whitespace-nowrap border border-gray-200 p-2 text-left text-xs font-medium text-gray-600'>
-                      BASE UNIT OF MEASURE
-                    </TableHead>
-                    <TableHead className='whitespace-nowrap border border-gray-200 p-2 text-left text-xs font-medium text-gray-600'>
-                      UNIT PRICE
-                    </TableHead>
-                    <TableHead className='whitespace-nowrap border border-gray-200 p-2 text-left text-xs font-medium text-gray-600'>
-                      INVENTORY
-                    </TableHead>
-                    <TableHead className='whitespace-nowrap border border-gray-200 p-2 text-left text-xs font-medium text-gray-600'>
-                      unit cost
-                    </TableHead>
-                    <TableHead className='whitespace-nowrap border border-gray-200 p-2 text-left text-xs font-medium text-gray-600'>
-                      vendor item no.
-                    </TableHead>
-                    <TableHead className='whitespace-nowrap border border-gray-200 p-2 text-left text-xs font-medium text-gray-600'>
-                      vendor no.
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  <TableRow className='hover:bg-[#e5f0ff] hover:cursor-pointer'>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      00000
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      Dyed Towels 550 GSM 250x200cm - 2 pieces per carton 5...
-                      STUKS
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      <a href='#' className='text-blue-600 hover:underline'>
-                        STUKS
-                      </a>
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      1.12
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      Zeewolde-west
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      1,12
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'>
-                      Zwaagdijk-oost
-                    </TableCell>
-                    <TableCell className='whitespace-nowrap border border-gray-200 p-2 text-sm'></TableCell>
-                  </TableRow>
-                  <TableRow className='bg-[#f0f7fa] hover:bg-[#e8f1f5] hover:cursor-pointer'>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      0000000
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      --
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      <a href='#' className='text-blue-600 hover:underline'>
-                        STUKS
-                      </a>
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      0.01
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      Hoofddorp
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      0,01
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      Hoofddorp
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'></TableCell>
-                  </TableRow>
-                  <TableRow className='hover:bg-gray-50 hover:cursor-pointer'>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      00001
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      Ventilator Luxe
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      <a href='#' className='text-blue-600 hover:underline'>
-                        STUKS
-                      </a>
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      15.05
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      Nieuw-Vennep
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      15,05
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      Nieuw-Vennep
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'></TableCell>
-                  </TableRow>
-                  <TableRow className='bg-[#f0f7fa] hover:bg-[#e8f1f5] hover:cursor-pointer'>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      00119104
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      MULTISTRIPE LUREX 3 PC DUVET COVER QUEEN
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      <a href='#' className='text-blue-600 hover:underline'>
-                        STUKS
-                      </a>
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      12,225.00
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      Hoofddorp
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      12.225,00
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      Hoofddorp
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'></TableCell>
-                  </TableRow>
-                  <TableRow className='hover:bg-gray-50 hover:cursor-pointer'>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      100539
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      Coupon Code
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      <a href='#' className='text-blue-600 hover:underline'>
-                        STUKS
-                      </a>
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      2,950.00
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      Spijkenisse
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      2.950,00
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      Spijkernisse
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'></TableCell>
-                  </TableRow>
-                  <TableRow className='bg-[#f0f7fa] hover:bg-[#e8f1f5] hover:cursor-pointer'>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      100539
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      Bettwasche div design 135x200
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      <a href='#' className='text-blue-600 hover:underline'>
-                        STUKS
-                      </a>
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      2.99
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      Tilburg
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      1,12
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'>
-                      Tilburg
-                    </TableCell>
-                    <TableCell className='border border-gray-200 p-2 text-sm'></TableCell>
-                  </TableRow>
-                </TableBody>
-              </Table>
-            </div>
-          </div>
-
-          <DialogFooter className='flex justify-end gap-2 border-t p-4'>
-            <Button variant='outline' onClick={() => setIsDialogOpen(false)}>
-              Cancel
-            </Button>
-            <Button className='bg-[#00264c] hover:bg-[#003a63]' onClick={() => setIsDialogOpen(false)}>Ok</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog> */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className='max-w-4xl rounded-none p-0 px-2'>
           <DialogTitle className='sr-only'>Select Item</DialogTitle>
@@ -886,11 +690,10 @@ export default function OrderLineTable({
                     <Fragment key={index}>
                       <TableRow
                         key={index}
-                        className={` ${
-                          index % 2 === 1
-                            ? 'bg-[#EEEEEE] hover:bg-[#e8f1f5]'
-                            : 'bg-[#EEEEEE] hover:bg-[#e8f1f5]'
-                        } cursor-pointer`}
+                        className={` ${index % 2 === 1
+                          ? 'bg-[#EEEEEE] hover:bg-[#e8f1f5]'
+                          : 'bg-[#EEEEEE] hover:bg-[#e8f1f5]'
+                          } cursor-pointer`}
                       >
                         <TableCell className='whitespace-nowrap rounded-l-xl px-2 py-3 text-sm hover:underline'>
                           {row.no}
@@ -899,9 +702,7 @@ export default function OrderLineTable({
                           {row.desc}
                         </TableCell>
                         <TableCell className='whitespace-nowrap px-2 py-3 text-sm hover:underline'>
-                          {/* <a href="#" className="text-blue-600 hover:underline"> */}
                           {row.unit}
-                          {/* </a> */}
                         </TableCell>
                         <TableCell className='whitespace-nowrap px-2 py-3 text-sm'>
                           {row.price}
@@ -919,7 +720,6 @@ export default function OrderLineTable({
                           {row.vendor}
                         </TableCell>
                       </TableRow>
-                      {/* Spacer Row */}
                       <tr>
                         <td colSpan={8} className='h-2 bg-transparent'></td>
                       </tr>

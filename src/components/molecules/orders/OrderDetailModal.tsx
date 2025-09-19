@@ -403,6 +403,7 @@ export default function OrderDetailModal({
               <ThumbsUp className='h-5 w-5' />
             </Button>
             <AttachFile
+              orderId={order._id}
               trigger={
                 <Button
                   variant='ghost'
@@ -653,7 +654,7 @@ export default function OrderDetailModal({
                   <p className='text-sm'>
                     {dayjs(
                       localOrder?.lines[0]?.deliverySchedule[0]?.date ||
-                        'Not specified'
+                      'Not specified'
                     ).format('DD MMM YYYY')}
                   </p>
                 </div>
@@ -748,21 +749,19 @@ export default function OrderDetailModal({
               <div className='mb-4'>
                 <div className='flex border-b'>
                   <button
-                    className={`px-4 py-2 text-sm font-medium ${
-                      activeTab === 'comments'
+                    className={`px-4 py-2 text-sm font-medium ${activeTab === 'comments'
                         ? 'border-b-2 border-blue-600 text-blue-600'
                         : 'text-gray-500 hover:text-gray-700'
-                    }`}
+                      }`}
                     onClick={() => setActiveTab('comments')}
                   >
                     Comments
                   </button>
                   <button
-                    className={`px-4 py-2 text-sm font-medium ${
-                      activeTab === 'activity'
+                    className={`px-4 py-2 text-sm font-medium ${activeTab === 'activity'
                         ? 'border-b-2 border-blue-600 text-blue-600'
                         : 'text-gray-500 hover:text-gray-700'
-                    }`}
+                      }`}
                     onClick={() => setActiveTab('activity')}
                   >
                     All activity

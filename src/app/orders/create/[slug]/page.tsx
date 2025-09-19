@@ -4,14 +4,22 @@ import { Fragment, useState, useEffect, useCallback } from 'react'
 import {
   Calendar,
   ChevronDown,
-  Edit3,
   Info,
   Maximize2,
   Minimize2,
   Plus,
   Search,
-  X
+  X,
+  Upload,
+  Trash2
 } from 'lucide-react'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
 import { convertFormDataToPurchaseOrder } from '@/utils/orderConversion'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -33,66 +41,62 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger
-} from '@/components/ui/popover'
-import Image from 'next/image'
-import { Checkbox } from '@/components/ui/checkbox'
-import HorizrontalLine from '@/assets/supplier/horizontalLine.svg'
-import { createPurchaseOrderAsync } from '@/store/modules/purchaseorder/thunks'
-import { OrderFormData, OrderLine } from '@/types/order'
-import { useDebounce } from '@/hooks/useDebounce' // Add this for debouncing search input
-import { useAppDispatch, useAppSelector } from '@/store/hooks' // Already there, but confirm
+import { createPurchaseOrderAsync, getPurchaseOrderByIdAsync, addPurchaseOrderDocumentAsync, addLineDocumentAsync } from '@/store/modules/purchaseorder/thunks'
+import { useDebounce } from '@/hooks/useDebounce'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { Company } from '@/store/modules/company/types'
-// import { PurchaseOrder } from '@/store/modules/purchaseorder/types'
-
 import { searchCompaniesAsync } from '@/store/modules/connections/thunks'
 import {
   selectSearchResults,
   selectSearchLoading,
   selectSearchError
 } from '@/store/modules/connections/selectors'
+import CustomFieldManager from '@/components/organism/orders/create/orderSlug/CustomFieldManager'
+import { getCountries, getStates, getCities } from '@/utils/locationData'
+import { selectUser } from '@/store/modules/user/selectors'
+import { OrderFormData, OrderLine, CustomField, DocumentUpload, Document } from '@/types/order';
+import DocumentUploadDialog from '@/components/organism/orders/create/orderSlug/DocumentUploadDialog';
+import { toast } from 'react-toastify'
+import { filterToDocuments } from '@/utils/orderConversion';
 
 export default function Createorder() {
   const dispatch = useAppDispatch()
-  // const [selectedAddress, setSelectedAddress] = useState('default')
+  const currentUser = useAppSelector(selectUser);
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [showDetails, setShowDetails] = useState(true)
 
-  const [vendorSearchQuery, setVendorSearchQuery] = useState('') // Search input in dialog
-  const debouncedVendorSearchQuery = useDebounce(vendorSearchQuery, 500) // Debounce for API calls
-  const [showVendorSearchResults, setShowVendorSearchResults] = useState(false) // Toggle showing results
+  const [vendorSearchQuery, setVendorSearchQuery] = useState('')
+  const debouncedVendorSearchQuery = useDebounce(vendorSearchQuery, 500)
+  const [showVendorSearchResults, setShowVendorSearchResults] = useState(false)
 
-  const companySearchResults = useAppSelector(selectSearchResults) // Array of companies with users
+  const companySearchResults = useAppSelector(selectSearchResults)
   const companySearchLoading = useAppSelector(selectSearchLoading)
   const companySearchError = useAppSelector(selectSearchError)
-  // const [selectedAddress, setSelectedAddress] = useState('default')
 
-  // const [isDialogOpen, setIsDialogOpen] = useState(false)
-  // const [showDetails, setShowDetails] = useState(true)
+  const [availableBuyerCountries, setAvailableBuyerCountries] = useState<{ id: string; name: string }[]>([]);
+  const [availableBuyerStates, setAvailableBuyerStates] = useState<{ id: string; name: string }[]>([]);
+  const [availableBuyerCities, setAvailableBuyerCities] = useState<{ id: string; name: string }[]>([]);
 
+  const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const [uploadMode, setUploadMode] = useState<'order' | 'line'>('order');
+  const [currentLineIndex, setCurrentLineIndex] = useState<number | null>(null);
+  const [currentLineForCustom, setCurrentLineForCustom] = useState<number | null>(null);
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [formData, setFormData] = useState<OrderFormData>({
-    // General section defaults
-    vendorName: '30000',
-    contact: 'Graphic Design Institute',
+    vendorName: '',
+    contact: '',
     documentDate: '',
     buyFrom: '',
-    address: '33 Hatch Drive',
+    address: '',
     address2: '',
-    city: 'Miami',
-    state: 'FL',
-    zipCode: '33125',
-    country: 'US',
-    contactNo: 'CT000015',
-    contactPerson: 'Bryan Jasso',
-    postingDate: '4/8/20',
-    dueDate: '4/8/20',
+    contactNo: '',
+    contactPerson: '',
+    postingDate: new Date().toLocaleDateString(),
+    dueDate: '',
     vendorInvoiceNo: '',
     purchaserCode: '',
     noOfArchivedVersions: '',
-    orderDate: '4/8/20',
+    orderDate: new Date().toLocaleDateString(),
     quoteNo: '',
     vendorOrderNo: '',
     vendorShipmentNo: '',
@@ -100,11 +104,57 @@ export default function Createorder() {
     responsibilityCenter: '',
     assignedUserId: '',
     status: 'Open',
+    priority: '',
 
-    // Order lines - empty array to start
-    orderLines: [],
+    orderLines: [
+      {
+        id: 1,
+        selected: false,
+        type: 'Item',
+        no: '',
+        hasError: true,
+        description: 'Blue armless',
+        locationCode: '',
+        binCode1: '',
+        binCode2: '',
+        quantity: '',
+        reservedQuantity: '',
+        unitOfMeasureCode: '',
+        directUnitCost: '',
+        lineAmount: '',
+        qtyToReceive: '',
+        qtyToInvoice: '',
+        documents: [],
+        customFields: [],
+        scheduledDate: '',
+        scheduledLocation: '',
+        grossWeight: ''
+      },
+      ...Array(10).fill(0).map((_, i) => ({
+        id: i + 2,
+        selected: false,
+        type: '',
+        no: '',
+        hasError: false,
+        description: '',
+        locationCode: '',
+        binCode1: '',
+        binCode2: '',
+        quantity: '',
+        reservedQuantity: '',
+        unitOfMeasureCode: '',
+        directUnitCost: '',
+        lineAmount: '',
+        qtyToReceive: '',
+        qtyToInvoice: '',
+        documents: [],
+        customFields: [],
+        scheduledDate: '',
+        scheduledLocation: '',
+        grossWeight: ''
+      }))
+    ],
 
-    // Payment information defaults
     shipTo: 'Default(Company Address)',
     remitToCode: '',
     payTo: 'Default(Vendor)',
@@ -116,11 +166,38 @@ export default function Createorder() {
     prepaymentPercent: '',
     compressPrePay: true,
     prepmtPayment: '30 DAGEN',
-    prepaymentDue: '4/8/701',
+    prepaymentDue: '',
+
     supplierCompany: '',
     supplierId: '',
-    supplierAccountNumber: 'DEFAULT-ACCT-001'
-  })
+    supplierAccountNumber: 'DEFAULT-ACCT-001',
+    supplierCountry: '',
+    supplierState: '',
+    supplierCity: '',
+    supplierZipCode: '',
+
+    buyerName: currentUser?.name || '',
+    buyerAddress: '',
+    buyerAddress2: '',
+    buyerCity: '',
+    buyerState: '',
+    buyerZipCode: '',
+    buyerCountry: '',
+    buyerContactNo: '',
+    buyerContactPerson: currentUser?.name || '',
+
+    customFields: [],
+    brand: '',
+    carrier: '',
+    documents: [],
+  });
+
+  const handleCustomFieldsChange = useCallback((customFields: CustomField[]) => {
+    setFormData((prev: OrderFormData) => ({
+      ...prev,
+      customFields
+    }));
+  }, []);
 
   const handleInputChange = useCallback(
     (field: keyof OrderFormData, value: string) => {
@@ -131,34 +208,52 @@ export default function Createorder() {
     },
     []
   )
-  // Handler for general form field changes
-  // const handleInputChange = (field: keyof OrderFormData, value: string) => {
-  //   setFormData(prev => ({
-  //     ...prev,
-  //     [field]: value
-  //   }))
-  // }
 
-  // const handleOrderLinesUpdate = useCallback((orderLines: OrderLine[]) => {
-  //   setFormData(prev => ({
-  //     ...prev,
-  //     orderLines
-  //   }))
-  // }, [])
+  useEffect(() => {
+    const countries = getCountries();
+    setAvailableBuyerCountries(countries);
+  }, []);
+
+  useEffect(() => {
+    if (formData.buyerCountry) {
+      const states = getStates(formData.buyerCountry);
+      setAvailableBuyerStates(states);
+      if (formData.buyerState && !states.some(state => state.id === formData.buyerState)) {
+        handleInputChange('buyerState', '');
+        handleInputChange('buyerCity', '');
+      }
+    } else {
+      setAvailableBuyerStates([]);
+      setAvailableBuyerCities([]);
+    }
+  }, [formData.buyerCountry, formData.buyerState, handleInputChange]);
+
+  useEffect(() => {
+    if (formData.buyerCountry && formData.buyerState) {
+      const cities = getCities(formData.buyerCountry, formData.buyerState);
+      setAvailableBuyerCities(cities);
+      handleInputChange('buyerCity', '');
+    } else {
+      setAvailableBuyerCities([]);
+    }
+  }, [formData.buyerCountry, formData.buyerState, handleInputChange]);
+
+  useEffect(() => {
+    if (!formData.buyerCountry) {
+      setAvailableBuyerStates([]);
+      setAvailableBuyerCities([]);
+    }
+    if (!formData.buyerState) {
+      setAvailableBuyerCities([]);
+    }
+  }, [formData.buyerCountry, formData.buyerState]);
 
   const handleOrderLinesUpdate = useCallback((orderLines: OrderLine[]) => {
-  setFormData(prev => ({
-    ...prev,
-    orderLines
-  }))
-}, [])
-  // Handler for order lines updates from child component
-  // const handleOrderLinesUpdate = (orderLines: OrderLine[]) => {
-  //   setFormData(prev => ({
-  //     ...prev,
-  //     orderLines
-  //   }))
-  // }
+    setFormData(prev => ({
+      ...prev,
+      orderLines
+    }))
+  }, [])
 
   const handlePaymentFormUpdate = useCallback(
     (paymentData: Partial<OrderFormData>) => {
@@ -169,46 +264,209 @@ export default function Createorder() {
     },
     []
   )
-  // Handler for payment form updates from child component
-  // const handlePaymentFormUpdate = (paymentData: Partial<OrderFormData>) => {
+
+  const validateForm = (): { [key: string]: string } => {
+    const errors: { [key: string]: string } = {};
+
+    // Vendor/buyer validations
+    if (!formData.vendorName) errors.vendorName = 'Vendor name is required';
+    if (!formData.contact) errors.contact = 'Contact is required';
+    if (!formData.buyerName) errors.buyerName = 'Buyer name is required';
+    if (!formData.buyerCity) errors.buyerCity = 'Buyer city is required';
+    if (!formData.buyerCountry) errors.buyerCountry = 'Buyer country is required';
+    if (!formData.buyerZipCode) errors.buyerZipCode = 'Buyer ZIP code is required';
+    if (!formData.supplierCompany) errors.supplierCompany = 'Supplier company is required';
+    if (!formData.supplierId) errors.supplierId = 'Supplier ID is required';
+
+    // Order line validations
+    const requiredLineFields = [
+      'type', 'locationCode', 'quantity', 'reservedQuantity', 'unitOfMeasureCode',
+      'directUnitCost', 'lineAmount', 'qtyToReceive', 'qtyToInvoice',
+      'grossWeight', 'scheduledDate', 'scheduledLocation'
+    ] as const;
+
+    let hasSelectedLine = false;
+
+    console.log('=== Starting validation on orderLines ===', JSON.stringify(formData.orderLines, null, 2));
+
+    formData.orderLines.forEach((line) => {
+      if (line.selected) {
+        hasSelectedLine = true;
+        // Validate required fields for selected lines
+        requiredLineFields.forEach((field) => {
+          const value = line[field as keyof OrderLine];
+          const isInvalid = !value || (typeof value === 'string' && value.trim() === '');
+          console.log(`Line ${line.id}, Field ${field}: "${value}" -> invalid: ${isInvalid}`);
+          if (isInvalid) {
+            const errorKey = `line${line.id}.${field}`;
+            errors[errorKey] = `${field.replace(/([A-Z])/g, ' $1').trim()} is required for selected line ${line.id}`;
+            console.log(`  Added error: ${errorKey}`);
+          }
+        });
+      }
+    });
+
+    if (!hasSelectedLine) {
+      errors.orderLines = 'At least one order line must be selected';
+      console.log('Added "no selected lines" error');
+    }
+
+    console.log('Final validationErrors:', JSON.stringify(errors, null, 2));
+    console.log('Number of errors:', Object.keys(errors).length);
+
+    return errors;
+  };
+
+  const isDocumentUpload = (doc: Document | DocumentUpload): doc is DocumentUpload =>
+    'file' in doc && doc.file instanceof File;
+
+
+  const handleCreateOrder = async () => {
+    const validationErrors = validateForm();
+    console.log('handleCreateOrder - validationErrors received:', JSON.stringify(validationErrors, null, 2), 'Count:', Object.keys(validationErrors).length);
+
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      const hasLineErrors = Object.keys(validationErrors).some(key => key.startsWith('line') || key === 'orderLines');
+      toast.error(hasLineErrors ? 'Please complete all required fields in selected order lines or unselect incomplete lines' : 'Please fill all required fields', {
+        autoClose: 3000,
+        position: 'top-right'
+      });
+      console.log('Blocked submission due to errors');
+      return;
+    }
+    setErrors({});
+
+    if (!currentUser) {
+      toast.error('User information is missing. Please log in and try again.', {
+        autoClose: 3000,
+        position: 'top-right',
+      });
+      return;
+    }
+
+    try {
+      // Filter only selected lines
+      const selectedLines = formData.orderLines.filter(line => line.selected);
+      console.log('Selected Order Lines:', JSON.stringify(selectedLines, null, 2));
+
+      if (selectedLines.length === 0) {
+        toast.error('No lines selected. Please select at least one line to create the order.', {
+          autoClose: 3000,
+          position: 'top-right'
+        });
+        return;
+      }
+
+      // Create a new formData object with only selected lines
+      const filteredFormData = {
+        ...formData,
+        orderLines: selectedLines
+      };
+
+      const apiData = convertFormDataToPurchaseOrder(filteredFormData, currentUser);
+      console.log('API Data:', JSON.stringify(apiData, null, 2));
+
+      const createResult = await dispatch(createPurchaseOrderAsync(apiData)).unwrap();
+      const orderId = createResult._id;
+
+      const fullOrder = await dispatch(getPurchaseOrderByIdAsync(orderId)).unwrap();
+
+      // Upload order-level documents (only DocumentUploads)
+      const orderUploads = formData.documents.filter(isDocumentUpload);
+      for (const doc of orderUploads) {
+        const docFormData = new FormData();
+        docFormData.append('document', doc.file);
+        docFormData.append('type', doc.type);
+        docFormData.append('name', doc.name);
+        docFormData.append('description', doc.description);
+        await dispatch(addPurchaseOrderDocumentAsync({ id: orderId, formData: docFormData })).unwrap();
+      }
+
+      // Upload line-level documents (only for selected lines)
+      for (let i = 0; i < selectedLines.length; i++) {
+        const line = selectedLines[i];
+        if (line.documents && line.documents.length > 0) {
+          const createdLine = fullOrder.lines.find(l => l.position === (i + 1).toString());
+          if (!createdLine?._id) {
+            console.warn(`Line ${i + 1} not found in created order`);
+            continue;
+          }
+          const lineId = createdLine._id;
+          const lineUploads = line.documents.filter(isDocumentUpload);
+          for (const doc of lineUploads) {
+            const docFormData = new FormData();
+            docFormData.append('document', doc.file);
+            docFormData.append('type', doc.type);
+            docFormData.append('name', doc.name);
+            docFormData.append('description', doc.description);
+            await dispatch(addLineDocumentAsync({ orderId, lineId, formData: docFormData })).unwrap();
+          }
+        }
+      }
+
+      // Clean up state: Keep only server-returned Documents, remove DocumentUploads
+      setFormData(prev => ({
+        ...prev,
+        documents: filterToDocuments(prev.documents),
+        orderLines: prev.orderLines.map(line => ({
+          ...line,
+          documents: filterToDocuments(line.documents)
+        }))
+      }));
+
+      console.log('Order Custom Fields:', filteredFormData.customFields);
+      console.log('Line Custom Fields:', selectedLines.map(l => l.customFields));
+      console.log('Line Documents:', selectedLines.map(l => l.documents?.length || 0));
+
+      toast.success('Order created and documents uploaded successfully!');
+    } catch (error) {
+      console.error('Order creation error:', error);
+      toast.error(String(error), { autoClose: 3000, position: 'top-right' });
+    }
+  };
+  // Submit callback for dialog
+  // Submit callback for dialog
+  const handleDialogSubmit = (newDoc: DocumentUpload) => {
+    setFormData(prev => {
+      if (uploadMode === 'order') {
+        return { ...prev, documents: [...prev.documents, newDoc] };
+      } else if (currentLineIndex !== null) {
+        return {
+          ...prev,
+          orderLines: prev.orderLines.map((line, i) =>
+            i === currentLineIndex ? { ...line, documents: [...(line.documents || []), newDoc] } : line
+          )
+        };
+      }
+      return prev;
+    });
+    setIsUploadOpen(false);
+    setCurrentLineIndex(null);
+  };
+
+
+  // Remove order doc
+  const removeOrderDoc = (index: number) => {
+    setFormData(prev => ({
+      ...prev,
+      documents: prev.documents.filter((_, i) => i !== index)
+    }));
+  };
+
+  // Remove line doc
+  // const removeLineDoc = (lineIndex: number, docIndex: number) => {
   //   setFormData(prev => ({
   //     ...prev,
-  //     ...paymentData
-  //   }))
-  // }
-
-  const handleCitySelect = useCallback(
-    (cityLabel: string) => {
-      handleInputChange('city', cityLabel)
-    },
-    [handleInputChange]
-  )
-
-  // const handleCitySelect = (cityLabel: string) => {
-  //   handleInputChange('city', cityLabel)
-  // }
-
-  // Submit handler
-  // Fix the handleCreateOrder function
-  const handleCreateOrder = async () => {
-    try {
-      // Convert form data to API format
-      const apiData = convertFormDataToPurchaseOrder(formData)
-
-      // Dispatch the create action
-      await dispatch(createPurchaseOrderAsync(apiData)).unwrap()
-
-      // Show success message or redirect
-      alert('Order created successfully!')
-    } catch (error) {
-      console.error('Failed to create order:', error)
-      alert('Failed to create order. Please try again.')
-    }
-  }
+  //     orderLines: prev.orderLines.map((line, i) =>
+  //       i === lineIndex ? { ...line, documents: (line.documents || []).filter((_, j) => j !== docIndex) } : line
+  //     )
+  //   }));
+  // };
 
   useEffect(() => {
     if (debouncedVendorSearchQuery && isDialogOpen) {
-      dispatch(searchCompaniesAsync(debouncedVendorSearchQuery)) // Call API without role; filter client-side
+      dispatch(searchCompaniesAsync(debouncedVendorSearchQuery))
       setShowVendorSearchResults(true)
     } else {
       setShowVendorSearchResults(false)
@@ -224,11 +482,6 @@ export default function Createorder() {
     setShowVendorSearchResults(false)
   }
 
-  // const handleSelectVendor = (company: Company) => {
-  //   handleInputChange('vendorName', company._id) // Set to company ID (matches numeric-like default '30000')
-  //   handleInputChange('contact', company.name) // Set contact to company name (matches default example)
-  //   setIsDialogOpen(false) // Close dialog
-  // }
   const handleSelectVendor = (company: Company) => {
     const supplierUser = company.users?.find(u => u.role === 'supplier')
     if (!supplierUser) {
@@ -236,39 +489,18 @@ export default function Createorder() {
       return
     }
 
-    // Set display fields
-    handleInputChange('vendorName', company.name) // Use name, not ID
-    handleInputChange('contact', supplierUser.name || company.name) // Prefer user name if available
-
-    // Set hidden IDs
+    handleInputChange('vendorName', supplierUser.name)
+    handleInputChange('contact', supplierUser.email || '')
     handleInputChange('supplierCompany', company._id)
     handleInputChange('supplierId', supplierUser._id)
 
-    // Optionally set address from company (professional: sync form with selected data)
-    // Optionally set address from company (professional: sync form with selected data)
-    if (company.address) {
-      handleInputChange('address', company.address || '')
-    }
+    if (company.address) handleInputChange('address', company.address)
 
-    // Close dialog
     setIsDialogOpen(false)
   }
 
-  const city = [
-    { id: 'default', label: 'Miami', hasEdit: true },
-    { id: 'vendor', label: 'Jacksonville', hasEdit: false },
-    { id: 'finance', label: 'Tampa', hasEdit: false },
-    { id: 'external', label: 'Orlando', hasEdit: false }
-  ]
-  // const handleAddressChange = (addressId: string) => {
-  //   setSelectedAddress(addressId)
-  // }
-
   return (
     <div className='relative'>
-      {/* Curved corner in top-right */}
-      {/* <div className="absolute top-0 right-0 w-16 h-16 bg-[#003366] rounded-bl-3xl z-10"></div> */}
-
       <div className='max-h-screen rounded-lg bg-white'>
         <div className=''>
           <h1 className='mb-4 p-2 text-2xl font-bold text-[#003366]'>
@@ -276,8 +508,7 @@ export default function Createorder() {
           </h1>
 
           <div className='overflow-hidden rounded-xl border-gray-200 p-2'>
-            {/* Top Navigation */}
-            <div className='sideBar element mb-4 flex space-x-4 overflow-x-scroll rounded-xl p-2 text-white'>
+            <div className='element sideBar mb-4 flex space-x-4 overflow-x-scroll rounded-xl p-2 text-white'>
               <Button
                 variant='ghost'
                 className='rounded-lg bg-white px-6 text-blue-950 hover:bg-white/90'
@@ -316,9 +547,7 @@ export default function Createorder() {
               </Button>
             </div>
 
-            {/* Main Content */}
             <div className='mb-4 flex flex-col p-6 pb-4 md:flex-row'>
-              {/* Left Form Section */}
               <div className='flex-1 pr-0 md:pl-2 md:pr-4'>
                 <div className='mb-4 flex items-center justify-between border-b'>
                   <h2 className='text-lg font-semibold text-[#002b49]'>
@@ -336,38 +565,16 @@ export default function Createorder() {
 
                 {showDetails && (
                   <div className='grid h-[700px] grid-cols-1 gap-4 overflow-y-scroll md:grid-cols-2'>
-                    {/* Left Column */}
                     <div className='space-y-4'>
-                      {/* <div className='space-y-1'>
-                        <label className='text-sm text-[#002b49]'>
-                          Vendor Name
-                        </label>
-                        <div className='relative'>
-                          <input
-                            type='text'
-                            value={formData.vendorName}
-                            onChange={e =>
-                              handleInputChange('vendorName', e.target.value)
-                            }
-                            className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
-                          />
-                          <ChevronDown className='absolute right-2 top-3 h-5 w-5 text-gray-500 hover:cursor-pointer' />
-                        </div>
-                      </div> */}
-
                       <div className='space-y-1'>
-                        <label className='text-sm text-[#002b49]'>
-                          Vendor Name
-                        </label>
+                        <label className='text-sm text-[#002b49]'>Vendor Name</label>
                         <div className='relative'>
                           <input
                             type='text'
                             value={formData.vendorName}
-                            onChange={e =>
-                              handleInputChange('vendorName', e.target.value)
-                            }
-                            className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
-                            readOnly // Make it read-only so user selects from dialog
+                            onChange={e => handleInputChange('vendorName', e.target.value)}
+                            className={`w-full rounded-lg text-gray-400 border p-2 pr-8 ${errors.vendorName ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}
+                            readOnly
                           />
                           <button
                             className='absolute -top-1 right-2 text-3xl text-gray-500'
@@ -413,58 +620,68 @@ export default function Createorder() {
                           onChange={e =>
                             handleInputChange('contact', e.target.value)
                           }
-                          className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
+                          className={`w-full rounded-lg text-gray-400 border p-2 ${errors.contact ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}
                         />
+
                       </div>
 
-                      {/* <div className='space-y-1'>
-                        <label className='text-sm text-[#002b49]'>
-                          Contact
-                        </label>
-                        <div className='relative'>
-                          <input
-                            type='text'
-                            value={formData.contact}
-                            onChange={e =>
-                              handleInputChange('contact', e.target.value)
-                            }
-                            className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
-                          />
-                          <button
-                            className='absolute -top-1 right-2 text-3xl text-gray-500'
-                            onClick={() => setIsDialogOpen(true)}
-                          >
-                            ...
-                          </button>
-                        </div>
-                      </div> */}
-
-                      <div className='space-y-1'>
-                        <label className='text-sm text-[#002b49]'>
-                          Document Date
-                        </label>
-                        <input
-                          type='text'
-                          value={formData.documentDate}
-                          onChange={e =>
-                            handleInputChange('documentDate', e.target.value)
-                          }
-                          className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
-                        />
+                      <div className="space-y-1">
+                        <label className="text-sm text-[#002b49]">Country/Region</label>
+                        <Select
+                          value={formData.buyerCountry}
+                          onValueChange={(value) => handleInputChange("buyerCountry", value)}
+                        >
+                          <SelectTrigger className={`w-full rounded-lg text-gray-400 p-2 pr-8 ${errors.buyerCountry ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}>
+                            <SelectValue placeholder="Select Country" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {availableBuyerCountries.map((country) => (
+                              <SelectItem key={country.id} value={country.id}>
+                                {country.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </div>
 
-                      <div className='space-y-1'>
-                        <label className='text-sm text-[#002b49]'>
-                          BUY-FROM
-                        </label>
-                        <input
-                          type='text'
-                          value={formData.buyFrom}
-                          onChange={e =>
-                            handleInputChange('buyFrom', e.target.value)
-                          }
-                          className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
-                        />
+                      <div className="space-y-1">
+                        <label className="text-sm text-[#002b49]">State</label>
+                        <Select
+                          value={formData.buyerState}
+                          onValueChange={(value) => handleInputChange("buyerState", value)}
+                          disabled={!formData.buyerCountry}
+                        >
+                          <SelectTrigger className={`w-full rounded-lg text-gray-400 p-2 pr-8 ${errors.buyerState ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}>
+                            <SelectValue placeholder="Select State" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {availableBuyerStates.map((state) => (
+                              <SelectItem key={state.id} value={state.id}>
+                                {state.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-sm text-[#002b49]">City</label>
+                        <Select
+                          value={formData.buyerCity}
+                          onValueChange={(value) => handleInputChange("buyerCity", value)}
+                          disabled={!formData.buyerState}
+                        >
+                          <SelectTrigger className={`w-full rounded-lg text-gray-400 p-2 pr-8 ${errors.buyerCity ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}>
+                            <SelectValue placeholder="Select City" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {availableBuyerCities.map((city) => (
+                              <SelectItem key={city.id} value={city.name}>
+                                {city.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </div>
 
                       <div className='space-y-1'>
@@ -478,7 +695,7 @@ export default function Createorder() {
                             onChange={e =>
                               handleInputChange('address', e.target.value)
                             }
-                            className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
+                            className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2 pr-8'
                           />
                           <button className='absolute -top-1.5 right-2 text-3xl text-gray-500'>
                             ...
@@ -496,111 +713,7 @@ export default function Createorder() {
                           onChange={e =>
                             handleInputChange('address2', e.target.value)
                           }
-                          className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
-                        />
-                      </div>
-
-                      <div className='space-y-1'>
-                        <label className='text-sm text-[#002b49]'>City</label>
-                        <div className='relative'>
-                          <Popover>
-                            <PopoverTrigger asChild>
-                              <Button
-                                variant='outline'
-                                className='w-full justify-between bg-gray-100 text-left font-normal'
-                              >
-                                <span className='text-gray-700'>
-                                  {formData.city}
-                                </span>
-                                <ChevronDown className='h-4 w-4 text-gray-500' />
-                              </Button>
-                            </PopoverTrigger>
-                            <PopoverContent
-                              className='productdevelopmentpopup w-64 p-0'
-                              align='end'
-                            >
-                              <div className='p-4'>
-                                <h3 className='mb-2 text-lg font-semibold text-[#003057]'>
-                                  Select City
-                                </h3>
-                                <Image
-                                  src={HorizrontalLine}
-                                  alt=''
-                                  className='mb-2 h-1 w-full text-gray-800'
-                                />
-                                <div className='relative py-2'>
-                                  <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
-                                  <input
-                                    className='w-full rounded-lg bg-gray-100 p-2 pl-9'
-                                    placeholder='Search City'
-                                    type='search'
-                                  />
-                                </div>
-                                <div className='space-y-3 px-1'>
-                                  {city.map(cityItem => (
-                                    <div
-                                      key={cityItem.id}
-                                      className='flex items-center justify-between'
-                                    >
-                                      <div className='flex items-center space-x-3'>
-                                        <Checkbox
-                                          id={cityItem.id}
-                                          checked={
-                                            formData.city === cityItem.label
-                                          }
-                                          onCheckedChange={() =>
-                                            handleCitySelect(cityItem.label)
-                                          }
-                                          className='data-[state=checked]:border-blue-950 data-[state=checked]:bg-blue-950'
-                                        />
-                                        <label
-                                          htmlFor={cityItem.id}
-                                          className={`cursor-pointer text-sm ${
-                                            formData.city === cityItem.label
-                                              ? 'font-medium text-blue-950'
-                                              : 'text-gray-600'
-                                          }`}
-                                        >
-                                          {cityItem.label}
-                                        </label>
-                                      </div>
-                                      {cityItem.hasEdit &&
-                                        formData.city === cityItem.label && (
-                                          <Button
-                                            variant='ghost'
-                                            size='sm'
-                                            className='h-8 w-8 p-0 text-gray-400 hover:text-gray-600'
-                                          >
-                                            <Edit3 className='h-4 w-4' />
-                                          </Button>
-                                        )}
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            </PopoverContent>
-                          </Popover>
-                        </div>
-                        {/* <div className='relative'>
-                          <input
-                            type='text'
-                            value='Miami'
-                            className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
-                            readOnly
-                          />
-                          <button className='absolute right-2 -top-1.5 text-3xl text-gray-500'>
-                            ...
-                          </button>
-                        </div> */}
-                      </div>
-
-                      <div className='space-y-1'>
-                        <label className='text-sm text-[#002b49]'>State</label>
-                        <input
-                          type='text'
-                          value='FL'
-                          className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
-                          readOnly
+                          className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2'
                         />
                       </div>
 
@@ -611,32 +724,15 @@ export default function Createorder() {
                         <div className='relative'>
                           <input
                             type='text'
-                            value={formData.zipCode}
+                            value={formData.buyerZipCode}
                             onChange={e =>
-                              handleInputChange('zipCode', e.target.value)
+                              handleInputChange('buyerZipCode', e.target.value)
                             }
-                            className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
+                            className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2 pr-8'
                           />
                           <button className='absolute -top-1.5 right-2 text-3xl text-gray-500'>
                             ...
                           </button>
-                        </div>
-                      </div>
-
-                      <div className='space-y-1'>
-                        <label className='text-sm text-[#002b49]'>
-                          Country/Region
-                        </label>
-                        <div className='relative'>
-                          <input
-                            type='text'
-                            value={formData.country}
-                            onChange={e =>
-                              handleInputChange('country', e.target.value)
-                            }
-                            className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
-                          />
-                          <ChevronDown className='absolute right-2 top-3 h-5 w-5 text-gray-500' />
                         </div>
                       </div>
 
@@ -651,26 +747,7 @@ export default function Createorder() {
                             onChange={e =>
                               handleInputChange('contactNo', e.target.value)
                             }
-                            className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
-                          />
-                          <button className='absolute -top-1.5 right-2 text-3xl text-gray-500'>
-                            ...
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className='space-y-1'>
-                        <label className='text-sm text-[#002b49]'>
-                          Contact
-                        </label>
-                        <div className='relative'>
-                          <input
-                            type='text'
-                            value={formData.contactPerson}
-                            onChange={e =>
-                              handleInputChange('contactPerson', e.target.value)
-                            }
-                            className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
+                            className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2 pr-8'
                           />
                           <button className='absolute -top-1.5 right-2 text-3xl text-gray-500'>
                             ...
@@ -684,13 +761,17 @@ export default function Createorder() {
                         </label>
                         <div className='relative'>
                           <input
-                            type='text'
+                            type="date"
                             value={formData.documentDate}
-                            onChange={e =>
-                              handleInputChange('documentDate', e.target.value)
-                            }
-                            className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
+                            onChange={e => handleInputChange('documentDate', e.target.value)}
+                            className="w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2 pr-8 
+             [&::-webkit-calendar-picker-indicator]:opacity-0 
+             [&::-webkit-calendar-picker-indicator]:absolute 
+             [&::-webkit-calendar-picker-indicator]:w-full 
+             [&::-webkit-calendar-picker-indicator]:h-full 
+             cursor-pointer"
                           />
+
                           <Calendar className='absolute right-2 top-3.5 h-4 w-4 text-gray-500' />
                         </div>
                       </div>
@@ -701,19 +782,51 @@ export default function Createorder() {
                         </label>
                         <div className='relative'>
                           <input
-                            type='text'
+                            type='date'
                             value={formData.postingDate}
                             onChange={e =>
                               handleInputChange('postingDate', e.target.value)
                             }
-                            className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
+                            className="w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2 pr-8 
+             [&::-webkit-calendar-picker-indicator]:opacity-0 
+             [&::-webkit-calendar-picker-indicator]:absolute 
+             [&::-webkit-calendar-picker-indicator]:w-full 
+             [&::-webkit-calendar-picker-indicator]:h-full 
+             cursor-pointer"
                           />
                           <Calendar className='absolute right-2 top-3.5 h-4 w-4 text-gray-500' />
                         </div>
                       </div>
+                      <div className='space-y-1'>
+                        <label className='text-sm text-[#002b49]'>
+                          Brand
+                        </label>
+                        <input
+                          type='text'
+                          value={formData.brand}
+                          onChange={e =>
+                            handleInputChange('brand', e.target.value)
+                          }
+                          className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2'
+                        />
+                      </div>
+
+
+                      <div className='space-y-1'>
+                        <label className='text-sm text-[#002b49]'>
+                          Carrier
+                        </label>
+                        <input
+                          type='text'
+                          value={formData.carrier}
+                          onChange={e =>
+                            handleInputChange('carrier', e.target.value)
+                          }
+                          className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2'
+                        />
+                      </div>
                     </div>
 
-                    {/* Right Column */}
                     <div className='space-y-4'>
                       <div className='space-y-1'>
                         <label className='text-sm text-[#002b49]'>
@@ -721,12 +834,17 @@ export default function Createorder() {
                         </label>
                         <div className='relative'>
                           <input
-                            type='text'
+                            type='date'
                             value={formData.dueDate}
                             onChange={e =>
                               handleInputChange('dueDate', e.target.value)
                             }
-                            className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
+                            className="w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2 pr-8 
+             [&::-webkit-calendar-picker-indicator]:opacity-0 
+             [&::-webkit-calendar-picker-indicator]:absolute 
+             [&::-webkit-calendar-picker-indicator]:w-full 
+             [&::-webkit-calendar-picker-indicator]:h-full 
+             cursor-pointer"
                           />
                           <Calendar className='absolute right-2 top-3.5 h-4 w-4 text-gray-500' />
                         </div>
@@ -742,7 +860,7 @@ export default function Createorder() {
                           onChange={e =>
                             handleInputChange('vendorInvoiceNo', e.target.value)
                           }
-                          className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
+                          className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2'
                         />
                       </div>
 
@@ -756,7 +874,7 @@ export default function Createorder() {
                           onChange={e =>
                             handleInputChange('purchaserCode', e.target.value)
                           }
-                          className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
+                          className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2'
                         />
                       </div>
 
@@ -773,7 +891,7 @@ export default function Createorder() {
                               e.target.value
                             )
                           }
-                          className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
+                          className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2'
                         />
                       </div>
 
@@ -783,12 +901,17 @@ export default function Createorder() {
                         </label>
                         <div className='relative'>
                           <input
-                            type='text'
+                            type='date'
                             value={formData.orderDate}
                             onChange={e =>
                               handleInputChange('orderDate', e.target.value)
                             }
-                            className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
+                            className="w-full rounded-lg text-gray-400 border  border-gray-200 bg-gray-100 p-2 pr-8 
+             [&::-webkit-calendar-picker-indicator]:opacity-0 
+             [&::-webkit-calendar-picker-indicator]:absolute 
+             [&::-webkit-calendar-picker-indicator]:w-full 
+             [&::-webkit-calendar-picker-indicator]:h-full 
+             cursor-pointer"
                           />
                           <Calendar className='absolute right-2 top-3.5 h-4 w-4 text-gray-500' />
                         </div>
@@ -804,7 +927,7 @@ export default function Createorder() {
                           onChange={e =>
                             handleInputChange('quoteNo', e.target.value)
                           }
-                          className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
+                          className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2'
                         />
                       </div>
 
@@ -818,7 +941,7 @@ export default function Createorder() {
                           onChange={e =>
                             handleInputChange('vendorOrderNo', e.target.value)
                           }
-                          className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
+                          className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2'
                         />
                       </div>
 
@@ -835,7 +958,7 @@ export default function Createorder() {
                               e.target.value
                             )
                           }
-                          className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
+                          className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2'
                         />
                       </div>
 
@@ -853,7 +976,7 @@ export default function Createorder() {
                                 e.target.value
                               )
                             }
-                            className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
+                            className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2 pr-8'
                           />
                           <ChevronDown className='absolute right-2 top-3 h-5 w-5 text-gray-500' />
                         </div>
@@ -873,7 +996,7 @@ export default function Createorder() {
                                 e.target.value
                               )
                             }
-                            className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2 pr-8'
+                            className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2 pr-8'
                           />
                           <ChevronDown className='absolute right-2 top-3 h-5 w-5 text-gray-500' />
                         </div>
@@ -889,7 +1012,7 @@ export default function Createorder() {
                           onChange={e =>
                             handleInputChange('assignedUserId', e.target.value)
                           }
-                          className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
+                          className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2'
                         />
                       </div>
 
@@ -901,15 +1024,56 @@ export default function Createorder() {
                           onChange={e =>
                             handleInputChange('status', e.target.value)
                           }
-                          className='w-full rounded-lg border border-gray-200 bg-gray-100 p-2'
+                          className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2'
                         />
                       </div>
+
+                      <div className="space-y-1">
+                        <label className="text-sm text-[#002b49]">Priority</label>
+                        <Select
+                          value={formData.priority}
+                          onValueChange={(value) => handleInputChange("priority", value)}
+                        >
+                          <SelectTrigger className="w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2 pr-8">
+                            <SelectValue placeholder="Select Priority" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="P1">High</SelectItem>
+                            <SelectItem value="P2">Medium</SelectItem>
+                            <SelectItem value="P3">Low</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      {formData.customFields.length > 0 && (
+                        <div className="space-y-4 mt-4">
+                          <h3 className="text-sm font-medium text-[#002b49]">Custom Fields</h3>
+                          {formData.customFields.map((field, index) => (
+                            <div key={index} className="space-y-1">
+                              <label className="text-sm text-[#002b49]">{field.label || 'Unnamed Field'}</label>
+                              <input
+                                type={field.type}
+                                value={field.value.toString()}
+                                onChange={(e) => {
+                                  const updatedFields = [...formData.customFields];
+                                  updatedFields[index].value = field.type === 'number' ? (parseFloat(e.target.value) || 0) : e.target.value;
+                                  handleCustomFieldsChange(updatedFields);
+                                }}
+                                className="w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2"
+                                placeholder={field.type === 'number' ? 'Enter a number' : 'Enter text'}
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      <CustomFieldManager
+                        fields={formData.customFields}
+                        onFieldsChange={handleCustomFieldsChange}
+                      />
                     </div>
                   </div>
                 )}
               </div>
 
-              {/* Right Sidebar */}
               <div className='purchaseorderPopoverRightside h-fit w-80 rounded-xl border-l p-4 pb-44'>
                 <Tabs defaultValue='details'>
                   <TabsList className='grid grid-cols-2'>
@@ -948,7 +1112,7 @@ export default function Createorder() {
                       </h3>
                       <div className='grid grid-cols-2 gap-1 text-sm'>
                         <div className='text-blue-950'>Vendor No.</div>
-                        <div className='text-right font-medium'>30000</div>
+                        <div className='text-right font-medium'>{formData.vendorName}</div>
                         <div className='text-blue-950'>Balance ($)</div>
                         <div className='text-right font-medium'>6,979.57</div>
                         <div className='text-blue-950'>
@@ -984,9 +1148,87 @@ export default function Createorder() {
                       <Separator className='my-4' />
                     </div>
                   </TabsContent>
-                  <TabsContent value='attachment'>
-                    <div className='flex h-96 items-center justify-center text-gray-500'>
-                      No attachments
+                  <TabsContent value='attachment' className='mt-4'>
+                    <div className='space-y-6'>
+                      {/* Order Documents */}
+                      <div>
+                        <h3 className='font-medium text-[#003366] mb-2'>Order Documents</h3>
+                        <div className='space-y-2 mb-4'>
+                          {formData.documents.length === 0 ? (
+                            <p className='text-gray-500 text-sm'>No order documents uploaded</p>
+                          ) : (
+                            formData.documents.map((doc, i) => (
+                              <div key={i} className='flex justify-between items-center p-3 bg-gray-100 rounded-lg'>
+                                <span className='text-sm'>{doc.name} ({doc.type})</span>
+                                <Button
+                                  variant='ghost'
+                                  size='sm'
+                                  onClick={() => removeOrderDoc(i)}
+                                  className='text-red-500 hover:text-red-700'
+                                >
+                                  <Trash2 className='h-4 w-4' />
+                                </Button>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                        <Button
+                          onClick={() => {
+                            setUploadMode('order');
+                            setCurrentLineIndex(null);
+                            setIsUploadOpen(true);
+                          }}
+                          className='bg-[#00264c] text-white hover:bg-[#003a63] flex items-center gap-2'
+                        >
+                          <Upload className='h-4 w-4' />
+                          Upload Order Document
+                        </Button>
+                      </div>
+
+                      <Separator className='my-6' />
+
+                      {/* Line Documents */}
+                      {/* <div>
+                        <h3 className='font-medium text-[#003366] mb-2'>Line Documents (First 8 Lines)</h3>
+                        <div className='space-y-4'>
+                          {formData.orderLines.slice(0, 8).map((line, index) => (
+                            <div key={index} className='border border-gray-200 p-4 rounded-lg'>
+                              <h4 className='font-medium mb-2'>Line {index + 1}</h4>
+                              <div className='space-y-2 mb-4'>
+                                {(line.documents?.length || 0) === 0 ? (
+                                  <p className='text-gray-500 text-sm'>No documents for this line</p>
+                                ) : (
+                                  line.documents?.map((doc, i) => (
+                                    <div key={i} className='flex justify-between items-center p-3 bg-gray-100 rounded'>
+                                      <span className='text-sm'>{doc.name} ({doc.type})</span>
+                                      <Button
+                                        variant='ghost'
+                                        size='sm'
+                                        onClick={() => removeLineDoc(index, i)}
+                                        className='text-red-500 hover:text-red-700'
+                                      >
+                                        <Trash2 className='h-4 w-4' />
+                                      </Button>
+                                    </div>
+                                  ))
+                                )}
+                              </div>
+                              <Button
+                                onClick={() => {
+                                  setUploadMode('line');
+                                  setCurrentLineIndex(index);
+                                  setIsUploadOpen(true);
+                                }}
+                                variant='outline'
+                                className='w-full flex items-center gap-2'
+                              >
+                                <Upload className='h-4 w-4' />
+                                Upload for Line {index + 1}
+                              </Button>
+                            </div>
+                          ))}
+                        </div>
+                      </div> */}
                     </div>
                   </TabsContent>
                 </Tabs>
@@ -995,8 +1237,16 @@ export default function Createorder() {
             <OrderLineTable
               onOrderLinesUpdate={handleOrderLinesUpdate}
               initialLines={formData.orderLines}
+              onOpenUploadDialog={(lineIndex: number) => {
+                setUploadMode('line');
+                setCurrentLineIndex(lineIndex);
+                setIsUploadOpen(true);
+              }}
+              onOpenLineCustomManager={(lineIndex: number) => {
+                setCurrentLineForCustom(lineIndex);
+              }}
+              errors={errors}
             />
-            {/* <PrepaymentForm /> */}
             <div className='mt-4 flex flex-col gap-6 rounded-lg bg-white p-4 md:flex-row'>
               <div className='w-full md:w-3/5'>
                 <PaymentForm
@@ -1025,7 +1275,6 @@ export default function Createorder() {
           <div className='mt-2 flex items-center justify-between rounded-xl px-4 py-2 text-blue-950'>
             <div className='flex items-center gap-4'>
               <h2 className='text-lg font-medium'>Suppliers</h2>{' '}
-              {/* Changed to Suppliers */}
               <div className='flex items-center rounded-md border-none px-2 py-1 hover:cursor-pointer'>
                 <Search className='mr-1 h-4 w-4 text-blue-950' />
                 <ChevronDown className='h-4 w-4 text-blue-950' />
@@ -1057,7 +1306,6 @@ export default function Createorder() {
             </div>
           </div>
 
-          {/* Add Search Input Here */}
           <div className='px-4 py-2'>
             <div className='relative'>
               <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
@@ -1094,11 +1342,9 @@ export default function Createorder() {
                     <TableHead className='whitespace-nowrap p-2 text-left text-xs font-medium text-gray-600'>
                       Address
                     </TableHead>
-                    {/* Map to email or add field if needed */}
                     <TableHead className='whitespace-nowrap p-2 text-left text-xs font-medium text-gray-600'>
                       City
                     </TableHead>
-                    {/* Map to appropriate field */}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -1140,7 +1386,7 @@ export default function Createorder() {
                           filteredCompanies.map((company, index) => (
                             <Fragment key={index}>
                               <TableRow
-                                onClick={() => handleSelectVendor(company)} // Make row clickable to select
+                                onClick={() => handleSelectVendor(company)}
                                 className='bg-[#EEEEEE] hover:cursor-pointer hover:bg-[#e5f0ff]'
                               >
                                 <TableCell className='rounded-l-xl px-2 py-3 text-sm'>
@@ -1150,15 +1396,13 @@ export default function Createorder() {
                                   {company.name}
                                 </TableCell>
                                 <TableCell className='px-2 py-3 text-sm'>
-                                  {''}{' '}
-                                  {/* No locationCode in API; leave empty */}
+                                  {''}
                                 </TableCell>
                                 <TableCell className='px-2 py-3 text-sm'>
-                                  {/* {company.address || company.email || ''}{' '} */}
-                                  {/* Use address if available, fallback to email */}
+                                  {''}
                                 </TableCell>
                                 <TableCell className='rounded-r-xl px-2 py-3 text-sm'>
-                                  {''} {/* No city in API; leave empty */}
+                                  {''}
                                 </TableCell>
                               </TableRow>
                               <tr>
@@ -1197,6 +1441,31 @@ export default function Createorder() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <DocumentUploadDialog
+        isOpen={isUploadOpen}
+        onClose={() => setIsUploadOpen(false)}
+        onSubmit={handleDialogSubmit}
+        mode={uploadMode}
+        lineIndex={currentLineIndex}
+      />
+      {currentLineForCustom !== null && (
+        <Dialog open={currentLineForCustom !== null} onOpenChange={() => setCurrentLineForCustom(null)}>
+          <DialogContent>
+            <DialogTitle>Manage Custom Fields for Line {currentLineForCustom + 1}</DialogTitle>
+            <CustomFieldManager
+              fields={formData.orderLines[currentLineForCustom].customFields}
+              onFieldsChange={(newFields) => {
+                const updatedLines = [...formData.orderLines];
+                updatedLines[currentLineForCustom].customFields = newFields;
+                setFormData({ ...formData, orderLines: updatedLines });
+              }}
+            />
+            <Button onClick={() => setCurrentLineForCustom(null)}>Close</Button>
+          </DialogContent>
+        </Dialog>
+      )}
+
     </div>
   )
 }

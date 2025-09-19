@@ -25,7 +25,7 @@ const ToastContainer = dynamic(
 
 export default function Otp2FAForm() {
 
-    const [votp, setvOtp] = useState('');
+  const [votp, setvOtp] = useState('');
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
   const searchParams = useSearchParams();

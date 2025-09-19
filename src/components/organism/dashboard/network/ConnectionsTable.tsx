@@ -581,9 +581,9 @@ export default function ConnectionsTable() {
                   setCurrentSupplier(
                     currentSupplier
                       ? {
-                          ...currentSupplier,
-                          defaultOrderContact: e.target.value
-                        }
+                        ...currentSupplier,
+                        defaultOrderContact: e.target.value
+                      }
                       : null
                   )
                 }
@@ -648,16 +648,10 @@ export default function ConnectionsTable() {
               {showSearchResults && (
                 <div className='mt-2 h-[220px] overflow-y-auto rounded-md border border-gray-200 bg-white shadow-lg'>
                   {loading ? (
-                    <div className='p-4 text-center text-gray-500'>
-                      Loading...
-                    </div>
+                    <div className='p-4 text-center text-gray-500'>Loading...</div>
                   ) : error ? (
                     <div className='p-4 text-center text-red-500'>{error}</div>
-                  ) : searchResults.length === 0 ? (
-                    <div className='p-4 text-center text-gray-500'>
-                      No companies found
-                    </div>
-                  ) : (
+                  ) : searchResults && searchResults.length > 0 ? (
                     <ul>
                       {searchResults.map(company => (
                         <li
@@ -665,9 +659,10 @@ export default function ConnectionsTable() {
                           className='border-b border-gray-100 last:border-b-0'
                         >
                           <div className='p-3'>
-                            {company.users && company.users.length > 1 && (
+                            <div className='text-sm text-gray-700'>{company.name}</div>
+                            {company.users && company.users.length > 0 ? (
                               <div className='mt-2 space-y-2'>
-                                {company.users.slice(0).map(user => (
+                                {company.users.map(user => (
                                   <div
                                     key={user.email}
                                     className='flex items-center justify-between hover:bg-gray-50'
@@ -677,24 +672,26 @@ export default function ConnectionsTable() {
                                     </div>
                                     <Button
                                       size='sm'
-                                      onClick={() =>
-                                        handleConnect(company, user?.email)
-                                      }
+                                      onClick={() => handleConnect(company, user.email)}
                                       className='bg-slate-800 text-white hover:bg-slate-900'
                                       disabled={creatingConnection}
                                     >
-                                      {creatingConnection
-                                        ? 'Connecting...'
-                                        : 'Connect'}
+                                      {creatingConnection ? 'Connecting...' : 'Connect'}
                                     </Button>
                                   </div>
                                 ))}
+                              </div>
+                            ) : (
+                              <div className='mt-2 text-sm text-gray-500'>
+                                No users available for {company.name}
                               </div>
                             )}
                           </div>
                         </li>
                       ))}
                     </ul>
+                  ) : (
+                    <div className='p-4 text-center text-gray-500'>No companies found</div>
                   )}
                 </div>
               )}

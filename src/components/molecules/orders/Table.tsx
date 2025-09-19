@@ -14,7 +14,7 @@ import openSvg from '@/assets/orders/open.svg'
 import Image from 'next/image'
 import { useState } from 'react'
 import OrderEditModal from './Popover'
-import { PurchaseOrder } from '@/store/modules/purchaseorder/types'
+import { PurchaseOrder, Line } from '@/store/modules/purchaseorder/types'
 
 // interface PurchaseOrder {
 //   purchaseOrderLine: string
@@ -40,8 +40,15 @@ export default function PurchaseOrdersTable({
   order
 }: PurchaseOrdersTableProps) {
   const [isOpen, setIsOpen] = useState(false)
+  const [selectedLine, setSelectedLine] = useState<Line | null>(null)
 
-  const toggleModal = () => setIsOpen(!isOpen)
+  // const toggleModal = () => setIsOpen(!isOpen)
+  const toggleModal = (line?: Line) => {
+    if (line) {
+      setSelectedLine(line)
+    }
+    setIsOpen(!isOpen)
+  }
   // const orders: PurchaseOrder[] = [
   //   {
   //     purchaseOrderLine: '080-807073-07',
@@ -194,7 +201,8 @@ export default function PurchaseOrdersTable({
             <TableRow
               key={index}
               className='cursor-pointer bg-white hover:bg-gray-50/50'
-              onClick={toggleModal}
+              onClick={() => toggleModal(orderLine)}
+            // onClick={toggleModal}
             >
               <TableCell className='text-xs font-medium'>
                 {order?.purchaseOrderNumber}
@@ -221,7 +229,7 @@ export default function PurchaseOrdersTable({
                 {orderLine.deliverySchedule?.[0].date}
               </TableCell>
               <TableCell className='whitespace-nowrap text-xs'>
-                {orderLine.chargeLines?.[0].price.netPrice}
+                {orderLine.prices?.netPrice}
               </TableCell>
               <TableCell>
                 <div className='flex items-center gap-1 whitespace-nowrap text-xs'>
@@ -249,7 +257,7 @@ export default function PurchaseOrdersTable({
           ))}
         </TableBody>
       </Table>
-      <OrderEditModal isOpen={isOpen} setIsOpen={setIsOpen} />
+      <OrderEditModal isOpen={isOpen} setIsOpen={setIsOpen} line={selectedLine} order={order} />
     </div>
   )
 }

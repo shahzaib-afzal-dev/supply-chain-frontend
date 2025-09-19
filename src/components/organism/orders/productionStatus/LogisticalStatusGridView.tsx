@@ -12,7 +12,8 @@ import { selectUser } from '@/store/modules/user/selectors'
 import { toast } from 'react-toastify'
 import {
   updatePurchaseOrderAsync,
-  deletePurchaseOrderAsync
+  deletePurchaseOrderAsync,
+  updateOrderStatusAsync
 } from '@/store/modules/purchaseorder/thunks'
 import MenuPopover from '../../MenuPopover'
 import DeleteConfirmationDialog from '@/components/organism/dashboard/DeleteConfirmationDialog'
@@ -294,9 +295,9 @@ export default function LogisticsStatus() {
     // API update
     try {
       await dispatch(
-        updatePurchaseOrderAsync({
+        updateOrderStatusAsync({
           id: orderId,
-          updateData: { status: newStatus }
+          status: newStatus
         })
       ).unwrap()
       toast.success('Order status updated!')
@@ -453,11 +454,10 @@ export default function LogisticsStatus() {
               <div key={index} className={`flex gap-1 py-1`}>
                 <button
                   onClick={() => handleClick(label)}
-                  className={`${
-                    selected === label
+                  className={`${selected === label
                       ? 'shipmentTabsButton text-white'
                       : 'bg-transparent text-blue-900'
-                  } rounded-full px-4 text-sm ${index !== buttonLabels.length - 1 ? 'border-r' : ''}`}
+                    } rounded-full px-4 text-sm ${index !== buttonLabels.length - 1 ? 'border-r' : ''}`}
                 >
                   {label}
                 </button>
@@ -471,7 +471,7 @@ export default function LogisticsStatus() {
           </div>
         </div>
 
-        <div className='flex gap-4 overflow-x-auto pb-4'>
+        <div className='element flex gap-4 overflow-x-auto pb-4'>
           {columns.map(column => (
             <div
               key={column.id}

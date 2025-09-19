@@ -4,9 +4,17 @@ import {
   getPurchaseOrderByIdAsync,
   updatePurchaseOrderAsync,
   deletePurchaseOrderAsync,
-  createPurchaseOrderAsync
+  createPurchaseOrderAsync,
+  updateOrderStatusAsync,
+  addPurchaseOrderDocumentAsync,
+  getPurchaseOrderDocumentsAsync,
+  deletePurchaseOrderDocumentAsync,
+  deleteLineDocumentAsync
 } from './thunks'
 import { PurchaseOrder } from './types'
+// import type { WritableDraft } from 'immer'
+
+// const asDraft = <T>(value: T): WritableDraft<T> => value as WritableDraft<T>;
 
 interface PurchaseOrderState {
   orders: PurchaseOrder[]
@@ -23,6 +31,10 @@ interface PurchaseOrderState {
     total: number
   } | null
   hasFetchedOrders: boolean
+  documentsLoading: boolean
+  documentsError: string | null
+  deletingDocument: boolean
+  deleteError: string | null
 }
 
 const initialState: PurchaseOrderState = {
@@ -35,7 +47,11 @@ const initialState: PurchaseOrderState = {
   currentOrderError: null,
   createError: null,
   pagination: null,
-  hasFetchedOrders: false
+  hasFetchedOrders: false,
+  documentsLoading: false, // Add this
+  documentsError: null,
+  deletingDocument: false,
+  deleteError: null as string | null
 }
 
 const purchaseOrderSlice = createSlice({
@@ -173,6 +189,112 @@ const purchaseOrderSlice = createSlice({
       .addCase(createPurchaseOrderAsync.rejected, (state, action) => {
         state.createLoading = false
         state.createError = action.payload as string
+      })
+
+      //case for stutus update
+
+      // Add this case to your extraReducers
+      .addCase(updateOrderStatusAsync.pending, state => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(updateOrderStatusAsync.fulfilled, (state, action) => {
+        state.loading = false
+
+        // Update the specific order in the orders array
+        const updatedOrder = action.payload.order
+        const index = state.orders.findIndex(
+          order => order._id === updatedOrder._id
+        )
+
+        if (index !== -1) {
+          state.orders[index] = updatedOrder
+        }
+
+        // Also update currentOrder if it's the one being updated
+        if (state.currentOrder && state.currentOrder._id === updatedOrder._id) {
+          state.currentOrder = updatedOrder
+        }
+      })
+      .addCase(updateOrderStatusAsync.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload as string
+      })
+
+      .addCase(addPurchaseOrderDocumentAsync.pending, state => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(addPurchaseOrderDocumentAsync.fulfilled, (state, action) => {
+        state.loading = false
+        // Optionally update currentOrder.documents if currentOrder exists
+        if (state.currentOrder) {
+          state.currentOrder.documents.push(action.payload)
+        }
+      })
+      .addCase(addPurchaseOrderDocumentAsync.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload as string
+      })
+
+      .addCase(getPurchaseOrderDocumentsAsync.pending, state => {
+        state.documentsLoading = true
+        state.documentsError = null
+      })
+      .addCase(getPurchaseOrderDocumentsAsync.fulfilled, (state, action) => {
+        state.documentsLoading = false
+        if (state.currentOrder) {
+          state.currentOrder.documents = action.payload
+        }
+      })
+      .addCase(getPurchaseOrderDocumentsAsync.rejected, (state, action) => {
+        state.documentsLoading = false
+        state.documentsError = action.payload as string
+      })
+
+      .addCase(deletePurchaseOrderDocumentAsync.pending, state => {
+        state.deletingDocument = true
+        state.deleteError = null
+      })
+      .addCase(deletePurchaseOrderDocumentAsync.fulfilled, (state, action) => {
+        state.deletingDocument = false
+        if (state.currentOrder) {
+          state.currentOrder.documents = action.payload
+        }
+      })
+      .addCase(deletePurchaseOrderDocumentAsync.rejected, (state, action) => {
+        state.deletingDocument = false
+        state.deleteError = action.payload || 'Delete failed'
+      })
+
+      //cases for delete line document
+
+      // Add to your existing extraReducers
+      .addCase(deleteLineDocumentAsync.pending, state => {
+        state.deletingDocument = true
+        state.deleteError = null
+      })
+      .addCase(deleteLineDocumentAsync.fulfilled, (state, action) => {
+        state.deletingDocument = false
+
+        const { order: updatedOrder } = action.payload
+
+        // Update the current order if it's the one being modified
+        if (state.currentOrder && state.currentOrder._id === updatedOrder._id) {
+          state.currentOrder = updatedOrder
+        }
+
+        // Also update the order in the orders array if it exists there
+        const orderIndex = state.orders.findIndex(
+          order => order._id === updatedOrder._id
+        )
+        if (orderIndex !== -1) {
+          state.orders[orderIndex] = updatedOrder
+        }
+      })
+      .addCase(deleteLineDocumentAsync.rejected, (state, action) => {
+        state.deletingDocument = false
+        state.deleteError = action.payload as string
       })
   }
 })

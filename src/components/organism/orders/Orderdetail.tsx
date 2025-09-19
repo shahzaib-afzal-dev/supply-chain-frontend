@@ -1,49 +1,65 @@
 'use client'
 
-// import { useEffect } from 'react'
 import ActionsMenu from '@/components/molecules/orders/SideBarAction'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, FileText, Download, Trash2 } from 'lucide-react'
 import React from 'react'
-// import { useAppSelector, useAppDispatch } from '@/store/hooks'
-// import { getPurchaseOrderByIdAsync } from '@/store/modules/purchaseorder/thunks'
-// import {
-//   selectCurrentOrderLoading,
-//   selectCurrentOrderError,
-//   selectCurrentPurchaseOrder
-// } from '@/store/modules/purchaseorder/selectors'
-// import bgDetails from '@/assets/orders/bgDetailImage.svg'
-// import { useParams } from 'next/navigation'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { PurchaseOrder, Document } from '@/store/modules/purchaseorder/types'
+import { useDispatch, useSelector } from 'react-redux'
+import { getPurchaseOrderDocumentsAsync } from '@/store/modules/purchaseorder/thunks'
+import { selectOrderDocuments, selectDocumentsLoading, selectDocumentsError } from '@/store/modules/purchaseorder/selectors'
+import { AppDispatch } from '@/store'
+import { deletePurchaseOrderDocumentAsync } from '@/store/modules/purchaseorder/thunks'
+import { selectDeletingDocument } from '@/store/modules/purchaseorder/selectors'
+import { toast } from 'react-toastify'
+import DeleteConfirmationDialog from '@/components/organism/dashboard/DeleteConfirmationDialog'
+// import { selectDeleteError } from '@/store/modules/purchaseorder/selectors'
 
-import { PurchaseOrder } from '@/store/modules/purchaseorder/types'
 interface OrderProgressProps {
   currentStep: number
-  order?: PurchaseOrder | null // Adjust to PurchaseOrder | null if it can be null
+  order?: PurchaseOrder | null
 }
+
+// File icon component based on file type
+// const FileIcon = ({ type, className }: { type: string; className?: string }) => {
+//   const lowerType = type.toLowerCase()
+
+//   if (lowerType.includes('pdf')) {
+//     return <FileText className={className} />
+//   } else if (lowerType.includes('image') || lowerType.includes('jpg') || lowerType.includes('png')) {
+//     return <ImageIcon className={className} />
+//   } else {
+//     return <File className={className} />
+//   }
+// }
+
+const formatFileSize = (size?: number) => {
+  if (!size) return '';
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${Math.round(size / 1024)} KB`;
+  return `${Math.round(size / (1024 * 1024))} Mb`;
+}
+
 export default function Orderdetail({
-  currentStep = 2,
   order
 }: OrderProgressProps) {
-  // const order = useAppSelector(selectCurrentPurchaseOrder)
-  // console.log('order: ', order)
-  // const dispatch = useAppDispatch()
-  // const { slug } = useParams()
-  // console.log(slug)
+  const [activeTab, setActiveTab] = React.useState('messages')
+  const dispatch = useDispatch<AppDispatch>()
+  const documents = useSelector(selectOrderDocuments)
+  const documentsLoading = useSelector(selectDocumentsLoading)
+  const documentsError = useSelector(selectDocumentsError)
+  const deletingDocument = useSelector(selectDeletingDocument)
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = React.useState(false)
+  const [documentToDelete, setDocumentToDelete] = React.useState<string | null>(null)
+  // const deleteError = useSelector(selectDeleteError)
 
-  // useEffect(() => {
-  //   if (slug && typeof slug === 'string') {
-  //     console.log('Fetching task with ID:', slug)
-  //     const result = dispatch(getPurchaseOrderByIdAsync(slug))
-  //     console.log('Dispatched getTaskByIdAsync, result:', result)
-  //   } else {
-  //     console.log('Invalid or missing task ID:', slug)
-  //   }
-
-  //   // return () => {
-  //   //   dispatch(clear())
-  //   // }
-  // }, [dispatch, slug])
   const messages = [
     {
       id: 1,
@@ -67,50 +83,75 @@ export default function Orderdetail({
       initials: 'RB'
     }
   ]
-  console.log(currentStep)
+
+  // Load documents when documents tab is active
+  React.useEffect(() => {
+    if (activeTab === 'documents' && order?._id) {
+      dispatch(getPurchaseOrderDocumentsAsync(order._id))
+    }
+  }, [activeTab, order?._id, dispatch])
+
+  if (!order?._id) {
+    return <div>No order ID available for uploads</div>
+  }
+
+  const handleDownload = async (url: string, name: string) => {
+    try {
+      const response = await fetch(url);
+      const blob = await response.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+
+      // Create a temporary <a> element
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = name; // Suggested filename
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      // Clean up the blob URL
+      setTimeout(() => window.URL.revokeObjectURL(blobUrl), 100);
+    } catch (error) {
+      console.error('Download failed:', error);
+      toast.error('Download failed. Please try again.');
+    }
+  };
+
+
+  const handleDeleteDocument = (documentId: string) => {
+    setDocumentToDelete(documentId) // Store the document ID
+    setDeleteConfirmOpen(true) // Open the modal
+  }
+
+  const confirmDelete = async () => {
+    if (!order?._id || !documentToDelete) return // Safety check
+    try {
+      await dispatch(
+        deletePurchaseOrderDocumentAsync({ orderId: order._id, documentId: documentToDelete })
+      ).unwrap()
+      setDeleteConfirmOpen(false) // Close modal on success
+      setDocumentToDelete(null) // Clear document ID
+      toast.success('Document deleted successfully') // Show success message
+    } catch (err) {
+      console.error('Delete error:', err)
+      toast.error(err as string || 'Failed to delete document') // Show error
+    }
+  }
+
   return (
     <div className='w-full p-4'>
       <div className='grid grid-cols-1 lg:grid-cols-12 lg:gap-6'>
-        {/* Actions Section */}
         <div className='col-span-2 space-y-2 rounded-3xl bg-white p-6 text-center shadow-sm'>
-          {/* <h2 className='mb-4 text-sm font-semibold text-gray-900'>Actions</h2>
-          {currentStep == 2 ? (
-            <p className='text-sm text-gray-500'>No Actions Available</p>
-          ) : (
-            <div className='flex flex-col'>
-              <div>
-                <p>Attach File</p>
-              </div>
-              <p>Resend</p>
-              <p>Update Logistical Status</p>
-            </div>
-          )} */}
-
-          <ActionsMenu />
+          <ActionsMenu orderId={order._id} />
         </div>
-
-        {/* Main Content Card  bg-gradient-to-br from-blue-100 to-purple-50*/}
         <div
           className='col-span-6 h-full w-full rounded-[5%] bg-gradient-radial from-[#7fecff] via-[#e6e6ff] to-[#ffd6ff] bg-[length:160%_120%] bg-center bg-no-repeat px-8 py-10 pl-14 shadow-sm'
-          // style={{
-          // backgroundImage: `url(${bgDetails.src})`,
-          // backgroundRepeat: 'no-repeat',
-          // backgroundSize: '160% 120%',
-          // backgroundPosition: 'center',
-          // width: '100%',
-          // height: '100%',
-          // boxShadow: 'none',
-          // borderRadius: '5%'
-          // }}
         >
           <div className='grid grid-cols-3 gap-8'>
             <div className='space-y-8'>
               <h2 className='text-sm font-semibold text-gray-900'>Details</h2>
-
               <div className='space-y-2'>
-                <h3 className='text-sm font-medium text-gray-900'>
-                  Destination
-                </h3>
+                <h3 className='text-sm font-medium text-gray-900'>Destination</h3>
                 <p className='text-sm text-gray-600'>
                   {order?.destination?.addressLines?.join(', ')}
                 </p>
@@ -122,29 +163,20 @@ export default function Orderdetail({
                   {order?.destination?.countryCodeIso2})
                 </p>
               </div>
-
               <div className='space-y-2'>
                 <h3 className='text-sm font-medium text-gray-900'>Incoterms</h3>
                 <p className='text-sm text-gray-600'>
                   {order?.terms}, {order?.destination?.postalCode}
                 </p>
               </div>
-
               <div className='space-y-2'>
-                <h3 className='text-sm font-medium text-gray-900'>
-                  Payment Terms
-                </h3>
+                <h3 className='text-sm font-medium text-gray-900'>Payment Terms</h3>
               </div>
             </div>
-
             <div className='space-y-2'>
-              <h2 className='mb-8 text-sm font-semibold text-gray-900'>
-                Buyer
-              </h2>
+              <h2 className='mb-8 text-sm font-semibold text-gray-900'>Buyer</h2>
               <p className='text-sm text-gray-600'>
-                {order?.buyerParty?.names?.join(', ') ??
-                  order?.buyerParty?.name ??
-                  ''}
+                {order?.buyerParty?.names?.join(', ') ?? order?.buyerParty?.name ?? ''}
               </p>
               <p className='text-sm text-gray-600'>
                 {order?.buyerParty?.address?.addressLines?.join(', ')}
@@ -157,10 +189,8 @@ export default function Orderdetail({
                 {order?.buyerParty?.address?.countryName}
               </p>
             </div>
-
             <div className='space-y-4 sm:space-y-8'>
               <h2 className='text-sm font-semibold text-gray-900'>Supplier</h2>
-
               <div className='space-y-2'>
                 <p className='text-sm text-gray-600'>
                   {order?.buyerParty?.names?.[0] ?? ''}
@@ -175,13 +205,9 @@ export default function Orderdetail({
                   {order?.buyerParty?.address?.addressLines?.[1]}
                 </p>
                 <p className='text-sm text-gray-600'>NL</p>
-                <p className='text-sm font-medium text-gray-900'>
-                  Supplier Premises
-                </p>
+                <p className='text-sm font-medium text-gray-900'>Supplier Premises</p>
                 <p className='text-sm text-gray-600'>
-                  {order?.supplierParty?.names?.join(', ') ??
-                    order?.supplierParty?.name ??
-                    ''}
+                  {order?.supplierParty?.names?.join(', ') ?? order?.supplierParty?.name ?? ''}
                 </p>
                 <p className='text-sm text-gray-600'>
                   {order?.supplierParty?.address?.addressLines?.join(', ')}
@@ -194,50 +220,136 @@ export default function Orderdetail({
                   {order?.supplierParty?.address?.countryName}
                 </p>
               </div>
-
               <div className='space-y-2'>
-                <p className='text-sm font-medium text-gray-900'>
-                  Incoterms Code
-                </p>
+                <p className='text-sm font-medium text-gray-900'>Incoterms Code</p>
               </div>
-
               <div className='space-y-2'>
-                <p className='text-sm font-medium text-gray-900'>
-                  Payment Terms Code
-                </p>
+                <p className='text-sm font-medium text-gray-900'>Payment Terms Code</p>
               </div>
             </div>
           </div>
         </div>
-
         <div className='col-span-4 mx-auto w-full rounded-3xl bg-gradient-to-r from-purple-100 to-pink-100 p-6 shadow-sm'>
-          {/* Show All Activities Button */}
-          <Button
-            variant='outline'
-            className='button mb-8 flex w-full justify-between rounded-full bg-white shadow-sm hover:bg-gray-50'
-          >
-            Show All Activities
-            <ChevronDown className='ml-2 h-4 w-4' />
-          </Button>
-
-          {/* Messages */}
-          <div className='space-y-6'>
-            {messages.map(message => (
-              <div key={message.id} className='flex items-start gap-3'>
-                <Avatar className='h-10 w-10'>
-                  <AvatarImage src={message.avatar} alt='User avatar' />
-                  <AvatarFallback>{message.initials}</AvatarFallback>
-                </Avatar>
-                <div className='max-w-md rounded-2xl rounded-tl-sm bg-white p-4 shadow-sm'>
-                  <p className='text-sm leading-relaxed text-gray-700'>
-                    {message.message}
-                  </p>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant='outline'
+                className='button mb-6 flex w-full justify-between rounded-xl py-2 bg-white shadow-sm hover:bg-gray-50 text-sm font-medium text-gray-900'
+              >
+                Show All Activities
+                <ChevronDown className='ml-2 h-4 w-4' />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              className='w-full rounded-3xl bg-white shadow-sm '
+              style={{ width: 'var(--radix-dropdown-menu-trigger-width)' }}
+            >
+              <DropdownMenuItem
+                className='text-sm font-medium text-gray-900 hover:bg-gray-50 focus:bg-gray-50 rounded-full px-4 py-2'
+                onClick={() => setActiveTab('messages')}
+              >
+                Show All Activities
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className='text-sm font-medium text-gray-900 hover:bg-gray-50 focus:bg-gray-50 rounded-full px-4 py-2'
+                onClick={() => setActiveTab('documents')}
+              >
+                Show Documents
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {activeTab === 'messages' ? (
+            <div className='space-y-6'>
+              {messages.map(message => (
+                <div key={message.id} className='flex items-start gap-3'>
+                  <Avatar className='h-10 w-10'>
+                    <AvatarImage src={message.avatar} alt='User avatar' />
+                    <AvatarFallback>{message.initials}</AvatarFallback>
+                  </Avatar>
+                  <div className='max-w-md rounded-2xl rounded-tl-sm bg-white p-4 shadow-sm'>
+                    <p className='text-sm leading-relaxed text-gray-700'>
+                      {message.message}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="max-h-64 overflow-y-auto space-y-2 rounded-xl">
+              {documentsLoading && (
+                <div key="loading" className="text-center py-4">
+                  <p className="text-sm text-gray-500">Loading documents...</p>
+                </div>
+              )}
+
+              {documentsError && (
+                <div key="error" className="text-center py-4">
+                  <p className="text-sm text-red-500">Error loading documents: {documentsError}</p>
+                </div>
+              )}
+
+              {!documentsLoading && documents.length === 0 && (
+                <div key="empty" className="text-center py-4">
+                  <p className="text-sm text-gray-500">No documents available yet.</p>
+                </div>
+              )}
+
+              {documents.map((doc: Document) => (
+                <div
+                  key={doc._id}
+                  className="group flex items-center border border-gray-300  bg-white justify-between px-3 py-1 rounded-xl hover:shadow-xl transition-shadow"
+                >
+                  <div className="flex items-center space-x-3">
+                    <div className="p-1 rounded-lg border border-gray-300">
+                      <FileText
+                        // type={doc.type || doc.fileExtension || ''}
+                        className="h-5 w-5 text-gray-400 group-hover:text-blue-700"
+                      />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-600 truncate group-hover:text-blue-700">
+                        {doc.name}
+                      </p>
+                      <p className="text-xs text-gray-400 group-hover:text-blue-700">
+                        {formatFileSize(doc.size)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleDownload(doc.url, doc.name)}
+                      className="text-gray-400 group-hover:text-blue-700 hover:bg-transparent"
+                    >
+                      <Download className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleDeleteDocument(doc._id)}
+                      className={`${deletingDocument
+                        ? 'text-gray-400 cursor-not-allowed'
+                        : 'text-gray-400 group-hover:text-blue-700 hover:bg-transparent'
+                        }`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
+      <DeleteConfirmationDialog
+        open={deleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        onConfirm={confirmDelete}
+        deleting={deletingDocument}
+        title="Confirm Document Deletion"
+        description="Are you sure you want to delete this document? This action cannot be undone."
+      />
     </div>
   )
 }
