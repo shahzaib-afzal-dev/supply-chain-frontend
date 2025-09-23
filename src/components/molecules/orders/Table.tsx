@@ -15,22 +15,10 @@ import Image from 'next/image'
 import { useState } from 'react'
 import OrderEditModal from './Popover'
 import { PurchaseOrder, Line } from '@/store/modules/purchaseorder/types'
-
-// interface PurchaseOrder {
-//   purchaseOrderLine: string
-//   salesOrderLine: string
-//   items: {
-//     code: string
-//     description: string
-//   }
-//   quantity: string
-//   firstDelivery: string
-//   netPrice: string
-//   process: 'In Progress' | 'Issued'
-//   logistics: 'Open',
-//   reference1: string,
-//   reference2: string,
-// }
+import { useAppDispatch } from '@/store/hooks';
+import { getPurchaseOrderByIdAsync } from '@/store/modules/purchaseorder/thunks';
+import { toast } from 'react-toastify';
+import AddOrderLineModal from '@/components/organism/orders/create/AddOrderLineModal';
 
 interface PurchaseOrdersTableProps {
   order: PurchaseOrder | null
@@ -39,124 +27,33 @@ interface PurchaseOrdersTableProps {
 export default function PurchaseOrdersTable({
   order
 }: PurchaseOrdersTableProps) {
+  const dispatch = useAppDispatch();
   const [isOpen, setIsOpen] = useState(false)
+  const [isAddOpen, setIsAddOpen] = useState(false);
   const [selectedLine, setSelectedLine] = useState<Line | null>(null)
 
-  // const toggleModal = () => setIsOpen(!isOpen)
   const toggleModal = (line?: Line) => {
     if (line) {
       setSelectedLine(line)
     }
     setIsOpen(!isOpen)
   }
-  // const orders: PurchaseOrder[] = [
-  //   {
-  //     purchaseOrderLine: '080-807073-07',
-  //     salesOrderLine: 'Line43 refine434',
-  //     items: {
-  //       code: '88-0000-02',
-  //       description: 'Milling Saw-Willow2'
-  //     },
-  //     quantity: '1 Piece',
-  //     firstDelivery: '14 Nov 2024',
-  //     netPrice: '$23459 / PCE',
-  //     process: 'In Progress',
-  //     logistics: 'Open',
-  //     reference1: 'RHB2412NL',
-  //     reference2:'RHB2412AM'
-  //   },
-  //   {
-  //     purchaseOrderLine: '080-807073-07',
-  //     salesOrderLine: 'Line43 refine434',
-  //     items: {
-  //       code: '88-0000-02',
-  //       description: 'Milling Saw-Willow2'
-  //     },
-  //     quantity: '2 Piece',
-  //     firstDelivery: '25 Jan 2024',
-  //     netPrice: '$23423 / PCE',
-  //     process: 'Issued',
-  //     logistics: 'Open',
-  //     reference1: 'RHB2412NL',
-  //     reference2:'RHB2412AM'
-  //   },
-  //   {
-  //     purchaseOrderLine: '080-807073-07',
-  //     salesOrderLine: 'Line43 refine434',
-  //     items: {
-  //       code: '88-0000-02',
-  //       description: 'Milling Saw-Willow2'
-  //     },
-  //     quantity: '4 Piece',
-  //     firstDelivery: '2 Feb 2024',
-  //     netPrice: '$23423 / PCE',
-  //     process: 'Issued',
-  //     logistics: 'Open',
-  //     reference1: 'RHB2412NL',
-  //     reference2:'RHB2412AM'
-  //   },
-  //   {
-  //     purchaseOrderLine: '080-807073-07',
-  //     salesOrderLine: 'Line43 refine434',
-  //     items: {
-  //       code: '88-0000-02',
-  //       description: 'Milling Saw-Willow2'
-  //     },
-  //     quantity: '1 Piece',
-  //     firstDelivery: '8 Dec 2024',
-  //     netPrice: '$23423 / PCE',
-  //     process: 'Issued',
-  //     logistics: 'Open',
-  //     reference1: 'RHB2412NL',
-  //     reference2:'RHB2412AM'
-  //   },
-  //   {
-  //     purchaseOrderLine: '080-807073-07',
-  //     salesOrderLine: 'Line43 refine434',
-  //     items: {
-  //       code: '88-0000-02',
-  //       description: 'Milling Saw-Willow2'
-  //     },
-  //     quantity: '1 Piece',
-  //     firstDelivery: '14 Aug 2024',
-  //     netPrice: '$23423 / PCE',
-  //     process: 'Issued',
-  //     logistics: 'Open',
-  //     reference1: 'RHB2412NL',
-  //     reference2:'RHB2412AM'
-  //   },
-  //   {
-  //     purchaseOrderLine: '080-807073-07',
-  //     salesOrderLine: 'Line43 refine434',
-  //     items: {
-  //       code: '88-0000-02',
-  //       description: 'Milling Saw-Willow2'
-  //     },
-  //     quantity: '12 Piece',
-  //     firstDelivery: '14 Jan 2024',
-  //     netPrice: '$23423 / PCE',
-  //     process: 'Issued',
-  //     logistics: 'Open',
-  //     reference1: 'RHB2412NL',
-  //     reference2:'RHB2412AM'
-  //   },
-  //   {
-  //     purchaseOrderLine: '080-807073-07',
-  //     salesOrderLine: 'Line43 refine434',
-  //     items: {
-  //       code: '88-0000-02',
-  //       description: 'Milling Saw-Willow2'
-  //     },
-  //     quantity: '6 Piece',
-  //     firstDelivery: '4 Jun 2024',
-  //     netPrice: '$23423 / PCE',
-  //     process: 'Issued',
-  //     logistics: 'Open',
-  //     reference1: 'RHB2412NL',
-  //     reference2:'RHB2412AM'
-  //   }
-  // ]
-  const orderLines = order?.lines || [] // Replace 'orderLines' with the actual field name if different, e.g., order?.lines || []
+  const handleAddSuccess = async () => {
+    if (order?._id) {
+      try {
+        await dispatch(getPurchaseOrderByIdAsync(order._id)).unwrap();
+      } catch (error) {
+        // toast.error('Failed to refresh order');
+
+         toast.error(String(error), {
+                autoClose: 3000,
+                position: 'top-right'
+              })
+      }
+    }
+  };
+
+  const orderLines = order?.lines || []
   console.log('orderlines: ', orderLines[0])
   return (
     <div className='gray-50 w-full rounded-3xl py-8 shadow-sm'>
@@ -202,7 +99,6 @@ export default function PurchaseOrdersTable({
               key={index}
               className='cursor-pointer bg-white hover:bg-gray-50/50'
               onClick={() => toggleModal(orderLine)}
-            // onClick={toggleModal}
             >
               <TableCell className='text-xs font-medium'>
                 {order?.purchaseOrderNumber}
@@ -218,7 +114,7 @@ export default function PurchaseOrdersTable({
               </TableCell>
               <TableCell className='whitespace-nowrap text-xs'>
                 <div className='space-y-1'>
-                  <div className='font-medium'>{orderLine.item.number}</div>
+                  <div className='font-medium'>{orderLine.item?.number}</div>
                   <div className='text-gray-500'>{orderLine.description}</div>
                 </div>
               </TableCell>
@@ -234,18 +130,11 @@ export default function PurchaseOrdersTable({
               <TableCell>
                 <div className='flex items-center gap-1 whitespace-nowrap text-xs'>
                   <Image src={processSvg} alt='process svg' />
-                  {/* {order.process === 'In Progress' ? (
-                    <CircleEllipsis className="w-4 h-4 text-blue-500" />
-                  ) : (
-                    <CircleDot className="w-4 h-4 text-blue-500" />
-                  )} */}
-                  {/* {orderLine.process} */}
                 </div>
               </TableCell>
               <TableCell>
                 <div className='flex items-center gap-1 text-xs'>
                   <Image src={openSvg} alt='open svg' />
-                  {/* {orderLine.logistics} */}
                 </div>
               </TableCell>
               <TableCell>
@@ -257,7 +146,21 @@ export default function PurchaseOrdersTable({
           ))}
         </TableBody>
       </Table>
+      <div className="flex justify-end mt-4">
+        <button 
+          className="bg-[#9FFBB2] text-primary-900 px-4 py-2 rounded-lg hover:bg-[#7FDB95] font-medium"
+          onClick={() => setIsAddOpen(true)}
+        >
+          Add New Order Line +
+        </button>
+      </div>
       <OrderEditModal isOpen={isOpen} setIsOpen={setIsOpen} line={selectedLine} order={order} />
+      <AddOrderLineModal 
+        isOpen={isAddOpen} 
+        setIsOpen={setIsAddOpen} 
+        order={order} 
+        onAddSuccess={handleAddSuccess}
+      />
     </div>
   )
 }

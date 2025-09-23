@@ -9,7 +9,8 @@ import {
   addPurchaseOrderDocumentAsync,
   getPurchaseOrderDocumentsAsync,
   deletePurchaseOrderDocumentAsync,
-  deleteLineDocumentAsync
+  deleteLineDocumentAsync,
+  addPurchaseOrderLineAsync
 } from './thunks'
 import { PurchaseOrder } from './types'
 // import type { WritableDraft } from 'immer'
@@ -296,6 +297,33 @@ const purchaseOrderSlice = createSlice({
         state.deletingDocument = false
         state.deleteError = action.payload as string
       })
+
+      //cases for add order line
+
+
+      .addCase(addPurchaseOrderLineAsync.pending, state => {
+  state.loading = true;
+  state.error = null;
+})
+.addCase(addPurchaseOrderLineAsync.fulfilled, (state, action) => {
+  state.loading = false;
+  const newLine = action.payload;
+
+  // Append to currentOrder if it exists
+  if (state.currentOrder) {
+    state.currentOrder.lines = [...state.currentOrder.lines, newLine];
+  }
+
+  // Also append to the matching order in orders array
+  const orderIndex = state.orders.findIndex(order => order._id === action.meta.arg.id);
+  if (orderIndex !== -1) {
+    state.orders[orderIndex].lines = [...state.orders[orderIndex].lines, newLine];
+  }
+})
+.addCase(addPurchaseOrderLineAsync.rejected, (state, action) => {
+  state.loading = false;
+  state.error = action.payload as string;
+})
   }
 })
 

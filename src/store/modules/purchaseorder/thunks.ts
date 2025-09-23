@@ -3,7 +3,7 @@ import type { AxiosError } from 'axios'
 import api from '../../../services/api'
 import { RootState } from '@/store'
 import { PurchaseOrder } from './types'
-import { Document } from './types'
+import { Document, Line } from './types'
 export interface GetPurchaseOrdersParams {
   page?: number
   limit?: number
@@ -475,3 +475,47 @@ export const deleteLineDocumentAsync = createAsyncThunk(
     }
   }
 )
+
+
+
+
+export const addPurchaseOrderLineAsync = createAsyncThunk(
+  'purchaseorder/addLine',
+  async (
+    { id, lineData }: { id: string; lineData: Partial<Line> },
+    { rejectWithValue, getState }
+  ) => {
+    try {
+      const state = getState() as RootState
+      const token = state.auth?.token || localStorage.getItem('token')
+
+      if (!token) {
+        return rejectWithValue('No token found')
+      }
+
+      const response = await api.post<Line>(
+        `/purchase-order/${id}/lines`,
+        lineData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        }
+      )
+
+      return response.data; // Returns the new line object
+    } catch (error: unknown) {
+      const err = error as AxiosError<{ message?: string }>;
+      if (err.response) {
+        return rejectWithValue(
+          err.response.data?.message || 'Failed to add order line'
+        );
+      } else if (err.request) {
+        return rejectWithValue('No response from server');
+      } else {
+        return rejectWithValue(err.message || 'An error occurred');
+      }
+    }
+  }
+);
