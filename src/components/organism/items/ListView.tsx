@@ -622,6 +622,8 @@ import { toast } from 'react-toastify'  // If not already imported; add if neede
 import { Trash2 } from "lucide-react";  // Add this for the delete icon
 import DeleteConfirmationDialog from "@/components/organism/dashboard/DeleteConfirmationDialog";  // Reuse from your orders code (adjust path if needed)
 import { deleteItemAsync } from "@/store/modules/items/thunks";  // Add this - assume it exists or create it (see below)
+import dayjs from 'dayjs'
+
 
 type TransportType = "Supplier" | "Attributes" | "Material"
 
@@ -1294,8 +1296,19 @@ export default function ItemsListView({ title = "Pending", itemStatusFilter }: L
                       <TableCell>{item.SYS_ACTIVE}</TableCell>
                       <TableCell className="whitespace-nowrap">{item.SYS_USER}</TableCell>
                       <TableCell>{item.SYS_HANDLER}</TableCell>
-                      <TableCell>{item.SYS_DTINS}</TableCell>
-                      <TableCell>{item.SYS_DTUPD}</TableCell>
+
+                      <TableCell>
+                        {item.SYS_DTINS
+                          ? dayjs(item.SYS_DTINS).format("DD MMM YYYY")
+                          : ""}
+                      </TableCell>
+
+                      <TableCell>
+                        {item.SYS_DTUPD
+                          ? dayjs(item.SYS_DTUPD).format("DD MMM YYYY")
+                          : ""}
+                      </TableCell>
+
                       <TableCell>{item.material.MSTDE}</TableCell>
                       <TableCell>{item.material.MSTDV}</TableCell>
                       <TableCell>{item.material.PROD_ID}</TableCell>
@@ -1410,7 +1423,7 @@ export default function ItemsListView({ title = "Pending", itemStatusFilter }: L
                       <TableCell>{item.attributes.E1LFA1M_E1LFB1M.value3}</TableCell>
                       <TableCell>{item.attributes.E1LFA1M_E1LFM1M.value1}</TableCell>
                       <TableCell>{item.attributes.E1LFA1M_E1LFM1M.value2}</TableCell>
-                      <TableCell>{item.attributes.E1LFA1M_E1LFM1M.value3}</TableCell>
+                      {/* <TableCell>{item.attributes.E1LFA1M_E1LFM1M.value3}</TableCell> */}
                       <TableCell>{item.attributes.E1LFA1M_E1LFASM.value1}</TableCell>
                       <TableCell>{item.attributes.E1LFA1M_E1LFASM.value2}</TableCell>
                       <TableCell>{item.attributes.E1LFA1M_E1LFASM.value3}</TableCell>

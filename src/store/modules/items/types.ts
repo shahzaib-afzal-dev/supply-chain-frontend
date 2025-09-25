@@ -31,7 +31,7 @@ export interface Attributes {
   [key: string]: {
     value1: string
     value2: string
-    value3: string
+    value3?: string
   }
   EDI_DC40: {
     value1: string
@@ -51,7 +51,6 @@ export interface Attributes {
   E1LFA1M_E1LFM1M: {
     value1: string
     value2: string
-    value3: string
   }
   E1LFA1M_E1LFASM: {
     value1: string

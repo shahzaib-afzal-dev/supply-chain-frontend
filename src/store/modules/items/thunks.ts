@@ -30,7 +30,7 @@ export const createMaterialAsync = createAsyncThunk(
       }
 
       const response = await api.post<CreateResponse>(
-        '/api/items/material',
+        '/items/material',
         payload,
         {
           headers: {
@@ -67,7 +67,7 @@ export const createAttributesAsync = createAsyncThunk(
       }
 
       const response = await api.post<CreateResponse>(
-        '/api/items/attributes',
+        '/items/attributes',
         payload,
         {
           headers: {
@@ -104,7 +104,7 @@ export const createSupplierAsync = createAsyncThunk(
       }
 
       const response = await api.post<CreateResponse>(
-        '/api/items/supplier',
+        '/items/supplier',
         payload,
         {
           headers: {

@@ -809,14 +809,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                                 onChange={(e) => handleAttributesChange('E1LFA1M_E1LFM1M', 'value2', e.target.value)}
                                             />
                                         </div>
-                                        <div className="flex items-center gap-2">
-                                            <span className="w-32 text-sm font-medium">Value3:</span>
-                                            <input
-                                                className="flex-1"
-                                                value={localItem.attributes.E1LFA1M_E1LFM1M.value3}
-                                                onChange={(e) => handleAttributesChange('E1LFA1M_E1LFM1M', 'value3', e.target.value)}
-                                            />
-                                        </div>
+                                
                                     </div>
                                 </div>
                                 {/* E1LFA1M_E1LFASM */}

@@ -52,16 +52,20 @@ import { Checkbox } from '@/components/ui/checkbox'
 import BellNotificationPopover from '../BellNotification'
 import { useItemFilter } from '@/contexts/ItemFilterContext'
 import { Item } from '@/store/modules/items/types'
+import AddItemModal from './AddItemModal'
+import { useAppDispatch } from '@/store/hooks'
+import { getItemsAsync } from '@/store/modules/items/thunks'
 
 interface ItemManagementHeaderProps {
   onAddItem?: (item: any) => void
 }
 
 export default function ItemManagementHeader({
-  onAddItem
+  // onAddItem
 }: ItemManagementHeaderProps) {
   const { filterState, updateFilter, clearAdvancedFilters, filteredItems } = useItemFilter();
   const [isColumnPopoverOpen, setIsColumnPopoverOpen] = useState(false)
+  const dispatch = useAppDispatch();
   const [columns, setColumns] = useState([
     { id: 'MATNR', name: 'MATNR', visible: true },
     { id: 'LAEDA', name: 'LAEDA', visible: true },
@@ -73,12 +77,13 @@ export default function ItemManagementHeader({
   const [newColumnName, setNewColumnName] = useState('')
   const [showAddInput, setShowAddInput] = useState(false)
   // const [isCarrierPopoverOpen, setIsCarrierPopoverOpen] = useState(false)
-  const [isPopoverOpen, setIsPopoverOpen] = useState(false)
+  // const [isPopoverOpen, setIsPopoverOpen] = useState(false)
   // const [isETAPopoverOpen, setIsETAPopoverOpen] = useState(false)
   // const [isPODPopoverOpen, setIsPODPopoverOpen] = useState(false)
   const [isSharePopoverOpen, setIsSharePopoverOpen] = useState(false)
   const [isMenuPopoverOpen, setIsMenuPopoverOpen] = useState(false)
   const [isFilterPopoverOpen, setIsFilterPopoverOpen] = useState(false)
+  const [isModalOpen, setIsModalOpen] = useState(false);
   // const [activeMaturityFilters, setMaturityFilters] = useState([
   //   { id: 'one', name: OneSvg },
   //   { id: 'mearsk', name: MearskSvg },
@@ -88,16 +93,16 @@ export default function ItemManagementHeader({
   // ])
 
   // Form state for adding new items
-  const [newItemForm, setNewItemForm] = useState({
-    matnr: '',
-    laeda: '',
-    lvorm: '',
-    mtart: '',
-    matkl: '',
-    bismt: '',
-    meins: '',
-    brgew: ''
-  })
+  // const [newItemForm, setNewItemForm] = useState({
+  //   matnr: '',
+  //   laeda: '',
+  //   lvorm: '',
+  //   mtart: '',
+  //   matkl: '',
+  //   bismt: '',
+  //   meins: '',
+  //   brgew: ''
+  // })
 
   // Local state for advanced filters in popover (apply only on button click)
   const [localFilters, setLocalFilters] = useState({
@@ -158,54 +163,54 @@ export default function ItemManagementHeader({
     updateFilter('searchKeyword', e.target.value);
   }
 
-  const handleAddItem = () => {
-    if (onAddItem && newItemForm.matnr && newItemForm.laeda) {
-      const newItem = {
-        id: `item-${Date.now()}`,
-        title: `${newItemForm.matnr} Production`,
-        date: new Date()
-          .toLocaleDateString('en-GB', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric'
-          })
-          .replace(/ /g, ' ')
-          .toUpperCase(),
-        status: 'Not Completed',
-        statusColor: 'bg-[#71CD43]',
-        avatar: '/placeholder.svg?height=40&width=40',
-        column: 'pending' as const,
-        isActive: false,
-        matnr: newItemForm.matnr,
-        mtart: newItemForm.mtart,
-        brgew: newItemForm.brgew,
-        laeda: newItemForm.laeda,
-        matkl: newItemForm.matkl,
-        lvorm: newItemForm.lvorm,
-        meins: newItemForm.meins,
-        completionRate: '0 out of 100 Completed'
-      }
+  // const handleAddItem = () => {
+  //   if (onAddItem && newItemForm.matnr && newItemForm.laeda) {
+  //     const newItem = {
+  //       id: `item-${Date.now()}`,
+  //       title: `${newItemForm.matnr} Production`,
+  //       date: new Date()
+  //         .toLocaleDateString('en-GB', {
+  //           day: '2-digit',
+  //           month: 'short',
+  //           year: 'numeric'
+  //         })
+  //         .replace(/ /g, ' ')
+  //         .toUpperCase(),
+  //       status: 'Not Completed',
+  //       statusColor: 'bg-[#71CD43]',
+  //       avatar: '/placeholder.svg?height=40&width=40',
+  //       column: 'pending' as const,
+  //       isActive: false,
+  //       matnr: newItemForm.matnr,
+  //       mtart: newItemForm.mtart,
+  //       brgew: newItemForm.brgew,
+  //       laeda: newItemForm.laeda,
+  //       matkl: newItemForm.matkl,
+  //       lvorm: newItemForm.lvorm,
+  //       meins: newItemForm.meins,
+  //       completionRate: '0 out of 100 Completed'
+  //     }
 
-      onAddItem(newItem)
+  //     onAddItem(newItem)
 
-      // Reset form
-      setNewItemForm({
-        matnr: '',
-        laeda: '',
-        lvorm: '',
-        mtart: '',
-        matkl: '',
-        bismt: '',
-        meins: '',
-        brgew: ''
-      })
-      setIsPopoverOpen(false)
-    }
-  }
+  //     // Reset form
+  //     setNewItemForm({
+  //       matnr: '',
+  //       laeda: '',
+  //       lvorm: '',
+  //       mtart: '',
+  //       matkl: '',
+  //       bismt: '',
+  //       meins: '',
+  //       brgew: ''
+  //     })
+  //     setIsPopoverOpen(false)
+  //   }
+  // }
 
-  const handleFormChange = (field: string, value: string) => {
-    setNewItemForm(prev => ({ ...prev, [field]: value }))
-  }
+  // const handleFormChange = (field: string, value: string) => {
+  //   setNewItemForm(prev => ({ ...prev, [field]: value }))
+  // }
 
   // Apply advanced filters from local state to context
   const applyAdvancedFilters = () => {
@@ -448,7 +453,7 @@ export default function ItemManagementHeader({
         flattened.E1LFA1M_E1LFB1M_value3 = item.attributes.E1LFA1M_E1LFB1M.value3 || '';
         flattened.E1LFA1M_E1LFM1M_value1 = item.attributes.E1LFA1M_E1LFM1M.value1 || '';
         flattened.E1LFA1M_E1LFM1M_value2 = item.attributes.E1LFA1M_E1LFM1M.value2 || '';
-        flattened.E1LFA1M_E1LFM1M_value3 = item.attributes.E1LFA1M_E1LFM1M.value3 || '';
+        // flattened.E1LFA1M_E1LFM1M_value3 = item.attributes.E1LFA1M_E1LFM1M.value3 || '';
         flattened.E1LFA1M_E1LFASM_value1 = item.attributes.E1LFA1M_E1LFASM.value1 || '';
         flattened.E1LFA1M_E1LFASM_value2 = item.attributes.E1LFA1M_E1LFASM.value2 || '';
         flattened.E1LFA1M_E1LFASM_value3 = item.attributes.E1LFA1M_E1LFASM.value3 || '';
@@ -1080,15 +1085,17 @@ export default function ItemManagementHeader({
                   </div>
                 </PopoverContent>
               </Popover>
-              <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
+              <Button
+                onClick={() => { setIsModalOpen(true); }}
+                variant='outline'
+                className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[120px]'
+              >
+                <Edit className='h-4 w-4 flex-shrink-0' />
+                <span className='truncate'>Add Item</span>
+              </Button>
+              {/* <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
                 <PopoverTrigger asChild>
-                  <Button
-                    variant='outline'
-                    className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[120px]'
-                  >
-                    <Edit className='h-4 w-4 flex-shrink-0' />
-                    <span className='truncate'>Add Item</span>
-                  </Button>
+                  
                 </PopoverTrigger>
                 <PopoverContent
                   className='productdevelopmentpopup h-fit w-80 overflow-y-auto p-0 text-[#012F53] md:h-[600px] md:w-96'
@@ -1227,7 +1234,7 @@ export default function ItemManagementHeader({
                     </div>
                   </div>
                 </PopoverContent>
-              </Popover>
+              </Popover> */}
               {/* commented area section */}
               {/* <Popover
                 open={isCarrierPopoverOpen}
@@ -1609,6 +1616,7 @@ export default function ItemManagementHeader({
           </div>
         </div>
       </div>
+      <AddItemModal isOpen={isModalOpen} setIsOpen={setIsModalOpen} onAddSuccess={() => dispatch(getItemsAsync({ page: 1, limit: 100 }))} initialType="Material" />
     </div>
   )
 }
