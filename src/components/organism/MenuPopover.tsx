@@ -49,7 +49,10 @@ export default function MenuPopover({
   }
 
   return (
-    <Popover open={open} onOpenChange={onOpenChange}>
+    <Popover open={open} onOpenChange={(newOpen) => {
+      console.log('MenuPopover open changing to:', newOpen);
+      onOpenChange?.(newOpen);
+    }}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent
         className='productdevelopmentpopup mb-10 w-48 rounded-2xl p-1'

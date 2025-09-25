@@ -1,70 +1,34 @@
 "use client"
 import type React from "react"
 import { useState, useEffect, useRef, useMemo } from "react"
-import { Tabs, TabsContent } from "@/components/ui/tabs"
-import { CirclePlus, EllipsisVertical } from "lucide-react"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { CirclePlus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Image from "next/image"
 import tabBorderSvg from "@/assets/shipment/overview/tabBorder.svg"
 import { Avatar } from "@/components/ui/avatar"
 import { AvatarImage, AvatarFallback } from "@/components/ui/avatar"
-import TaskDetailModal from "@/components/organism/product-development/boardView/TaskDetailModal"
+import ItemDetailModal from "./details/ItemDetailModal"
 import MenuPopover from "../MenuPopover"
+import { useItemFilter } from '@/contexts/ItemFilterContext'
+import { useAppDispatch } from '@/store/hooks'
+// import { selectUser } from '@/store/modules/user/selectors'
+import { updateItemAsync, deleteItemAsync, getItemsAsync } from '@/store/modules/items/thunks'
+import { toast } from 'react-toastify'
+import DeleteConfirmationDialog from "@/components/organism/dashboard/DeleteConfirmationDialog"
+import { MoreHorizontal, Loader2 } from "lucide-react"
+import { Item, ItemStatus, MaterialItem, AttributesItem, SupplierItem } from '@/store/modules/items/types'
 
 type TransportType = "Supplier" | "Attributes" | "Material"
 
-// Define card data structure
-interface CardData {
-  id: string
-  title: string
-  date: string
-  status: string
-  statusColor: string
-  avatar: string
-  column: "pending" | "underApproval" | "processed"
-  isActive?: boolean
-  matne: string
-  mtart: string
-  brgew: string
-  laeda: string
-  matxl: string
-  lvorm: string
-  meins: string
-  completionRate: string
+interface ColumnType {
+  id: string;
+  title: string;
+  items: Item[];
 }
 
-// Task interface for modal compatibility
-interface Task {
-  id: string
-  title: string
-  description?: string
-  column: string
-  content: string
-  assignee: {
-    avatar: string
-    name: string
-    initials: string
-  }
-  commentCount: number
-  filters?: string[]
-  projects?: string[]
-  status?: string
-  comments?: string[]
-  isActive?: boolean
-}
-
-interface ItemBoardViewProps {
-  searchTerm?: string
-  filters?: {
-    matnr: string
-    laeda: string
-    actions: string
-    lvorm: string
-    mtart: string
-    matkl: string
-  }
-  items?: CardData[]
-  setItems?: (items: CardData[]) => void
+interface ColumnLoadingState {
+  [key: string]: boolean;
 }
 
 const dragStyles = `
@@ -101,6 +65,18 @@ const dragStyles = `
   }
 `
 
+interface ItemBoardViewProps {
+  searchTerm?: string
+  filters?: {
+    matnr: string
+    laeda: string
+    actions: string
+    lvorm: string
+    mtart: string
+    matkl: string
+  }
+}
+
 export default function ItemBoardView({
   searchTerm = "",
   filters = {
@@ -111,256 +87,42 @@ export default function ItemBoardView({
     mtart: "",
     matkl: "",
   },
-  items = [],
-  setItems,
 }: ItemBoardViewProps) {
   const [activeType, setActiveType] = useState<TransportType>("Material")
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [selectedTask, setSelectedTask] = useState<Task | null>(null)
+  const [selectedItem, setSelectedItem] = useState<Item | null>(null)
+  const { filteredItems } = useItemFilter();
+  const dispatch = useAppDispatch();
+  // const user = useAppSelector(selectUser);
+
+  // Delete states
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState<Item | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  // Columns for dynamic grouping
+  const [columns, setColumns] = useState<ColumnType[]>([]);
 
   // Drag and drop states
-  const [draggedCard, setDraggedCard] = useState<{
-    cardId: string
-    columnId: string
-    index: number
-  } | null>(null)
+  const [draggedItem, setDraggedItem] = useState<{ itemId: string; columnId: string; index: number } | null>(null)
   const [dragOverColumn, setDragOverColumn] = useState<string | null>(null)
-  const [dragOverCardId, setDragOverCardId] = useState<string | null>(null)
+  const [dragOverItemId, setDragOverItemId] = useState<string | null>(null)
   const [dragOverPosition, setDragOverPosition] = useState<"top" | "bottom" | null>(null)
 
   // Touch drag states
   const [touchDragging, setTouchDragging] = useState(false)
   const [touchOffset, setTouchOffset] = useState({ x: 0, y: 0 })
-  const [touchCard, setTouchCard] = useState<HTMLElement | null>(null)
-  const [touchCardClone, setTouchCardClone] = useState<HTMLElement | null>(null)
-  const [touchSourceColumnId, setTouchSourceColumnId] = useState<string | null>(null)
-  const [touchSourceIndex, setTouchSourceIndex] = useState<number | null>(null)
+  const [touchItem, setTouchItem] = useState<HTMLElement | null>(null)
+  const [touchItemClone, setTouchItemClone] = useState<HTMLElement | null>(null)
+  // const [touchSourceColumnId, setTouchSourceColumnId] = useState<string | null>(null)
+  // const [touchSourceIndex, setTouchSourceIndex] = useState<number | null>(null)
   const touchTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const touchMoveCountRef = useRef<number>(0)
 
-  // Initialize with default cards data
-  const [cardsData, setCardsData] = useState<CardData[]>([
-    {
-      id: "card1",
-      title: "NOOS Productions",
-      date: "23 APR 2024",
-      status: "Completed",
-      statusColor: "bg-[#71CD43]",
-      avatar: "/placeholder.svg?height=40&width=40",
-      column: "pending",
-      isActive: false,
-      matne: "000000000538E",
-      mtart: "ZCHAD4",
-      brgew: "0.01",
-      laeda: "10/09/2024",
-      matxl: "ZCHAD4",
-      lvorm: "FMAA",
-      meins: "PCS",
-      completionRate: "95 out of 100 Completed",
-    },
-    {
-      id: "card2",
-      title: "Airfryer Productions",
-      date: "23 APR 2024",
-      status: "Completed",
-      statusColor: "bg-[#71CD43]",
-      avatar: "/placeholder.svg?height=40&width=40",
-      column: "pending",
-      isActive: false,
-      matne: "000000000539E",
-      mtart: "ZCHAD5",
-      brgew: "0.02",
-      laeda: "11/09/2024",
-      matxl: "ZCHAD5",
-      lvorm: "FMAB",
-      meins: "PCS",
-      completionRate: "87 out of 100 Completed",
-    },
-    {
-      id: "card3",
-      title: "China Productions",
-      date: "16 AUG 2024",
-      status: "Not Completed",
-      statusColor: "bg-[#71CD43]",
-      avatar: "/placeholder.svg?height=40&width=40",
-      column: "pending",
-      isActive: false,
-      matne: "000000000540E",
-      mtart: "ZCHAD6",
-      brgew: "0.03",
-      laeda: "12/09/2024",
-      matxl: "ZCHAD6",
-      lvorm: "FMAC",
-      meins: "PCS",
-      completionRate: "45 out of 100 Completed",
-    },
-    {
-      id: "card4",
-      title: "Promotion Productions",
-      date: "14 AUG 2024",
-      status: "Not Completed",
-      statusColor: "bg-[#2CC1AE]",
-      avatar: "/placeholder.svg?height=40&width=40",
-      column: "underApproval",
-      isActive: false,
-      matne: "000000000541E",
-      mtart: "ZCHAD7",
-      brgew: "0.04",
-      laeda: "13/09/2024",
-      matxl: "ZCHAD7",
-      lvorm: "FMAD",
-      meins: "PCS",
-      completionRate: "78 out of 100 Completed",
-    },
-    {
-      id: "card5",
-      title: "Pakistan Productions",
-      date: "14 AUG 2024",
-      status: "Not Completed",
-      statusColor: "bg-[#2CC1AE]",
-      avatar: "/placeholder.svg?height=40&width=40",
-      column: "underApproval",
-      isActive: false,
-      matne: "000000000542E",
-      mtart: "ZCHAD8",
-      brgew: "0.05",
-      laeda: "14/09/2024",
-      matxl: "ZCHAD8",
-      lvorm: "FMAE",
-      meins: "PCS",
-      completionRate: "92 out of 100 Completed",
-    },
-    {
-      id: "card6",
-      title: "Suitcases Productions",
-      date: "23 APR 2024",
-      status: "Completed",
-      statusColor: "bg-[#2CC1AE]",
-      avatar: "/placeholder.svg?height=40&width=40",
-      column: "underApproval",
-      isActive: false,
-      matne: "000000000543E",
-      mtart: "ZCHAD9",
-      brgew: "0.06",
-      laeda: "15/09/2024",
-      matxl: "ZCHAD9",
-      lvorm: "FMAF",
-      meins: "PCS",
-      completionRate: "100 out of 100 Completed",
-    },
-    {
-      id: "card7",
-      title: "Home Textile Productions",
-      date: "09 MAR 2024",
-      status: "Completed",
-      statusColor: "bg-[#C12C2C]",
-      avatar: "/placeholder.svg?height=40&width=40",
-      column: "processed",
-      isActive: false,
-      matne: "000000000544E",
-      mtart: "ZCHAD10",
-      brgew: "0.07",
-      laeda: "16/09/2024",
-      matxl: "ZCHAD10",
-      lvorm: "FMAG",
-      meins: "PCS",
-      completionRate: "88 out of 100 Completed",
-    },
-    {
-      id: "card8",
-      title: "Bangladesh Productions",
-      date: "23 APR 2024",
-      status: "Completed",
-      statusColor: "bg-[#C12C2C]",
-      avatar: "/placeholder.svg?height=40&width=40",
-      column: "processed",
-      isActive: false,
-      matne: "000000000545E",
-      mtart: "ZCHAD11",
-      brgew: "0.08",
-      laeda: "17/09/2024",
-      matxl: "ZCHAD11",
-      lvorm: "FMAH",
-      meins: "PCS",
-      completionRate: "76 out of 100 Completed",
-    },
-    {
-      id: "card9",
-      title: "Candles Productions",
-      date: "14 AUG 2024",
-      status: "Not Completed",
-      statusColor: "bg-[#C12C2C]",
-      avatar: "/placeholder.svg?height=40&width=40",
-      column: "processed",
-      isActive: false,
-      matne: "000000000546E",
-      mtart: "ZCHAD12",
-      brgew: "0.09",
-      laeda: "18/09/2024",
-      matxl: "ZCHAD12",
-      lvorm: "FMAI",
-      meins: "PCS",
-      completionRate: "63 out of 100 Completed",
-    },
-  ])
+  // API loading and revert
+  const [columnLoading, setColumnLoading] = useState<ColumnLoadingState>({});
+  const revertSnapshotRef = useRef<ColumnType[] | null>(null);
 
-  // Sync external items with internal cards data - FIXED VERSION
-  useEffect(() => {
-    if (items && items.length > 0) {
-      // Only update if there are actually new items
-      setCardsData((prevCards) => {
-        // Create a map of existing cards by ID for quick lookup
-        const existingCardsMap = new Map(prevCards.map((card) => [card.id, card]))
-
-        // Find truly new items that don't already exist
-        const newCards = items.filter((item) => !existingCardsMap.has(item.id))
-
-        // Only update state if there are actually new cards to add
-        if (newCards.length > 0) {
-          return [...prevCards, ...newCards]
-        }
-
-        // Return the same reference to prevent unnecessary re-renders
-        return prevCards
-      })
-    }
-  }, [items])
-
-  // Filter cards based on search term and filters
-  const filteredCards = useMemo(() => {
-    let filtered = cardsData
-
-    // Apply search filter
-    if (searchTerm) {
-      filtered = filtered.filter(
-        (card) =>
-          card.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          card.matne.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          card.mtart.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          card.lvorm.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          card.laeda.toLowerCase().includes(searchTerm.toLowerCase()),
-      )
-    }
-
-    // Apply filters
-    if (filters.matnr) {
-      filtered = filtered.filter((card) => card.matne === filters.matnr)
-    }
-    if (filters.laeda) {
-      filtered = filtered.filter((card) => card.laeda === filters.laeda)
-    }
-    if (filters.lvorm) {
-      filtered = filtered.filter((card) => card.lvorm === filters.lvorm)
-    }
-    if (filters.mtart) {
-      filtered = filtered.filter((card) => card.mtart === filters.mtart)
-    }
-    if (filters.matkl) {
-      filtered = filtered.filter((card) => card.matxl === filters.matkl)
-    }
-
-    return filtered
-  }, [cardsData, searchTerm, filters])
 
   const buttons = [
     { type: "Material", label: "Material" },
@@ -368,114 +130,159 @@ export default function ItemBoardView({
     { type: "Supplier", label: "Supplier" },
   ] as const
 
+  // Column mapping
+  const columnMapping = useMemo(() => ({
+    pending: "Pending",
+    underapproval: "Under Approval",
+    processed: "Processed"
+  }), []);
+
+  // Group items dynamically with search and filters
+  useEffect(() => {
+    let typedItems = filteredItems.filter(item => item.type === activeType);
+
+    // Apply search term
+    if (searchTerm) {
+      typedItems = typedItems.filter(item => {
+        if (activeType === "Material") {
+          const mat = (item as MaterialItem).material;
+          return mat.MATNR.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            mat.LAEDA.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            mat.LVORM.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            mat.MTART.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            mat.MATKL.toLowerCase().includes(searchTerm.toLowerCase());
+        } else if (activeType === "Attributes") {
+          const attr = (item as AttributesItem).attributes;
+          return attr.EDI_DC40.value1.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            // Add more for Attributes
+            false;
+        } else {
+          const sup = (item as SupplierItem).supplier;
+          return sup.KUNNR.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            sup.NAME1.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            // Add more for Supplier
+            false;
+        }
+      });
+    }
+
+    // Apply filters (adapt for type)
+    if (filters.matnr && activeType === "Material") {
+      typedItems = typedItems.filter(item => (item as MaterialItem).material.MATNR === filters.matnr);
+    }
+    if (filters.laeda && activeType === "Material") {
+      typedItems = typedItems.filter(item => (item as MaterialItem).material.LAEDA === filters.laeda);
+    }
+    if (filters.lvorm && activeType === "Material") {
+      typedItems = typedItems.filter(item => (item as MaterialItem).material.LVORM === filters.lvorm);
+    }
+    if (filters.mtart && activeType === "Material") {
+      typedItems = typedItems.filter(item => (item as MaterialItem).material.MTART === filters.mtart);
+    }
+    if (filters.matkl && activeType === "Material") {
+      typedItems = typedItems.filter(item => (item as MaterialItem).material.MATKL === filters.matkl);
+    }
+    // Add filter logic for Attributes/Supplier if needed
+
+    const grouped: { [key: string]: Item[] } = {};
+    typedItems.forEach(item => {
+      const colId = item.itemStatus.toLowerCase().replace(/\s+/g, '');
+      if (!grouped[colId]) grouped[colId] = [];
+      grouped[colId].push(item);
+    });
+
+    const keys = Object.keys(columnMapping) as (keyof typeof columnMapping)[];
+    const newColumns = keys.map(colId => ({
+      id: colId,
+      title: columnMapping[colId],
+      items: grouped[colId] || []
+    }));
+
+    // const newColumns = Object.keys(columnMapping).map(colId => ({
+    //   id: colId,
+    //   title: columnMapping[colId],
+    //   items: grouped[colId] || []
+    // }));
+    setColumns(newColumns);
+  }, [filteredItems, activeType, columnMapping, searchTerm, filters.matnr, filters.laeda, filters.actions, filters.lvorm, filters.mtart, filters.matkl]);
+
   // Cleanup effect
   useEffect(() => {
     return () => {
       if (touchTimeoutRef.current) {
         clearTimeout(touchTimeoutRef.current)
       }
-      if (touchCardClone && document.body.contains(touchCardClone)) {
-        document.body.removeChild(touchCardClone)
+      if (touchItemClone && document.body.contains(touchItemClone)) {
+        document.body.removeChild(touchItemClone)
       }
     }
-  }, [touchCardClone])
+  }, [touchItemClone])
 
-  // Convert CardData to Task for modal compatibility
-  const convertCardToTask = (card: CardData): Task => {
-    return {
-      id: card.id,
-      title: card.title,
-      description: `${card.title} - Material: ${card.matne}`,
-      column: card.column,
-      content: `Production details for ${card.title}. Material code: ${card.matne}, Type: ${card.mtart}`,
-      assignee: {
-        avatar: "https://avatar.iran.liara.run/public/25",
-        name: "Production Manager",
-        initials: "PM",
-      },
-      commentCount: 0,
-      filters: [card.status],
-      projects: [card.title],
-      status: card.status,
-      comments: [],
-      isActive: card.isActive,
-    }
-  }
-
-  // Handle delete card
-  const handleDeleteCard = (cardId: string) => {
-    const updatedCards = cardsData.filter((card) => card.id !== cardId)
-    setCardsData(updatedCards)
-
-    // Update external items if setItems is provided
-    if (setItems) {
-      setItems(updatedCards)
-    }
-
-    // If the deleted card was selected in modal, close the modal
-    if (selectedTask && selectedTask.id === cardId) {
-      setIsModalOpen(false)
-      setSelectedTask(null)
-    }
-  }
-
-  // Handle double click to set active card and open modal
-  const handleDoubleClick = (cardId: string) => {
-    console.log(touchSourceColumnId, touchSourceIndex)
-    const foundCard = filteredCards.find((card) => card.id === cardId)
-    if (!foundCard) return
-
-    const updatedCards = cardsData.map((card) => ({
-      ...card,
-      isActive: card.id === cardId,
-    }))
-    setCardsData(updatedCards)
-
-    // Update external items if setItems is provided
-    if (setItems) {
-      setItems(updatedCards)
-    }
-
-    const taskForModal = convertCardToTask({ ...foundCard, isActive: true })
-    setSelectedTask(taskForModal)
+  // Handle double click to open modal
+  const handleDoubleClick = (itemId: string) => {
+    const foundItem = filteredItems.find((item) => item._id === itemId)
+    if (!foundItem) return
+    setSelectedItem(foundItem)
     setIsModalOpen(true)
   }
 
-  // Handle task update from modal
-  const handleTaskUpdate = (updatedTask: Task) => {
-    const updatedCards = cardsData.map((card) => {
-      if (card.id === updatedTask.id) {
-        return {
-          ...card,
-          title: updatedTask.title || card.title,
-          status: updatedTask.status || card.status,
-          isActive: updatedTask.isActive || false,
-        }
-      }
-      return card
-    })
-    setCardsData(updatedCards)
-
-    // Update external items if setItems is provided
-    if (setItems) {
-      setItems(updatedCards)
+  // Handle item update from modal
+  const handleItemUpdate = async (updatedItem: Item) => {
+    if (!updatedItem._id) {
+      toast.error('Item ID is missing', { autoClose: 3000, position: 'top-right' });
+      return;
     }
-
-    if (selectedTask && selectedTask.id === updatedTask.id) {
-      setSelectedTask(updatedTask)
+    try {
+      await dispatch(updateItemAsync({ id: updatedItem._id, payload: updatedItem })).unwrap();
+      await dispatch(getItemsAsync({ page: 1, limit: 100 })).unwrap();
+      toast.success('Item updated successfully!', { autoClose: 3000, position: 'top-right' });
+      setSelectedItem(updatedItem);
+    } catch (error: unknown) {
+      let errorMessage = 'Failed to update item. Please try again.';
+      if (error instanceof Error) errorMessage = error.message;
+      else if (typeof error === 'string') errorMessage = error;
+      else if (error && typeof error === 'object' && 'message' in error) errorMessage = (error as { message: string }).message;
+      toast.error(errorMessage, { autoClose: 3000, position: 'top-right' });
     }
-  }
+  };
 
-  // Drag handlers
-  const handleDragStart = (e: React.DragEvent, cardId: string, columnId: string, index: number) => {
-    e.dataTransfer.setData("cardId", cardId)
+  // Handle delete click
+  const handleDeleteClick = (item: Item) => {
+    setItemToDelete(item);
+    setDeleteConfirmOpen(true);
+  };
+
+  // Confirm delete
+  const confirmDelete = async () => {
+    if (!itemToDelete?._id) return;
+    setDeleting(true);
+    try {
+      await dispatch(deleteItemAsync(itemToDelete._id)).unwrap();
+      await dispatch(getItemsAsync({ page: 1, limit: 100 })).unwrap();
+      toast.success('Item deleted successfully!', { autoClose: 3000, position: 'top-right' });
+      setDeleteConfirmOpen(false);
+      setItemToDelete(null);
+    } catch (error: unknown) {
+      let errorMessage = 'Failed to delete item. Please try again.';
+      if (error instanceof Error) errorMessage = error.message;
+      else if (typeof error === 'string') errorMessage = error;
+      else if (error && typeof error === 'object' && 'message' in error) errorMessage = (error as { message: string }).message;
+      toast.error(errorMessage, { autoClose: 3000, position: 'top-right' });
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleDragStart = (e: React.DragEvent, itemId: string, columnId: string, index: number) => {
+    e.dataTransfer.setData("itemId", itemId)
     e.dataTransfer.setData("sourceColumnId", columnId)
     e.dataTransfer.setData("sourceIndex", index.toString())
     e.dataTransfer.effectAllowed = "move"
-    setDraggedCard({ cardId, columnId, index })
+
+    setDraggedItem({ itemId, columnId, index })
 
     setTimeout(() => {
-      const element = document.getElementById(`card-${cardId}`)
+      const element = document.getElementById(`item-${itemId}`)
       if (element) {
         element.style.opacity = "0.8"
         element.classList.add("dragging")
@@ -488,11 +295,12 @@ export default function ItemBoardView({
     setDragOverColumn(columnId)
   }
 
-  const handleDragOverCard = (e: React.DragEvent, cardId: string) => {
+  const handleDragOverItem = (e: React.DragEvent, itemId: string) => {
     e.preventDefault()
-    if (draggedCard?.cardId === cardId) return
+    if (draggedItem?.itemId === itemId) return
 
-    setDragOverCardId(cardId)
+    setDragOverItemId(itemId)
+
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
     const y = e.clientY - rect.top
     const position = y < rect.height / 2 ? "top" : "bottom"
@@ -500,89 +308,114 @@ export default function ItemBoardView({
   }
 
   const handleDragLeave = () => {
-    setDragOverCardId(null)
+    setDragOverItemId(null)
     setDragOverPosition(null)
   }
 
-  // Handle drop
-  const handleDrop = (e: React.DragEvent, targetColumnId: string) => {
+  const handleDrop = async (e: React.DragEvent, targetColumnId: string) => {
     e.preventDefault()
-    const cardId = e.dataTransfer.getData("cardId")
 
-    const columnMapping: {
-      [key: string]: "pending" | "underApproval" | "processed"
-    } = {
-      pending: "pending",
-      underApproval: "underApproval",
-      processed: "processed",
-    }
+    const itemId = e.dataTransfer.getData("itemId")
+    const sourceColumnId = e.dataTransfer.getData("sourceColumnId")
 
-    const targetColumn = columnMapping[targetColumnId]
-    if (!targetColumn) return
+    if (sourceColumnId === targetColumnId) return
 
-    const updatedCards = cardsData.map((card) => {
-      if (card.id === cardId) {
-        return { ...card, column: targetColumn }
+    setColumnLoading(prev => ({ ...prev, [targetColumnId]: true }));
+
+    revertSnapshotRef.current = JSON.parse(JSON.stringify(columns)) as ColumnType[];
+
+    setColumns(prevColumns => {
+      const newColumns = JSON.parse(JSON.stringify(prevColumns)) as ColumnType[];
+      const sourceCol = newColumns.find(col => col.id === sourceColumnId);
+      const targetCol = newColumns.find(col => col.id === targetColumnId);
+      if (!sourceCol || !targetCol) return prevColumns;
+
+      const itemIdx = sourceCol.items.findIndex(item => item._id === itemId);
+      if (itemIdx === -1) return prevColumns;
+
+      const [movedItem] = sourceCol.items.splice(itemIdx, 1);
+
+      let insertIndex = targetCol.items.length;
+      if (dragOverItemId) {
+        const targetIdx = targetCol.items.findIndex(item => item._id === dragOverItemId);
+        if (targetIdx !== -1) {
+          insertIndex = dragOverPosition === "top" ? targetIdx : targetIdx + 1;
+        }
       }
-      return card
-    })
+      targetCol.items.splice(insertIndex, 0, movedItem);
 
-    setCardsData(updatedCards)
+      return newColumns;
+    });
 
-    // Update external items if setItems is provided
-    if (setItems) {
-      setItems(updatedCards)
+    const targetCol = columns.find(col => col.id === targetColumnId);
+    if (!targetCol) {
+      setColumnLoading(prev => ({ ...prev, [targetColumnId]: false }));
+      return;
+    }
+    const newStatus = targetCol.title as ItemStatus;
+
+    try {
+      await dispatch(updateItemAsync({ id: itemId, payload: { itemStatus: newStatus } })).unwrap();
+      await dispatch(getItemsAsync({ page: 1, limit: 100 })).unwrap();
+      toast.success('Item status updated!');
+    } catch (error: unknown) {
+      if (revertSnapshotRef.current) setColumns(revertSnapshotRef.current);
+      let errorMessage = 'Failed to update status. Reverted.';
+      if (error instanceof Error) errorMessage = error.message;
+      toast.error(errorMessage, { autoClose: 3000, position: 'top-right' });
+    } finally {
+      setColumnLoading(prev => ({ ...prev, [targetColumnId]: false }));
+      revertSnapshotRef.current = null;
     }
 
-    setDraggedCard(null)
+    setDraggedItem(null)
     setDragOverColumn(null)
-    setDragOverCardId(null)
+    setDragOverItemId(null)
     setDragOverPosition(null)
   }
 
   const handleDragEnd = () => {
-    const cards = document.querySelectorAll(".draggable-card")
-    cards.forEach((card) => {
-      const cardElement = card as HTMLElement
-      cardElement.style.opacity = "1"
-      cardElement.style.transform = "translateY(0)"
-      cardElement.classList.remove("dragging")
+    const items = document.querySelectorAll(".draggable-item")
+    items.forEach((item) => {
+      const itemElement = item as HTMLElement
+      itemElement.style.opacity = "1"
+      itemElement.style.transform = "translateY(0)"
+      itemElement.classList.remove("dragging")
     })
 
-    setDraggedCard(null)
+    setDraggedItem(null)
     setDragOverColumn(null)
-    setDragOverCardId(null)
+    setDragOverItemId(null)
     setDragOverPosition(null)
   }
 
-  // Touch handlers
-  const handleTouchStart = (e: React.TouchEvent, cardId: string, columnId: string, index: number) => {
+  const handleTouchStart = (e: React.TouchEvent, itemId: string, columnId: string, index: number) => {
     const touch = e.touches[0]
-    const card = e.currentTarget as HTMLElement
-    const rect = card.getBoundingClientRect()
+    const item = e.currentTarget as HTMLElement
+    const rect = item.getBoundingClientRect()
 
     setTouchOffset({
       x: touch.clientX - rect.left,
       y: touch.clientY - rect.top,
     })
-    setTouchSourceColumnId(columnId)
-    setTouchSourceIndex(index)
+    // setTouchSourceColumnId(columnId)
+    // setTouchSourceIndex(index)
     touchMoveCountRef.current = 0
 
     touchTimeoutRef.current = setTimeout(() => {
       setTouchDragging(true)
-      setDraggedCard({ cardId, columnId, index })
-      setTouchCard(card)
+      setDraggedItem({ itemId, columnId, index })
+      setTouchItem(item)
 
-      const clone = card.cloneNode(true) as HTMLElement
+      const clone = item.cloneNode(true) as HTMLElement
       clone.classList.add("touch-dragging")
       clone.style.width = `${rect.width}px`
       clone.style.left = `${touch.clientX - touchOffset.x}px`
       clone.style.top = `${touch.clientY - touchOffset.y}px`
       document.body.appendChild(clone)
-      setTouchCardClone(clone)
+      setTouchItemClone(clone)
 
-      card.style.opacity = "0.4"
+      item.style.opacity = "0.4"
     }, 200)
   }
 
@@ -595,12 +428,12 @@ export default function ItemBoardView({
       return
     }
 
-    if (!touchDragging || !touchCardClone) return
+    if (!touchDragging || !touchItemClone) return
 
     e.preventDefault()
     const touch = e.touches[0]
-    touchCardClone.style.left = `${touch.clientX - touchOffset.x}px`
-    touchCardClone.style.top = `${touch.clientY - touchOffset.y}px`
+    touchItemClone.style.left = `${touch.clientX - touchOffset.x}px`
+    touchItemClone.style.top = `${touch.clientY - touchOffset.y}px`
 
     const elementsUnderTouch = document.elementsFromPoint(touch.clientX, touch.clientY)
     let columnElement = null
@@ -624,8 +457,7 @@ export default function ItemBoardView({
     }
   }
 
-  // Handle touch end
-  const handleTouchEnd = () => {
+  const handleTouchEnd = async () => {
     if (touchTimeoutRef.current) {
       clearTimeout(touchTimeoutRef.current)
       touchTimeoutRef.current = null
@@ -633,40 +465,80 @@ export default function ItemBoardView({
 
     if (!touchDragging) return
 
-    if (dragOverColumn) {
-      const columnMapping: {
-        [key: string]: "pending" | "underApproval" | "processed"
-      } = {
-        pending: "pending",
-        underApproval: "underApproval",
-        processed: "processed",
+    if (dragOverColumn && draggedItem) {
+      const targetColumnId = dragOverColumn
+      const sourceColumnId = draggedItem.columnId
+
+      if (sourceColumnId === targetColumnId) {
+        // Clean up
+        if (touchItem) touchItem.style.opacity = "1"
+        if (touchItemClone) document.body.removeChild(touchItemClone)
+        setTouchItemClone(null)
+        setTouchDragging(false)
+        setTouchItem(null)
+        setDraggedItem(null)
+        setDragOverColumn(null)
+        setDragOverItemId(null)
+        setDragOverPosition(null)
+        // setTouchSourceColumnId(null)
+        // setTouchSourceIndex(null)
+        return
       }
 
-      const targetColumn = columnMapping[dragOverColumn]
-      if (targetColumn && draggedCard) {
-        const updatedCards = cardsData.map((card) => {
-          if (card.id === draggedCard.cardId) {
-            return { ...card, column: targetColumn }
+      setColumnLoading(prev => ({ ...prev, [targetColumnId]: true }));
+
+      revertSnapshotRef.current = JSON.parse(JSON.stringify(columns)) as ColumnType[];
+
+      setColumns(prevColumns => {
+        const newColumns = JSON.parse(JSON.stringify(prevColumns)) as ColumnType[];
+        const sourceCol = newColumns.find(col => col.id === sourceColumnId);
+        const targetCol = newColumns.find(col => col.id === targetColumnId);
+        if (!sourceCol || !targetCol) return prevColumns;
+
+        const itemIdx = sourceCol.items.findIndex(item => item._id === draggedItem.itemId);
+        if (itemIdx === -1) return prevColumns;
+
+        const [movedItem] = sourceCol.items.splice(itemIdx, 1);
+
+        let insertIndex = targetCol.items.length;
+        if (dragOverItemId) {
+          const targetIdx = targetCol.items.findIndex(item => item._id === dragOverItemId);
+          if (targetIdx !== -1) {
+            insertIndex = dragOverPosition === "top" ? targetIdx : targetIdx + 1;
           }
-          return card
-        })
-
-        setCardsData(updatedCards)
-
-        // Update external items if setItems is provided
-        if (setItems) {
-          setItems(updatedCards)
         }
+        targetCol.items.splice(insertIndex, 0, movedItem);
+
+        return newColumns;
+      });
+
+      const targetCol = columns.find(col => col.id === targetColumnId);
+      if (!targetCol) {
+        setColumnLoading(prev => ({ ...prev, [targetColumnId]: false }));
+        return;
+      }
+      const newStatus = targetCol.title as ItemStatus;
+
+      try {
+        await dispatch(updateItemAsync({ id: draggedItem.itemId, payload: { itemStatus: newStatus } })).unwrap();
+        await dispatch(getItemsAsync({ page: 1, limit: 100 })).unwrap();
+        toast.success('Item status updated!');
+      } catch (error: unknown) {
+        if (revertSnapshotRef.current) setColumns(revertSnapshotRef.current);
+        let errorMessage = 'Failed to update status. Reverted.';
+        if (error instanceof Error) errorMessage = error.message;
+        toast.error(errorMessage, { autoClose: 3000, position: 'top-right' });
+      } finally {
+        setColumnLoading(prev => ({ ...prev, [targetColumnId]: false }));
+        revertSnapshotRef.current = null;
       }
     }
 
     // Clean up
-    if (touchCard) {
-      touchCard.style.opacity = "1"
-    }
-    if (touchCardClone && document.body.contains(touchCardClone)) {
-      document.body.removeChild(touchCardClone)
-      setTouchCardClone(null)
+    if (touchItem) touchItem.style.opacity = "1"
+    if (touchItemClone && document.body.contains(touchItemClone)) {
+      document.body.removeChild(touchItemClone)
+      setTouchItemClone(null)
     }
 
     document.querySelectorAll("[data-column-id]").forEach((col) => {
@@ -674,18 +546,13 @@ export default function ItemBoardView({
     })
 
     setTouchDragging(false)
-    setTouchCard(null)
-    setDraggedCard(null)
+    setTouchItem(null)
+    setDraggedItem(null)
     setDragOverColumn(null)
-    setDragOverCardId(null)
+    setDragOverItemId(null)
     setDragOverPosition(null)
-    setTouchSourceColumnId(null)
-    setTouchSourceIndex(null)
-  }
-
-  // Filter cards by column
-  const getCardsByColumn = (column: "pending" | "underApproval" | "processed") => {
-    return filteredCards.filter((card) => card.column === column)
+    // setTouchSourceColumnId(null)
+    // setTouchSourceIndex(null)
   }
 
   return (
@@ -698,9 +565,8 @@ export default function ItemBoardView({
             {buttons.map(({ type, label }) => (
               <div key={type} className="flex gap-1 pt-1">
                 <Button
-                  className={`rounded-full px-4 ${
-                    activeType === type ? "shipmentTabsButton text-white" : "bg-transparent text-blue-900"
-                  } ${type !== "Supplier" ? "border-r" : ""}`}
+                  className={`rounded-full px-4 ${activeType === type ? "shipmentTabsButton text-white" : "bg-transparent text-blue-900"
+                    } ${type !== "Supplier" ? "border-r" : ""}`}
                   onClick={() => setActiveType(type)}
                 >
                   {type === "Material" && <CirclePlus className="mr-2 h-4 w-4" />}
@@ -713,129 +579,167 @@ export default function ItemBoardView({
         </div>
 
         <div className="mb-2 overflow-hidden border-none">
-          <Tabs defaultValue="material" className="w-full">
+          <Tabs value={activeType.toLowerCase()} className="w-full">
+            <TabsList className="hidden">
+              <TabsTrigger value="material">Material</TabsTrigger>
+              <TabsTrigger value="attributes">Attributes</TabsTrigger>
+              <TabsTrigger value="supplier">Supplier</TabsTrigger>
+            </TabsList>
             <TabsContent value="material" className="p-0">
               <div className="grid grid-cols-1 gap-6 p-1 md:grid-cols-3 md:p-6">
-                {/* Pending Column */}
-                <div
-                  data-column-id="pending"
-                  className={`${dragOverColumn === "pending" ? "column-drop-target" : ""}`}
-                  onDragOver={(e) => handleDragOver(e, "pending")}
-                  onDrop={(e) => handleDrop(e, "pending")}
-                >
-                  <div className="ml-2 w-fit rounded-t-[20px] bg-[#f25c54] px-4 py-2 font-medium text-white">
-                    Pending ({getCardsByColumn("pending").length})
+                {columns.map((column) => (
+                  <div
+                    key={column.id}
+                    data-column-id={column.id}
+                    className={`relative ${dragOverColumn === column.id ? "column-drop-target" : ""}`}
+                    onDragOver={(e) => handleDragOver(e, column.id)}
+                    onDrop={(e) => handleDrop(e, column.id)}
+                  >
+                    {columnLoading[column.id] && (
+                      <div className="absolute inset-0 z-10 flex items-center justify-center bg-opacity-70 bg-white">
+                        <Loader2 className="h-6 w-6 animate-spin text-[#1B2559]" />
+                      </div>
+                    )}
+                    <div className={`ml-2 w-fit rounded-t-[20px] px-4 py-2 font-medium text-white ${column.id === "pending" ? "bg-[#f25c54]" : column.id === "underapproval" ? "bg-[#8a7fde]" : "bg-[#ffc107]"
+                      }`}>
+                      {column.title} ({column.items.length})
+                    </div>
+                    {column.items.map((item, index) => (
+                      <Card
+                        key={item._id}
+                        itemData={item}
+                        onDoubleClick={() => handleDoubleClick(item._id)}
+                        onDragStart={(e) => handleDragStart(e, item._id, column.id, index)}
+                        onDragOver={(e) => handleDragOverItem(e, item._id)}
+                        onDragLeave={handleDragLeave}
+                        onDragEnd={handleDragEnd}
+                        onTouchStart={(e) => handleTouchStart(e, item._id, column.id, index)}
+                        onTouchMove={handleTouchMove}
+                        onTouchEnd={handleTouchEnd}
+                        isDragging={draggedItem?.itemId === item._id}
+                        dragOverItemId={dragOverItemId}
+                        dragOverPosition={dragOverPosition}
+                        onDelete={() => handleDeleteClick(item)}
+                        activeType={activeType}
+                      />
+                    ))}
                   </div>
-                  {getCardsByColumn("pending").map((card, index) => (
-                    <Card
-                      key={card.id}
-                      cardData={card}
-                      onDoubleClick={() => handleDoubleClick(card.id)}
-                      onDragStart={(e) => handleDragStart(e, card.id, "pending", index)}
-                      onDragOver={(e) => handleDragOverCard(e, card.id)}
-                      onDragLeave={handleDragLeave}
-                      onDragEnd={handleDragEnd}
-                      onTouchStart={(e) => handleTouchStart(e, card.id, "pending", index)}
-                      onTouchMove={handleTouchMove}
-                      onTouchEnd={handleTouchEnd}
-                      isDragging={draggedCard?.cardId === card.id}
-                      dragOverCardId={dragOverCardId}
-                      dragOverPosition={dragOverPosition}
-                      onDelete={() => handleDeleteCard(card.id)}
-                    />
-                  ))}
-                </div>
-
-                {/* Under Approval Column */}
-                <div
-                  data-column-id="underApproval"
-                  className={`${dragOverColumn === "underApproval" ? "column-drop-target" : ""}`}
-                  onDragOver={(e) => handleDragOver(e, "underApproval")}
-                  onDrop={(e) => handleDrop(e, "underApproval")}
-                >
-                  <div className="ml-2 w-fit rounded-t-[20px] bg-[#8a7fde] px-4 py-2 font-medium text-white">
-                    Under Approval ({getCardsByColumn("underApproval").length})
-                  </div>
-                  {getCardsByColumn("underApproval").map((card, index) => (
-                    <Card
-                      key={card.id}
-                      cardData={card}
-                      onDoubleClick={() => handleDoubleClick(card.id)}
-                      onDragStart={(e) => handleDragStart(e, card.id, "underApproval", index)}
-                      onDragOver={(e) => handleDragOverCard(e, card.id)}
-                      onDragLeave={handleDragLeave}
-                      onDragEnd={handleDragEnd}
-                      onTouchStart={(e) => handleTouchStart(e, card.id, "underApproval", index)}
-                      onTouchMove={handleTouchMove}
-                      onTouchEnd={handleTouchEnd}
-                      isDragging={draggedCard?.cardId === card.id}
-                      dragOverCardId={dragOverCardId}
-                      dragOverPosition={dragOverPosition}
-                      onDelete={() => handleDeleteCard(card.id)}
-                    />
-                  ))}
-                </div>
-
-                {/* Processed Column */}
-                <div
-                  data-column-id="processed"
-                  className={`${dragOverColumn === "processed" ? "column-drop-target" : ""}`}
-                  onDragOver={(e) => handleDragOver(e, "processed")}
-                  onDrop={(e) => handleDrop(e, "processed")}
-                >
-                  <div className="ml-2 w-fit rounded-t-[20px] bg-[#ffc107] px-4 py-2 font-medium text-white">
-                    Processed ({getCardsByColumn("processed").length})
-                  </div>
-                  {getCardsByColumn("processed").map((card, index) => (
-                    <Card
-                      key={card.id}
-                      cardData={card}
-                      onDoubleClick={() => handleDoubleClick(card.id)}
-                      onDragStart={(e) => handleDragStart(e, card.id, "processed", index)}
-                      onDragOver={(e) => handleDragOverCard(e, card.id)}
-                      onDragLeave={handleDragLeave}
-                      onDragEnd={handleDragEnd}
-                      onTouchStart={(e) => handleTouchStart(e, card.id, "processed", index)}
-                      onTouchMove={handleTouchMove}
-                      onTouchEnd={handleTouchEnd}
-                      isDragging={draggedCard?.cardId === card.id}
-                      dragOverCardId={dragOverCardId}
-                      dragOverPosition={dragOverPosition}
-                      onDelete={() => handleDeleteCard(card.id)}
-                    />
-                  ))}
-                </div>
+                ))}
               </div>
             </TabsContent>
-            <TabsContent value="attributes">
-              <div className="p-6">
-                <p className="text-center text-gray-500">Attributes content</p>
+            <TabsContent value="attributes" className="p-0">
+              <div className="grid grid-cols-1 gap-6 p-1 md:grid-cols-3 md:p-6">
+                {columns.map((column) => (
+                  <div
+                    key={column.id}
+                    data-column-id={column.id}
+                    className={`relative ${dragOverColumn === column.id ? "column-drop-target" : ""}`}
+                    onDragOver={(e) => handleDragOver(e, column.id)}
+                    onDrop={(e) => handleDrop(e, column.id)}
+                  >
+                    {columnLoading[column.id] && (
+                      <div className="absolute inset-0 z-10 flex items-center justify-center bg-opacity-70 bg-white">
+                        <Loader2 className="h-6 w-6 animate-spin text-[#1B2559]" />
+                      </div>
+                    )}
+                    <div className={`ml-2 w-fit rounded-t-[20px] px-4 py-2 font-medium text-white ${column.id === "pending" ? "bg-[#f25c54]" : column.id === "underapproval" ? "bg-[#8a7fde]" : "bg-[#ffc107]"
+                      }`}>
+                      {column.title} ({column.items.length})
+                    </div>
+                    {column.items.map((item, index) => (
+                      <Card
+                        key={item._id}
+                        itemData={item}
+                        onDoubleClick={() => handleDoubleClick(item._id)}
+                        onDragStart={(e) => handleDragStart(e, item._id, column.id, index)}
+                        onDragOver={(e) => handleDragOverItem(e, item._id)}
+                        onDragLeave={handleDragLeave}
+                        onDragEnd={handleDragEnd}
+                        onTouchStart={(e) => handleTouchStart(e, item._id, column.id, index)}
+                        onTouchMove={handleTouchMove}
+                        onTouchEnd={handleTouchEnd}
+                        isDragging={draggedItem?.itemId === item._id}
+                        dragOverItemId={dragOverItemId}
+                        dragOverPosition={dragOverPosition}
+                        onDelete={() => handleDeleteClick(item)}
+                        activeType={activeType}
+                      />
+                    ))}
+                  </div>
+                ))}
               </div>
             </TabsContent>
-            <TabsContent value="supplier">
-              <div className="p-6">
-                <p className="text-center text-gray-500">Supplier content</p>
+            <TabsContent value="supplier" className="p-0">
+              <div className="grid grid-cols-1 gap-6 p-1 md:grid-cols-3 md:p-6">
+                {columns.map((column) => (
+                  <div
+                    key={column.id}
+                    data-column-id={column.id}
+                    className={`relative ${dragOverColumn === column.id ? "column-drop-target" : ""}`}
+                    onDragOver={(e) => handleDragOver(e, column.id)}
+                    onDrop={(e) => handleDrop(e, column.id)}
+                  >
+                    {columnLoading[column.id] && (
+                      <div className="absolute inset-0 z-10 flex items-center justify-center bg-opacity-70 bg-white">
+                        <Loader2 className="h-6 w-6 animate-spin text-[#1B2559]" />
+                      </div>
+                    )}
+                    <div className={`ml-2 w-fit rounded-t-[20px] px-4 py-2 font-medium text-white ${column.id === "pending" ? "bg-[#f25c54]" : column.id === "underapproval" ? "bg-[#8a7fde]" : "bg-[#ffc107]"
+                      }`}>
+                      {column.title} ({column.items.length})
+                    </div>
+                    {column.items.map((item, index) => (
+                      <Card
+                        key={item._id}
+                        itemData={item}
+                        onDoubleClick={() => handleDoubleClick(item._id)}
+                        onDragStart={(e) => handleDragStart(e, item._id, column.id, index)}
+                        onDragOver={(e) => handleDragOverItem(e, item._id)}
+                        onDragLeave={handleDragLeave}
+                        onDragEnd={handleDragEnd}
+                        onTouchStart={(e) => handleTouchStart(e, item._id, column.id, index)}
+                        onTouchMove={handleTouchMove}
+                        onTouchEnd={handleTouchEnd}
+                        isDragging={draggedItem?.itemId === item._id}
+                        dragOverItemId={dragOverItemId}
+                        dragOverPosition={dragOverPosition}
+                        onDelete={() => handleDeleteClick(item)}
+                        activeType={activeType}
+                      />
+                    ))}
+                  </div>
+                ))}
               </div>
             </TabsContent>
           </Tabs>
         </div>
       </div>
 
-      {/* Task Detail Modal */}
-      {selectedTask && (
-        <TaskDetailModal
+      {/* Item Detail Modal */}
+      {selectedItem && (
+        <ItemDetailModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
-          task={selectedTask}
-          onTaskUpdate={handleTaskUpdate}
+          item={selectedItem}
+          onItemUpdate={handleItemUpdate}
         />
       )}
+
+      {/* Delete Confirmation */}
+      <DeleteConfirmationDialog
+        open={deleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        onConfirm={confirmDelete}
+        deleting={deleting}
+        title="Confirm Item Deletion"
+        description="Are you sure you want to delete this item? This action cannot be undone."
+      />
     </div>
   )
 }
 
 interface CardProps {
-  cardData: CardData
+  itemData: Item
   onDoubleClick: () => void
   onDragStart: (e: React.DragEvent) => void
   onDragOver: (e: React.DragEvent) => void
@@ -845,13 +749,14 @@ interface CardProps {
   onTouchMove: (e: React.TouchEvent) => void
   onTouchEnd: () => void
   isDragging: boolean
-  dragOverCardId: string | null
+  dragOverItemId: string | null
   dragOverPosition: "top" | "bottom" | null
   onDelete: () => void
+  activeType: TransportType
 }
 
 function Card({
-  cardData,
+  itemData,
   onDoubleClick,
   onDragStart,
   onDragOver,
@@ -861,43 +766,29 @@ function Card({
   onTouchMove,
   onTouchEnd,
   isDragging,
-  dragOverCardId,
+  dragOverItemId,
   dragOverPosition,
   onDelete,
+  activeType,
 }: CardProps) {
-  const { title, date, status, isActive, matne, mtart, brgew, laeda, matxl, lvorm, meins, completionRate, id } =
-    cardData
+  const title = `${activeType} Item ${itemData.itemNumber || ''}`;
+  const date = itemData.createdAt ? new Date(itemData.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A';
+  const status = itemData.status;
+  const completionRate = status === 'Completed' ? '100 out of 100 Completed' : '0 out of 100 Completed';  // Simple calculation
+  console.log("completionRate:", completionRate);
+  const [menuPopoverOpen, setMenuPopoverOpen] = useState(false)
+  // const isActive = false;  // Removed as per previous
 
-  const getTypeStyles = (type: string) => {
-    switch (type) {
-      case "NOOS Productions":
-        return "bg-[#EEF1FF] text-[#4B57B9]"
-      case "Promotion Productions":
-        return "bg-[#FFF8E6] text-[#B99B4B]"
-      case "Home Textile Productions":
-        return "bg-[#FFE6F7] text-[#B94B99]"
-      case "Airfryer Productions":
-        return "bg-[#E6FFF8] text-[#4BB99B]"
-      case "Pakistan Productions":
-        return "bg-[#F1FFE6] text-[#4BB94B]"
-      case "Bangladesh Productions":
-        return "bg-[#EEF1FF] text-[#4B57B9]"
-      case "China Productions":
-        return "bg-[#FFE6E6] text-[#B94B4B]"
-      case "Suitcases Productions":
-        return "bg-[#EEF1FF] text-[#4B57B9]"
-      case "Candles Productions":
-        return "bg-[#FFE6F7] text-[#B94B99]"
-      default:
-        return "bg-[#EEF1FF] text-[#4B57B9]"
-    }
+  const getTypeStyles = () => {
+    // Adapt based on type or status
+    return "bg-[#EEF1FF] text-[#4B57B9]"
   }
 
   const getBorderColor = () => {
-    switch (cardData.column) {
+    switch (itemData.itemStatus.toLowerCase().replace(/\s+/g, '')) {
       case "pending":
         return "border-[#f25c54]"
-      case "underApproval":
+      case "underapproval":
         return "border-[#8a7fde]"
       case "processed":
         return "border-[#ffc107]"
@@ -906,12 +797,56 @@ function Card({
     }
   }
 
+  const getStatusColor = () => {
+    return status === "Completed" ? "productBoardCompletedstatus" : "productBoardNotCompletedstatus";
+  }
+
+  const getCompletionColor = () => {
+    return itemData.status === "Completed" ? "bg-[#71CD43]" : "bg-[#f25c54]";
+  };
+
+  let matneValue = 'N/A';
+  let mtartValue = 'N/A';
+  let brgewValue = 'N/A';
+  let laedaValue = 'N/A';
+  let matxlValue = 'N/A';
+  let lvormValue = 'N/A';
+  let meinsValue = 'N/A';
+
+  if (activeType === "Material" && 'material' in itemData) {
+    const mat = (itemData as MaterialItem).material;
+    matneValue = mat.MATNR;
+    mtartValue = mat.MTART;
+    brgewValue = mat.BRGEW.toString();
+    laedaValue = mat.LAEDA;
+    matxlValue = mat.MATKL;
+    lvormValue = mat.LVORM;
+    meinsValue = mat.MEINS;
+  } else if (activeType === "Attributes" && 'attributes' in itemData) {
+    const attr = (itemData as AttributesItem).attributes;
+    matneValue = attr.EDI_DC40.value1;
+    mtartValue = attr.E1LFA1M.value1;
+    brgewValue = attr.E1LFA1M_E1LFB1M.value1;
+    laedaValue = attr.E1LFA1M_E1LFM1M.value1;
+    matxlValue = attr.E1LFA1M_E1LFASM.value1;
+    lvormValue = attr.E1LFA1M_E1LFBKM.value1;
+    meinsValue = attr.EDI_DC40.value2;  // Adapt as needed
+  } else if (activeType === "Supplier" && 'supplier' in itemData) {
+    const sup = (itemData as SupplierItem).supplier;
+    matneValue = sup.KUNNR;
+    mtartValue = sup.LIFNR;
+    brgewValue = sup.KTOKD;
+    laedaValue = sup.LAND1;
+    matxlValue = sup.NAME1;
+    lvormValue = sup.NAME2;
+    meinsValue = sup.ORT01;
+  }
+
   return (
     <div
-      id={`card-${id}`}
-      className={`border-l-[6px] ${getBorderColor()} draggable-card relative mb-4 cursor-pointer rounded-lg px-2 py-4 transition-all duration-200 md:p-4 ${
-        isActive ? "bg-[#012F53] text-white" : "bg-white"
-      } ${isDragging ? "dragging" : ""}`}
+      id={`item-${itemData._id}`}
+      className={`border-l-[6px] ${getBorderColor()} draggable-item relative mb-4 cursor-pointer rounded-lg px-2 py-4 transition-all duration-200 md:p-4 bg-white ${isDragging ? "dragging" : ""
+        }`}
       draggable
       onDoubleClick={onDoubleClick}
       onDragStart={onDragStart}
@@ -923,60 +858,73 @@ function Card({
       onTouchEnd={onTouchEnd}
     >
       {/* Top drop indicator */}
-      {dragOverCardId === id && dragOverPosition === "top" && (
+      {dragOverItemId === itemData._id && dragOverPosition === "top" && (
         <div className="absolute left-0 right-0 top-0 z-20 h-2 -translate-y-1 rounded-full bg-blue-500 shadow-md"></div>
       )}
 
-      <div className="absolute right-2 top-2 cursor-pointer rounded-full bg-white p-1 shadow-sm">
+      <div
+        className="absolute right-2 top-2 cursor-pointer rounded-full bg-white p-1 shadow-sm"
+        onMouseDown={(e) => e.stopPropagation()}
+        onTouchStart={(e) => e.stopPropagation()}
+      >
         <MenuPopover
           trigger={
-            <Button className="bg-transparent text-blue-950">
-              <EllipsisVertical />
+            <Button
+              onClick={e => {
+                e.stopPropagation()
+                setMenuPopoverOpen(!menuPopoverOpen)
+              }}
+              className="bg-transparent text-blue-950">
+              <MoreHorizontal />
             </Button>
           }
+          open={menuPopoverOpen}
+          onOpenChange={setMenuPopoverOpen}
+          onEdit={onDoubleClick}
           onDelete={onDelete}
         />
       </div>
 
       <div
-        className={`mb-2 w-fit rounded-full px-3 py-1 text-xs font-medium ${
-          isActive ? "bg-white text-gray-800" : getTypeStyles(title)
-        }`}
+        className={`mb-2 w-fit rounded-full px-3 py-1 text-xs font-medium ${getTypeStyles()}`}
       >
         {title}
       </div>
 
       <div className="mb-2 grid grid-cols-3 gap-2 text-xs">
         <div>
-          <div className={`font-semibold ${isActive ? "text-gray-200" : "text-gray-700"}`}>MATNE</div>
-          <div className={isActive ? "text-gray-300" : "text-gray-600"}>{matne}</div>
+          <div className="font-semibold text-gray-700">MATNE</div>
+          <div className="text-gray-600">
+            {matneValue?.length > 10
+              ? matneValue.slice(0, 10) + "..."
+              : matneValue}
+          </div>
+
         </div>
         <div>
-          <div className={`font-semibold ${isActive ? "text-gray-200" : "text-gray-700"}`}>MTART</div>
-          <div className={isActive ? "text-gray-300" : "text-gray-600"}>{mtart}</div>
+          <div className="font-semibold text-gray-700">MTART</div>
+          <div className="text-gray-600">{mtartValue}</div>
         </div>
         <div>
-          <div className={`font-semibold ${isActive ? "text-gray-200" : "text-gray-700"}`}>BRGEW</div>
-          <div className={isActive ? "text-gray-300" : "text-gray-600"}>{brgew}</div>
+          <div className="font-semibold text-gray-700">BRGEW</div>
+          <div className="text-gray-600">{brgewValue}</div>
         </div>
       </div>
 
       <div className="mb-2 grid grid-cols-3 gap-2 text-xs">
         <div>
-          <div className={`font-semibold ${isActive ? "text-gray-200" : "text-gray-700"}`}>LAEDA</div>
-          <div className={isActive ? "text-gray-300" : "text-gray-600"}>{laeda}</div>
+          <div className="font-semibold text-gray-700">LAEDA</div>
+          <div className="text-gray-600">{laedaValue}</div>
         </div>
         <div>
-          <div className={`font-semibold ${isActive ? "text-gray-200" : "text-gray-700"}`}>MATXL</div>
-          <div className={isActive ? "text-gray-300" : "text-gray-600"}>{matxl}</div>
+          <div className="font-semibold text-gray-700">MATXL</div>
+          <div className="text-gray-600">{matxlValue}</div>
         </div>
         <div>
           <div className="relative">
-            <div className={`font-semibold ${isActive ? "text-gray-200" : "text-gray-700"}`}>STATUS</div>
+            <div className="font-semibold text-gray-700">STATUS</div>
             <div
-              className={`rounded-md text-white ${
-                status === "Completed" ? "productBoardCompletedstatus" : "productBoardNotCompletedstatus"
-              } inline-flex items-center rounded px-2 py-0.5 text-[10px]`}
+              className={`rounded-md text-white ${getStatusColor()} inline-flex items-center rounded px-2 py-0.5 text-[10px]`}
             >
               {status}
             </div>
@@ -986,17 +934,17 @@ function Card({
 
       <div className="mb-4 grid grid-cols-3 gap-2 text-xs">
         <div>
-          <div className={`font-semibold ${isActive ? "text-gray-200" : "text-gray-700"}`}>LVORM</div>
-          <div className={isActive ? "text-gray-300" : "text-gray-600"}>{lvorm}</div>
+          <div className="font-semibold text-gray-700">LVORM</div>
+          <div className="text-gray-600">{lvormValue}</div>
         </div>
         <div className="col-span-2">
-          <div className={`font-semibold ${isActive ? "text-gray-200" : "text-gray-700"}`}>MEINS</div>
-          <div className={isActive ? "text-gray-300" : "text-gray-600"}>{meins}</div>
+          <div className="font-semibold text-gray-700">MEINS</div>
+          <div className="text-gray-600">{meinsValue}</div>
         </div>
       </div>
 
-      <div className={`mt-2 flex items-center justify-between border-t pt-2 ${isActive ? "border-gray-600" : ""}`}>
-        <div className={`flex ${cardData.statusColor} items-center rounded-full px-2 py-1`}>
+      <div className="mt-2 flex items-center justify-between border-t pt-2">
+        <div className={`flex ${getCompletionColor()} items-center rounded-full px-2 py-1`}>
           <Avatar className="h-6 w-6 border bg-slate-300">
             <AvatarImage src="https://avatar.iran.liara.run/public/25" />
             <AvatarFallback>A</AvatarFallback>
@@ -1014,19 +962,19 @@ function Card({
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className={`mr-1 ${isActive ? "text-white" : "text-blue-500"}`}
+            className="mr-1 text-blue-500"
           >
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
             <line x1="16" y1="2" x2="16" y2="6" />
             <line x1="8" y1="2" x2="8" y2="6" />
             <line x1="3" y1="10" x2="21" y2="10" />
           </svg>
-          <span className={`text-xs font-medium ${isActive ? "text-white" : ""}`}>{date}</span>
+          <span className="text-xs font-medium">{date}</span>
         </div>
       </div>
 
       {/* Bottom drop indicator */}
-      {dragOverCardId === id && dragOverPosition === "bottom" && (
+      {dragOverItemId === itemData._id && dragOverPosition === "bottom" && (
         <div className="absolute bottom-0 left-0 right-0 z-20 h-2 translate-y-1 rounded-full bg-blue-500 shadow-md"></div>
       )}
     </div>

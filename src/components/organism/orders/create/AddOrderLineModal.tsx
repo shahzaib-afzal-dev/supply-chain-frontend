@@ -71,8 +71,8 @@ const AddOrderLineModal: React.FC<AddOrderLineModalProps> = ({ isOpen, setIsOpen
       if (nested) {
         const nestedValue = prev[nested];
         if (nestedValue && typeof nestedValue === 'object' && !Array.isArray(nestedValue) && nestedValue !== null) {
-          const parsedValue = ['grossPrice', 'discountPercentage', 'netPrice', 'netWeight'].includes(field) 
-            ? Number(value) || 0 
+          const parsedValue = ['grossPrice', 'discountPercentage', 'netPrice', 'netWeight'].includes(field)
+            ? Number(value) || 0
             : value;
           return {
             ...prev,
@@ -147,11 +147,11 @@ const AddOrderLineModal: React.FC<AddOrderLineModalProps> = ({ isOpen, setIsOpen
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="sm:max-w-[625px] rounded-[32px] p-0 border-none gap-0 bg-white">
+      <DialogContent className="sm:max-w-[800px] rounded-[32px] p-0 border-none gap-0 bg-white">
         <div className="bg-primary py-4 px-6 rounded-t-[32px] shadow-md relative">
-        <DialogHeader >
-          <DialogTitle className="text-lg text-white font-medium">Add New Order Line</DialogTitle>
-        </DialogHeader>
+          <DialogHeader >
+            <DialogTitle className="text-lg text-white font-medium">Add New Order Line</DialogTitle>
+          </DialogHeader>
         </div>
         <div className="p-4 max-h-[400px] overflow-y-auto">
           <p className="text-sm text-gray-600 mb-4">Put your data according to these field of OneSCP?</p>
@@ -183,40 +183,40 @@ const AddOrderLineModal: React.FC<AddOrderLineModalProps> = ({ isOpen, setIsOpen
                 onChange={(e) => handleInputChange('process', e.target.value)}
               />
             </div>
-         <div className="space-y-4">
-  <Input
-    label="Sales Order Line"
-    placeholder="Enter Sales Order Line"
-    value={formData.salesOrderNumber || ''}
-    onChange={(e) => handleInputChange('salesOrderNumber', e.target.value)}
-  />
-  <Input
-    label="Quantity"
-    type="number"
-    placeholder="Enter Quantity"
-    value={formData.deliverySchedule?.[0].quantity?.toString() || ''}
-    onChange={(e) => handleInputChange('quantity', e.target.value)}
-  />
-  <Input
-    label="Net Price"
-    type="number"
-    placeholder="Enter Net Price"
-    value={formData.prices?.netPrice?.toString() || ''}
-    onChange={(e) => handleInputChange('netPrice', e.target.value, 'prices')}
-  />
-  <Input
-    label="Logistics"
-    placeholder="Enter Logistics"
-    value={formData.deliverySchedule?.[0].logisticalStatus || ''}
-    onChange={(e) => handleInputChange('logistics', e.target.value)}
-  />
-  <Input
-    label="Location"
-    placeholder="Enter Location"
-    value={formData.deliverySchedule?.[0].location || ''}
-    onChange={(e) => handleInputChange('location', e.target.value)}
-  />
-</div>
+            <div className="space-y-4">
+              <Input
+                label="Sales Order Line"
+                placeholder="Enter Sales Order Line"
+                value={formData.salesOrderNumber || ''}
+                onChange={(e) => handleInputChange('salesOrderNumber', e.target.value)}
+              />
+              <Input
+                label="Quantity"
+                type="number"
+                placeholder="Enter Quantity"
+                value={formData.deliverySchedule?.[0].quantity?.toString() || ''}
+                onChange={(e) => handleInputChange('quantity', e.target.value)}
+              />
+              <Input
+                label="Net Price"
+                type="number"
+                placeholder="Enter Net Price"
+                value={formData.prices?.netPrice?.toString() || ''}
+                onChange={(e) => handleInputChange('netPrice', e.target.value, 'prices')}
+              />
+              <Input
+                label="Logistics"
+                placeholder="Enter Logistics"
+                value={formData.deliverySchedule?.[0].logisticalStatus || ''}
+                onChange={(e) => handleInputChange('logistics', e.target.value)}
+              />
+              <Input
+                label="Location"
+                placeholder="Enter Location"
+                value={formData.deliverySchedule?.[0].location || ''}
+                onChange={(e) => handleInputChange('location', e.target.value)}
+              />
+            </div>
           </div>
           <div className="flex items-center mt-4">
             <Checkbox

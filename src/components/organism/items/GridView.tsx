@@ -6,116 +6,151 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { CirclePlus } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useMemo } from "react"
 import tabBorderSvg from "@/assets/shipment/overview/tabBorder.svg"
 import Image from "next/image"
-import TaskDetailModal from "@/components/organism/product-development/boardView/TaskDetailModal"
+import ItemDetailModal from "./details/ItemDetailModal"  // Replace TaskDetailModal; adjust path if needed
+import { useItemFilter } from '@/contexts/ItemFilterContext'  // Add for dynamic items
+import { useAppDispatch, useAppSelector } from '@/store/hooks'  // Add for dispatch
+import { selectUser } from '@/store/modules/user/selectors'  // Add for user role
+import { updateItemAsync, deleteItemAsync, getItemsAsync } from '@/store/modules/items/thunks'  // Add for API calls
+import { toast } from 'react-toastify'  // Add for notifications
+import DeleteConfirmationDialog from "@/components/organism/dashboard/DeleteConfirmationDialog"  // Add for delete modal
+import { MoreHorizontal, Loader2 } from "lucide-react"  // Add MoreHorizontal for popover, Loader2 for loading
+import MenuPopover from '../../organism/MenuPopover'  // Add; adjust path to match orders (e.g., '@/components/MenuPopover')
+import { Item, ItemStatus, MaterialItem, SupplierItem, AttributesItem } from '@/store/modules/items/types'  // Add Item type; remove CardData/Task
 
 type TransportType = "Supplier" | "Attributes" | "Material"
 
-// Define card data structure
-interface CardData {
-  id: string
-  matne: string
-  laeda: string
-  statusType: string
-  statusColor: string
-  column: "pending" | "underApproval" | "processed"
-  isActive?: boolean
-  lvorm: string
-  mtart: string
-  matxl: string
-  meins: string
-  brgew: string
+interface ColumnType {
+  id: string;
+  title: string;
+  items: Item[];
 }
 
-// Task interface for modal compatibility
-interface Task {
-  id: string
-  title: string
-  description?: string
-  column: string
-  content: string
-  assignee: {
-    avatar: string
-    name: string
-    initials: string
-  }
-  commentCount: number
-  filters?: string[]
-  projects?: string[]
-  status?: string
-  comments?: string[]
-  isActive?: boolean
+interface ColumnLoadingState {
+  [key: string]: boolean;
 }
 
 const dragStyles = `
-  .dragging {
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-    border: 2px solid #3b82f6;
-    transform: scale(1.02);
-    z-index: 50;
-    opacity: 0.8;
-  }
+.dragging {
+  box-shadow: 0 20px 25px -5px rgba(128, 128, 128, 0.3), 0 10px 10px -5px rgba(128, 128, 128, 0.2);
+  transform: rotate(5deg);
+  opacity: 1 !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
   
-  .card-drop-indicator {
-    height: 4px;
-    background-color: #3b82f6;
-    border-radius: 2px;
-    margin: 8px 0;
-    transition: all 0.2s ease;
-  }
+.card-drop-indicator {
+  height: 4px;
+  background-color: #3b82f6;
+  border-radius: 2px;
+  margin: 8px 0;
+  transition: all 0.2s ease;
+}
 
-  .touch-dragging {
-    position: absolute;
-    z-index: 100;
-    pointer-events: none;
-    opacity: 0.8;
-    transform: scale(0.95);
-    transition: none;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  }
+.touch-dragging {
+  position: fixed;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 1 !important;
+  transform: scale(1.08) rotate(8deg);
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+  box-shadow: 0 20px 25px -5px rgba(128, 128, 128, 0.3), 0 10px 10px -5px rgba(128, 128, 128, 0.2);
+  border-radius: 12px;
+  border: 3px solid rgba(0, 0, 0, 0.1);
+  background-color: white !important;
+}
 
-  .column-drop-target {
-    background-color: rgba(59, 130, 246, 0.1);
-    border-radius: 0.5rem;
-    transition: all 0.2s ease;
-  }
+.drag-placeholder {
+  background-color: rgba(128, 128, 128, 0.2);
+  border-radius: 12px;
+  opacity: 1 !important;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  height: 0;
+  overflow: hidden;
+}
 
-  .card-active {
-    background-color: #012F53 !important;
-    color: white !important;
-  }
+.column-highlight {
+  background-color: rgba(59, 130, 246, 0.1);
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
 
-  .card-active .text-gray-800 {
-    color: white !important;
-  }
+.card-active {
+  background-color: #012F53 !important;
+  color: white !important;
+}
 
-  .card-active .text-gray-600 {
-    color: rgba(255, 255, 255, 0.8) !important;
+.card-active .text-gray-800 {
+  color: white !important;
+}
+
+.card-active .text-gray-600 {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.card-active .text-gray-500 {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+.dropping {
+  animation: dropBounce 0.5s ease-out forwards;
+}
+
+@keyframes dropBounce {
+  0% {
+    transform: translateY(-20px) scale(1.08);
   }
+  70% {
+    transform: translateY(10px) scale(1.0);
+  }
+  100% {
+    transform: translateY(0) scale(1.0);
+  }
+}
+
+.draggable-order {
+  transition: all 0.3s ease;
+}
 `
 
 export default function ItemGridViewCards() {
   const [activeType, setActiveType] = useState<TransportType>("Material")
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [selectedTask, setSelectedTask] = useState<Task | null>(null)
+  const [selectedItem, setSelectedItem] = useState<Item | null>(null)
+  const { filteredItems } = useItemFilter();  // Add for dynamic data
+  const dispatch = useAppDispatch();  // Add
+  const user = useAppSelector(selectUser);  // Add for user role in popover
+  const [menuPopoverOpen, setMenuPopoverOpen] = useState(false)
 
-  // Drag and drop states
-  const [draggedCard, setDraggedCard] = useState<{ cardId: string; columnId: string; index: number } | null>(null)
+  // Delete states (add)
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState<Item | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  // Columns for dynamic grouping (add)
+  const [columns, setColumns] = useState<ColumnType[]>([]);
+
+  // Drag and drop states (update)
+  const [draggedItem, setDraggedItem] = useState<{ itemId: string; columnId: string; index: number } | null>(null)
   const [dragOverColumn, setDragOverColumn] = useState<string | null>(null)
-  const [dragOverCardId, setDragOverCardId] = useState<string | null>(null)
+  const [dragOverItemId, setDragOverItemId] = useState<string | null>(null)
   const [dragOverPosition, setDragOverPosition] = useState<"top" | "bottom" | null>(null)
 
-  // Touch drag states
+  // Touch drag states (update card to item)
   const [touchDragging, setTouchDragging] = useState(false)
   const [touchOffset, setTouchOffset] = useState({ x: 0, y: 0 })
-  const [touchCard, setTouchCard] = useState<HTMLElement | null>(null)
-  const [touchCardClone, setTouchCardClone] = useState<HTMLElement | null>(null)
-  const [touchSourceColumnId, setTouchSourceColumnId] = useState<string | null>(null)
-  const [touchSourceIndex, setTouchSourceIndex] = useState<number | null>(null)
+  const [touchItem, setTouchItem] = useState<HTMLElement | null>(null)
+  const [touchItemClone, setTouchItemClone] = useState<HTMLElement | null>(null)
+  // const [touchSourceColumnId, setTouchSourceColumnId] = useState<string | null>(null)
+  // const [touchSourceIndex, setTouchSourceIndex] = useState<number | null>(null)
   const touchTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const touchMoveCountRef = useRef<number>(0)
+
+  // Add for API loading and revert
+  const [columnLoading, setColumnLoading] = useState<ColumnLoadingState>({});
+  const revertSnapshotRef = useRef<ColumnType[] | null>(null);
 
   const buttons = [
     { type: "Material", label: "Material" },
@@ -123,135 +158,31 @@ export default function ItemGridViewCards() {
     { type: "Supplier", label: "Supplier" },
   ] as const
 
-  // Initial cards data with unique IDs
-  const [cardsData, setCardsData] = useState<CardData[]>([
-    {
-      id: "card1",
-      matne: "000000000000000153340",
-      laeda: "01/24/2024",
-      statusType: "Pending",
-      statusColor: "bg-yellow-500 hover:bg-yellow-600",
-      column: "pending",
-      isActive: false,
-      lvorm: "HAWA",
-      mtart: "1DSHO4",
-      matxl: "2DSHO4",
-      meins: "PCE",
-      brgew: "0.01",
-    },
-    {
-      id: "card2",
-      matne: "000000000000000153355",
-      laeda: "10/23/2024",
-      statusType: "Completed",
-      statusColor: "bg-green-500 hover:bg-green-600",
-      column: "pending",
-      isActive: false,
-      lvorm: "HAWA",
-      mtart: "1DSHO4",
-      matxl: "2DSHO4",
-      meins: "PCE",
-      brgew: "0.01",
-    },
-    {
-      id: "card3",
-      matne: "000000000000000155669",
-      laeda: "10/21/2024",
-      statusType: "Not Completed",
-      statusColor: "bg-red-500 hover:bg-red-600",
-      column: "pending",
-      isActive: false,
-      lvorm: "HAWA",
-      mtart: "1DSHO4",
-      matxl: "2DSHO4",
-      meins: "PCE",
-      brgew: "0.01",
-    },
-    {
-      id: "card4",
-      matne: "000000000000000153345",
-      laeda: "01/23/2024",
-      statusType: "Completed",
-      statusColor: "bg-green-500 hover:bg-green-600",
-      column: "underApproval",
-      isActive: false,
-      lvorm: "HAWA",
-      mtart: "1DSHO4",
-      matxl: "2DSHO4",
-      meins: "PCE",
-      brgew: "0.01",
-    },
-    {
-      id: "card5",
-      matne: "000000000000000153511",
-      laeda: "10/22/2024",
-      statusType: "Not Completed",
-      statusColor: "bg-red-500 hover:bg-red-600",
-      column: "underApproval",
-      isActive: false,
-      lvorm: "HAWA",
-      mtart: "1DSHO4",
-      matxl: "2DSHO4",
-      meins: "PCE",
-      brgew: "0.01",
-    },
-    {
-      id: "card6",
-      matne: "000000000000000155300",
-      laeda: "10/20/2024",
-      statusType: "Completed",
-      statusColor: "bg-green-500 hover:bg-green-600",
-      column: "underApproval",
-      isActive: false,
-      lvorm: "HAWA",
-      mtart: "1DSHO4",
-      matxl: "2DSHO4",
-      meins: "PCE",
-      brgew: "0.01",
-    },
-    {
-      id: "card7",
-      matne: "000000000000000153456",
-      laeda: "01/20/2024",
-      statusType: "Not Completed",
-      statusColor: "bg-red-500 hover:bg-red-600",
-      column: "processed",
-      isActive: false,
-      lvorm: "HAWA",
-      mtart: "1DSHO4",
-      matxl: "2DSHO4",
-      meins: "PCE",
-      brgew: "0.01",
-    },
-    {
-      id: "card8",
-      matne: "000000000000000153356",
-      laeda: "10/20/2024",
-      statusType: "Completed",
-      statusColor: "bg-green-500 hover:bg-green-600",
-      column: "processed",
-      isActive: false,
-      lvorm: "HAWA",
-      mtart: "1DSHO4",
-      matxl: "2DSHO4",
-      meins: "PCE",
-      brgew: "0.01",
-    },
-    {
-      id: "card9",
-      matne: "000000000000000155378",
-      laeda: "10/20/2024",
-      statusType: "Completed",
-      statusColor: "bg-green-500 hover:bg-green-600",
-      column: "processed",
-      isActive: false,
-      lvorm: "HAWA",
-      mtart: "1DSHO4",
-      matxl: "2DSHO4",
-      meins: "PCE",
-      brgew: "0.01",
-    },
-  ])
+  // Column mapping (add)
+  const columnMapping = useMemo(() => ({
+    pending: "Pending",
+    underapproval: "Under Approval",
+    processed: "Processed"
+  }), []);
+
+  // Group items dynamically (add)
+  useEffect(() => {
+    const typedItems = filteredItems.filter(item => item.type === activeType);
+    const grouped: { [key: string]: Item[] } = {};
+    typedItems.forEach(item => {
+      const colId = item.itemStatus.toLowerCase().replace(/\s+/g, '');
+      if (!grouped[colId]) grouped[colId] = [];
+      grouped[colId].push(item);
+    });
+
+    const keys = Object.keys(columnMapping) as (keyof typeof columnMapping)[];
+    const newColumns = keys.map(colId => ({
+      id: colId,
+      title: columnMapping[colId],
+      items: grouped[colId] || []
+    }));
+    setColumns(newColumns);
+  }, [filteredItems, activeType, columnMapping]);
 
   // Cleanup effect
   useEffect(() => {
@@ -259,83 +190,77 @@ export default function ItemGridViewCards() {
       if (touchTimeoutRef.current) {
         clearTimeout(touchTimeoutRef.current)
       }
-      if (touchCardClone && document.body.contains(touchCardClone)) {
-        document.body.removeChild(touchCardClone)
+      if (touchItemClone && document.body.contains(touchItemClone)) {
+        document.body.removeChild(touchItemClone)
       }
     }
-  }, [touchCardClone])
+  }, [touchItemClone])
 
-  // Convert CardData to Task for modal compatibility
-  const convertCardToTask = (card: CardData): Task => {
-    return {
-      id: card.id,
-      title: `Material ${card.matne}`,
-      description: `Material details for ${card.matne}`,
-      column: card.column,
-      content: `Material code: ${card.matne}, Type: ${card.mtart}, Status: ${card.statusType}`,
-      assignee: {
-        avatar: "https://avatar.iran.liara.run/public/25",
-        name: "Material Manager",
-        initials: "MM",
-      },
-      commentCount: 0,
-      filters: [card.statusType],
-      projects: [`Material ${card.matne}`],
-      status: card.statusType,
-      comments: [],
-      isActive: card.isActive,
-    }
-  }
-
-  // Handle double click to set active card and open modal
-  const handleDoubleClick = (cardId: string) => {
-    console.log(touchSourceColumnId,touchSourceIndex)
-    const foundCard = cardsData.find((card) => card.id === cardId)
-    if (!foundCard) return
-
-    const updatedCards = cardsData.map((card) => ({
-      ...card,
-      isActive: card.id === cardId,
-    }))
-
-    setCardsData(updatedCards)
-
-    const taskForModal = convertCardToTask({ ...foundCard, isActive: true })
-    setSelectedTask(taskForModal)
+  // Handle double click to open modal
+  const handleDoubleClick = (itemId: string) => {
+    const foundItem = filteredItems.find((item) => item._id === itemId)
+    if (!foundItem) return
+    setSelectedItem(foundItem)
     setIsModalOpen(true)
   }
 
-  // Handle task update from modal
-  const handleTaskUpdate = (updatedTask: Task) => {
-    const updatedCards = cardsData.map((card) => {
-      if (card.id === updatedTask.id) {
-        return {
-          ...card,
-          statusType: updatedTask.status || card.statusType,
-          isActive: updatedTask.isActive || false,
-        }
-      }
-      return card
-    })
-
-    setCardsData(updatedCards)
-
-    if (selectedTask && selectedTask.id === updatedTask.id) {
-      setSelectedTask(updatedTask)
+  // Handle item update from modal
+  const handleItemUpdate = async (updatedItem: Item) => {
+    if (!updatedItem._id) {
+      toast.error('Item ID is missing', { autoClose: 3000, position: 'top-right' });
+      return;
     }
-  }
+    try {
+      await dispatch(updateItemAsync({ id: updatedItem._id, payload: updatedItem })).unwrap();
+      await dispatch(getItemsAsync({ page: 1, limit: 100 })).unwrap();  // Refresh list
+      toast.success('Item updated successfully!', { autoClose: 3000, position: 'top-right' });
+      setSelectedItem(updatedItem);
+    } catch (error: unknown) {
+      let errorMessage = 'Failed to update item. Please try again.';
+      if (error instanceof Error) errorMessage = error.message;
+      else if (typeof error === 'string') errorMessage = error;
+      else if (error && typeof error === 'object' && 'message' in error) errorMessage = (error as { message: string }).message;
+      toast.error(errorMessage, { autoClose: 3000, position: 'top-right' });
+    }
+  };
 
-  // Drag handlers
-  const handleDragStart = (e: React.DragEvent, cardId: string, columnId: string, index: number) => {
-    e.dataTransfer.setData("cardId", cardId)
+  // Handle delete click
+  const handleDeleteClick = (item: Item) => {
+    setItemToDelete(item);
+    setDeleteConfirmOpen(true);
+  };
+
+  // Confirm delete with API
+  const confirmDelete = async () => {
+    if (!itemToDelete?._id) return;
+    setDeleting(true);
+    try {
+      await dispatch(deleteItemAsync(itemToDelete._id)).unwrap();
+      await dispatch(getItemsAsync({ page: 1, limit: 100 })).unwrap();  // Refresh list
+      toast.success('Item deleted successfully!', { autoClose: 3000, position: 'top-right' });
+      setDeleteConfirmOpen(false);
+      setItemToDelete(null);
+    } catch (error: unknown) {
+      let errorMessage = 'Failed to delete item. Please try again.';
+      if (error instanceof Error) errorMessage = error.message;
+      else if (typeof error === 'string') errorMessage = error;
+      else if (error && typeof error === 'object' && 'message' in error) errorMessage = (error as { message: string }).message;
+      toast.error(errorMessage, { autoClose: 3000, position: 'top-right' });
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleDragStart = (e: React.DragEvent, itemId: string, columnId: string, index: number) => {
+    e.dataTransfer.setData("itemId", itemId)
     e.dataTransfer.setData("sourceColumnId", columnId)
     e.dataTransfer.setData("sourceIndex", index.toString())
     e.dataTransfer.effectAllowed = "move"
 
-    setDraggedCard({ cardId, columnId, index })
+    setDraggedItem({ itemId, columnId, index })
 
     setTimeout(() => {
-      const element = document.getElementById(`card-${cardId}`)
+      const element = document.getElementById(`item-${itemId}`)
       if (element) {
         element.style.opacity = "0.8"
         element.classList.add("dragging")
@@ -348,11 +273,11 @@ export default function ItemGridViewCards() {
     setDragOverColumn(columnId)
   }
 
-  const handleDragOverCard = (e: React.DragEvent, cardId: string) => {
+  const handleDragOverItem = (e: React.DragEvent, itemId: string) => {
     e.preventDefault()
-    if (draggedCard?.cardId === cardId) return
+    if (draggedItem?.itemId === itemId) return
 
-    setDragOverCardId(cardId)
+    setDragOverItemId(itemId)
 
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
     const y = e.clientY - rect.top
@@ -361,128 +286,119 @@ export default function ItemGridViewCards() {
   }
 
   const handleDragLeave = () => {
-    setDragOverCardId(null)
+    setDragOverItemId(null)
     setDragOverPosition(null)
   }
 
-  const handleDrop = (e: React.DragEvent, targetColumnId: string) => {
+  const handleDrop = async (e: React.DragEvent, targetColumnId: string) => {
     e.preventDefault()
 
-    const cardId = e.dataTransfer.getData("cardId")
-    const columnMapping: { [key: string]: "pending" | "underApproval" | "processed" } = {
-      pending: "pending",
-      underApproval: "underApproval",
-      processed: "processed",
+    const itemId = e.dataTransfer.getData("itemId")
+    const sourceColumnId = e.dataTransfer.getData("sourceColumnId")
+
+    if (sourceColumnId === targetColumnId) return
+
+    setColumnLoading(prev => ({ ...prev, [targetColumnId]: true }));
+
+    // Snapshot for revert
+    revertSnapshotRef.current = JSON.parse(JSON.stringify(columns)) as ColumnType[];
+
+    // Optimistic UI update
+    setColumns(prevColumns => {
+      const newColumns = JSON.parse(JSON.stringify(prevColumns)) as ColumnType[];
+      const sourceCol = newColumns.find(col => col.id === sourceColumnId);
+      const targetCol = newColumns.find(col => col.id === targetColumnId);
+      if (!sourceCol || !targetCol) return prevColumns;
+
+      const itemIdx = sourceCol.items.findIndex(item => item._id === itemId);
+      if (itemIdx === -1) return prevColumns;
+
+      const [movedItem] = sourceCol.items.splice(itemIdx, 1);
+
+      let insertIndex = targetCol.items.length;
+      if (dragOverItemId) {
+        const targetIdx = targetCol.items.findIndex(item => item._id === dragOverItemId);
+        if (targetIdx !== -1) {
+          insertIndex = dragOverPosition === "top" ? targetIdx : targetIdx + 1;
+        }
+      }
+      targetCol.items.splice(insertIndex, 0, movedItem);
+
+      return newColumns;
+    });
+
+    // Get new status from target column title
+    const targetCol = columns.find(col => col.id === targetColumnId);
+    if (!targetCol) {
+      setColumnLoading(prev => ({ ...prev, [targetColumnId]: false }));
+      return;
+    }
+    const newStatus = targetCol.title as ItemStatus;  // e.g., "Under Approval"
+
+    // API update
+    try {
+      await dispatch(updateItemAsync({ id: itemId, payload: { itemStatus: newStatus } })).unwrap();
+      await dispatch(getItemsAsync({ page: 1, limit: 100 })).unwrap();  // Refresh
+      toast.success('Item status updated!');
+    } catch (error: unknown) {
+      if (revertSnapshotRef.current) setColumns(revertSnapshotRef.current);
+      let errorMessage = 'Failed to update status. Reverted.';
+      if (error instanceof Error) errorMessage = error.message;
+      toast.error(errorMessage, { autoClose: 3000, position: 'top-right' });
+    } finally {
+      setColumnLoading(prev => ({ ...prev, [targetColumnId]: false }));
+      revertSnapshotRef.current = null;
     }
 
-    const targetColumn = columnMapping[targetColumnId]
-    if (!targetColumn) return
-
-    setCardsData((prevCards) => {
-      const newCards = [...prevCards]
-      const draggedCardIndex = newCards.findIndex((card) => card.id === cardId)
-
-      if (draggedCardIndex === -1) return prevCards
-
-      // Remove the dragged card from its current position
-      const [draggedCard] = newCards.splice(draggedCardIndex, 1)
-
-      // Update the card's column
-      const updatedCard = { ...draggedCard, column: targetColumn }
-
-      // Find the target position
-      let insertIndex = newCards.filter((card) => card.column === targetColumn).length
-
-      if (dragOverCardId) {
-        const targetCardIndex = newCards.findIndex((card) => card.id === dragOverCardId)
-
-        if (targetCardIndex !== -1) {
-          // Calculate the insert position based on the target card's position within its column
-          const cardsBeforeTarget = newCards.slice(0, targetCardIndex).filter((card) => card.column === targetColumn)
-          const targetCardColumnIndex = cardsBeforeTarget.length
-
-          if (dragOverPosition === "top") {
-            insertIndex = targetCardColumnIndex
-          } else {
-            insertIndex = targetCardColumnIndex + 1
-          }
-        }
-      }
-
-      // Find the actual array index where we should insert the card
-      const columnCards = newCards.filter((card) => card.column === targetColumn)
-      let actualInsertIndex = newCards.length // Default to end
-
-      if (insertIndex === 0) {
-        // Insert at the beginning of the column
-        const firstCardOfColumn = newCards.find((card) => card.column === targetColumn)
-        if (firstCardOfColumn) {
-          actualInsertIndex = newCards.findIndex((card) => card.id === firstCardOfColumn.id)
-        }
-      } else if (insertIndex < columnCards.length) {
-        // Insert at a specific position within the column
-        const targetCard = columnCards[insertIndex]
-        if (targetCard) {
-          actualInsertIndex = newCards.findIndex((card) => card.id === targetCard.id)
-        }
-      }
-
-      // Insert the card at the calculated position
-      newCards.splice(actualInsertIndex, 0, updatedCard)
-
-      return newCards
-    })
-
-    setDraggedCard(null)
+    setDraggedItem(null)
     setDragOverColumn(null)
-    setDragOverCardId(null)
+    setDragOverItemId(null)
     setDragOverPosition(null)
   }
 
   const handleDragEnd = () => {
-    const cards = document.querySelectorAll(".draggable-card")
-    cards.forEach((card) => {
-      const cardElement = card as HTMLElement
-      cardElement.style.opacity = "1"
-      cardElement.style.transform = "translateY(0)"
-      cardElement.classList.remove("dragging")
+    const items = document.querySelectorAll(".draggable-item")  // Rename from draggable-card
+    items.forEach((item) => {
+      const itemElement = item as HTMLElement
+      itemElement.style.opacity = "1"
+      itemElement.style.transform = "translateY(0)"
+      itemElement.classList.remove("dragging")
     })
 
-    setDraggedCard(null)
+    setDraggedItem(null)
     setDragOverColumn(null)
-    setDragOverCardId(null)
+    setDragOverItemId(null)
     setDragOverPosition(null)
   }
 
-  // Touch handlers
-  const handleTouchStart = (e: React.TouchEvent, cardId: string, columnId: string, index: number) => {
+  const handleTouchStart = (e: React.TouchEvent, itemId: string, columnId: string, index: number) => {
     const touch = e.touches[0]
-    const card = e.currentTarget as HTMLElement
-    const rect = card.getBoundingClientRect()
+    const item = e.currentTarget as HTMLElement
+    const rect = item.getBoundingClientRect()
 
     setTouchOffset({
       x: touch.clientX - rect.left,
       y: touch.clientY - rect.top,
     })
 
-    setTouchSourceColumnId(columnId)
-    setTouchSourceIndex(index)
+    // setTouchSourceColumnId(columnId)
+    // setTouchSourceIndex(index)
     touchMoveCountRef.current = 0
 
     touchTimeoutRef.current = setTimeout(() => {
       setTouchDragging(true)
-      setDraggedCard({ cardId, columnId, index })
-      setTouchCard(card)
+      setDraggedItem({ itemId, columnId, index })
+      setTouchItem(item)
 
-      const clone = card.cloneNode(true) as HTMLElement
+      const clone = item.cloneNode(true) as HTMLElement
       clone.classList.add("touch-dragging")
       clone.style.width = `${rect.width}px`
       clone.style.left = `${touch.clientX - touchOffset.x}px`
       clone.style.top = `${touch.clientY - touchOffset.y}px`
       document.body.appendChild(clone)
-      setTouchCardClone(clone)
+      setTouchItemClone(clone)
 
-      card.style.opacity = "0.4"
+      item.style.opacity = "0.4"
     }, 200)
   }
 
@@ -495,13 +411,13 @@ export default function ItemGridViewCards() {
       return
     }
 
-    if (!touchDragging || !touchCardClone) return
+    if (!touchDragging || !touchItemClone) return
 
     e.preventDefault()
 
     const touch = e.touches[0]
-    touchCardClone.style.left = `${touch.clientX - touchOffset.x}px`
-    touchCardClone.style.top = `${touch.clientY - touchOffset.y}px`
+    touchItemClone.style.left = `${touch.clientX - touchOffset.x}px`
+    touchItemClone.style.top = `${touch.clientY - touchOffset.y}px`
 
     const elementsUnderTouch = document.elementsFromPoint(touch.clientX, touch.clientY)
     let columnElement = null
@@ -525,7 +441,7 @@ export default function ItemGridViewCards() {
     }
   }
 
-  const handleTouchEnd = () => {
+  const handleTouchEnd = async () => {
     if (touchTimeoutRef.current) {
       clearTimeout(touchTimeoutRef.current)
       touchTimeoutRef.current = null
@@ -533,82 +449,80 @@ export default function ItemGridViewCards() {
 
     if (!touchDragging) return
 
-    if (dragOverColumn) {
-      const columnMapping: { [key: string]: "pending" | "underApproval" | "processed" } = {
-        pending: "pending",
-        underApproval: "underApproval",
-        processed: "processed",
+    if (dragOverColumn && draggedItem) {
+      const targetColumnId = dragOverColumn
+      const sourceColumnId = draggedItem.columnId
+
+      if (sourceColumnId === targetColumnId) {
+        // Clean up
+        if (touchItem) touchItem.style.opacity = "1"
+        if (touchItemClone) document.body.removeChild(touchItemClone)
+        setTouchItemClone(null)
+        setTouchDragging(false)
+        setTouchItem(null)
+        setDraggedItem(null)
+        setDragOverColumn(null)
+        setDragOverItemId(null)
+        setDragOverPosition(null)
+        // setTouchSourceColumnId(null)
+        // setTouchSourceIndex(null)
+        return
       }
 
-      const targetColumn = columnMapping[dragOverColumn]
-      if (targetColumn && draggedCard) {
-        setCardsData((prevCards) => {
-          const newCards = [...prevCards]
-          const draggedCardIndex = newCards.findIndex((card) => card.id === draggedCard.cardId)
+      setColumnLoading(prev => ({ ...prev, [targetColumnId]: true }));
 
-          if (draggedCardIndex === -1) return prevCards
+      revertSnapshotRef.current = JSON.parse(JSON.stringify(columns)) as ColumnType[];
 
-          // Remove the dragged card from its current position
-          const [draggedCardData] = newCards.splice(draggedCardIndex, 1)
+      setColumns(prevColumns => {
+        const newColumns = JSON.parse(JSON.stringify(prevColumns)) as ColumnType[];
+        const sourceCol = newColumns.find(col => col.id === sourceColumnId);
+        const targetCol = newColumns.find(col => col.id === targetColumnId);
+        if (!sourceCol || !targetCol) return prevColumns;
 
-          // Update the card's column
-          const updatedCard = { ...draggedCardData, column: targetColumn }
+        const itemIdx = sourceCol.items.findIndex(item => item._id === draggedItem.itemId);
+        if (itemIdx === -1) return prevColumns;
 
-          // Find the target position
-          let insertIndex = newCards.filter((card) => card.column === targetColumn).length
+        const [movedItem] = sourceCol.items.splice(itemIdx, 1);
 
-          if (dragOverCardId) {
-            const targetCardIndex = newCards.findIndex((card) => card.id === dragOverCardId)
-
-            if (targetCardIndex !== -1) {
-              // Calculate the insert position based on the target card's position within its column
-              const cardsBeforeTarget = newCards
-                .slice(0, targetCardIndex)
-                .filter((card) => card.column === targetColumn)
-              const targetCardColumnIndex = cardsBeforeTarget.length
-
-              if (dragOverPosition === "top") {
-                insertIndex = targetCardColumnIndex
-              } else {
-                insertIndex = targetCardColumnIndex + 1
-              }
-            }
+        let insertIndex = targetCol.items.length;
+        if (dragOverItemId) {
+          const targetIdx = targetCol.items.findIndex(item => item._id === dragOverItemId);
+          if (targetIdx !== -1) {
+            insertIndex = dragOverPosition === "top" ? targetIdx : targetIdx + 1;
           }
+        }
+        targetCol.items.splice(insertIndex, 0, movedItem);
 
-          // Find the actual array index where we should insert the card
-          const columnCards = newCards.filter((card) => card.column === targetColumn)
-          let actualInsertIndex = newCards.length // Default to end
+        return newColumns;
+      });
 
-          if (insertIndex === 0) {
-            // Insert at the beginning of the column
-            const firstCardOfColumn = newCards.find((card) => card.column === targetColumn)
-            if (firstCardOfColumn) {
-              actualInsertIndex = newCards.findIndex((card) => card.id === firstCardOfColumn.id)
-            }
-          } else if (insertIndex < columnCards.length) {
-            // Insert at a specific position within the column
-            const targetCard = columnCards[insertIndex]
-            if (targetCard) {
-              actualInsertIndex = newCards.findIndex((card) => card.id === targetCard.id)
-            }
-          }
+      const targetCol = columns.find(col => col.id === targetColumnId);
+      if (!targetCol) {
+        setColumnLoading(prev => ({ ...prev, [targetColumnId]: false }));
+        return;
+      }
+      const newStatus = targetCol.title as ItemStatus;
 
-          // Insert the card at the calculated position
-          newCards.splice(actualInsertIndex, 0, updatedCard)
-
-          return newCards
-        })
+      try {
+        await dispatch(updateItemAsync({ id: draggedItem.itemId, payload: { itemStatus: newStatus } })).unwrap();
+        await dispatch(getItemsAsync({ page: 1, limit: 100 })).unwrap();
+        toast.success('Item status updated!');
+      } catch (error: unknown) {
+        if (revertSnapshotRef.current) setColumns(revertSnapshotRef.current);
+        let errorMessage = 'Failed to update status. Reverted.';
+        if (error instanceof Error) errorMessage = error.message;
+        toast.error(errorMessage, { autoClose: 3000, position: 'top-right' });
+      } finally {
+        setColumnLoading(prev => ({ ...prev, [targetColumnId]: false }));
+        revertSnapshotRef.current = null;
       }
     }
 
     // Clean up
-    if (touchCard) {
-      touchCard.style.opacity = "1"
-    }
-
-    if (touchCardClone && document.body.contains(touchCardClone)) {
-      document.body.removeChild(touchCardClone)
-      setTouchCardClone(null)
+    if (touchItem) touchItem.style.opacity = "1"
+    if (touchItemClone && document.body.contains(touchItemClone)) {
+      document.body.removeChild(touchItemClone)
+      setTouchItemClone(null)
     }
 
     document.querySelectorAll("[data-column-id]").forEach((col) => {
@@ -616,22 +530,17 @@ export default function ItemGridViewCards() {
     })
 
     setTouchDragging(false)
-    setTouchCard(null)
-    setDraggedCard(null)
+    setTouchItem(null)
+    setDraggedItem(null)
     setDragOverColumn(null)
-    setDragOverCardId(null)
+    setDragOverItemId(null)
     setDragOverPosition(null)
-    setTouchSourceColumnId(null)
-    setTouchSourceIndex(null)
-  }
-
-  // Filter cards by column
-  const getCardsByColumn = (column: "pending" | "underApproval" | "processed") => {
-    return cardsData.filter((card) => card.column === column)
+    // setTouchSourceColumnId(null)
+    // setTouchSourceIndex(null)
   }
 
   // Get column configuration
-  const getColumnConfig = (columnType: "pending" | "underApproval" | "processed") => {
+  const getColumnConfig = (columnType: "pending" | "underapproval" | "processed") => {
     switch (columnType) {
       case "pending":
         return {
@@ -639,7 +548,7 @@ export default function ItemGridViewCards() {
           headerColor: "itemGridPending",
           borderColor: "border-l-[#FFC7C9]",
         }
-      case "underApproval":
+      case "underapproval":
         return {
           title: "Under Approval",
           headerColor: "itemGridUnderApproval",
@@ -660,8 +569,6 @@ export default function ItemGridViewCards() {
     }
   }
 
-  const columns: Array<"pending" | "underApproval" | "processed"> = ["pending", "underApproval", "processed"]
-
   return (
     <div className="bg-blue-50 rounded-lg p-2 md:p-6 min-h-screen">
       <style jsx>{dragStyles}</style>
@@ -672,9 +579,8 @@ export default function ItemGridViewCards() {
           {buttons.map(({ type, label }) => (
             <div key={type} className="flex gap-1 pt-1">
               <Button
-                className={`rounded-full px-4 ${
-                  activeType === type ? "shipmentTabsButton text-white" : "bg-transparent text-blue-900"
-                } ${type !== "Supplier" ? "border-r" : ""}`}
+                className={`rounded-full px-4 ${activeType === type ? "shipmentTabsButton text-white" : "bg-transparent text-blue-900"
+                  } ${type !== "Supplier" ? "border-r" : ""}`}
                 onClick={() => setActiveType(type)}
               >
                 {type === "Material" && <CirclePlus className="mr-2 h-4 w-4" />}
@@ -687,43 +593,44 @@ export default function ItemGridViewCards() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {columns.map((columnType) => {
-          const columnConfig = getColumnConfig(columnType)
-          const columnCards = getCardsByColumn(columnType)
-
+        {columns.map((column) => {
+          const columnConfig = getColumnConfig(column.id as "pending" | "underapproval" | "processed")
           return (
             <div
-              key={columnType}
-              data-column-id={columnType}
-              className={`flex flex-col gap-3 bg-blue-100 rounded-3xl pb-4 ${
-                dragOverColumn === columnType ? "column-drop-target" : ""
-              }`}
-              onDragOver={(e) => handleDragOver(e, columnType)}
-              onDrop={(e) => handleDrop(e, columnType)}
+              key={column.id}
+              data-column-id={column.id}
+              className={`flex flex-col gap-3 bg-blue-100 rounded-3xl pb-4 relative ${dragOverColumn === column.id ? "column-drop-target" : ""
+                }`}
+              onDragOver={(e) => handleDragOver(e, column.id)}
+              onDrop={(e) => handleDrop(e, column.id)}
             >
+              {columnLoading[column.id] && (
+                <div className="absolute inset-0 z-10 flex items-center justify-center bg-blue-50 bg-opacity-70">
+                  <Loader2 className="h-6 w-6 animate-spin text-[#1B2559]" />
+                </div>
+              )}
               <div className={`${columnConfig.headerColor} text-white font-medium py-2 px-5 rounded-t-3xl`}>
-                {columnConfig.title} ({columnCards.length})
+                {column.title} ({column.items.length})
               </div>
 
-              {columnCards.map((card, cardIndex) => (
+              {column.items.map((item, itemIndex) => (
                 <Card
-                  key={card.id}
-                  id={`card-${card.id}`}
-                  className={`shadow-sm overflow-hidden mx-3 border-l-8 ${columnConfig.borderColor} draggable-card cursor-pointer transition-all duration-200 ${
-                    card.isActive ? "card-active" : "bg-blue-50"
-                  } ${draggedCard?.cardId === card.id ? "dragging" : ""}`}
+                  key={item._id}
+                  id={`item-${item._id}`}
+                  className={`shadow-sm overflow-hidden mx-3 border-l-8 ${columnConfig.borderColor} draggable-item cursor-pointer transition-all duration-200 bg-blue-50 ${draggedItem?.itemId === item._id ? "dragging" : ""
+                    }`}
                   draggable
-                  onDoubleClick={() => handleDoubleClick(card.id)}
-                  onDragStart={(e) => handleDragStart(e, card.id, columnType, cardIndex)}
-                  onDragOver={(e) => handleDragOverCard(e, card.id)}
+                  onDoubleClick={() => handleDoubleClick(item._id)}
+                  onDragStart={(e) => handleDragStart(e, item._id, column.id, itemIndex)}
+                  onDragOver={(e) => handleDragOverItem(e, item._id)}
                   onDragLeave={handleDragLeave}
                   onDragEnd={handleDragEnd}
-                  onTouchStart={(e) => handleTouchStart(e, card.id, columnType, cardIndex)}
+                  onTouchStart={(e) => handleTouchStart(e, item._id, column.id, itemIndex)}
                   onTouchMove={handleTouchMove}
                   onTouchEnd={handleTouchEnd}
                 >
                   {/* Top drop indicator */}
-                  {dragOverCardId === card.id && dragOverPosition === "top" && (
+                  {dragOverItemId === item._id && dragOverPosition === "top" && (
                     <div className="absolute top-0 left-0 right-0 h-2 bg-blue-500 rounded-full -translate-y-1 z-20 shadow-md"></div>
                   )}
 
@@ -731,35 +638,96 @@ export default function ItemGridViewCards() {
                     <div className="space-y-2 text-xs">
                       <div className="flex justify-between">
                         <div>
-                          <div className={`font-bold ${card.isActive ? "text-white" : "text-gray-800"}`}>MATNE</div>
-                          <div className={card.isActive ? "text-gray-300" : "text-gray-600"}>{card.matne}</div>
+                          {activeType === "Material" && (
+                            <>
+                              <div className="font-bold text-gray-800">MATNR</div>
+                              <div className="text-gray-600">{(item as MaterialItem).material.MATNR}</div>
+                            </>
+                          )}
+                          {activeType === "Attributes" && (
+                            <>
+                              <div className="font-bold text-gray-800">EDI_DC40 Value1</div>
+                              <div className="text-gray-600">{(item as AttributesItem).attributes.EDI_DC40.value1}</div>
+                            </>
+                          )}
+                          {activeType === "Supplier" && (
+                            <>
+                              <div className="font-bold text-gray-800">KUNNR</div>
+                              <div className="text-gray-600">{(item as SupplierItem).supplier.KUNNR}</div>
+                            </>
+                          )}
                         </div>
-                        <button className="bg-[#FFD7FF] px-2 py-1 text-lg leading-none rounded-sm border-2 border-white my-1 text-[#A3AED0]">
-                          1
-                        </button>
+                        <div className="flex items-start gap-2">
+                          <button className="bg-[#FFD7FF] px-2 py-1 text-lg leading-none rounded-sm border-2 border-white my-1 text-[#A3AED0]">
+                            1
+                          </button>
+                          <MenuPopover
+                            trigger={
+                              <Button
+                                onClick={e => {
+                                  e.stopPropagation()
+                                  setMenuPopoverOpen(!menuPopoverOpen)
+                                }}
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8"
+                              >
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            }
+                            open={menuPopoverOpen}
+                            onOpenChange={setMenuPopoverOpen}
+                            onEdit={() => { setSelectedItem(item); setIsModalOpen(true); }}
+                            onDelete={() => handleDeleteClick(item)}
+                            userRole={user?.role}
+                            isConditionallyRendered={false}
+                          />
+                        </div>
                       </div>
 
-                      <div className={`font-bold ${card.isActive ? "text-white" : "text-gray-800"}`}>LAEDA</div>
-                      <div className={card.isActive ? "text-gray-300" : "text-gray-600"}>{card.laeda}</div>
-                      <div className={`font-bold ${card.isActive ? "text-white" : "text-gray-800"}`}>LVORM</div>
-                      <div className={card.isActive ? "text-gray-300" : "text-gray-600"}>{card.lvorm}</div>
-                      <div className={`font-bold ${card.isActive ? "text-white" : "text-gray-800"}`}>MTART</div>
-                      <div className={card.isActive ? "text-gray-300" : "text-gray-600"}>{card.mtart}</div>
-                      <div className={`font-bold ${card.isActive ? "text-white" : "text-gray-800"}`}>MATXL</div>
-                      <div className={card.isActive ? "text-gray-300" : "text-gray-600"}>{card.matxl}</div>
-                      <div className={`font-bold ${card.isActive ? "text-white" : "text-gray-800"}`}>MEINS</div>
-                      <div className={card.isActive ? "text-gray-300" : "text-gray-600"}>{card.meins}</div>
-                      <div className={`font-bold ${card.isActive ? "text-white" : "text-gray-800"}`}>BRGEW</div>
-                      <div className={card.isActive ? "text-gray-300" : "text-gray-600"}>{card.brgew}</div>
+                      {/* Add more fields based on type */}
+                      {activeType === "Material" && (
+                        <>
+                          <div className="font-bold text-gray-800">LAEDA</div>
+                          <div className="text-gray-600">{(item as MaterialItem).material.LAEDA}</div>
+                          <div className="font-bold text-gray-800">LVORM</div>
+                          <div className="text-gray-600">{(item as MaterialItem).material.LVORM}</div>
+                          <div className="font-bold text-gray-800">MTART</div>
+                          <div className="text-gray-600">{(item as MaterialItem).material.MTART}</div>
+                          <div className="font-bold text-gray-800">MATKL</div>
+                          <div className="text-gray-600">{(item as MaterialItem).material.MATKL}</div>
+                          <div className="font-bold text-gray-800">MEINS</div>
+                          <div className="text-gray-600">{(item as MaterialItem).material.MEINS}</div>
+                          <div className="font-bold text-gray-800">BRGEW</div>
+                          <div className="text-gray-600">{(item as MaterialItem).material.BRGEW}</div>
+                        </>
+                      )}
+                      {activeType === "Attributes" && (
+                        <>
+                          <div className="font-bold text-gray-800">E1LFA1M Value1</div>
+                          <div className="text-gray-600">{(item as AttributesItem).attributes.E1LFA1M.value1}</div>
+                          {/* Add more attributes fields as needed */}
+                        </>
+                      )}
+                      {activeType === "Supplier" && (
+                        <>
+                          <div className="font-bold text-gray-800">LIFNR</div>
+                          <div className="text-gray-600">{(item as SupplierItem).supplier.LIFNR}</div>
+                          {/* Add more supplier fields as needed */}
+                        </>
+                      )}
+
                       <div className="flex justify-between items-center">
-                        <div className={`font-bold ${card.isActive ? "text-white" : "text-gray-800"}`}>STATUS</div>
-                        <Badge className={`rounded-md text-white ${card.statusColor}`}>{card.statusType}</Badge>
+                        <div className="font-bold text-gray-800">STATUS</div>
+                        <Badge className={`rounded-md text-white ${item.status === "Completed" ? "bg-green-500 hover:bg-green-600" : "bg-red-500 hover:bg-red-600"}`}>
+                          {item.status}
+                        </Badge>
                       </div>
                     </div>
                   </CardContent>
 
                   {/* Bottom drop indicator */}
-                  {dragOverCardId === card.id && dragOverPosition === "bottom" && (
+                  {dragOverItemId === item._id && dragOverPosition === "bottom" && (
                     <div className="absolute bottom-0 left-0 right-0 h-2 bg-blue-500 rounded-full translate-y-1 z-20 shadow-md"></div>
                   )}
                 </Card>
@@ -769,15 +737,25 @@ export default function ItemGridViewCards() {
         })}
       </div>
 
-      {/* Task Detail Modal */}
-      {selectedTask && (
-        <TaskDetailModal
+      {/* Item Detail Modal */}
+      {selectedItem && (
+        <ItemDetailModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
-          task={selectedTask}
-          onTaskUpdate={handleTaskUpdate}
+          item={selectedItem}
+          onItemUpdate={handleItemUpdate}
         />
       )}
+
+      {/* Delete Confirmation */}
+      <DeleteConfirmationDialog
+        open={deleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        onConfirm={confirmDelete}
+        deleting={deleting}
+        title="Confirm Item Deletion"
+        description="Are you sure you want to delete this item? This action cannot be undone."
+      />
     </div>
   )
 }

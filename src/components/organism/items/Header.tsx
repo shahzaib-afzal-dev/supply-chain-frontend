@@ -13,12 +13,12 @@ import {
 import { Button } from '@/components/ui/button'
 import {
   AudioLines,
-  ChevronDown,
+  // ChevronDown,
   ChevronRight,
   Edit,
   Equal,
   Filter,
-  Flag,
+  // Flag,
   GripVertical,
   MoreHorizontal,
   Plus,
@@ -38,50 +38,29 @@ import {
 } from '@/components/ui/popover'
 import { Label } from '@/components/ui/label'
 import HorizrontalLine from '@/assets/supplier/horizontalLine.svg'
-import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
-import MearskSvg from '@/assets/shipment/overview/carrier/Mearsk.svg'
-import CmaSvg from '@/assets/shipment/overview/carrier/Cma.svg'
-import CoscoSvg from '@/assets/shipment/overview/carrier/Cosco.svg'
-import kimSvg from '@/assets/shipment/overview/carrier/kim.svg'
+// import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
+// import MearskSvg from '@/assets/shipment/overview/carrier/Mearsk.svg'
+// import CmaSvg from '@/assets/shipment/overview/carrier/Cma.svg'
+// import CoscoSvg from '@/assets/shipment/overview/carrier/Cosco.svg'
+// import kimSvg from '@/assets/shipment/overview/carrier/kim.svg'
 import ImportButton from '../Import'
-// import ExportButton from '../Export'
+import ExportButton from '../Export'
 import googlesvg from '@/assets/productDevelopment/googleDrive.svg'
 import onesvg from '@/assets/productDevelopment/oneDrive.svg'
 import dropboxsvg from '@/assets/productDevelopment/dropbox.svg'
 import { Checkbox } from '@/components/ui/checkbox'
 import BellNotificationPopover from '../BellNotification'
+import { useItemFilter } from '@/contexts/ItemFilterContext'
+import { Item } from '@/store/modules/items/types'
 
 interface ItemManagementHeaderProps {
-  searchTerm?: string
-  onSearchChange?: (term: string) => void
-  filters?: {
-    matnr: string
-    laeda: string
-    actions: string
-    lvorm: string
-    mtart: string
-    matkl: string
-  }
-  onFiltersChange?: (filters: any) => void
   onAddItem?: (item: any) => void
-  items?: any[]
-  setItems?: (items: any[]) => void
 }
 
 export default function ItemManagementHeader({
-  searchTerm = '',
-  onSearchChange,
-  filters = {
-    matnr: '',
-    laeda: '',
-    actions: '',
-    lvorm: '',
-    mtart: '',
-    matkl: ''
-  },
-  onFiltersChange,
   onAddItem
 }: ItemManagementHeaderProps) {
+  const { filterState, updateFilter, clearAdvancedFilters, filteredItems } = useItemFilter();
   const [isColumnPopoverOpen, setIsColumnPopoverOpen] = useState(false)
   const [columns, setColumns] = useState([
     { id: 'MATNR', name: 'MATNR', visible: true },
@@ -91,27 +70,22 @@ export default function ItemManagementHeader({
     { id: 'MTART', name: 'MTART', visible: true },
     { id: 'MATKL', name: 'MATKL', visible: true }
   ])
-  const [activeFilters, setActiveFilters] = useState([
-    { id: 'MATNR', name: 'MATNR' },
-    { id: 'LAEDA', name: 'LAEDA' },
-    { id: 'ACTIONS', name: 'ACTIONS' },
-    { id: 'LVORM', name: 'LVORM' }
-  ])
   const [newColumnName, setNewColumnName] = useState('')
   const [showAddInput, setShowAddInput] = useState(false)
-  const [isCarrierPopoverOpen, setIsCarrierPopoverOpen] = useState(false)
+  // const [isCarrierPopoverOpen, setIsCarrierPopoverOpen] = useState(false)
   const [isPopoverOpen, setIsPopoverOpen] = useState(false)
-  const [isETAPopoverOpen, setIsETAPopoverOpen] = useState(false)
-  const [isPODPopoverOpen, setIsPODPopoverOpen] = useState(false)
+  // const [isETAPopoverOpen, setIsETAPopoverOpen] = useState(false)
+  // const [isPODPopoverOpen, setIsPODPopoverOpen] = useState(false)
   const [isSharePopoverOpen, setIsSharePopoverOpen] = useState(false)
   const [isMenuPopoverOpen, setIsMenuPopoverOpen] = useState(false)
-  const [activeMaturityFilters, setMaturityFilters] = useState([
-    { id: 'one', name: OneSvg },
-    { id: 'mearsk', name: MearskSvg },
-    { id: 'cma', name: CmaSvg },
-    { id: 'cosco', name: CoscoSvg },
-    { id: 'kim', name: kimSvg }
-  ])
+  const [isFilterPopoverOpen, setIsFilterPopoverOpen] = useState(false)
+  // const [activeMaturityFilters, setMaturityFilters] = useState([
+  //   { id: 'one', name: OneSvg },
+  //   { id: 'mearsk', name: MearskSvg },
+  //   { id: 'cma', name: CmaSvg },
+  //   { id: 'cosco', name: CoscoSvg },
+  //   { id: 'kim', name: kimSvg }
+  // ])
 
   // Form state for adding new items
   const [newItemForm, setNewItemForm] = useState({
@@ -125,15 +99,31 @@ export default function ItemManagementHeader({
     brgew: ''
   })
 
-  const removeMaturotyFilter = (filterId: string) => {
-    setMaturityFilters(
-      activeMaturityFilters.filter(filter => filter.id !== filterId)
-    )
-  }
+  // Local state for advanced filters in popover (apply only on button click)
+  const [localFilters, setLocalFilters] = useState({
+    matnr: filterState.matnr,
+    laeda: filterState.laeda,
+    itemStatus: filterState.itemStatus,
+    lvorm: filterState.lvorm,
+    mtart: filterState.mtart,
+    matkl: filterState.matkl,
+  })
 
-  const clearAllMaturityFilters = () => {
-    setMaturityFilters([])
-  }
+  // const removeMaturotyFilter = (filterId: string) => {
+  //   setMaturityFilters(
+  //     activeMaturityFilters.filter(filter => filter.id !== filterId)
+  //   )
+  // }
+
+  // const clearAllMaturityFilters = () => {
+  //   setMaturityFilters([])
+  // }
+
+  const advancedKeys = ['matnr', 'laeda', 'itemStatus', 'lvorm', 'mtart', 'matkl']
+
+  const activeAdvancedFilters = advancedKeys
+    .filter(k => filterState[k as keyof typeof filterState])
+    .map(k => ({ id: k.toUpperCase(), name: `${k.toUpperCase()}: ${filterState[k as keyof typeof filterState]}` }))
 
   const toggleColumnVisibility = (columnId: string) => {
     setColumns(
@@ -161,35 +151,11 @@ export default function ItemManagementHeader({
   }
 
   const removeFilter = (filterId: string) => {
-    setActiveFilters(activeFilters.filter(filter => filter.id !== filterId))
-  }
-
-  const clearAllFilters = () => {
-    setActiveFilters([])
-    if (onFiltersChange) {
-      onFiltersChange({
-        matnr: '',
-        laeda: '',
-        actions: '',
-        lvorm: '',
-        mtart: '',
-        matkl: ''
-      })
-    }
+    updateFilter(filterId.toLowerCase() as keyof typeof filterState, '')
   }
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value
-    if (onSearchChange) {
-      onSearchChange(value)
-    }
-  }
-
-  const handleFilterChange = (filterType: string, value: string) => {
-    const newFilters = { ...filters, [filterType]: value }
-    if (onFiltersChange) {
-      onFiltersChange(newFilters)
-    }
+    updateFilter('searchKeyword', e.target.value);
   }
 
   const handleAddItem = () => {
@@ -210,11 +176,11 @@ export default function ItemManagementHeader({
         avatar: '/placeholder.svg?height=40&width=40',
         column: 'pending' as const,
         isActive: false,
-        matne: newItemForm.matnr,
+        matnr: newItemForm.matnr,
         mtart: newItemForm.mtart,
         brgew: newItemForm.brgew,
         laeda: newItemForm.laeda,
-        matxl: newItemForm.matkl,
+        matkl: newItemForm.matkl,
         lvorm: newItemForm.lvorm,
         meins: newItemForm.meins,
         completionRate: '0 out of 100 Completed'
@@ -241,30 +207,298 @@ export default function ItemManagementHeader({
     setNewItemForm(prev => ({ ...prev, [field]: value }))
   }
 
-  const applyFilters = () => {
-    setIsCarrierPopoverOpen(false)
-    setIsETAPopoverOpen(false)
-    setIsPODPopoverOpen(false)
+  // Apply advanced filters from local state to context
+  const applyAdvancedFilters = () => {
+    Object.entries(localFilters).forEach(([key, value]) => {
+      updateFilter(key as keyof typeof filterState, value)
+    })
+    setIsFilterPopoverOpen(false)
   }
+
+  // Clear advanced filters (local and context)
+  const handleClearAdvancedFilters = () => {
+    const emptyFilters: {
+      matnr: string;
+      laeda: string;
+      itemStatus: "" | "Pending" | "Under Approval" | "Processed";
+      lvorm: string;
+      mtart: string;
+      matkl: string;
+    } = {
+      matnr: '',
+      laeda: '',
+      itemStatus: '',
+      lvorm: '',
+      mtart: '',
+      matkl: '',
+    }
+    setLocalFilters(emptyFilters)
+    clearAdvancedFilters()
+    setIsFilterPopoverOpen(false)
+  }
+
+  // Update local filters
+  const updateLocalFilter = (key: keyof typeof localFilters, value: string) => {
+    setLocalFilters(prev => ({ ...prev, [key]: value }))
+  }
+
+  // Define headers for export (based on MaterialItem fields, using dot notation for nested; assume ExportButton handles it)
+  // In ItemManagementHeader.tsx, replace the itemHeaders array:
+  // In ItemManagementHeader.tsx, replace the itemHeaders array:
+  const itemHeaders: Array<{ key: string; label: string }> = [
+    { key: 'itemNumber', label: 'Item Number' },
+    { key: 'itemStatus', label: 'Item Status' },
+    { key: 'type', label: 'Type' },
+    { key: 'createdAt', label: 'Created At' },
+    { key: 'status', label: 'Status' },
+    { key: '_id', label: 'ID' },
+    { key: 'column', label: 'Column' },
+    // Material fields
+    { key: 'MATNR', label: 'MATNR' },
+    { key: 'LAEDA', label: 'LAEDA' },
+    { key: 'LVORM', label: 'LVORM' },
+    { key: 'MTART', label: 'MTART' },
+    { key: 'MATKL', label: 'MATKL' },
+    { key: 'BISMT', label: 'BISMT' },
+    { key: 'MEINS', label: 'MEINS' },
+    { key: 'BRGEW', label: 'BRGEW' },
+    { key: 'NTGEW', label: 'NTGEW' },
+    { key: 'GEWEI', label: 'GEWEI' },
+    { key: 'VOLUM', label: 'VOLUM' },
+    { key: 'VOLEH', label: 'VOLEH' },
+    { key: 'GROES', label: 'GROES' },
+    { key: 'EAN11', label: 'EAN11' },
+    { key: 'XCHPF', label: 'XCHPF' },
+    { key: 'LAENG', label: 'LAENG' },
+    { key: 'BREIT', label: 'BREIT' },
+    { key: 'HOEHE', label: 'HOEHE' },
+    { key: 'MEABM', label: 'MEABM' },
+    { key: 'MSTAE', label: 'MSTAE' },
+    { key: 'MSTAV', label: 'MSTAV' },
+    { key: 'MSTDE', label: 'MSTDE' },
+    { key: 'MSTDV', label: 'MSTDV' },
+    { key: 'PROD_ID', label: 'PROD_ID' },
+    { key: 'SYS_ACTIVE', label: 'SYS_ACTIVE' },
+    { key: 'SYS_USER', label: 'SYS_USER' },
+    { key: 'SYS_HANDLER', label: 'SYS_HANDLER' },
+    { key: 'SYS_DTINS', label: 'SYS_DTINS' },
+    { key: 'SYS_DTUPD', label: 'SYS_DTUPD' },
+    // Supplier fields
+    { key: 'KUNNR', label: 'KUNNR' },
+    { key: 'LIFNR', label: 'LIFNR' },
+    { key: 'KTOKD', label: 'KTOKD' },
+    { key: 'LAND1', label: 'LAND1' },
+    { key: 'NAME1', label: 'NAME1' },
+    { key: 'NAME2', label: 'NAME2' },
+    { key: 'ORT01', label: 'ORT01' },
+    { key: 'PSTLZ', label: 'PSTLZ' },
+    { key: 'REGIO', label: 'REGIO' },
+    { key: 'STRAS', label: 'STRAS' },
+    { key: 'STCEG', label: 'STCEG' },
+    { key: 'STKZN', label: 'STKZN' },
+    { key: 'AUFSD', label: 'AUFSD' },
+    { key: 'LIFSD', label: 'LIFSD' },
+    { key: 'TELF1', label: 'TELF1' },
+    { key: 'TELF2', label: 'TELF2' },
+    // Attributes fields
+    { key: 'EDI_DC40_value1', label: 'EDI_DC40 Value 1' },
+    { key: 'EDI_DC40_value2', label: 'EDI_DC40 Value 2' },
+    { key: 'EDI_DC40_value3', label: 'EDI_DC40 Value 3' },
+    { key: 'E1LFA1M_value1', label: 'E1LFA1M Value 1' },
+    { key: 'E1LFA1M_value2', label: 'E1LFA1M Value 2' },
+    { key: 'E1LFA1M_value3', label: 'E1LFA1M Value 3' },
+    { key: 'E1LFA1M_E1LFB1M_value1', label: 'E1LFA1M_E1LFB1M Value 1' },
+    { key: 'E1LFA1M_E1LFB1M_value2', label: 'E1LFA1M_E1LFB1M Value 2' },
+    { key: 'E1LFA1M_E1LFB1M_value3', label: 'E1LFA1M_E1LFB1M Value 3' },
+    { key: 'E1LFA1M_E1LFM1M_value1', label: 'E1LFA1M_E1LFM1M Value 1' },
+    { key: 'E1LFA1M_E1LFM1M_value2', label: 'E1LFA1M_E1LFM1M Value 2' },
+    { key: 'E1LFA1M_E1LFM1M_value3', label: 'E1LFA1M_E1LFM1M Value 3' },
+    { key: 'E1LFA1M_E1LFASM_value1', label: 'E1LFA1M_E1LFASM Value 1' },
+    { key: 'E1LFA1M_E1LFASM_value2', label: 'E1LFA1M_E1LFASM Value 2' },
+    { key: 'E1LFA1M_E1LFASM_value3', label: 'E1LFA1M_E1LFASM Value 3' },
+    { key: 'E1LFA1M_E1LFBKM_value1', label: 'E1LFA1M_E1LFBKM Value 1' },
+    { key: 'E1LFA1M_E1LFBKM_value2', label: 'E1LFA1M_E1LFBKM Value 2' },
+    { key: 'E1LFA1M_E1LFBKM_value3', label: 'E1LFA1M_E1LFBKM Value 3' },
+  ];
+
+
+  // Add this function above the return statement in ItemManagementHeader.tsx
+  // In ItemManagementHeader.tsx, replace the flattenItemsForExport function:
+  const flattenItemsForExport = (items: Item[]): any[] => {
+    return items.map(item => {
+      const flattened: any = {
+        ...item,
+        // Ensure common fields are included
+        itemNumber: item.itemNumber || '',
+        itemStatus: item.itemStatus || '',
+        type: item.type || '',
+        createdAt: item.createdAt || '',
+        status: item.status || '',
+        _id: item._id || '',
+        column: item.column || '',
+      };
+
+      // Material fields
+      if ('material' in item) {
+        flattened.MATNR = item.material.MATNR || '';
+        flattened.LAEDA = item.material.LAEDA || '';
+        flattened.LVORM = item.material.LVORM || '';
+        flattened.MTART = item.material.MTART || '';
+        flattened.MATKL = item.material.MATKL || '';
+        flattened.BISMT = item.material.BISMT || '';
+        flattened.MEINS = item.material.MEINS || '';
+        flattened.BRGEW = item.material.BRGEW || '';
+        flattened.NTGEW = item.material.NTGEW || '';
+        flattened.GEWEI = item.material.GEWEI || '';
+        flattened.VOLUM = item.material.VOLUM || '';
+        flattened.VOLEH = item.material.VOLEH || '';
+        flattened.GROES = item.material.GROES || '';
+        flattened.EAN11 = item.material.EAN11 || '';
+        flattened.XCHPF = item.material.XCHPF || '';
+        flattened.LAENG = item.material.LAENG || '';
+        flattened.BREIT = item.material.BREIT || '';
+        flattened.HOEHE = item.material.HOEHE || '';
+        flattened.MEABM = item.material.MEABM || '';
+        flattened.MSTAE = item.material.MSTAE || '';
+        flattened.MSTAV = item.material.MSTAV || '';
+        flattened.MSTDE = item.material.MSTDE || '';
+        flattened.MSTDV = item.material.MSTDV || '';
+        flattened.PROD_ID = item.material.PROD_ID || '';
+        flattened.SYS_ACTIVE = item.SYS_ACTIVE || '';
+        flattened.SYS_USER = item.SYS_USER || '';
+        flattened.SYS_HANDLER = item.SYS_HANDLER || '';
+        flattened.SYS_DTINS = item.SYS_DTINS || '';
+        flattened.SYS_DTUPD = item.SYS_DTUPD || '';
+      } else {
+        // Ensure Material fields are empty for non-Material items
+        flattened.MATNR = '';
+        flattened.LAEDA = '';
+        flattened.LVORM = '';
+        flattened.MTART = '';
+        flattened.MATKL = '';
+        flattened.BISMT = '';
+        flattened.MEINS = '';
+        flattened.BRGEW = '';
+        flattened.NTGEW = '';
+        flattened.GEWEI = '';
+        flattened.VOLUM = '';
+        flattened.VOLEH = '';
+        flattened.GROES = '';
+        flattened.EAN11 = '';
+        flattened.XCHPF = '';
+        flattened.LAENG = '';
+        flattened.BREIT = '';
+        flattened.HOEHE = '';
+        flattened.MEABM = '';
+        flattened.MSTAE = '';
+        flattened.MSTAV = '';
+        flattened.MSTDE = '';
+        flattened.MSTDV = '';
+        flattened.PROD_ID = '';
+      }
+
+      // Supplier fields
+      if ('supplier' in item) {
+        flattened.KUNNR = item.supplier.KUNNR || '';
+        flattened.LIFNR = item.supplier.LIFNR || '';
+        flattened.KTOKD = item.supplier.KTOKD || '';
+        flattened.LAND1 = item.supplier.LAND1 || '';
+        flattened.NAME1 = item.supplier.NAME1 || '';
+        flattened.NAME2 = item.supplier.NAME2 || '';
+        flattened.ORT01 = item.supplier.ORT01 || '';
+        flattened.PSTLZ = item.supplier.PSTLZ || '';
+        flattened.REGIO = item.supplier.REGIO || '';
+        flattened.STRAS = item.supplier.STRAS || '';
+        flattened.STCEG = item.supplier.STCEG || '';
+        flattened.STKZN = item.supplier.STKZN || '';
+        flattened.AUFSD = item.supplier.AUFSD || '';
+        flattened.LIFSD = item.supplier.LIFSD || '';
+        flattened.TELF1 = item.supplier.TELF1 || '';
+        flattened.TELF2 = item.supplier.TELF2 || '';
+      } else {
+        // Ensure Supplier fields are empty for non-Supplier items
+        flattened.KUNNR = '';
+        flattened.LIFNR = '';
+        flattened.KTOKD = '';
+        flattened.LAND1 = '';
+        flattened.NAME1 = '';
+        flattened.NAME2 = '';
+        flattened.ORT01 = '';
+        flattened.PSTLZ = '';
+        flattened.REGIO = '';
+        flattened.STRAS = '';
+        flattened.STCEG = '';
+        flattened.STKZN = '';
+        flattened.AUFSD = '';
+        flattened.LIFSD = '';
+        flattened.TELF1 = '';
+        flattened.TELF2 = '';
+      }
+
+      // Attributes fields
+      if ('attributes' in item) {
+        flattened.EDI_DC40_value1 = item.attributes.EDI_DC40.value1 || '';
+        flattened.EDI_DC40_value2 = item.attributes.EDI_DC40.value2 || '';
+        flattened.EDI_DC40_value3 = item.attributes.EDI_DC40.value3 || '';
+        flattened.E1LFA1M_value1 = item.attributes.E1LFA1M.value1 || '';
+        flattened.E1LFA1M_value2 = item.attributes.E1LFA1M.value2 || '';
+        flattened.E1LFA1M_value3 = item.attributes.E1LFA1M.value3 || '';
+        flattened.E1LFA1M_E1LFB1M_value1 = item.attributes.E1LFA1M_E1LFB1M.value1 || '';
+        flattened.E1LFA1M_E1LFB1M_value2 = item.attributes.E1LFA1M_E1LFB1M.value2 || '';
+        flattened.E1LFA1M_E1LFB1M_value3 = item.attributes.E1LFA1M_E1LFB1M.value3 || '';
+        flattened.E1LFA1M_E1LFM1M_value1 = item.attributes.E1LFA1M_E1LFM1M.value1 || '';
+        flattened.E1LFA1M_E1LFM1M_value2 = item.attributes.E1LFA1M_E1LFM1M.value2 || '';
+        flattened.E1LFA1M_E1LFM1M_value3 = item.attributes.E1LFA1M_E1LFM1M.value3 || '';
+        flattened.E1LFA1M_E1LFASM_value1 = item.attributes.E1LFA1M_E1LFASM.value1 || '';
+        flattened.E1LFA1M_E1LFASM_value2 = item.attributes.E1LFA1M_E1LFASM.value2 || '';
+        flattened.E1LFA1M_E1LFASM_value3 = item.attributes.E1LFA1M_E1LFASM.value3 || '';
+        flattened.E1LFA1M_E1LFBKM_value1 = item.attributes.E1LFA1M_E1LFBKM.value1 || '';
+        flattened.E1LFA1M_E1LFBKM_value2 = item.attributes.E1LFA1M_E1LFBKM.value2 || '';
+        flattened.E1LFA1M_E1LFBKM_value3 = item.attributes.E1LFA1M_E1LFBKM.value3 || '';
+      } else {
+        // Ensure Attributes fields are empty for non-Attributes items
+        flattened.EDI_DC40_value1 = '';
+        flattened.EDI_DC40_value2 = '';
+        flattened.EDI_DC40_value3 = '';
+        flattened.E1LFA1M_value1 = '';
+        flattened.E1LFA1M_value2 = '';
+        flattened.E1LFA1M_value3 = '';
+        flattened.E1LFA1M_E1LFB1M_value1 = '';
+        flattened.E1LFA1M_E1LFB1M_value2 = '';
+        flattened.E1LFA1M_E1LFB1M_value3 = '';
+        flattened.E1LFA1M_E1LFM1M_value1 = '';
+        flattened.E1LFA1M_E1LFM1M_value2 = '';
+        flattened.E1LFA1M_E1LFM1M_value3 = '';
+        flattened.E1LFA1M_E1LFASM_value1 = '';
+        flattened.E1LFA1M_E1LFASM_value2 = '';
+        flattened.E1LFA1M_E1LFASM_value3 = '';
+        flattened.E1LFA1M_E1LFBKM_value1 = '';
+        flattened.E1LFA1M_E1LFBKM_value2 = '';
+        flattened.E1LFA1M_E1LFBKM_value3 = '';
+      }
+
+      return flattened;
+    });
+  };
+  // const applyFilters = () => {
+  //   setIsCarrierPopoverOpen(false)
+  //   setIsETAPopoverOpen(false)
+  //   setIsPODPopoverOpen(false)
+  // }
 
   return (
     <div>
-      {/* <Image
-        src={MapImage3 || '/placeholder.svg'}
+      <Image
+        src={MapImage3}
         alt='Map'
+        width={1200}
+        height={600}
+        quality={75}
+        priority
+        placeholder="blur"
+        blurDataURL="/placeholder.svg"
         className='w-full rounded-3xl'
-      /> */}
-         <Image
-                src={MapImage3}
-                alt='Map'
-                width={1200}
-                height={600}
-                quality={75}
-                priority
-                placeholder="blur"
-                blurDataURL="/placeholder.svg"
-                className='w-full rounded-3xl'
-              />
+      />
       <div className='sideBar mt-4 space-y-4 rounded-xl p-3 sm:p-4 lg:p-5'>
         <header className='element flex flex-col gap-3 overflow-scroll sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pb-2'>
           <div className='min-[640px]:scrollable-non-mobile flex flex-col gap-2 sm:flex-1 min-[640px]:flex-row'>
@@ -282,7 +516,7 @@ export default function ItemManagementHeader({
                   className='h-10 w-full rounded-3xl bg-white p-2 pl-9 pr-4 text-sm'
                   placeholder='Search by keyword'
                   type='search'
-                  value={searchTerm}
+                  value={filterState.searchKeyword}
                   onChange={handleSearchChange}
                 />
               </div>
@@ -315,7 +549,7 @@ export default function ItemManagementHeader({
               </Select>
             </div>
             <div className='flex gap-2 overflow-x-auto'>
-              <Popover>
+              <Popover open={isFilterPopoverOpen} onOpenChange={setIsFilterPopoverOpen}>
                 <PopoverTrigger asChild>
                   <Button
                     variant='outline'
@@ -326,7 +560,7 @@ export default function ItemManagementHeader({
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
-                  className='productdevelopmentpopup w-80 p-0 text-[#012F53] md:w-96'
+                  className='productdevelopmentpopup h-fit w-80 overflow-y-auto p-0 text-[#012F53] md:h-[500px] md:w-96'
                   align='center'
                 >
                   <div className='p-4'>
@@ -346,10 +580,8 @@ export default function ItemManagementHeader({
                           Select MATNR
                         </Label>
                         <Select
-                          value={filters.matnr}
-                          onValueChange={value =>
-                            handleFilterChange('matnr', value)
-                          }
+                          value={localFilters.matnr}
+                          onValueChange={value => updateLocalFilter('matnr', value)}
                         >
                           <SelectTrigger className='rounded-lg bg-white'>
                             <SelectValue placeholder='Select' />
@@ -373,10 +605,8 @@ export default function ItemManagementHeader({
                           Select LAEDA
                         </Label>
                         <Select
-                          value={filters.laeda}
-                          onValueChange={value =>
-                            handleFilterChange('laeda', value)
-                          }
+                          value={localFilters.laeda}
+                          onValueChange={value => updateLocalFilter('laeda', value)}
                         >
                           <SelectTrigger className='rounded-lg bg-white'>
                             <SelectValue placeholder='Select' />
@@ -394,23 +624,22 @@ export default function ItemManagementHeader({
                           </SelectContent>
                         </Select>
                       </div>
-                      {/* Filter By ACTIONS */}
+                      {/* Filter By Item Status (replaced ACTIONS) */}
                       <div>
                         <Label className='mb-2 block text-sm font-medium'>
-                          Select ACTIONS
+                          Select Item Status
                         </Label>
                         <Select
-                          value={filters.actions}
-                          onValueChange={value =>
-                            handleFilterChange('actions', value)
-                          }
+                          value={localFilters.itemStatus}
+                          onValueChange={value => updateLocalFilter('itemStatus', value)}
                         >
                           <SelectTrigger className='rounded-lg bg-white'>
                             <SelectValue placeholder='Select' />
                           </SelectTrigger>
                           <SelectContent className=''>
-                            <SelectItem value='ACTION 1'>ACTION 1</SelectItem>
-                            <SelectItem value='ACTION 2'>ACTION 2</SelectItem>
+                            <SelectItem value='Pending'>Pending</SelectItem>
+                            <SelectItem value='Under Approval'>Under Approval</SelectItem>
+                            <SelectItem value='Processed'>Processed</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -420,10 +649,8 @@ export default function ItemManagementHeader({
                           Select LVORM
                         </Label>
                         <Select
-                          value={filters.lvorm}
-                          onValueChange={value =>
-                            handleFilterChange('lvorm', value)
-                          }
+                          value={localFilters.lvorm}
+                          onValueChange={value => updateLocalFilter('lvorm', value)}
                         >
                           <SelectTrigger className='rounded-lg bg-white'>
                             <SelectValue placeholder='Select' />
@@ -440,10 +667,8 @@ export default function ItemManagementHeader({
                           Select MTART
                         </Label>
                         <Select
-                          value={filters.mtart}
-                          onValueChange={value =>
-                            handleFilterChange('mtart', value)
-                          }
+                          value={localFilters.mtart}
+                          onValueChange={value => updateLocalFilter('mtart', value)}
                         >
                           <SelectTrigger className='rounded-lg bg-white'>
                             <SelectValue placeholder='Select' />
@@ -460,10 +685,8 @@ export default function ItemManagementHeader({
                           Select MATKL
                         </Label>
                         <Select
-                          value={filters.matkl}
-                          onValueChange={value =>
-                            handleFilterChange('matkl', value)
-                          }
+                          value={localFilters.matkl}
+                          onValueChange={value => updateLocalFilter('matkl', value)}
                         >
                           <SelectTrigger className='rounded-lg bg-white'>
                             <SelectValue placeholder='Select' />
@@ -475,8 +698,8 @@ export default function ItemManagementHeader({
                           </SelectContent>
                         </Select>
                       </div>
-                      {/* Active Filters */}
-                      {activeFilters.length > 0 && (
+                      {/* Active Filters (based on current filterState, not local) */}
+                      {activeAdvancedFilters.length > 0 && (
                         <div className='border-t border-gray-300 pt-1'>
                           <Image
                             src={HorizrontalLine || '/placeholder.svg'}
@@ -487,7 +710,7 @@ export default function ItemManagementHeader({
                             Active Filters
                           </Label>
                           <div className='flex flex-wrap gap-2'>
-                            {activeFilters.map(filter => (
+                            {activeAdvancedFilters.map(filter => (
                               <div
                                 key={filter.id}
                                 className='flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-700'
@@ -516,12 +739,12 @@ export default function ItemManagementHeader({
                         <Button
                           variant='link'
                           className='flex h-auto items-center gap-1 p-0 text-sm text-red-600'
-                          onClick={clearAllFilters}
+                          onClick={handleClearAdvancedFilters}
                         >
                           <Trash2 className='h-4 w-4' />
                           Clear All Filters
                         </Button>
-                        <Button className='sideBar rounded-lg px-6 py-2 text-white'>
+                        <Button className='sideBar rounded-lg px-6 py-2 text-white' onClick={applyAdvancedFilters}>
                           Apply Filters
                         </Button>
                       </div>
@@ -775,11 +998,10 @@ export default function ItemManagementHeader({
                           >
                             <GripVertical className='h-4 w-4' />
                             <Label
-                              className={`flex-1 cursor-pointer text-sm font-medium ${
-                                column.visible
-                                  ? 'text-[#012F53]'
-                                  : 'text-gray-500'
-                              }`}
+                              className={`flex-1 cursor-pointer text-sm font-medium ${column.visible
+                                ? 'text-[#012F53]'
+                                : 'text-gray-500'
+                                }`}
                             >
                               {column.name}
                             </Label>
@@ -1006,7 +1228,8 @@ export default function ItemManagementHeader({
                   </div>
                 </PopoverContent>
               </Popover>
-              <Popover
+              {/* commented area section */}
+              {/* <Popover
                 open={isCarrierPopoverOpen}
                 onOpenChange={setIsCarrierPopoverOpen}
               >
@@ -1371,11 +1594,17 @@ export default function ItemManagementHeader({
                     </div>
                   </SelectItem>
                 </SelectContent>
-              </Select>
+              </Select> */}
             </div>
             <div className='flex items-center gap-2 overflow-x-auto sm:ml-auto sm:flex-shrink-0'>
               <ImportButton />
-              {/* <ExportButton /> */}
+              <ExportButton<Item>
+
+                data={flattenItemsForExport(filteredItems || [])}
+                headers={itemHeaders as Array<{ key: "status" | "_id" | "createdAt" | "type" | "itemNumber" | "itemStatus" | "column"; label: string }>}
+                fileName={`items_export_${new Date().toISOString().split('T')[0]}.csv`}
+                disabled={!filteredItems || filteredItems.length === 0}
+              />
             </div>
           </div>
         </div>
