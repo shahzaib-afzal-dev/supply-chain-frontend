@@ -22,6 +22,7 @@ import {
   X
 } from 'lucide-react'
 import ImportButton from '../../Import'
+import { useRouter } from 'next/navigation'
 // import ExportButton from '../../Export'
 import { Label } from '@/components/ui/label'
 import {
@@ -49,6 +50,7 @@ export default function CreateOrdersHeader() {
     updateFilter,
     clearAllFilters: contextClearAllFilters
   } = useOrderFilter()
+  const router = useRouter()
   const [isPODPopoverOpen, setIsPODPopoverOpen] = useState(false)
   const [isSharePopoverOpen, setIsSharePopoverOpen] = useState(false)
   const [isMenuPopoverOpen, setIsMenuPopoverOpen] = useState(false)
@@ -620,20 +622,21 @@ export default function CreateOrdersHeader() {
           <div className='min-[640px]:scrollable-non-mobile flex flex-col gap-2 sm:w-full sm:justify-between min-[640px]:flex-row xl:flex-1'>
             <div className='flex flex-col gap-2 min-[640px]:flex-row min-[640px]:gap-2'>
               <Button
+                onClick={() => router.push(`/orders/create/1`, { scroll: false })}
                 variant='outline'
-                className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:min-w-[160px] min-[640px]:w-auto min-[640px]:min-w-[140px] xl:flex-shrink xl:flex-grow-0'
+                className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50  min-[640px]:w-auto min-[640px]:min-w-[140px] xl:flex-shrink xl:flex-grow-0'
               >
                 <SquarePen className='h-4 w-4 flex-shrink-0' />
                 <span className='truncate'>Purchase New Order</span>
               </Button>
               <Button
                 variant='outline'
-                className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:min-w-[100px] min-[640px]:w-auto min-[640px]:min-w-[80px] xl:flex-shrink xl:flex-grow-0'
+                className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50  min-[640px]:w-auto min-[640px]:min-w-[80px] xl:flex-shrink xl:flex-grow-0'
               >
                 <span className='truncate'>Delete</span>
               </Button>
               <Select>
-                <SelectTrigger className='h-10 w-full bg-white text-sm font-medium sm:min-w-[100px] min-[640px]:w-auto min-[640px]:min-w-[90px] xl:flex-shrink xl:flex-grow-0'>
+                <SelectTrigger className='h-10 w-full bg-white text-sm font-medium  min-[640px]:w-auto min-[640px]:min-w-[90px] xl:flex-shrink xl:flex-grow-0'>
                   <SelectValue placeholder='Home' />
                 </SelectTrigger>
                 <SelectContent className=''>
@@ -648,7 +651,7 @@ export default function CreateOrdersHeader() {
                 <PopoverTrigger asChild>
                   <Button
                     variant='outline'
-                    className='flex h-10 w-full items-center justify-between gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:min-w-[140px] min-[640px]:w-auto min-[640px]:min-w-[120px] xl:flex-shrink xl:flex-grow-0'
+                    className='flex h-10 w-full items-center justify-between gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:min-w-[140px] min-[640px]:w-auto xl:flex-shrink xl:flex-grow-0'
                   >
                     <span className='truncate'>Filter by POD</span>
                     <ChevronDown className='h-4 w-4 flex-shrink-0' />
@@ -751,7 +754,7 @@ export default function CreateOrdersHeader() {
                 </PopoverContent>
               </Popover>
               <Select defaultValue='us'>
-                <SelectTrigger className='h-10 w-full rounded-3xl bg-white sm:min-w-[150px] min-[640px]:w-auto min-[640px]:min-w-[130px] xl:flex-shrink xl:flex-grow-0'>
+                <SelectTrigger className='h-10 w-full rounded-3xl bg-white  min-[640px]:w-auto min-[640px]:min-w-[130px] xl:flex-shrink xl:flex-grow-0'>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className='productdevelopmentpopup'>

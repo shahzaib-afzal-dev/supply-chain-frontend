@@ -641,19 +641,19 @@ export default function ItemGridViewCards() {
                           {activeType === "Material" && (
                             <>
                               <div className="font-bold text-gray-800">MATNR</div>
-                              <div className="text-gray-600">{(item as MaterialItem).material.MATNR}</div>
+                              <div className="text-gray-600">{(item as MaterialItem)?.material?.MATNR}</div>
                             </>
                           )}
                           {activeType === "Attributes" && (
                             <>
                               <div className="font-bold text-gray-800">EDI_DC40 Value1</div>
-                              <div className="text-gray-600">{(item as AttributesItem).attributes.EDI_DC40.value1}</div>
+                              <div className="text-gray-600">{(item as AttributesItem)?.attributes?.EDI_DC40?.value1}</div>
                             </>
                           )}
                           {activeType === "Supplier" && (
                             <>
                               <div className="font-bold text-gray-800">KUNNR</div>
-                              <div className="text-gray-600">{(item as SupplierItem).supplier.KUNNR}</div>
+                              <div className="text-gray-600">{(item as SupplierItem)?.supplier?.KUNNR}</div>
                             </>
                           )}
                         </div>
@@ -689,30 +689,30 @@ export default function ItemGridViewCards() {
                       {activeType === "Material" && (
                         <>
                           <div className="font-bold text-gray-800">LAEDA</div>
-                          <div className="text-gray-600">{(item as MaterialItem).material.LAEDA}</div>
+                          <div className="text-gray-600">{(item as MaterialItem)?.material?.LAEDA}</div>
                           <div className="font-bold text-gray-800">LVORM</div>
-                          <div className="text-gray-600">{(item as MaterialItem).material.LVORM}</div>
+                          <div className="text-gray-600">{(item as MaterialItem)?.material?.LVORM}</div>
                           <div className="font-bold text-gray-800">MTART</div>
-                          <div className="text-gray-600">{(item as MaterialItem).material.MTART}</div>
+                          <div className="text-gray-600">{(item as MaterialItem)?.material?.MTART}</div>
                           <div className="font-bold text-gray-800">MATKL</div>
-                          <div className="text-gray-600">{(item as MaterialItem).material.MATKL}</div>
+                          <div className="text-gray-600">{(item as MaterialItem)?.material?.MATKL}</div>
                           <div className="font-bold text-gray-800">MEINS</div>
-                          <div className="text-gray-600">{(item as MaterialItem).material.MEINS}</div>
+                          <div className="text-gray-600">{(item as MaterialItem)?.material.MEINS}</div>
                           <div className="font-bold text-gray-800">BRGEW</div>
-                          <div className="text-gray-600">{(item as MaterialItem).material.BRGEW}</div>
+                          <div className="text-gray-600">{(item as MaterialItem)?.material?.BRGEW}</div>
                         </>
                       )}
                       {activeType === "Attributes" && (
                         <>
                           <div className="font-bold text-gray-800">E1LFA1M Value1</div>
-                          <div className="text-gray-600">{(item as AttributesItem).attributes.E1LFA1M.value1}</div>
+                          <div className="text-gray-600">{(item as AttributesItem)?.attributes?.E1LFA1M?.value1}</div>
                           {/* Add more attributes fields as needed */}
                         </>
                       )}
                       {activeType === "Supplier" && (
                         <>
                           <div className="font-bold text-gray-800">LIFNR</div>
-                          <div className="text-gray-600">{(item as SupplierItem).supplier.LIFNR}</div>
+                          <div className="text-gray-600">{(item as SupplierItem)?.supplier?.LIFNR}</div>
                           {/* Add more supplier fields as needed */}
                         </>
                       )}
