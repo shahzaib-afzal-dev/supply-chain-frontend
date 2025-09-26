@@ -1,14 +1,26 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { Fragment, useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import Input from '@/components/ui/Input';
 import { Line, PurchaseOrder, DeliverySchedule } from '@/store/modules/purchaseorder/types';  // Updated import
-import { useAppDispatch } from '@/store/hooks';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { addPurchaseOrderLineAsync } from '@/store/modules/purchaseorder/thunks';
 import { toast } from 'react-toastify';
+import { getItemsAsync } from '@/store/modules/items/thunks';
+import { selectItems, selectItemsLoading, selectItemsError } from '@/store/modules/items/selectors';
+// import { Item } from '@/store/modules/items/types';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@/components/ui/table';
+import { ChevronDown, MoreHorizontal, Search, Maximize2, Minimize2, X } from 'lucide-react';
 
 interface AddOrderLineModalProps {
   isOpen: boolean;
@@ -29,6 +41,7 @@ const AddOrderLineModal: React.FC<AddOrderLineModalProps> = ({ isOpen, setIsOpen
       purchaseUnitOfMeasureIso: 'EA',
       supplierItemNumber: ''
     },
+    itemManagement: '',  // New field for item _id
     itemDetails: {
       countryOfOriginCodeIso2: '',
       combinedNomenclatureCode: '',
@@ -61,6 +74,17 @@ const AddOrderLineModal: React.FC<AddOrderLineModalProps> = ({ isOpen, setIsOpen
   });
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [isItemDialogOpen, setIsItemDialogOpen] = useState(false);
+
+  const itemsData = useAppSelector(selectItems);
+  const itemsLoading = useAppSelector(selectItemsLoading);
+  const itemsError = useAppSelector(selectItemsError);
+
+  useEffect(() => {
+    if (isItemDialogOpen && itemsData.length === 0) {
+      dispatch(getItemsAsync({ page: 1, limit: 100 }));
+    }
+  }, [isItemDialogOpen, itemsData.length, dispatch]);
 
   const handleInputChange = (
     field: string,
@@ -79,7 +103,7 @@ const AddOrderLineModal: React.FC<AddOrderLineModalProps> = ({ isOpen, setIsOpen
             [nested]: { ...nestedValue, [field]: parsedValue }
           };
         }
-        return prev; // Return unchanged if not object
+        return prev;
       }
       if (field === 'quantity') {
         return {
@@ -95,7 +119,7 @@ const AddOrderLineModal: React.FC<AddOrderLineModalProps> = ({ isOpen, setIsOpen
             ? [{ ...prev.deliverySchedule[0], date: value }]
             : [{ date: value, quantity: 0, location: '', status: 'In Progress', logisticalStatus: 'Open' }]
         };
-      } else if (field === 'location') {  // NEW: Handle location updates
+      } else if (field === 'location') {
         return {
           ...prev,
           deliverySchedule: prev.deliverySchedule
@@ -106,16 +130,18 @@ const AddOrderLineModal: React.FC<AddOrderLineModalProps> = ({ isOpen, setIsOpen
         return {
           ...prev,
           deliverySchedule: prev.deliverySchedule
-            ? [{ ...prev.deliverySchedule[0], status: value as DeliverySchedule['status'] }]  // Now resolves correctly
-            : [{ status: value as DeliverySchedule['status'], date: '', quantity: 0, location: '', logisticalStatus: 'Open' }]  // Now resolves correctly
+            ? [{ ...prev.deliverySchedule[0], status: value as DeliverySchedule['status'] }]
+            : [{ status: value as DeliverySchedule['status'], date: '', quantity: 0, location: '', logisticalStatus: 'Open' }]
         };
       } else if (field === 'logistics') {
         return {
           ...prev,
           deliverySchedule: prev.deliverySchedule
-            ? [{ ...prev.deliverySchedule[0], logisticalStatus: value as DeliverySchedule['logisticalStatus'] }]  // Now resolves correctly
-            : [{ logisticalStatus: value as DeliverySchedule['logisticalStatus'], date: '', quantity: 0, location: '', status: 'In Progress' }]  // Now resolves correctly
+            ? [{ ...prev.deliverySchedule[0], logisticalStatus: value as DeliverySchedule['logisticalStatus'] }]
+            : [{ logisticalStatus: value as DeliverySchedule['logisticalStatus'], date: '', quantity: 0, location: '', status: 'In Progress' }]
         };
+      } else if (field === 'itemManagement') {
+        return { ...prev, itemManagement: value };
       }
       return { ...prev, [field]: value };
     });
@@ -145,96 +171,292 @@ const AddOrderLineModal: React.FC<AddOrderLineModalProps> = ({ isOpen, setIsOpen
     }
   };
 
+  const openItemDialog = () => {
+    setIsItemDialogOpen(true);
+  };
+
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="sm:max-w-[800px] rounded-[32px] p-0 border-none gap-0 bg-white">
-        <div className="bg-primary py-4 px-6 rounded-t-[32px] shadow-md relative">
-          <DialogHeader >
-            <DialogTitle className="text-lg text-white font-medium">Add New Order Line</DialogTitle>
-          </DialogHeader>
-        </div>
-        <div className="p-4 max-h-[400px] overflow-y-auto">
-          <p className="text-sm text-gray-600 mb-4">Put your data according to these field of OneSCP?</p>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-4">
-              <Input
-                label="Purchase Order Line"
-                placeholder="Enter Purchase Order Line"
-                value={formData.position || ''}
-                onChange={(e) => handleInputChange('position', e.target.value)}
-              />
-              <Input
-                label="Items"
-                placeholder="Enter Items"
-                value={formData.item?.number || ''}
-                onChange={(e) => handleInputChange('number', e.target.value, 'item')}
-              />
-              <Input
-                label="First Delivery"
-                type="date"
-                placeholder="dd/mm/yyyy"
-                value={formData.deliverySchedule?.[0].date || ''}
-                onChange={(e) => handleInputChange('firstDelivery', e.target.value)}
-              />
-              <Input
-                label="Process"
-                placeholder="Enter Process"
-                value={formData.deliverySchedule?.[0].status || ''}
-                onChange={(e) => handleInputChange('process', e.target.value)}
-              />
-            </div>
-            <div className="space-y-4">
-              <Input
-                label="Sales Order Line"
-                placeholder="Enter Sales Order Line"
-                value={formData.salesOrderNumber || ''}
-                onChange={(e) => handleInputChange('salesOrderNumber', e.target.value)}
-              />
-              <Input
-                label="Quantity"
-                type="number"
-                placeholder="Enter Quantity"
-                value={formData.deliverySchedule?.[0].quantity?.toString() || ''}
-                onChange={(e) => handleInputChange('quantity', e.target.value)}
-              />
-              <Input
-                label="Net Price"
-                type="number"
-                placeholder="Enter Net Price"
-                value={formData.prices?.netPrice?.toString() || ''}
-                onChange={(e) => handleInputChange('netPrice', e.target.value, 'prices')}
-              />
-              <Input
-                label="Logistics"
-                placeholder="Enter Logistics"
-                value={formData.deliverySchedule?.[0].logisticalStatus || ''}
-                onChange={(e) => handleInputChange('logistics', e.target.value)}
-              />
-              <Input
-                label="Location"
-                placeholder="Enter Location"
-                value={formData.deliverySchedule?.[0].location || ''}
-                onChange={(e) => handleInputChange('location', e.target.value)}
-              />
-            </div>
+    <>
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogContent className="sm:max-w-[800px] rounded-[32px] p-0 border-none gap-0 bg-white">
+          <div className="bg-primary py-4 px-6 rounded-t-[32px] shadow-md relative">
+            <DialogHeader>
+              <DialogTitle className="text-lg text-white font-medium">Add New Order Line</DialogTitle>
+            </DialogHeader>
           </div>
+          <div className="p-4 max-h-[400px] overflow-y-auto">
+            <p className="text-sm text-gray-600 mb-4">Put your data according to these field of OneSCP?</p>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-4">
+                <Input
+                  label="Purchase Order Line"
+                  placeholder="Enter Purchase Order Line"
+                  value={formData.position || ''}
+                  onChange={(e) => handleInputChange('position', e.target.value)}
+                />
+                <div className="relative">
+                  <Input
+                    label="Items"
+                    placeholder="Select Item"
+                    value={formData.item?.number || ''}
+                    onChange={() => { }}  // Read-only, no change handler
+                    readOnly
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="absolute right-2 top-6 h-8 w-8"
+                    onClick={openItemDialog}
+                  >
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </div>
+                <Input
+                  label="First Delivery"
+                  type="date"
+                  placeholder="dd/mm/yyyy"
+                  value={formData.deliverySchedule?.[0].date || ''}
+                  onChange={(e) => handleInputChange('firstDelivery', e.target.value)}
+                />
+                <Input
+                  label="Process"
+                  placeholder="Enter Process"
+                  value={formData.deliverySchedule?.[0].status || ''}
+                  onChange={(e) => handleInputChange('process', e.target.value)}
+                />
+              </div>
+              <div className="space-y-4">
+                <Input
+                  label="Sales Order Line"
+                  placeholder="Enter Sales Order Line"
+                  value={formData.salesOrderNumber || ''}
+                  onChange={(e) => handleInputChange('salesOrderNumber', e.target.value)}
+                />
+                <Input
+                  label="Quantity"
+                  type="number"
+                  placeholder="Enter Quantity"
+                  value={formData.deliverySchedule?.[0].quantity?.toString() || ''}
+                  onChange={(e) => handleInputChange('quantity', e.target.value)}
+                />
+                <Input
+                  label="Net Price"
+                  type="number"
+                  placeholder="Enter Net Price"
+                  value={formData.prices?.netPrice?.toString() || ''}
+                  onChange={(e) => handleInputChange('netPrice', e.target.value, 'prices')}
+                />
+                <Input
+                  label="Logistics"
+                  placeholder="Enter Logistics"
+                  value={formData.deliverySchedule?.[0].logisticalStatus || ''}
+                  onChange={(e) => handleInputChange('logistics', e.target.value)}
+                />
+                <Input
+                  label="Location"
+                  placeholder="Enter Location"
+                  value={formData.deliverySchedule?.[0].location || ''}
+                  onChange={(e) => handleInputChange('location', e.target.value)}
+                />
+              </div>
+            </div>
+            
+          </div>
+
           <div className="flex items-center mt-4">
-            <Checkbox
-              id="terms"
-              checked={acceptTerms}
-              onCheckedChange={(checked) => setAcceptTerms(!!checked)}
-            />
-            <label htmlFor="terms" className="ml-2 text-sm text-gray-600">Accept terms and condition</label>
+              <Checkbox
+                id="terms"
+                checked={acceptTerms}
+                onCheckedChange={(checked) => setAcceptTerms(!!checked)}
+              />
+              <label htmlFor="terms" className="ml-2 text-sm text-gray-600">Accept terms and condition</label>
+            </div>
+          <DialogFooter className="p-4 border-t">
+            <Button variant="outline" onClick={() => setIsOpen(false)}>Cancel</Button>
+            <Button onClick={handleSubmit} disabled={loading || !acceptTerms}>
+              {loading ? 'Sending...' : 'Send'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Item Selection Dialog */}
+      <Dialog open={isItemDialogOpen} onOpenChange={setIsItemDialogOpen}>
+        <DialogContent className='max-w-4xl rounded-none p-0 px-2' hideDefaultClose={true}>
+          <DialogTitle className='sr-only'>Select Item</DialogTitle>
+
+          <div className='mt-2 flex items-center justify-between rounded-xl bg-[#00264c] px-4 py-2 text-white'>
+            <div className='flex items-center gap-4'>
+              <h2 className='text-lg font-medium'>Select-Item</h2>
+              <div className='flex cursor-pointer items-center rounded-md border-none px-2 py-1'>
+                <Search className='mr-1 h-4 w-4 text-white' />
+                <ChevronDown className='h-4 w-4 text-white' />
+              </div>
+              <Button
+                variant='outline'
+                size='sm'
+                className='flex items-center gap-1 border-none bg-transparent text-white hover:bg-[#003a63] hover:text-white'
+              >
+                <ChevronDown className='h-3 w-3' />  {/* Changed from Plus, as per table */}
+                <span>New</span>
+              </Button>
+            </div>
+
+            <div className='flex items-center gap-2'>
+              <Button
+                variant='ghost'
+                size='icon'
+                className='h-6 w-6 rounded-full bg-white p-0 text-[#00264c] hover:bg-gray-200 hover:text-[#00264c]'
+              >
+                <Maximize2 className='h-3 w-3' />
+              </Button>
+              <Button
+                variant='ghost'
+                size='icon'
+                className='h-6 w-6 rounded-full bg-white p-0 text-[#00264c] hover:bg-gray-200 hover:text-[#00264c]'
+              >
+                <Minimize2 className='h-3 w-3' />
+              </Button>
+              <Button
+                variant='ghost'
+                size='icon'
+                onClick={() => setIsItemDialogOpen(false)}
+                className='h-6 w-6 rounded-full bg-[#004565] p-0 text-white hover:bg-[#004565] hover:text-[#00264c]'
+              >
+                <X className='h-3 w-3' />
+              </Button>
+            </div>
           </div>
-        </div>
-        <DialogFooter className="p-4 border-t">
-          <Button variant="outline" onClick={() => setIsOpen(false)}>Cancel</Button>
-          <Button onClick={handleSubmit} disabled={loading || !acceptTerms}>
-            {loading ? 'Sending...' : 'Send'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+
+          <div className='overflow-x-auto'>
+            <div className='max-h-[400px] overflow-auto'>
+              <Table className='min-w-[800px]'>
+                <TableHeader>
+                  <TableRow className='bg-gray-100'>
+                    {[
+                      'NO.',
+                      'DESCRIPTION',
+                      'BASE UNIT OF MEASURE',
+                      'UNIT PRICE',
+                      'INVENTORY',
+                      'UNIT COST',
+                      'VENDOR ITEM NO.',
+                      'VENDOR NO.'
+                    ].map(head => (
+                      <TableHead
+                        key={head}
+                        className='whitespace-nowrap bg-white p-2 text-left text-xs font-medium text-gray-600'
+                      >
+                        {head}
+                      </TableHead>
+                    ))}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {itemsLoading ? (
+                    <TableRow>
+                      <TableCell colSpan={8} className='text-center py-4'>
+                        Loading items...
+                      </TableCell>
+                    </TableRow>
+                  ) : itemsError ? (
+                    <TableRow>
+                      <TableCell colSpan={8} className='text-center py-4 text-red-500'>
+                        Error: {itemsError}
+                      </TableCell>
+                    </TableRow>
+                  ) : itemsData.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={8} className='text-center py-4'>
+                        No items found.
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    itemsData.map((item, index) => (
+                      <Fragment key={item._id || index}>
+                        <TableRow
+                          onClick={() => {
+                            setFormData(prev => ({
+                              ...prev,
+                              item: {
+                                ...(prev.item || { number: '', revision: '', name: '', purchaseUnitOfMeasureIso: 'EA', supplierItemNumber: '' }),
+                                number: item.itemNumber ||
+                                  (item.type === 'Material' ? item.material?.MATNR : '') ||
+                                  (item.type === 'Supplier' ? item.supplier?.KUNNR : '') ||
+                                  (item.type === 'Attributes' ? item.attributes?.EDI_DC40?.value1 : '') || ''
+                              },
+                              itemManagement: item._id || ''
+                            }));
+                            setIsItemDialogOpen(false);
+                          }}
+                          className={` ${index % 2 === 1 ? 'bg-[#EEEEEE] hover:bg-[#e8f1f5]' : 'bg-[#EEEEEE] hover:bg-[#e8f1f5]'} cursor-pointer`}
+                        >
+                          <TableCell className='whitespace-nowrap rounded-l-xl px-2 py-3 text-sm hover:underline'>
+                            {item.itemNumber ||
+                              (item.type === 'Material' ? item.material?.MATNR : '') ||
+                              (item.type === 'Supplier' ? item.supplier?.KUNNR : '') ||
+                              (item.type === 'Attributes' ? item.attributes?.EDI_DC40?.value1 : '') || 'N/A'}
+                          </TableCell>
+                          <TableCell className='whitespace-nowrap px-2 py-3 text-sm'>
+                            {item.type === 'Material'
+                              ? item.name || (item.type === 'Material' ? item.material?.GROES : '') || (item.type === 'Material' ? item.material?.PROD_ID : '') || `${item.type} Item`
+                              : item.type === 'Attributes'
+                                ? item.attributes?.E1LFA1M?.value1 || item.attributes?.EDI_DC40?.value1 || `${item.type} Item`
+                                : item.type === 'Supplier'
+                                  ? item.supplier?.NAME1 || item.supplier?.NAME2 || `${item.type} Item`
+                                  : 'N/A'}
+                          </TableCell>
+                          <TableCell className='whitespace-nowrap px-2 py-3 text-sm hover:underline'>
+                            {item.type === 'Material' ? item.unitOfMeasure || item.material?.MEINS :
+                              item.type === 'Supplier' ? item.supplier?.PSTLZ : 'N/A'}
+                          </TableCell>
+                          <TableCell className='whitespace-nowrap px-2 py-3 text-sm'>
+                            {item.type === 'Material' ? item.material?.BRGEW?.toString() || item.netWeight?.toString() : 'N/A'}
+                          </TableCell>
+                          <TableCell className='whitespace-nowrap px-2 py-3 text-sm'>
+                            {item.type === 'Material' ? item.category || item.countryOfOrigin || item.material?.MSTAE :
+                              item.type === 'Supplier' ? item.supplier?.ORT01 :
+                                item.type === 'Attributes' ? item.attributes?.E1LFA1M_E1LFM1M?.value2 : 'N/A'}
+                          </TableCell>
+                          <TableCell className='whitespace-nowrap px-2 py-3 text-sm'>
+                            {item.type === 'Material' ? item.netWeight?.toString() || item.material?.NTGEW?.toString() || item.material?.VOLUM?.toString() : 'N/A'}
+                          </TableCell>
+                          <TableCell className='whitespace-nowrap px-2 py-3 text-sm'>
+                            {item.type === 'Material' ? item.brand || item.material?.BISMT :
+                              item.type === 'Supplier' ? item.supplier?.KTOKD :
+                                item.type === 'Attributes' ? item.attributes?.E1LFA1M_E1LFASM?.value1 : 'N/A'}
+                          </TableCell>
+                          <TableCell className='whitespace-nowrap rounded-r-xl px-2 py-3 text-sm'>
+                            {item.type === 'Supplier' ? item.supplier?.KUNNR :
+                              item.type === 'Material' ? item.material?.PROD_ID :
+                                item.type === 'Attributes' ? item.attributes?.E1LFA1M_E1LFB1M?.value3 : 'N/A'}
+                          </TableCell>
+                        </TableRow>
+                        <tr>
+                          <td colSpan={8} className='h-2 bg-transparent'></td>
+                        </tr>
+                      </Fragment>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          </div>
+
+          <DialogFooter className='flex justify-end gap-2 border-t p-4'>
+            <Button variant='outline' onClick={() => setIsItemDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              className='bg-[#00264c] hover:bg-[#003a63]'
+              onClick={() => setIsItemDialogOpen(false)}
+            >
+              Ok
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
 

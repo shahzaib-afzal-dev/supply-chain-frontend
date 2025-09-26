@@ -35,6 +35,10 @@ import {
   Calendar
 } from 'lucide-react'
 import { OrderLine } from '@/types/order'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { getItemsAsync } from '@/store/modules/items/thunks';  // Adjust the path if your file structure is different.
+import { selectItems, selectItemsLoading } from '@/store/modules/items/selectors';
+// import { Item } from '@/store/modules/items/types';  // Adjust path if needed
 
 interface OrderLineTableProps {
   onOrderLinesUpdate: (orderLines: OrderLine[]) => void
@@ -58,10 +62,10 @@ export default function OrderLineTable({
         {
           id: 1,
           selected: false,
-          type: 'Item',
+          type: '',
           no: '',
           hasError: true,
-          description: 'Blue armless',
+          description: '',
           locationCode: '',
           binCode1: '',
           binCode2: '',
@@ -76,7 +80,8 @@ export default function OrderLineTable({
           customFields: [],
           scheduledDate: '',
           scheduledLocation: '',
-          grossWeight: ''
+          grossWeight: '',
+          itemManagement: ''
         },
         ...Array(10)
           .fill(0)
@@ -101,19 +106,32 @@ export default function OrderLineTable({
             customFields: [],
             scheduledDate: '',
             scheduledLocation: '',
-            grossWeight: ''
+            grossWeight: '',
+            itemManagement: ''
           }))
       ]
   )
 
   const [showSortDropdown, setShowSortDropdown] = useState(false)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const dispatch = useAppDispatch();
+  const itemsData = useAppSelector(selectItems);
+  const itemsLoading = useAppSelector(selectItemsLoading);
+  // const [selectedItem, setSelectedItem] = useState<Item | null>(null);
+  // const itemsError = useAppSelector(selectItemsError);
 
   useEffect(() => {
     if (initialLines.length > 0) {
       setItems(initialLines);
     }
   }, [initialLines]);
+
+
+  useEffect(() => {
+    if (isDialogOpen && itemsData.length === 0) {
+      dispatch(getItemsAsync({ page: 1, limit: 100 }));  // You can adjust page/limit based on your needs.
+    }
+  }, [isDialogOpen, itemsData.length, dispatch]);
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -149,7 +167,8 @@ export default function OrderLineTable({
             scheduledLocation: '',
             documents: [],
             customFields: [],
-            hasError: false
+            hasError: false,
+            itemManagement: ''
           };
         }
         return { ...item, selected: !item.selected };
@@ -553,7 +572,7 @@ export default function OrderLineTable({
       </Card>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className='max-w-4xl rounded-none p-0 px-2'>
+        <DialogContent className='max-w-4xl rounded-none p-0 px-2' hideDefaultClose={true}>
           <DialogTitle className='sr-only'>Select Item</DialogTitle>
 
           <div className='mt-2 flex items-center justify-between rounded-xl bg-[#00264c] px-4 py-2 text-white'>
@@ -625,106 +644,63 @@ export default function OrderLineTable({
                 </TableHeader>
 
                 <TableBody>
-                  {[
-                    {
-                      no: '00000',
-                      desc: 'Dyed Towels 550 GSM 250x200cm - 2 pieces per carton 5... STUKS',
-                      unit: 'STUKS',
-                      price: '1.12',
-                      inventory: 'Zeewolde-west',
-                      cost: '1,12',
-                      vendorItem: 'Zwaagdijk-oost',
-                      vendor: ''
-                    },
-                    {
-                      no: '0000000',
-                      desc: '--',
-                      unit: 'STUKS',
-                      price: '0.01',
-                      inventory: 'Hoofddorp',
-                      cost: '0,01',
-                      vendorItem: 'Hoofddorp',
-                      vendor: ''
-                    },
-                    {
-                      no: '00001',
-                      desc: 'Ventilator Luxe',
-                      unit: 'STUKS',
-                      price: '15.05',
-                      inventory: 'Nieuw-Vennep',
-                      cost: '15,05',
-                      vendorItem: 'Nieuw-Vennep',
-                      vendor: ''
-                    },
-                    {
-                      no: '00119104',
-                      desc: 'MULTISTRIPE LUREX 3 PC DUVET COVER QUEEN',
-                      unit: 'STUKS',
-                      price: '12,225.00',
-                      inventory: 'Hoofddorp',
-                      cost: '12.225,00',
-                      vendorItem: 'Hoofddorp',
-                      vendor: ''
-                    },
-                    {
-                      no: '100539',
-                      desc: 'Coupon Code',
-                      unit: 'STUKS',
-                      price: '2,950.00',
-                      inventory: 'Spijkenisse',
-                      cost: '2.950,00',
-                      vendorItem: 'Spijkernisse',
-                      vendor: ''
-                    },
-                    {
-                      no: '100539',
-                      desc: 'Bettwasche div design 135x200',
-                      unit: 'STUKS',
-                      price: '2.99',
-                      inventory: 'Tilburg',
-                      cost: '1,12',
-                      vendorItem: 'Tilburg',
-                      vendor: ''
-                    }
-                  ].map((row, index) => (
-                    <Fragment key={index}>
-                      <TableRow
-                        key={index}
-                        className={` ${index % 2 === 1
-                          ? 'bg-[#EEEEEE] hover:bg-[#e8f1f5]'
-                          : 'bg-[#EEEEEE] hover:bg-[#e8f1f5]'
-                          } cursor-pointer`}
-                      >
-                        <TableCell className='whitespace-nowrap rounded-l-xl px-2 py-3 text-sm hover:underline'>
-                          {row.no}
-                        </TableCell>
-                        <TableCell className='whitespace-nowrap px-2 py-3 text-sm'>
-                          {row.desc}
-                        </TableCell>
-                        <TableCell className='whitespace-nowrap px-2 py-3 text-sm hover:underline'>
-                          {row.unit}
-                        </TableCell>
-                        <TableCell className='whitespace-nowrap px-2 py-3 text-sm'>
-                          {row.price}
-                        </TableCell>
-                        <TableCell className='whitespace-nowrap px-2 py-3 text-sm'>
-                          {row.inventory}
-                        </TableCell>
-                        <TableCell className='whitespace-nowrap px-2 py-3 text-sm'>
-                          {row.cost}
-                        </TableCell>
-                        <TableCell className='whitespace-nowrap px-2 py-3 text-sm'>
-                          {row.vendorItem}
-                        </TableCell>
-                        <TableCell className='whitespace-nowrap rounded-r-xl px-2 py-3 text-sm'>
-                          {row.vendor}
-                        </TableCell>
-                      </TableRow>
-                      <tr>
-                        <td colSpan={8} className='h-2 bg-transparent'></td>
-                      </tr>
-                    </Fragment>
-                  ))}
+                  {itemsLoading ? (
+                    <TableRow>
+                      <TableCell colSpan={8} className='text-center py-4'>
+                        Loading items...
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    itemsData.map((item, index) => (
+                      <Fragment key={item._id || index}>
+                        <TableRow
+                          onClick={() => {
+                            setItems(prevItems =>
+                              prevItems.map(prevItem =>
+                                prevItem.id === 1  // Hardcoded to line 1, as button is only there
+                                  ? {
+                                    ...prevItem,
+                                    no: item.itemNumber || '',
+                                    itemManagement: item._id || ''  // Set _id here
+                                  }
+                                  : prevItem
+                              )
+                            );
+                            setIsDialogOpen(false);  // Close dialog
+                          }}
+                          className={` ${index % 2 === 1 ? 'bg-[#EEEEEE] hover:bg-[#e8f1f5]' : 'bg-[#EEEEEE] hover:bg-[#e8f1f5]'} cursor-pointer`}
+                        >
+                          <TableCell className='whitespace-nowrap rounded-l-xl px-2 py-3 text-sm hover:underline'>
+                            {item.itemNumber || 'N/A'}
+                          </TableCell>
+                          <TableCell className='whitespace-nowrap px-2 py-3 text-sm'>
+                            {item.type === 'Material' ? item.name : item.type === 'Attributes' ? 'Attributes Item' : item.type === 'Supplier' ? item.supplier?.NAME1 : 'N/A'}
+                          </TableCell>
+                          <TableCell className='whitespace-nowrap px-2 py-3 text-sm hover:underline'>
+                            {item.type === 'Material' ? item.unitOfMeasure || item.material?.MEINS : 'N/A'}
+                          </TableCell>
+                          <TableCell className='whitespace-nowrap px-2 py-3 text-sm'>
+                            N/A  {/* Replace with item.unitPrice if you add it to your Item type */}
+                          </TableCell>
+                          <TableCell className='whitespace-nowrap px-2 py-3 text-sm'>
+                            {item.type === 'Material' ? item.category || item.countryOfOrigin : 'N/A'}
+                          </TableCell>
+                          <TableCell className='whitespace-nowrap px-2 py-3 text-sm'>
+                            {item.type === 'Material' ? item.netWeight?.toString() || item.material?.NTGEW?.toString() : 'N/A'}
+                          </TableCell>
+                          <TableCell className='whitespace-nowrap px-2 py-3 text-sm'>
+                            {item.type === 'Material' ? item.brand || item.material?.BISMT : item.type === 'Supplier' ? item.supplier?.KTOKD : 'N/A'}
+                          </TableCell>
+                          <TableCell className='whitespace-nowrap rounded-r-xl px-2 py-3 text-sm'>
+                            {item.type === 'Supplier' ? item.supplier?.KUNNR : 'N/A'}
+                          </TableCell>
+                        </TableRow>
+                        <tr>
+                          <td colSpan={8} className='h-2 bg-transparent'></td>
+                        </tr>
+                      </Fragment>
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </div>

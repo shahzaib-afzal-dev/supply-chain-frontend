@@ -110,10 +110,10 @@ export default function Createorder() {
       {
         id: 1,
         selected: false,
-        type: 'Item',
+        type: '',
         no: '',
         hasError: true,
-        description: 'Blue armless',
+        description: '',
         locationCode: '',
         binCode1: '',
         binCode2: '',

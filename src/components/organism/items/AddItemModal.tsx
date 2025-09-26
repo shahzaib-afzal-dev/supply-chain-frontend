@@ -181,7 +181,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
     };
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
-            <DialogContent className="sm:max-w-[900px] max-h-[90vh] rounded-[32px] px-2 p-0 border-none gap-0 bg-white">
+            <DialogContent className="sm:max-w-[1000px] max-h-[80vh] rounded-[32px] px-2 p-0 border-none gap-0 bg-white">
                 <div className="bg-primary py-4 px-6 rounded-t-[32px] shadow-md relative">
                     <DialogHeader>
                         <DialogTitle className="text-lg text-white font-medium">{activeType.toUpperCase()}</DialogTitle>
@@ -201,7 +201,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                         </div>
                     ))}
                 </div>
-                <div className="p-5 max-h-[400px] overflow-y-auto">
+                <div className="p-5 max-h-[500px] overflow-y-auto">
                     {activeType === 'Material' && (
                         <>
                             <p className="text-sm text-gray-600 mb-4">Put your data according to these fields</p>

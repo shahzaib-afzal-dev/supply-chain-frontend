@@ -110,6 +110,7 @@ export const createLinesFromFormData = (orderLines: OrderLine[]): Line[] => {
         purchaseUnitOfMeasureIso: line.unitOfMeasureCode || 'PCS',
         supplierItemNumber: line.no
       },
+      itemManagement: line.itemManagement || '',
       itemDetails: {
         countryOfOriginCodeIso2: 'US',
         combinedNomenclatureCode: '',

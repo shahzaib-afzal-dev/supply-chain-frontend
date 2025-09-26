@@ -113,6 +113,7 @@ export interface OrderLine {
   scheduledDate: string
   scheduledLocation: string
   grossWeight: string
+  itemManagement?: string
 }
 
 // headers configuration for CSV export (retained for completeness)

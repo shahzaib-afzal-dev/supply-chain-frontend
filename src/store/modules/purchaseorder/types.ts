@@ -1,3 +1,4 @@
+// store/modules/purchaseorder/types.ts
 export interface Address {
   addressLines: string[]
   postalCode: string
@@ -114,6 +115,7 @@ export interface Line {
   position: string
   row: string
   item: Item
+  itemManagement: string
   itemDetails: ItemDetails
   deliverySchedule: DeliverySchedule[]
   scheduledDelivery: string
@@ -156,7 +158,7 @@ export interface PurchaseOrder {
   brand: string
   carrier: string
   priority: 'p1' | 'p2' | 'p3'
-  supplierId: string | Party // Change to string (ID)
+  supplierId: string | Party 
   buyerParty: Party
   buyerAccountingParty: Party
   supplierAccountNumber: string
