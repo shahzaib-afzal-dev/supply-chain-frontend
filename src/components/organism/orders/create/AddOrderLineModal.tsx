@@ -74,6 +74,7 @@ const AddOrderLineModal: React.FC<AddOrderLineModalProps> = ({ isOpen, setIsOpen
   });
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [isItemDialogOpen, setIsItemDialogOpen] = useState(false);
 
   const itemsData = useAppSelector(selectItems);
@@ -157,6 +158,30 @@ const AddOrderLineModal: React.FC<AddOrderLineModalProps> = ({ isOpen, setIsOpen
       return;
     }
 
+    const newErrors: Record<string, string> = {};
+    if (!formData.item?.number || !formData.itemManagement) {
+      newErrors['item'] = 'Please select an item';
+    }
+    if (!formData.deliverySchedule?.[0]?.date) {
+      newErrors['date'] = 'First Delivery date is required';
+    }
+    if (!formData.deliverySchedule?.[0]?.location) {
+      newErrors['location'] = 'Location is required';
+    }
+    if (!formData.deliverySchedule?.[0]?.quantity || formData.deliverySchedule[0].quantity <= 0) {
+      newErrors['quantity'] = 'Quantity must be greater than 0';
+    }
+    if (formData.prices?.netPrice == null || formData.prices.netPrice < 0) {
+      newErrors['netPrice'] = 'Net Price must be non-negative';
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      toast.error('Please fill in all required fields');
+      return;
+    }
+
+    setErrors({});
     setLoading(true);
     try {
       const newLine: Partial<Line> = { ...formData };
@@ -201,11 +226,12 @@ const AddOrderLineModal: React.FC<AddOrderLineModalProps> = ({ isOpen, setIsOpen
                     value={formData.item?.number || ''}
                     onChange={() => { }}  // Read-only, no change handler
                     readOnly
+                    className={errors.item ? 'border-red-300' : ''}
                   />
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="absolute right-2 top-6 h-8 w-8"
+                    className="absolute right-2 top-9 h-8 w-8"
                     onClick={openItemDialog}
                   >
                     <MoreHorizontal className="h-4 w-4" />
@@ -217,6 +243,7 @@ const AddOrderLineModal: React.FC<AddOrderLineModalProps> = ({ isOpen, setIsOpen
                   placeholder="dd/mm/yyyy"
                   value={formData.deliverySchedule?.[0].date || ''}
                   onChange={(e) => handleInputChange('firstDelivery', e.target.value)}
+                  className={errors.date ? 'border-red-300' : ''}
                 />
                 <Input
                   label="Process"
@@ -238,6 +265,7 @@ const AddOrderLineModal: React.FC<AddOrderLineModalProps> = ({ isOpen, setIsOpen
                   placeholder="Enter Quantity"
                   value={formData.deliverySchedule?.[0].quantity?.toString() || ''}
                   onChange={(e) => handleInputChange('quantity', e.target.value)}
+                  className={errors.quantity ? 'border-red-300' : ''}
                 />
                 <Input
                   label="Net Price"
@@ -245,6 +273,7 @@ const AddOrderLineModal: React.FC<AddOrderLineModalProps> = ({ isOpen, setIsOpen
                   placeholder="Enter Net Price"
                   value={formData.prices?.netPrice?.toString() || ''}
                   onChange={(e) => handleInputChange('netPrice', e.target.value, 'prices')}
+                  className={errors.netPrice ? 'border-red-300' : ''}
                 />
                 <Input
                   label="Logistics"
@@ -257,26 +286,32 @@ const AddOrderLineModal: React.FC<AddOrderLineModalProps> = ({ isOpen, setIsOpen
                   placeholder="Enter Location"
                   value={formData.deliverySchedule?.[0].location || ''}
                   onChange={(e) => handleInputChange('location', e.target.value)}
+                  className={errors.location ? 'border-red-300' : ''}
                 />
               </div>
             </div>
-            
+
           </div>
 
-          <div className="flex items-center mt-4">
-              <Checkbox
-                id="terms"
-                checked={acceptTerms}
-                onCheckedChange={(checked) => setAcceptTerms(!!checked)}
-              />
-              <label htmlFor="terms" className="ml-2 text-sm text-gray-600">Accept terms and condition</label>
-            </div>
-          <DialogFooter className="p-4 border-t">
+
+          {/* <DialogFooter className="p-4 border-t">
             <Button variant="outline" onClick={() => setIsOpen(false)}>Cancel</Button>
             <Button onClick={handleSubmit} disabled={loading || !acceptTerms}>
               {loading ? 'Sending...' : 'Send'}
             </Button>
-          </DialogFooter>
+          </DialogFooter> */}
+          <div className="p-4 ml-5 border-t flex justify-between items-center">
+            <div className="flex items-center -ml-4">
+              <Checkbox id="terms" checked={acceptTerms} onCheckedChange={(checked) => setAcceptTerms(!!checked)} />
+              <label htmlFor="terms" className="ml-2 text-sm text-gray-600">Accept terms and condition</label>
+            </div>
+            <div className="flex space-x-2">
+              <Button variant="outline" onClick={() => setIsOpen(false)}>Cancel</Button>
+              <Button onClick={handleSubmit} disabled={loading || !acceptTerms}>
+                {loading ? 'Adding...' : 'Add'}
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
 
