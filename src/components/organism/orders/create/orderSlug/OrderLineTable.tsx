@@ -364,7 +364,7 @@ export default function OrderLineTable({
                         }
                         className={`w-full border-0 bg-transparent focus:outline-none ${errors[`line${item.id}.no`] ? 'text-red-500' : ''}`}
                       />
-                      {item.id === 1 && (
+                      {item.selected && (
                         <div className='flex items-center'>
                           <Button
                             variant='ghost'
