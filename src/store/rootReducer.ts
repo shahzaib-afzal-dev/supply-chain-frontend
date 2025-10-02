@@ -7,6 +7,7 @@ import taskReducer from './modules/task/slice'
 import purchaseOrderReducer from './modules/purchaseorder/slice'
 import itemsReducer from './modules/items/slice'
 import { persistReducer } from 'redux-persist'
+import shipmentsReducer from './modules/shipments/slice'
 import storage from './storage'
 
 const authPersistConfig = {
@@ -28,7 +29,8 @@ const rootReducer = combineReducers({
   connection: connectionReducer,
   task: taskReducer,
   purchaseorder: purchaseOrderReducer,
-  items: itemsReducer
+  items: itemsReducer,
+  shipments: shipmentsReducer
   // Add more reducers here, optionally wrapped with persistReducer
 })
 

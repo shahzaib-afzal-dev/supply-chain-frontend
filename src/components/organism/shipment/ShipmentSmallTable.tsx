@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import {
   ArrowBigRight,
   ChartNoAxesGantt,
-  ChevronRight,
+  // ChevronRight,
   CircleCheck,
   CirclePlus,
   Eye,
@@ -31,10 +31,10 @@ import { Progress } from '@/components/ui/progress'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import RecipientSvg from '@/assets/shipment/overview/recipient.svg'
-import NL from '@/assets/shipment/overview/flags/NL.svg'
-import GR from '@/assets/shipment/overview/flags/GR.svg'
-import CH from '@/assets/shipment/overview/flags/CH.svg'
-import PK from '@/assets/shipment/overview/flags/Pak.svg'
+// import NL from '@/assets/shipment/overview/flags/NL.svg'
+// import GR from '@/assets/shipment/overview/flags/GR.svg'
+// import CH from '@/assets/shipment/overview/flags/CH.svg'
+// import PK from '@/assets/shipment/overview/flags/Pak.svg'
 import ScSvg from '@/assets/shipment/overview/carrier/SC.svg'
 import CmaSvg from '@/assets/shipment/overview/carrier/Cma.svg'
 import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
@@ -49,209 +49,23 @@ import DHLSvg from '@/assets/shipment/dhl.svg'
 import dsvSvg from '@/assets/shipment/dsv.svg'
 import SchenkerSvg from '@/assets/shipment/overview/carrier/Rail1.svg'
 import tabBorderSvg from '@/assets/shipment/overview/tabBorder.svg'
-
+// import { Shipment } from '@/store/modules/shipments/types';
+import ReactCountryFlag from 'react-country-flag'
+import { useAppSelector } from '@/store/hooks'
+import { selectUser } from '@/store/modules/user/selectors'
+import ShipmentDetailModal from './ShipmentDetailModal'
+import { Shipment } from '@/store/modules/shipments/types'
+import { useAppDispatch } from '@/store/hooks';
+import { updateShipmentAsync, getShipmentsAsync } from '@/store/modules/shipments/thunks';
+import { toast } from 'react-toastify';
+import { UpdateShipmentPayload } from '@/store/modules/shipments/types'
 import { useState } from 'react'
 import MenuPopover from '../MenuPopover'
+import DeleteConfirmationDialog from '@/components/organism/dashboard/DeleteConfirmationDialog'
+import { deleteShipmentAsync } from '@/store/modules/shipments/thunks'
 
-interface ContainerData {
-  id: string
-  reference1: string
-  reference2: {
-    etd: string
-    code: string
-    description: string
-  }
-  containerNr: {
-    number: string
-    company: string
-  }
-  blNumber: {
-    id: string
-    number: string
-  }
-  status: 'Delivered' | 'In Transit' | 'Arrived'
-  etdPol: {
-    location: string
-    date: string
-  }
-  etaPod: {
-    location: string
-    date: string
-  }
-  recipient: {
-    origin: string
-    destination: string
-    originsvg: string
-    destinationsvg: string
-  }
-  carrier: string
-  aircarrier: string
-  railcarrier: string
-  roadcarrier: string
-  FORWARDER: string
-  Cargo: string
-  CBM: string
-}
+import { useShipmentFilter } from '@/contexts/ShipmentFilterContext';
 
-const containers: ContainerData[] = [
-  {
-    id: '1',
-    reference1: 'RHB2412NL',
-    reference2: {
-      etd: 'ETD 30-05-2024 NAC',
-      code: '52072 XPR-0108-0063',
-      description: 'Knee Pillow Arthrs + WhiteX'
-    },
-    containerNr: {
-      number: 'CT: CMAU4270001',
-      company: 'MSC'
-    },
-    blNumber: {
-      id: 'ONEYSHAE30',
-      number: '796600'
-    },
-    status: 'Delivered',
-    etdPol: {
-      location: 'NL Rotterdam',
-      date: 'ETD: Dec 12,2023'
-    },
-    etaPod: {
-      location: 'DE Frankfurt',
-      date: 'ETA: Jan 2,2024'
-    },
-    recipient: {
-      origin: 'NL',
-      destination: 'GR',
-      originsvg: NL,
-      destinationsvg: GR
-    },
-    carrier: ScSvg,
-    aircarrier: Turkishsvg,
-    railcarrier: Rail1Svg,
-    roadcarrier:DHLSvg,
-    FORWARDER: 'DHL',
-    Cargo: '1 * 20 container',
-    CBM: '280'
-  },
-  {
-    id: '2',
-    reference1: 'RHB2412NL',
-    reference2: {
-      etd: 'ETD 30-05-2024 NAC',
-      code: '52072 XPR-0108-0063',
-      description: 'Knee Pillow Arthrs + WhiteX'
-    },
-    containerNr: {
-      number: 'CT: BMUU420745',
-      company: 'Maersk'
-    },
-    blNumber: {
-      id: 'EGLV134520',
-      number: '29539'
-    },
-    status: 'In Transit',
-    etdPol: {
-      location: 'PK Karachi',
-      date: 'ETD: Dec 12,2023'
-    },
-    etaPod: {
-      location: 'NL Rotterdam',
-      date: 'ETA: Jan 2,2024'
-    },
-    recipient: {
-      origin: 'Pk',
-      destination: 'NL',
-      originsvg: PK,
-      destinationsvg: NL
-    },
-    carrier: OneSvg,
-    aircarrier: EmeritsSvg,
-    railcarrier: Rail2Svg,
-    roadcarrier:dsvSvg,
-    FORWARDER: 'DHL',
-    Cargo: '1 * 20 container',
-    CBM: '356'
-  },
-  {
-    id: '3',
-    reference1: 'RHB2412NL',
-    reference2: {
-      etd: 'ETD 30-05-2024 NAC',
-      code: '52072 XPR-0108-0063',
-      description: 'Knee Pillow Arthrs + WhiteX'
-    },
-    containerNr: {
-      number: 'CT: BMUU420745',
-      company: 'Maersk'
-    },
-    blNumber: {
-      id: 'EGLV134520',
-      number: '29539'
-    },
-    status: 'In Transit',
-    etdPol: {
-      location: 'CN, Shanghai',
-      date: 'ETD: Dec 12,2023'
-    },
-    etaPod: {
-      location: 'NL Rotterdam',
-      date: 'ETA: Jan 2,2024'
-    },
-    recipient: {
-      origin: 'CH',
-      destination: 'NL',
-      originsvg: CH,
-      destinationsvg: NL
-    },
-    carrier: CmaSvg,
-    aircarrier: QatarSvg,
-    railcarrier: Rail1Svg,
-    roadcarrier:SchenkerSvg,
-    FORWARDER: 'DHL',
-    Cargo: '1 * 20 container',
-    CBM: '243'
-  },
-  {
-    id: '4',
-    reference1: 'RHB2412NL',
-    reference2: {
-      etd: 'ETD 30-05-2024 NAC',
-      code: '52072 XPR-0108-0063',
-      description: 'Knee Pillow Arthrs + WhiteX'
-    },
-    containerNr: {
-      number: 'CT: CMAU4270001',
-      company: 'MSC'
-    },
-    blNumber: {
-      id: 'ONEYSHAE30',
-      number: '796600'
-    },
-    status: 'Delivered',
-    etdPol: {
-      location: 'NL Rotterdam',
-      date: 'ETD: Dec 12,2023'
-    },
-    etaPod: {
-      location: 'DE Frankfurt',
-      date: 'ETA: Jan 2,2024'
-    },
-    recipient: {
-      origin: 'NL',
-      destination: 'GR',
-      originsvg: NL,
-      destinationsvg: GR
-    },
-    carrier: HapagSvg,
-    railcarrier: Rail2Svg,
-    roadcarrier:DHLSvg,
-    FORWARDER: 'DHL',
-    aircarrier: KLMSvg,
-    Cargo: '1 * 20 container',
-    CBM: '243'
-  }
-  // Add more container data here to match the image
-]
 interface TransportButtonsProps {
   activeTransport: 'all' | 'ocean' | 'rail' | 'air' | 'road'
 }
@@ -261,7 +75,121 @@ export default function ShipmentSmallTable({
   activeTransport
 }: TransportButtonsProps) {
   const router = useRouter()
+  const [menuPopoverOpenId, setMenuPopoverOpenId] = useState<string | null>(null)
+  const User = useAppSelector(selectUser)
+  const [shipmentModalOpen, setShipmentModalOpen] = useState(false)
+  const [selectedShipment, setSelectedShipment] = useState<Shipment | undefined>(undefined)
+  const dispatch = useAppDispatch();
+  const [updating, setUpdating] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+const [deleting, setDeleting] = useState(false);
 
+
+const handleShipmentUpdate = async (updatedShipment: Shipment) => {
+    setUpdating(true);
+    try {
+        const payload: UpdateShipmentPayload = {
+            shipmentNumber: updatedShipment.shipmentNumber,
+            departureFrom: updatedShipment.departureFrom,
+            dispatchedAt: updatedShipment.dispatchedAt ? new Date(updatedShipment.dispatchedAt).toISOString() : undefined,
+            nextDestination: updatedShipment.nextDestination,
+            finalDestination: updatedShipment.finalDestination,
+            scheduledDeliveryDate: updatedShipment.scheduledDeliveryDate ? new Date(updatedShipment.scheduledDeliveryDate).toISOString() : undefined,
+            process: updatedShipment.process,
+            status: updatedShipment.status,
+            carrier: updatedShipment.carrier,
+            type: updatedShipment.type,
+            blNumber: updatedShipment.blNumber,
+            airWaybill: updatedShipment.airWaybill,
+            numberOfPieces: updatedShipment.numberOfPieces,
+            forwarder: updatedShipment.forwarder,
+            cargo: updatedShipment.cargo,
+            cbm: updatedShipment.cbm,
+            items: updatedShipment.items?.map(item => ({
+                itemId: item.itemId,
+                quantity: item.quantity,
+                description: item.description
+                // Omit _id as it's not needed for update
+            })),
+            documents: updatedShipment.documents?.map(doc => ({
+                name: doc.name,
+                url: doc.url,
+                type: doc.type,
+                description: doc.description,
+                publicId: doc.publicId,
+                size: doc.size,
+                format: doc.format,
+                originalName: doc.originalName,
+                fileExtension: doc.fileExtension
+                // Omit _id
+            })),
+            // Omit purchaseOrder if not editable; add if backend allows partial updates
+            // Omit history as it's likely managed by backend
+        };
+
+        const response = await dispatch(updateShipmentAsync({ id: updatedShipment._id, payload })).unwrap();
+        await dispatch(getShipmentsAsync({ page: 1, limit: 10 }));  // Refresh list
+
+        setSelectedShipment(response);
+        setShipmentModalOpen(false);
+        toast.success('Shipment updated successfully!');
+    } catch (error: unknown) {
+        const errorMessage = error instanceof Error ? error.message : 'Update failed';
+        toast.error(errorMessage);
+    } finally {
+        setUpdating(false);
+    }
+};
+
+  const handleEdit = (shipmentId: string) => {
+  const shipment = tableData.find(s => s._id === shipmentId);
+  if (shipment) {
+    setSelectedShipment(shipment);
+    setShipmentModalOpen(true);
+  }
+  setMenuPopoverOpenId(null); // Close the popover
+}
+
+const handleDelete = (shipmentId: string) => {
+  const shipment = tableData.find(s => s._id === shipmentId);
+  if (shipment) {
+    setSelectedShipment(shipment);
+    setDeleteConfirmOpen(true);
+  }
+  setMenuPopoverOpenId(null); // Close the popover
+}
+
+
+const confirmDelete = async () => {
+  if (!selectedShipment?._id) return;
+  setDeleting(true);
+  try {
+    await dispatch(deleteShipmentAsync(selectedShipment._id)).unwrap();
+    toast.success('Shipment deleted successfully!');
+    await dispatch(getShipmentsAsync({ page: 1, limit: 10 })); // Refresh the shipment list
+    setDeleteConfirmOpen(false);
+    setSelectedShipment(undefined);
+  } catch (error: unknown) {
+    let errorMessage = 'Failed to delete shipment. Please try again.';
+    if (error instanceof Error) {
+      errorMessage = error.message;
+    } else if (typeof error === 'string') {
+      errorMessage = error;
+    } else if (error && typeof error === 'object' && 'message' in error) {
+      errorMessage = (error as { message: string }).message;
+    }
+    toast.error(errorMessage);
+  } finally {
+    setDeleting(false);
+  }
+}
+
+
+// const handleShipmentUpdate = (updatedShipment: Shipment) => {
+//   console.log('Updated shipment:', updatedShipment);
+//   // Later: dispatch update API here
+//   setShipmentModalOpen(false);
+// }
   const getButtonClass = (type: string) => {
     return type === activeTransport
       ? 'bg-[#002B49] text-white rounded-full'
@@ -271,10 +199,59 @@ export default function ShipmentSmallTable({
   const [activeType, setActiveType] = useState<TransportType>(activeTransport)
   const [isClicked, setIsClicked] = useState(false)
 
+  const { filteredShipments } = useShipmentFilter();
+  console.log('Filtered shipments in table:', filteredShipments);
+
+  const tableData = filteredShipments.filter(shipment => {
+    if (activeType === 'all') return true;
+    if (activeType === 'ocean' && shipment.type?.toLowerCase() === 'ocean') return true;
+    if (activeType === 'air' && shipment.type?.toLowerCase() === 'air') return true;
+    if (activeType === 'rail' && shipment.type?.toLowerCase() === 'rail') return true;
+    if (activeType === 'road' && shipment.type?.toLowerCase() === 'road') return true;
+    if (activeType === 'lcl' && shipment.type?.toLowerCase() === 'lcl') return true;
+    return false;
+  });
+
   const handleViewDetail = () => {
     setIsClicked(true)
     router.push('/shipments/dashboard/details', { scroll: false })
   }
+
+
+
+  // Helper to get carrier image based on shipment.purchaseOrder?.carrier or shipment.carrier (string)
+  const getCarrierImage = (activeType: TransportType, carrier?: string) => {
+    if (!carrier) return null;
+    const lowerCarrier = carrier.toLowerCase();
+    if (activeType === 'air') {
+      if (lowerCarrier.includes('turkish')) return Turkishsvg;
+      if (lowerCarrier.includes('emirates')) return EmeritsSvg;
+      if (lowerCarrier.includes('qatar')) return QatarSvg;
+      if (lowerCarrier.includes('klm')) return KLMSvg;
+    } else if (activeType === 'rail') {
+      if (lowerCarrier.includes('rail1')) return Rail1Svg;
+      if (lowerCarrier.includes('rail2')) return Rail2Svg;
+    } else if (activeType === 'road') {
+      if (lowerCarrier.includes('dhl')) return DHLSvg;
+      if (lowerCarrier.includes('dsv')) return dsvSvg;
+      if (lowerCarrier.includes('schenker')) return SchenkerSvg;
+    } else {  // Ocean or all
+      if (lowerCarrier.includes('sc')) return ScSvg;
+      if (lowerCarrier.includes('cma')) return CmaSvg;
+      if (lowerCarrier.includes('one')) return OneSvg;
+      if (lowerCarrier.includes('hapag')) return HapagSvg;
+    }
+    return null;  // Fallback to text if no image
+  };
+
+  // Helper to get progress value based on status
+  const getProgressValue = (status?: string) => {
+    if (status === 'Delivered') return 100;
+    if (status === 'In Transit') return 50;
+    if (status === 'Pending') return 20;
+    if (status === 'Cancelled') return 0;
+    return 0;
+  };
 
   const getButtonClass2 = (isEyeButton: boolean) => {
     if (isClicked) {
@@ -322,21 +299,20 @@ export default function ShipmentSmallTable({
         <div className='element flex gap-1 overflow-scroll border shipmentTabsContainer px-2 shadow-md md:rounded-full'>
           {buttons.map(({ type, label, icon: Icon }) => (
             <div key={type} className={`flex gap-1 pt-1`}> {/*px-1 py-1 ${type !== 'road' ? 'border-r border-gray-400' : ''} */}
-            <Button
-              key={type}
-              className={`rounded-full px-4 ${
-                activeType === type
+              <Button
+                key={type}
+                className={`rounded-full px-4 ${activeType === type
                   ? 'shipmentTabsButton text-white'
                   : 'bg-transparent text-blue-900'
-              }  `}
-              onClick={() => setActiveType(type)}
-            >
-              <Icon className='mr-2 h-4 w-4' />
-              {label}
-            </Button>
-            {
-              type !=='road'? <Image src={tabBorderSvg} alt='logo'/>: ''
-            }
+                  }  `}
+                onClick={() => setActiveType(type)}
+              >
+                <Icon className='mr-2 h-4 w-4' />
+                {label}
+              </Button>
+              {
+                type !== 'road' ? <Image src={tabBorderSvg} alt='logo' /> : ''
+              }
             </div>
           ))}
         </div>
@@ -405,12 +381,11 @@ export default function ShipmentSmallTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {containers.map((container, index) => (
+            {tableData.map((shipment, index) => (
               <TableRow
-                key={container.id}
+                key={shipment._id}
                 className={index % 2 === 0 ? 'bg-[#fff1f6] hover:cursor-pointer' : 'bg-[#f0f7ff] hover:cursor-pointer'}
-                onClick={() =>
-                  router.push(`/shipments`, { scroll: false }) }
+                onClick={() => router.push(`/shipments/${shipment._id}`, { scroll: false })}
               >
                 <TableCell className='p-2'>
                   <Checkbox className='rounded-sm' />
@@ -418,161 +393,171 @@ export default function ShipmentSmallTable({
                 <TableCell className='p-2'>
                   <div className='flex items-center'>
                     <span className='pl-2 text-sm font-medium'>
-                      {container.reference1}
+                      {shipment.purchaseOrder?.reference1 || 'N/A'} {/* REFERENCE 1 */}
                     </span>
-                    {/* <div className="w-1.5 h-1.5 rounded-full bg-blue-600 "></div> */}
                   </div>
                 </TableCell>
                 <TableCell className='p-2'>
                   <div className='space-y-0.5'>
-                    <div className='text-sm'>{container.reference2.etd}</div>
+                    <div className='text-sm'>{shipment.purchaseOrder?.reference2 || 'N/A'}</div>
                     <div className='text-xs text-gray-500'>
-                      {container.reference2.code}
+                      PO: {shipment.purchaseOrder?.purchaseOrderNumber || 'N/A'}
                     </div>
                     <div className='whitespace-nowrap text-xs text-gray-500'>
-                      {container.reference2.description}
+                      {shipment.items?.[0]?.description || 'No description available'}
                     </div>
                   </div>
                 </TableCell>
                 <TableCell className='p-2'>
-                  {activeType!=='air'?(
-                    <div className='space-y-0.5'>
-                    <div className='whitespace-nowrap text-sm'>
-                      {container.containerNr.number}
-                    </div>
-                    <div className='text-xs text-gray-500'>
-                      {container.containerNr.company}
-                    </div>
-                  </div>
-                  ):(
-                    <div>155-0796 0842</div>
-                  )}
-                  
-                </TableCell>
-                <TableCell className='p-2'>
-                  {/* <div className='space-y-0.5'>
-                  <div className='text-sm'>{container.blNumber.id}</div>
-                  <div className='text-xs text-gray-500'>
-                    {container.blNumber.number}
-                  </div>
-                </div> */}
                   {activeType !== 'air' ? (
                     <div className='space-y-0.5'>
-                      <div className='text-sm'>{container.blNumber.id}</div>
+                      <div className='whitespace-nowrap text-sm'>
+                        {shipment.cargo || shipment.shipmentNumber || shipment.items?.[0]?.itemId || 'N/A'}
+                      </div>
                       <div className='text-xs text-gray-500'>
-                        {container.blNumber.number}
+                        {shipment.forwarder || shipment.carrier || shipment.purchaseOrder?.carrier || 'N/A'}
                       </div>
                     </div>
                   ) : (
-                    <div className='text-center'>{container.CBM}</div>
+                    <div>{shipment.airWaybill || shipment.shipmentNumber || 'N/A'}</div>
+                  )}
+                </TableCell>
+                <TableCell className='p-2'>
+                  {activeType !== 'air' ? (
+                    <div className='space-y-0.5'>
+                      <div className='text-sm'>{shipment.blNumber || shipment.shipmentNumber || 'N/A'}</div>
+                      <div className='text-xs text-gray-500'>
+                        {shipment.items?.length || 0}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className='text-center'>{shipment.numberOfPieces || shipment.items?.length || 0}</div>
                   )}
                 </TableCell>
                 <TableCell className='p-2'>
                   <div className='space-y-1'>
                     <span
-                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                        container.status === 'Delivered'
-                          ? 'bg-[#E6FFF2] text-green-700'
-                          : container.status === 'In Transit'
-                            ? 'bg-[#FFF4E5] text-orange-700'
-                            : 'bg-[#E3F2FD] text-blue-700'
-                      }`}
+                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${shipment.status === 'Delivered'
+                        ? 'bg-[#E6FFF2] text-green-700'
+                        : shipment.status === 'In Transit'
+                          ? 'bg-[#FFF4E5] text-orange-700'
+                          : shipment.status === 'Pending'
+                            ? 'bg-[#E3F2FD] text-blue-700'
+                            : 'bg-red-100 text-red-700'  // For Cancelled
+                        }`}
                     >
-                      • {container.status}
+                      • {shipment.status || 'N/A'}
                     </span>
                     <div className='whitespace-nowrap text-xs text-gray-500'>
-                      5 AUG-Delivered At Font
+                      {shipment.dispatchedAt ? new Date(shipment.dispatchedAt).toLocaleDateString() : 'N/A'}
                     </div>
                   </div>
                 </TableCell>
                 <TableCell>
                   <div className='space-y-1'>
                     <div className='flex items-center justify-between font-medium'>
-                      <span>{container.etdPol.location}</span>{' '}
-                      <span>{container.etaPod.location}</span>
+                      <span>{shipment.departureFrom || 'N/A'}</span>
+                      <span>{shipment.finalDestination || 'N/A'}</span>
                     </div>
                     <div className='flex items-center gap-2'>
                       <Flag className='h-4 fill-current text-[#012F53]' />
                       <Progress
-                        value={container.status == 'Delivered' ? 100 : 80}
+                        value={getProgressValue(shipment.status)}
                         className='h-2'
                       />
                       <CircleCheck className='h-4' />
                     </div>
                     <div className='flex items-center justify-between text-sm text-gray-500'>
-                      <span>{container.etdPol.date}</span>{' '}
-                      <span>{container.etaPod.date}</span>
+                      <span>ETD: {shipment.dispatchedAt ? new Date(shipment.dispatchedAt).toLocaleDateString() : 'N/A'}</span>
+                      <span>ETA: {shipment.scheduledDeliveryDate ? new Date(shipment.scheduledDeliveryDate).toLocaleDateString() : 'N/A'}</span>
                     </div>
                   </div>
                 </TableCell>
                 <TableCell className='p-2'>
-                  <div className='flex items-center gap-1'>
-                    <Image
-                      src={container.recipient.originsvg}
-                      alt='Nl flag'
-                      className='h-4 w-5 rounded-sm fill-current object-cover'
-                    />
-                    <span className='text-sm'>
-                      {container.recipient.origin}
-                    </span>
-                    <span className='text-gray-400'>
-                      <ChevronRight width={16} />
-                    </span>
-                    <Image
-                      src={container.recipient.destinationsvg}
-                      alt='Gr flag'
-                      className='h-4 w-5 rounded-sm fill-current object-cover'
-                    />
-                    <span className='text-sm'>
-                      {container.recipient.destination}
-                    </span>
+                  <div className='flex items-center gap-2'>
+                    <div className='flex items-center gap-1'>
+                      <ReactCountryFlag
+                        countryCode={shipment.purchaseOrder?.supplierParty?.flag?.toUpperCase() || 'UN'}
+                        svg
+                        style={{ width: '24px', height: '16px', borderRadius: '2px' }}
+                        title={`${shipment.purchaseOrder?.supplierParty?.flag || 'UN'} flag`}
+                        aria-label={`${shipment.purchaseOrder?.supplierParty?.flag || 'UN'} flag`}
+                      />
+                      <span className='text-gray-600'>{shipment.purchaseOrder?.supplierParty?.flag || 'N/A'}</span>
+                    </div>
+                    <span className='mx-2 text-gray-400'>→</span>
+                    <div className='flex items-center gap-1'>
+                      <ReactCountryFlag
+                        countryCode={shipment.purchaseOrder?.buyerParty?.flag?.toUpperCase() || 'UN'}
+                        svg
+                        style={{ width: '24px', height: '16px', borderRadius: '2px' }}
+                        title={`${shipment.purchaseOrder?.buyerParty?.flag || 'UN'} flag`}
+                        aria-label={`${shipment.purchaseOrder?.buyerParty?.flag || 'UN'} flag`}
+                      />
+                      <span className='text-gray-600'>{shipment.purchaseOrder?.buyerParty?.flag || 'N/A'}</span>
+                    </div>
                   </div>
                 </TableCell>
-                <TableCell className='whitespace-nowrap p-2 pl-7'>
-                  {activeType == 'air' ? (
+                <TableCell className="whitespace-nowrap p-2 pl-7">
+                  {getCarrierImage(activeType, shipment.carrier || shipment.purchaseOrder?.carrier) ? (
                     <Image
-                      src={container.aircarrier}
-                      alt='img'
-                      className='h-8 w-12'
+                      src={getCarrierImage(activeType, shipment.carrier || shipment.purchaseOrder?.carrier)}
+                      alt="Carrier logo"
+                      className="h-8 w-12"
                     />
-                  ) : activeType == 'rail' ? (
-                    <Image
-                      src={container.railcarrier}
-                      alt='img'
-                      className='h-20 w-20'
-                    />
-                  ) : activeType=='road'?(
-                    <Image
-                      src={container.roadcarrier}
-                      alt='img'
-                      className='h-20 w-20'
-                    />
-                  ):(
-                    <Image
-                      src={container.carrier}
-                      alt='img'
-                      className='h-8 w-12'
-                    />
+                  ) : (
+                    <span>{shipment.carrier || shipment.purchaseOrder?.carrier || "N/A"}</span>
                   )}
-                  {/* <div className='flex'>
-                  <Ship />
-                  <span>{container.carrier}</span>
-                </div> */}
                 </TableCell>
 
                 <TableCell className='p-2'>
-                  <MenuPopover trigger={
-                    <Button variant='ghost' size='icon' className='h-8 w-8'>
-                        <MoreVertical className='h-4 w-4' />
-                        <span className='sr-only'>Open menu</span>
-                      </Button>
-                  }/>
+                 <MenuPopover
+                trigger={
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    className='h-8 w-8'
+                    onClick={(e) => {
+                      e.stopPropagation() // Prevent row click event
+                      setMenuPopoverOpenId(menuPopoverOpenId === shipment._id ? null : shipment._id ?? null)
+                    }}
+                  >
+                    <MoreVertical className='h-4 w-4' />
+                    <span className='sr-only'>Open menu</span>
+                  </Button>
+                }
+                open={menuPopoverOpenId === shipment._id}
+                onOpenChange={(open) => setMenuPopoverOpenId(open && shipment._id ? shipment._id : null)}
+                onEdit={() => handleEdit(shipment._id)}
+                onDelete={() => handleDelete(shipment._id)}
+                userRole={User?.role || 'user'}
+                isConditionallyRendered={false}
+              />
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       </div>
+  {selectedShipment && (
+    <ShipmentDetailModal
+        isOpen={shipmentModalOpen}
+        onClose={() => setShipmentModalOpen(false)}
+        shipment={selectedShipment}
+        onShipmentUpdate={handleShipmentUpdate}
+        updating={updating}
+    />
+)}
+
+
+<DeleteConfirmationDialog
+  open={deleteConfirmOpen}
+  onOpenChange={setDeleteConfirmOpen}
+  onConfirm={confirmDelete}
+  deleting={deleting}
+  title='Confirm Shipment Deletion'
+  description='Are you sure you want to delete this shipment? This action cannot be undone.'
+/>
     </div>
   )
 }

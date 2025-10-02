@@ -1566,7 +1566,7 @@ export default function ItemsListView({ title = "Pending", itemStatusFilter }: L
                           className="h-8 w-8 border bg-white p-2"
                           onClick={(e) => {
                             e.stopPropagation();
-                            alert(`View details for ${item.itemNumber}`);
+                            // alert(`View details for ${item.itemNumber}`);
                           }}
                         >
                           <Eye className="h-4 w-4" />

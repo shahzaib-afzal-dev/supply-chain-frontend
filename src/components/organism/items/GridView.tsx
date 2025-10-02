@@ -697,7 +697,7 @@ export default function ItemGridViewCards() {
                           <div className="font-bold text-gray-800">MATKL</div>
                           <div className="text-gray-600">{(item as MaterialItem)?.material?.MATKL}</div>
                           <div className="font-bold text-gray-800">MEINS</div>
-                          <div className="text-gray-600">{(item as MaterialItem)?.material.MEINS}</div>
+                          <div className="text-gray-600">{(item as MaterialItem)?.material?.MEINS}</div>
                           <div className="font-bold text-gray-800">BRGEW</div>
                           <div className="text-gray-600">{(item as MaterialItem)?.material?.BRGEW}</div>
                         </>
