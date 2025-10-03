@@ -29,8 +29,8 @@ import MentionSuggestions from "../../organism/product-development/boardView/Men
 import SharedLinkComponent from "../../organism/product-development/boardView/sharedLink"
 import MenuPopover from "../../organism/MenuPopover"
 import AttachFile from "../../organism/orders/AttachFile"
-import { selectUser } from "@/store/modules/user/selectors"
-import { useAppSelector } from "@/store/hooks"
+// import { selectUser } from "@/store/modules/user/selectors"
+// import { useAppSelector } from "@/store/hooks"
 import SharePopoverInput from "@/components/molecules/orders/create/SharePopoverInput"
 import {
     Select,
@@ -40,7 +40,7 @@ import {
     SelectValue
 } from '@/components/ui/select'
 import { Shipment } from '@/store/modules/shipments/types'  // Adjust path if needed
-import { toast } from "react-toastify"
+// import { toast } from "react-toastify"
 
 interface ShipmentDetailModalProps {
     isOpen: boolean
@@ -91,7 +91,7 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
     const emojiPickerRef = useRef<HTMLDivElement>(null)
     const smileButtonRef = useRef<HTMLButtonElement>(null)
     const textareaRef = useRef<HTMLTextAreaElement>(null)
-    const User = useAppSelector(selectUser)
+    // const User = useAppSelector(selectUser)
     const [comments, setComments] = useState<Comment[]>([
         {
             id: "1",

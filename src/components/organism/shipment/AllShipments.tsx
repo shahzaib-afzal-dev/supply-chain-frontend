@@ -52,12 +52,20 @@ import googlesvg from '@/assets/productDevelopment/googleDrive.svg'
 import onesvg from '@/assets/productDevelopment/oneDrive.svg'
 import dropboxsvg from '@/assets/productDevelopment/dropbox.svg'
 import ImportButton from '@/components/organism/Import'
+import ExportButton from '@/components/organism/Export'
 import { useShipmentFilter } from '@/contexts/ShipmentFilterContext'
+import AddShipmentModal from './AddShipmentModal'
+import { useAppDispatch } from '@/store/hooks'
+import { getShipmentsAsync } from '@/store/modules/shipments/thunks'
+import { toast } from 'react-toastify'
+import { Shipment } from '@/store/modules/shipments/types'
 
 type TransportType = 'all' | 'ocean' | 'rail' | 'air' | 'lcl' | 'road'
 
 export default function ShipmentDashboard() {
-  const { filterState, updateFilter, clearAdvancedFilters } = useShipmentFilter()
+  const { filterState, updateFilter, clearAdvancedFilters, filteredShipments } = useShipmentFilter()
+  const dispatch = useAppDispatch()
+  const [isAddShipmentModalOpen, setIsAddShipmentModalOpen] = useState(false)
   const [localFilters, setLocalFilters] = useState<{
     status: '' | 'pending' | 'in_transit' | 'delivered' | 'cancelled'
     carrier: string
@@ -119,6 +127,30 @@ export default function ShipmentDashboard() {
     { id: 'cosco', name: CoscoSvg },
     { id: 'kim', name: kimSvg }
   ])
+
+  const shipmentHeaders: Array<{
+    key: keyof Shipment;
+    label: string;
+  }> = [
+    { key: '_id', label: 'ID' },
+    { key: 'shipmentNumber', label: 'Shipment Number' },
+    { key: 'departureFrom', label: 'Departure From' },
+    { key: 'dispatchedAt', label: 'Dispatched At' },
+    { key: 'nextDestination', label: 'Next Destination' },
+    { key: 'finalDestination', label: 'Final Destination' },
+    { key: 'scheduledDeliveryDate', label: 'Scheduled Delivery Date' },
+    { key: 'process', label: 'Process' },
+    { key: 'status', label: 'Status' },
+    { key: 'carrier', label: 'Carrier' },
+    { key: 'type', label: 'Type' },
+    { key: 'blNumber', label: 'BL Number' },
+    { key: 'airWaybill', label: 'Air Waybill' },
+    { key: 'numberOfPieces', label: 'Number of Pieces' },
+    { key: 'forwarder', label: 'Forwarder' },
+    { key: 'cargo', label: 'Cargo' },
+    { key: 'cbm', label: 'CBM' },
+    { key: 'lineId', label: 'Line ID' },
+  ]
 
   const [isColumnPopoverOpen, setIsColumnPopoverOpen] = useState(false)
   const [newColumnName, setNewColumnName] = useState('')
@@ -700,143 +732,13 @@ export default function ShipmentDashboard() {
               </PopoverContent>
             </Popover>
             <div className='flex flex-col gap-1 sm:flex-row'>
-              <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
-                <PopoverTrigger asChild>
-                  <Button variant='outline'>
-                    <Edit className='mr-1 h-4 w-4' />
-                    Add Shipments
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent
-                  className='productdevelopmentpopup h-fit w-80 overflow-y-scroll p-0 text-[#012F53] md:h-[600px] md:w-96'
-                  align='center'
-                >
-                  <div className='p-4'>
-                    <div className='mb-6 flex items-center justify-between'>
-                      <h3 className='font-semibold'>Add Shipments</h3>
-                      <Button
-                        variant='link'
-                        className='h-auto p-0 text-sm text-blue-950'
-                        onClick={() => setIsPopoverOpen(false)}
-                      >
-                        <X className='h-4 w-4' />
-                      </Button>
-                    </div>
-                    <div className='space-y-4'>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>REFERENCE 1</Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter REFERENCE 1'
-                          value={localFilters.reference1}
-                          onChange={(e) =>
-                            setLocalFilters(prev => ({ ...prev, reference1: e.target.value }))
-                          }
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>REFERENCE 2</Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter REFERENCE 2'
-                          value={localFilters.reference2}
-                          onChange={(e) =>
-                            setLocalFilters(prev => ({ ...prev, reference2: e.target.value }))
-                          }
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>CONTAINER Nr</Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter CONTAINER Nr'
-                          value={localFilters.containerNr}
-                          onChange={(e) =>
-                            setLocalFilters(prev => ({ ...prev, containerNr: e.target.value }))
-                          }
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>BL NUMBER</Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter BL NUMBER'
-                          value={localFilters.blNumber}
-                          onChange={(e) =>
-                            setLocalFilters(prev => ({ ...prev, blNumber: e.target.value }))
-                          }
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>STATUS</Label>
-                        <Select
-                          value={localFilters.status}
-                          onValueChange={(value) =>
-                            setLocalFilters(prev => ({ ...prev, status: value as '' | 'pending' | 'in_transit' | 'delivered' | 'cancelled' }))
-                          }
-                        >
-                          <SelectTrigger className='rounded-lg bg-white'>
-                            <SelectValue placeholder='Select' />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value='pending'>Pending</SelectItem>
-                            <SelectItem value='in_transit'>In Transit</SelectItem>
-                            <SelectItem value='delivered'>Delivered</SelectItem>
-                            <SelectItem value='cancelled'>Cancelled</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>ETD/POL</Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter ETD/POL'
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>ETA/POD</Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter ETA/POD'
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>RECIPIENT</Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter RECIPIENT'
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>CARRIER</Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter CARRIER'
-                          value={localFilters.carrier}
-                          onChange={(e) =>
-                            setLocalFilters(prev => ({ ...prev, carrier: e.target.value }))
-                          }
-                        />
-                      </div>
-                      <Image
-                        src={HorizrontalLine || '/placeholder.svg'}
-                        alt=''
-                        width={384}
-                        height={1}
-                        className='h-1 w-full text-gray-800'
-                      />
-                      <div className='flex items-center justify-between pt-0'>
-                        <Button
-                          className='sideBar w-full rounded-lg px-6 py-2 text-white'
-                          onClick={applyFilters}
-                        >
-                          Save & Continue
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </PopoverContent>
-              </Popover>
+              <Button
+                variant='outline'
+                onClick={() => setIsAddShipmentModalOpen(true)}
+              >
+                <Edit className='mr-1 h-4 w-4' />
+                Add Shipments
+              </Button>
               <Popover open={isCarrierPopoverOpen} onOpenChange={setIsCarrierPopoverOpen}>
                 <PopoverTrigger asChild>
                   <Button variant='outline'>
@@ -1235,11 +1137,25 @@ export default function ShipmentDashboard() {
             </div>
             <div className='flex gap-2 md:ml-auto'>
               <ImportButton />
+              <ExportButton<Shipment>
+                data={filteredShipments || []}
+                headers={shipmentHeaders}
+                fileName={`shipments_export_${new Date().toISOString().split('T')[0]}.csv`}
+                disabled={!filteredShipments || filteredShipments.length === 0}
+              />
             </div>
           </div>
         </div>
         <ContainerTrackingTable type={activeType} columns={columns} />
       </div>
+      <AddShipmentModal 
+        isOpen={isAddShipmentModalOpen} 
+        setIsOpen={setIsAddShipmentModalOpen} 
+        onAddSuccess={() => {
+          dispatch(getShipmentsAsync({ page: 1, limit: 100 }))
+          toast.success('Shipment added successfully!')
+        }} 
+      />
     </div>
   )
 }

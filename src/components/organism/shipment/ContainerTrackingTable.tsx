@@ -7,16 +7,13 @@ import {
   ChevronRight,
   CircleCheck,
   CirclePlus,
-  Eye,
   Flag,
   Kanban,
   MoreVertical,
-  Pencil,
   Plane,
   RefreshCcw,
   Ship,
   TramFront,
-  Trash2,
 } from 'lucide-react'
 import {
   Table,
@@ -43,11 +40,21 @@ import QatarSvg from '@/assets/shipment/overview/carrier/Qatar.svg'
 import KLMSvg from '@/assets/shipment/overview/carrier/kim.svg'
 import Rail1Svg from '@/assets/shipment/overview/carrier/Rail1.svg'
 import Rail2Svg from '@/assets/shipment/overview/carrier/Rail2.svg'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import SchenkerSvg from '@/assets/shipment/overview/carrier/Rail1.svg'
 import { useRouter } from 'next/navigation'
 import { useShipmentFilter } from '@/contexts/ShipmentFilterContext'
 import ReactCountryFlag from 'react-country-flag'
+import { useAppSelector } from '@/store/hooks'
+import { selectUser } from '@/store/modules/user/selectors'
+import ShipmentDetailModal from './ShipmentDetailModal'
+import { Shipment } from '@/store/modules/shipments/types'
+import { useAppDispatch } from '@/store/hooks'
+import { updateShipmentAsync, getShipmentsAsync, deleteShipmentAsync } from '@/store/modules/shipments/thunks'
+import { toast } from 'react-toastify'
+import { UpdateShipmentPayload } from '@/store/modules/shipments/types'
+import { useState } from 'react'
+import MenuPopover from '../MenuPopover'
+import DeleteConfirmationDialog from '@/components/organism/dashboard/DeleteConfirmationDialog'
 
 type TransportType = 'all' | 'ocean' | 'rail' | 'air' | 'lcl' | 'road';
 
@@ -59,6 +66,14 @@ interface ContainerTrackingTableProps {
 export default function ContainerTrackingTable({type}:ContainerTrackingTableProps) {
   const router = useRouter()
   const { filteredShipments } = useShipmentFilter()
+  const [menuPopoverOpenId, setMenuPopoverOpenId] = useState<string | null>(null)
+  const User = useAppSelector(selectUser)
+  const [shipmentModalOpen, setShipmentModalOpen] = useState(false)
+  const [selectedShipment, setSelectedShipment] = useState<Shipment | undefined>(undefined)
+  const dispatch = useAppDispatch()
+  const [updating, setUpdating] = useState(false)
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   const tableData = filteredShipments.filter(shipment => {
     if (type === 'all') return true;
@@ -108,20 +123,104 @@ export default function ContainerTrackingTable({type}:ContainerTrackingTableProp
     return null;
   };
 
-  const handleEdit = (id: string) => {
-    console.log(`Edit item ${id}`);
-    // Add your edit logic here, e.g., router.push(`/shipments/${id}/edit`)
+  const handleShipmentUpdate = async (updatedShipment: Shipment) => {
+    setUpdating(true);
+    try {
+        const payload: UpdateShipmentPayload = {
+            shipmentNumber: updatedShipment.shipmentNumber,
+            departureFrom: updatedShipment.departureFrom,
+            dispatchedAt: updatedShipment.dispatchedAt ? new Date(updatedShipment.dispatchedAt).toISOString() : undefined,
+            nextDestination: updatedShipment.nextDestination,
+            finalDestination: updatedShipment.finalDestination,
+            scheduledDeliveryDate: updatedShipment.scheduledDeliveryDate ? new Date(updatedShipment.scheduledDeliveryDate).toISOString() : undefined,
+            process: updatedShipment.process,
+            status: updatedShipment.status,
+            carrier: updatedShipment.carrier,
+            type: updatedShipment.type,
+            blNumber: updatedShipment.blNumber,
+            airWaybill: updatedShipment.airWaybill,
+            numberOfPieces: updatedShipment.numberOfPieces,
+            forwarder: updatedShipment.forwarder,
+            cargo: updatedShipment.cargo,
+            cbm: updatedShipment.cbm,
+            items: updatedShipment.items?.map(item => ({
+                itemId: item.itemId,
+                quantity: item.quantity,
+                description: item.description
+            })),
+            documents: updatedShipment.documents?.map(doc => ({
+                name: doc.name,
+                url: doc.url,
+                type: doc.type,
+                description: doc.description,
+                publicId: doc.publicId,
+                size: doc.size,
+                format: doc.format,
+                originalName: doc.originalName,
+                fileExtension: doc.fileExtension
+            })),
+        };
+
+        const response = await dispatch(updateShipmentAsync({ id: updatedShipment._id, payload })).unwrap();
+        await dispatch(getShipmentsAsync({ page: 1, limit: 10 }));
+
+        setSelectedShipment(response);
+        setShipmentModalOpen(false);
+        toast.success('Shipment updated successfully!');
+    } catch (error: unknown) {
+        const errorMessage = error instanceof Error ? error.message : 'Update failed';
+        toast.error(errorMessage);
+    } finally {
+        setUpdating(false);
+    }
+  };
+
+  const handleEdit = (shipmentId: string) => {
+    const shipment = tableData.find(s => s._id === shipmentId);
+    if (shipment) {
+      setSelectedShipment(shipment);
+      setShipmentModalOpen(true);
+    }
+    setMenuPopoverOpenId(null);
   }
 
-  const handleDelete = (id: string) => {
-    console.log(`Delete item ${id}`);
-    // Add your delete logic here
+  const handleDelete = (shipmentId: string) => {
+    const shipment = tableData.find(s => s._id === shipmentId);
+    if (shipment) {
+      setSelectedShipment(shipment);
+      setDeleteConfirmOpen(true);
+    }
+    setMenuPopoverOpenId(null);
   }
 
-  const handleView = (id: string) => {
-    console.log(`View item ${id}`);
-    router.push(`/shipments/${id}`, { scroll: false });
+  const confirmDelete = async () => {
+    if (!selectedShipment?._id) return;
+    setDeleting(true);
+    try {
+      await dispatch(deleteShipmentAsync(selectedShipment._id)).unwrap();
+      toast.success('Shipment deleted successfully!');
+      await dispatch(getShipmentsAsync({ page: 1, limit: 10 }));
+      setDeleteConfirmOpen(false);
+      setSelectedShipment(undefined);
+    } catch (error: unknown) {
+      let errorMessage = 'Failed to delete shipment. Please try again.';
+      if (error instanceof Error) {
+        errorMessage = error.message;
+      } else if (typeof error === 'string') {
+        errorMessage = error;
+      } else if (error && typeof error === 'object' && 'message' in error) {
+        errorMessage = (error as { message: string }).message;
+      }
+      toast.error(errorMessage);
+    } finally {
+      setDeleting(false);
+    }
   }
+
+  // const handleView = (id: string) => {
+  //   console.log(`View item ${id}`);
+  //   router.push(`/shipments/${id}`, { scroll: false });
+  // }
 
   return (
     <div className='w-full overflow-hidden rounded-lg border h-screen md:h-full'>
@@ -319,34 +418,52 @@ export default function ContainerTrackingTable({type}:ContainerTrackingTableProp
                   <span>{shipment.cbm || 'N/A'}</span>
                 </TableCell>
                 <TableCell className='p-2'>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <MoreVertical className="h-4 w-4" />
-                        <span className="sr-only">Open menu</span>
+                  <MenuPopover
+                    trigger={
+                      <Button
+                        variant='ghost'
+                        size='icon'
+                        className='h-8 w-8'
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setMenuPopoverOpenId(menuPopoverOpenId === shipment._id ? null : shipment._id ?? null)
+                        }}
+                      >
+                        <MoreVertical className='h-4 w-4' />
+                        <span className='sr-only'>Open menu</span>
                       </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem className='cursor-pointer' onClick={() => handleView(shipment._id)}>
-                        <Eye className="mr-2 h-4 w-4" />
-                        <span>View</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem className='cursor-pointer' onClick={() => handleEdit(shipment._id)}>
-                        <Pencil className="mr-2 h-4 w-4" />
-                        <span>Edit</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem className='cursor-pointer' onClick={() => handleDelete(shipment._id)}>
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        <span>Delete</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                    }
+                    open={menuPopoverOpenId === shipment._id}
+                    onOpenChange={(open) => setMenuPopoverOpenId(open && shipment._id ? shipment._id : null)}
+                    onEdit={() => handleEdit(shipment._id)}
+                    onDelete={() => handleDelete(shipment._id)}
+                    userRole={User?.role || 'user'}
+                    isConditionallyRendered={false}
+                  />
                 </TableCell>
               </TableRow>
             );
           })}
         </TableBody>
       </Table>
+      {selectedShipment && (
+        <ShipmentDetailModal
+          isOpen={shipmentModalOpen}
+          onClose={() => setShipmentModalOpen(false)}
+          shipment={selectedShipment}
+          onShipmentUpdate={handleShipmentUpdate}
+          updating={updating}
+        />
+      )}
+
+      <DeleteConfirmationDialog
+        open={deleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        onConfirm={confirmDelete}
+        deleting={deleting}
+        title='Confirm Shipment Deletion'
+        description='Are you sure you want to delete this shipment? This action cannot be undone.'
+      />
     </div>
   )
 }
