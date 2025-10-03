@@ -318,7 +318,7 @@ const confirmDelete = async () => {
         </div>
       </div>
 
-      <div className='w-full overflow-hidden rounded-lg border'>
+      <div className='w-full overflow-hidden overflow-y-scroll h-96 rounded-lg border'>
         <Table>
           <TableHeader className='bg-[#002B49]'>
             <TableRow>

@@ -192,11 +192,11 @@ useEffect(() => {
 
     const handleSaveShipment = () => {
 
-        if (User?.role !== 'buyer' && User?.role !== 'supplier') {
+        // if (User?.role !== 'buyer' && User?.role !== 'supplier') {
 
-            toast.error("Only users with role 'buyer' or 'supplier' can mark shipments as delivered.");
-            return;
-        }
+        //     toast.error("Only users with role 'buyer' or 'supplier' can mark shipments as delivered.");
+        //     return;
+        // }
 
     onShipmentUpdate(localShipment);
     onClose();
@@ -349,7 +349,7 @@ useEffect(() => {
   variant="default"
   className="flex items-center gap-1 bg-[#012F53] text-white hover:bg-[#012F53]/90 rounded-md"
   onClick={handleSaveShipment}
-  disabled={updating || (User?.role !== 'buyer' && User?.role !== 'supplier')}
+//   disabled={updating || (User?.role !== 'buyer' && User?.role !== 'supplier')}
 >
   <span className="text-sm">{updating ? 'Saving...' : 'Mark as delivered'}</span>
 </Button>
