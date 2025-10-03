@@ -150,14 +150,14 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
     }
 
     // Update local shipment when prop changes
-useEffect(() => {
-    if (shipment) {
-        setLocalShipment({
-            ...shipment,
-            status: (shipment.status || 'Pending') as 'Delivered' | 'In Transit' | 'Pending' | 'Cancelled',
-        });
-    }
-}, [shipment]);
+    useEffect(() => {
+        if (shipment) {
+            setLocalShipment({
+                ...shipment,
+                status: (shipment.status || 'Pending') as 'Delivered' | 'In Transit' | 'Pending' | 'Cancelled',
+            });
+        }
+    }, [shipment]);
 
     // Click outside handler for emoji picker
     useEffect(() => {
@@ -198,9 +198,9 @@ useEffect(() => {
         //     return;
         // }
 
-    onShipmentUpdate(localShipment);
-    onClose();
-};
+        onShipmentUpdate(localShipment);
+        onClose();
+    };
 
     // const handleMarkAsProcessed = () => {
     //     const updatedShipment = { ...localShipment, status: "Delivered" }
@@ -288,12 +288,12 @@ useEffect(() => {
         }
     }
 
-   const handleChange = (key: keyof Shipment, value: string) => {
-    setLocalShipment(prev => ({
-        ...prev,
-        [key]: key === 'status' ? value as 'Delivered' | 'In Transit' | 'Pending' | 'Cancelled' : value
-    }));
-}
+    const handleChange = (key: keyof Shipment, value: string) => {
+        setLocalShipment(prev => ({
+            ...prev,
+            [key]: key === 'status' ? value as 'Delivered' | 'In Transit' | 'Pending' | 'Cancelled' : value
+        }));
+    }
 
     const handlePurchaseOrderChange = (key: string, value: string) => {
         setLocalShipment({
@@ -345,14 +345,14 @@ useEffect(() => {
                 {/* Header */}
                 <div className="flex items-center justify-between border-b p-4 bg-[#DDDDDD]">
                     <div className="flex items-center gap-2">
-                       <Button
-  variant="default"
-  className="flex items-center gap-1 bg-[#012F53] text-white hover:bg-[#012F53]/90 rounded-md"
-  onClick={handleSaveShipment}
-//   disabled={updating || (User?.role !== 'buyer' && User?.role !== 'supplier')}
->
-  <span className="text-sm">{updating ? 'Saving...' : 'Mark as delivered'}</span>
-</Button>
+                        <Button
+                            variant="default"
+                            className="flex items-center gap-1 bg-[#012F53] text-white hover:bg-[#012F53]/90 rounded-md"
+                            onClick={handleSaveShipment}
+                        //   disabled={updating || (User?.role !== 'buyer' && User?.role !== 'supplier')}
+                        >
+                            <span className="text-sm">{updating ? 'Saving...' : 'Save Changes'}</span>
+                        </Button>
                     </div>
                     <div className="flex items-center gap-1">
                         <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-500">
