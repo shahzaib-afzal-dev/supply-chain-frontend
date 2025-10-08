@@ -1,4 +1,5 @@
 import { PurchaseOrder } from "../purchaseorder/types"
+
 export interface ShipmentItem {
   itemId: string
   quantity: number
@@ -8,7 +9,7 @@ export interface ShipmentItem {
 
 export interface ShipmentDocument {
   name: string
-  url: string
+  url?: string
   type: 'Invoice' | 'Shipping' | 'Contract' | 'General' | 'Custom Clearance'
   description?: string
   publicId?: string
@@ -17,7 +18,8 @@ export interface ShipmentDocument {
   originalName?: string
   fileExtension?: string
   _id?: string
-  file?: File // NEW: Optional File for upload
+  file?: File 
+  date?: string
 }
 
 export interface ShipmentHistory {
@@ -39,7 +41,7 @@ export interface Shipment {
   process: string
   status: 'Pending' | 'In Transit' | 'Delivered' | 'Cancelled'
   carrier?: string
-  type?: string
+  type?: 'Ocean' | 'Rail' | 'Air' | 'LCL' | 'Road'
   blNumber?: string
   airWaybill?: string
   numberOfPieces?: number
@@ -50,6 +52,55 @@ export interface Shipment {
   documents: ShipmentDocument[]
   history: ShipmentHistory[]
   __v: number
+  isFavorite?: boolean
+  reference1?: string
+  reference2?: string
+  brand?: string
+  brandCountry?: string
+  productionStage?: 'Pending' | 'In Progress' | 'Completed' | 'On Hold' | 'Cancelled'
+  approvalPending?: 'Pending' | 'In Progress' | 'Completed' | 'On Hold' | 'Cancelled'
+  productionOnTime?: string
+  productionDelayed?: string
+  expectedProductionReadyDate?: string
+  reasonDelay?: string
+  marketingPictures?: string[]
+  samplesDispatchReport?: string
+  inspectionReport?: string
+  cbmSheet?: string
+  googleDriveLinkETDProduction?: string
+  googleDriveLinkDocuments?: string
+  seaFreight?: number
+  deposit?: number
+  balanceValue?: number
+  originalValue?: number
+  paymentTerm?: string
+  maturityDate?: string
+  paymentReceived?: 'Received' | 'Not Received'
+  etd?: string
+  eta?: string
+  daysETA?: number
+  transitTime?: number
+  departurePort?: string
+  destinationPort?: string
+  trackingLink?: string
+  shippingLine?: string
+  telexArranged?: boolean
+  containerNumber?: string
+  vessel?: string
+  updatedInERP?: boolean
+  scheduledForDelivery?: boolean
+  deliveredForStorage?: boolean
+  deliveredOrHandedOverFinalDestination?: boolean
+  deliveryScheduleFinalDestinationDate?: string
+  deliveryScheduleFinalDestinationTime?: string
+  deliveryScheduleStorageDate?: string
+  deliveryScheduleStorageTime?: string
+  packingslipMade?: boolean
+  destinationPaymentReceived?: boolean
+  invoiceNumber?: string
+  bcProcessed?: boolean
+  createdAt?: string
+  updatedAt?: string
 }
 
 export interface CreateShipmentPayload {
@@ -63,7 +114,7 @@ export interface CreateShipmentPayload {
   scheduledDeliveryDate: string
   process: string
   carrier?: string
-  type?: string
+  type?: 'Ocean' | 'Rail' | 'Air' | 'LCL' | 'Road'
   blNumber?: string
   airWaybill?: string
   numberOfPieces?: number
@@ -71,7 +122,54 @@ export interface CreateShipmentPayload {
   cargo?: string
   cbm?: number
   items: Omit<ShipmentItem, '_id'>[]
-  documents?: Omit<ShipmentDocument, '_id'>[] // Updated to use new ShipmentDocument
+  documents?: Omit<ShipmentDocument, '_id'>[]
+  isFavorite?: boolean
+  reference1?: string
+  reference2?: string
+  brand?: string
+  brandCountry?: string
+  productionStage?: 'Pending' | 'In Progress' | 'Completed' | 'On Hold' | 'Cancelled'
+  approvalPending?: 'Pending' | 'In Progress' | 'Completed' | 'On Hold' | 'Cancelled'
+  productionOnTime?: string
+  productionDelayed?: string
+  expectedProductionReadyDate?: string
+  reasonDelay?: string
+  marketingPictures?: string[]
+  samplesDispatchReport?: string
+  inspectionReport?: string
+  cbmSheet?: string
+  googleDriveLinkETDProduction?: string
+  googleDriveLinkDocuments?: string
+  seaFreight?: number
+  deposit?: number
+  balanceValue?: number
+  originalValue?: number
+  paymentTerm?: string
+  maturityDate?: string
+  paymentReceived?: 'Received' | 'Not Received'
+  etd?: string
+  eta?: string
+  daysETA?: number
+  transitTime?: number
+  departurePort?: string
+  destinationPort?: string
+  trackingLink?: string
+  shippingLine?: string
+  telexArranged?: boolean
+  containerNumber?: string
+  vessel?: string
+  updatedInERP?: boolean
+  scheduledForDelivery?: boolean
+  deliveredForStorage?: boolean
+  deliveredOrHandedOverFinalDestination?: boolean
+  deliveryScheduleFinalDestinationDate?: string
+  deliveryScheduleFinalDestinationTime?: string
+  deliveryScheduleStorageDate?: string
+  deliveryScheduleStorageTime?: string
+  packingslipMade?: boolean
+  destinationPaymentReceived?: boolean
+  invoiceNumber?: string
+  bcProcessed?: boolean
 }
 
 export interface UpdateShipmentPayload {
@@ -86,7 +184,7 @@ export interface UpdateShipmentPayload {
   process?: string
   status?: 'Pending' | 'In Transit' | 'Delivered' | 'Cancelled'
   carrier?: string
-  type?: string
+  type?: 'Ocean' | 'Rail' | 'Air' | 'LCL' | 'Road'
   blNumber?: string
   airWaybill?: string
   numberOfPieces?: number
@@ -95,6 +193,53 @@ export interface UpdateShipmentPayload {
   cbm?: number
   items?: Omit<ShipmentItem, '_id'>[]
   documents?: Omit<ShipmentDocument, '_id'>[]
+  isFavorite?: boolean
+  reference1?: string
+  reference2?: string
+  brand?: string
+  brandCountry?: string
+  productionStage?: 'Pending' | 'In Progress' | 'Completed' | 'On Hold' | 'Cancelled'
+  approvalPending?: 'Pending' | 'In Progress' | 'Completed' | 'On Hold' | 'Cancelled'
+  productionOnTime?: string
+  productionDelayed?: string
+  expectedProductionReadyDate?: string
+  reasonDelay?: string
+  marketingPictures?: string[]
+  samplesDispatchReport?: string
+  inspectionReport?: string
+  cbmSheet?: string
+  googleDriveLinkETDProduction?: string
+  googleDriveLinkDocuments?: string
+  seaFreight?: number
+  deposit?: number
+  balanceValue?: number
+  originalValue?: number
+  paymentTerm?: string
+  maturityDate?: string
+  paymentReceived?: 'Received' | 'Not Received'
+  etd?: string
+  eta?: string
+  daysETA?: number
+  transitTime?: number
+  departurePort?: string
+  destinationPort?: string
+  trackingLink?: string
+  shippingLine?: string
+  telexArranged?: boolean
+  containerNumber?: string
+  vessel?: string
+  updatedInERP?: boolean
+  scheduledForDelivery?: boolean
+  deliveredForStorage?: boolean
+  deliveredOrHandedOverFinalDestination?: boolean
+  deliveryScheduleFinalDestinationDate?: string
+  deliveryScheduleFinalDestinationTime?: string
+  deliveryScheduleStorageDate?: string
+  deliveryScheduleStorageTime?: string
+  packingslipMade?: boolean
+  destinationPaymentReceived?: boolean
+  invoiceNumber?: string
+  bcProcessed?: boolean
 }
 
 export interface GetShipmentsParams {

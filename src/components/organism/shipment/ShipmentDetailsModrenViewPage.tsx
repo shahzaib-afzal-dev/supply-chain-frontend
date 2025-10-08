@@ -30,8 +30,10 @@ import {
 } from '@/components/ui/popover'
 import MenuPopover from '../MenuPopover'
 import AttachFile from '../orders/AttachFile'
+import ContainerTracking from '../shipment/details/classicView/Containers';
+import { Shipment } from '@/store/modules/shipments/types'
 
-export default function ShipmentDetailsModrenViewPage() {
+export default function ShipmentDetailsModrenViewPage({ shipment }: { shipment: Shipment }) {
   // const [currentSteps, setCurrentSetp] = useState(3)
   const currentSteps = 2
   return (
@@ -41,7 +43,7 @@ export default function ShipmentDetailsModrenViewPage() {
         <span>080-807073-07</span>
       </div> */}
       <StatusBar currentStep={currentSteps} />
-      <Orderdetail currentStep={currentSteps} />
+      <Orderdetail currentStep={currentSteps} order={shipment.purchaseOrder} />
       <div className='mx-auto'>
         <div className='sideBar mb-4 flex flex-col items-center justify-between rounded-2xl px-6 py-4 text-white md:flex-row'>
           <div className='flex flex-col items-center gap-4 md:flex-row'>
@@ -167,15 +169,15 @@ export default function ShipmentDetailsModrenViewPage() {
                 align='start'
               />
               <AttachFile trigger={
-              <Button
-                variant='ghost'
-                size='icon'
-                className='bg-white text-blue-900'
-              >
-                <StickyNote className='h-4 w-4' />
-              </Button>
-              }/>
-              
+                <Button
+                  variant='ghost'
+                  size='icon'
+                  className='bg-white text-blue-900'
+                >
+                  <StickyNote className='h-4 w-4' />
+                </Button>
+              } />
+
               <Button
                 variant='ghost'
                 size='icon'
@@ -296,19 +298,22 @@ export default function ShipmentDetailsModrenViewPage() {
 
               <ShippingTimeline />
             </div>
-            <PurchaseOrdersTable order={null}/>
+            <PurchaseOrdersTable order={null} />
           </TabsContent>
           <TabsContent value='plan'>
             <ModrenViewPlan />
           </TabsContent>
           <TabsContent value='summary'>
-            <ModernViewSummery />
+            <ModernViewSummery shipment={shipment} />
           </TabsContent>
           <TabsContent value='timeline'>
             <ModernViewTimeline />
           </TabsContent>
+          <TabsContent value='containers'>
+            <ContainerTracking shipments={shipment ? [shipment] : []} />
+          </TabsContent>
           <TabsContent value='documents'>
-            <FileDashboard />
+            <FileDashboard documents={shipment.documents} shipment={shipment} />
           </TabsContent>
           <TabsContent value='requirements'>
             <RequirementsFAQ />

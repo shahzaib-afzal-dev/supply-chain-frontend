@@ -3,7 +3,10 @@
 
 import type React from 'react'
 
-import { useState, useRef } from 'react'
+
+import { format } from 'date-fns';
+
+import { useState, useRef, useEffect } from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -37,18 +40,49 @@ import {
   SquarePen,
   Archive,
   Database,
-  Equal,
-  Upload
+  // Equal,
+  // Upload
 } from 'lucide-react'
-import { ToastContainer, toast } from 'react-toastify'
+import { toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import { FilterPopover } from '@/components/filterPopover'
 // import SharedLinkComponent from '@/components/organism/product-development/boardView/sharedLink'
 import DriveDropdown from './sharedLinkDropdown'
+import { Shipment, ShipmentDocument } from '@/store/modules/shipments/types';
+import { useAppDispatch, useAppSelector } from '@/store/hooks'  // Adjust path if your hooks are elsewhere
+import { addShipmentDocumentAsync, deleteShipmentDocumentAsync, getShipmentAsync } from '@/store/modules/shipments/thunks';  // Adjust path to thunks
+import { selectCurrentShipment } from '@/store/modules/shipments/selectors'  // Adjust path to selectors
+import DeleteConfirmationDialog from '@/components/organism/dashboard/DeleteConfirmationDialog'  // As per the example
 
-export default function FileDashboard() {
-  const [files, setFiles] = useState(fileData)
-  const [selectedFiles, setSelectedFiles] = useState<string[]>([])
+interface FileDashboardProps {
+  documents: ShipmentDocument[];
+  shipment: Shipment;  // Pass full shipment for shipmentNumber
+}
+
+type FileItem = {
+  name: string;
+  type: string;  // Broadened to string to allow any type, including from uploads
+  shipment: string;
+  container: string;
+  uploadedAt: string;
+  size: string;
+  url?: string;  // Optional for download links
+  id?: string;
+};
+
+export default function FileDashboard({ documents, shipment }: FileDashboardProps) {
+  //  const [files, setFiles] = useState<FileItem[]>(() =>
+  //   documents.map((doc) => ({
+  //     name: `${doc.name}.${doc.fileExtension}`,
+  //     type: doc.type,
+  //     shipment: shipment.shipmentNumber || 'N/A',
+  //     container: 'All Containers',
+  //     uploadedAt: format(new Date(doc.date), 'MMM dd, yyyy').toUpperCase(),
+  //     size: formatFileSize(doc.size || 0),
+  //     url: doc.url,  // Add for real downloads
+  //   }))
+  // );
+  // const [selectedFiles, setSelectedFiles] = useState<string[]>([])
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [isDragging, setIsDragging] = useState(false)
   const filterButtonRef = useRef<HTMLButtonElement>(null)
@@ -57,10 +91,18 @@ export default function FileDashboard() {
     top: 0,
     right: 0
   })
-  const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(
-    null
-  )
+  // const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(
+  //   null
+  // )
   const [selectedDrives, setSelectedDrives] = useState({})
+
+  const dispatch = useAppDispatch();
+  const currentShipment = useAppSelector(selectCurrentShipment);
+
+  // State for delete confirmation
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [documentToDelete, setDocumentToDelete] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const handleDriveSelect = (id: any, drive: any) => {
     console.log(selectedDrives)
@@ -70,10 +112,10 @@ export default function FileDashboard() {
     }))
   }
 
-  const toggleDropdown = (index: number, e: React.MouseEvent) => {
-    e.stopPropagation()
-    setOpenDropdownIndex(openDropdownIndex === index ? null : index)
-  }
+  // const toggleDropdown = (index: number, e: React.MouseEvent) => {
+  //   e.stopPropagation()
+  //   setOpenDropdownIndex(openDropdownIndex === index ? null : index)
+  // }
   // const [activeFilters, setActiveFilters] = useState<FilterValues>({
   //   search: "",
   //   documentType: "",
@@ -98,47 +140,54 @@ export default function FileDashboard() {
   // })
 
   // Handle file upload
-  const handleFileUpload = (uploadedFiles: FileList | null) => {
-    if (!uploadedFiles) return
+ const handleFileUpload = async (uploadedFiles: FileList | null) => {
+  if (!uploadedFiles || uploadedFiles.length === 0) return;
 
-    const newFiles = Array.from(uploadedFiles).map(file => {
-      // Create a new file entry
-      return {
-        name: file.name,
-        type: getFileType(file.name),
-        shipment: 'SF35749',
-        container: 'All Containers',
-        uploadedAt: new Date()
-          .toLocaleDateString('en-US', {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric'
-          })
-          .toUpperCase(),
-        size: formatFileSize(file.size)
+  for (const file of Array.from(uploadedFiles)) {
+    (async () => {
+      const doc: Omit<ShipmentDocument, '_id'> = {
+        name: file.name.replace(/\.[^/.]+$/, ""),  // Remove extension for name
+        type: 'General',  // Set to 'General' (adjust if you add a type selector UI later)
+        description: '',
+        file,
+        date: new Date().toISOString(),
+      };
+
+      try {
+        await dispatch(addShipmentDocumentAsync({ id: shipment._id, document: doc })).unwrap();
+        toast.success(`Uploaded ${file.name} successfully`, {
+          position: 'top-right',
+          autoClose: 1500,
+        });
+        dispatch(getShipmentAsync(shipment._id));
+      } catch (error) {
+        toast.error(`Upload Failed: ${error as string}`, {
+          position: 'top-right',
+          autoClose: 1500,
+        });
       }
-    })
-
-    setFiles([...newFiles, ...files])
-    toast.success(`${newFiles.length} file(s) have been uploaded successfully.`)
+    })();
   }
+};
+
+
 
   // Determine file type based on extension
-  const getFileType = (fileName: string) => {
-    const ext = fileName.split('.').pop()?.toLowerCase()
+  // const getFileType = (fileName: string) => {
+  //   const ext = fileName.split('.').pop()?.toLowerCase()
 
-    if (['pdf', 'doc', 'docx', 'txt'].includes(ext || '')) {
-      return 'Document'
-    } else if (['jpg', 'jpeg', 'png', 'gif', 'svg'].includes(ext || '')) {
-      return 'Image'
-    } else if (['mp4', 'mov', 'avi', 'webm'].includes(ext || '')) {
-      return 'Video'
-    } else if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext || '')) {
-      return 'Archive'
-    } else {
-      return 'Other'
-    }
-  }
+  //   if (['pdf', 'doc', 'docx', 'txt'].includes(ext || '')) {
+  //     return 'Document'
+  //   } else if (['jpg', 'jpeg', 'png', 'gif', 'svg'].includes(ext || '')) {
+  //     return 'Image'
+  //   } else if (['mp4', 'mov', 'avi', 'webm'].includes(ext || '')) {
+  //     return 'Video'
+  //   } else if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext || '')) {
+  //     return 'Archive'
+  //   } else {
+  //     return 'Other'
+  //   }
+  // }
 
   // Format file size
   const formatFileSize = (bytes: number) => {
@@ -147,6 +196,35 @@ export default function FileDashboard() {
     else return (bytes / 1048576).toFixed(1) + ' MB'
   }
 
+  //  const [files, setFiles] = useState<FileItem[]>(() =>
+  //   documents.map((doc) => ({
+  //     name: `${doc.name}.${doc.fileExtension}`,
+  //     type: doc.type,
+  //     shipment: shipment.shipmentNumber || 'N/A',
+  //     container: 'All Containers',
+  //     uploadedAt: format(new Date(doc.date), 'MMM dd, yyyy').toUpperCase(),
+  //     size: formatFileSize(doc.size || 0),
+  //     url: doc.url,  // Add for real downloads
+  //   }))
+  // );
+  const [files, setFiles] = useState<FileItem[]>([]);
+
+  useEffect(() => {
+    const docs = currentShipment?.documents || documents;  // Use store if available, fallback to props
+    // Filter out undefined or missing _id docs to prevent mapping errors
+    const validDocs = docs.filter((doc): doc is ShipmentDocument => !!doc && !!doc._id);
+    const mappedFiles = validDocs.map((doc) => ({
+      id: doc._id,  // Safe now
+      name: `${doc.name}.${doc.fileExtension || ''}`,  // Add fallback for fileExtension
+      type: doc.type,
+      shipment: shipment.shipmentNumber || 'N/A',
+      container: 'All Containers',
+      uploadedAt: doc?.date ? format(new Date(doc.date), 'MMM dd, yyyy').toUpperCase() : '',
+      size: formatFileSize(doc.size || 0),
+      url: doc.url,
+    }));
+    setFiles(mappedFiles);
+  }, [currentShipment, documents, shipment]);
   // // Handle checkbox selection
   // const handleCheckboxChange = (fileName: string) => {
   //   setSelectedFiles((prev) => {
@@ -168,11 +246,34 @@ export default function FileDashboard() {
   // }
 
   // Handle file deletion
-  const handleDeleteFile = (fileName: string) => {
-    setFiles(files.filter(file => file.name !== fileName))
-    setSelectedFiles(selectedFiles.filter(name => name !== fileName))
-    toast.info(`${fileName} has been deleted.`)
-  }
+  const handleDeleteFile = (documentId: string) => {
+    setDocumentToDelete(documentId);
+    setDeleteConfirmOpen(true);
+  };
+
+
+  const confirmDelete = () => {
+    if (!documentToDelete) return;
+
+    setDeleting(true);
+    dispatch(deleteShipmentDocumentAsync({ id: shipment._id, documentId: documentToDelete }))
+      .unwrap()
+      .then(() => {
+        toast.success('Document deleted successfully.', {
+                  position: 'top-right',
+                  autoClose: 1500,
+                });
+        // toast.success('Document deleted successfully.');
+        setDeleteConfirmOpen(false);
+        setDocumentToDelete(null);
+      })
+      .catch((error) => {
+        toast.error(`Failed to delete document: ${error}`);
+      })
+      .finally(() => {
+        setDeleting(false);
+      });
+  };
 
   // Handle drag events
   const handleDragOver = (e: React.DragEvent) => {
@@ -191,11 +292,11 @@ export default function FileDashboard() {
   }
 
   const handleFilter = () =>
-    // filters: FilterValues
-    {
-      // setActiveFilters(filters)
-      toast.success('Filters applied successfully')
-    }
+  // filters: FilterValues
+  {
+    // setActiveFilters(filters)
+    toast.success('Filters applied successfully')
+  }
 
   const toggleFilterPopover = () => {
     if (!filterPopoverOpen && filterButtonRef.current) {
@@ -226,7 +327,7 @@ export default function FileDashboard() {
       </div>
       {/* bg-gradient-to-br from-sky-50 to-fuchsia-50 */}
       <div className='flex flex-col gap-3 py-6 lg:flex-row'>
-        <ToastContainer
+        {/* <ToastContainer
           position='top-right'
           autoClose={3000}
           hideProgressBar={false}
@@ -236,7 +337,7 @@ export default function FileDashboard() {
           pauseOnFocusLoss
           draggable
           pauseOnHover
-        />
+        /> */}
         {/* Left Column */}
         <div className='w-full space-y-6 lg:w-2/3'>
           {/* Upload Area */}
@@ -286,13 +387,11 @@ export default function FileDashboard() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align='end'>
-                      <DropdownMenuItem
-                        onClick={() =>
-                          toast.info(`Downloading ${files[0].name}`)
-                        }
-                      >
-                        <Download className='mr-2 h-4 w-4' />
-                        Download
+                      <DropdownMenuItem asChild>
+                        <a href={files[0].url || '#'} download={files[0].name} onClick={() => toast.info(`Downloading ${files[0].name}`)}>
+                          <Download className='mr-2 h-4 w-4' />
+                          Download
+                        </a>
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={() => toast.info(`Sharing ${files[0].name}`)}
@@ -302,7 +401,7 @@ export default function FileDashboard() {
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
-                        onClick={() => handleDeleteFile(files[0].name)}
+                        onClick={() => files[0].id && handleDeleteFile(files[0].id)}
                         className='text-red-500'
                       >
                         <Trash className='mr-2 h-4 w-4' />
@@ -371,11 +470,11 @@ export default function FileDashboard() {
                         UPLOADED AT
                       </span>
                     </TableHead>
-                    <TableHead className='border-b-0'>
+                    {/* <TableHead className='border-b-0'>
                       <span className='whitespace-nowrap text-white'>
                         UPLOADED FILE
                       </span>
-                    </TableHead>
+                    </TableHead> */}
                     <TableHead className='border-b-0'>
                       <span className='whitespace-nowrap text-white'>
                         SHARED LINK
@@ -395,7 +494,13 @@ export default function FileDashboard() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {files.map((file, index) => (
+                  {files.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={9} className='text-center text-gray-500'>
+                        No documents available.
+                      </TableCell>
+                    </TableRow>
+                  ) : (files.map((file, index) => (
                     <TableRow
                       key={index}
                       className='bg-white hover:cursor-pointer hover:bg-slate-50'
@@ -429,74 +534,7 @@ export default function FileDashboard() {
                       <TableCell className='text-xs text-slate-600'>
                         {file.uploadedAt}
                       </TableCell>
-                      <TableCell className='relative text-xs text-slate-600'>
-                        <Button
-                          onClick={e => toggleDropdown(index, e)}
-                          className='samplingUploadBtn flex w-fit items-center justify-start gap-2 rounded-2xl px-3 py-1 text-xs text-white'
-                        >
-                          <Upload className='h-4 w-4 text-white' />
-                          Upload
-                        </Button>
 
-                        {/* Upload Dropdown - Fixed positioning */}
-                        {openDropdownIndex === index && (
-                          <div className='absolute -left-44 z-50 mt-2'>
-                            <div className='w-[300px] rounded-lg bg-[#E3E3E37D] p-4 shadow-2xl'>
-                              {/* Upload Options */}
-                              <div className='mb-4 flex w-fit gap-2 p-1'>
-                                <div className='flex gap-2 rounded-full bg-white p-1'>
-                                  <button className='flex-1 whitespace-nowrap rounded-full bg-[#f0f0f0] px-4 py-2 text-xs font-medium text-[#333]'>
-                                    Upload picture
-                                  </button>
-                                  <button className='flex-1 whitespace-nowrap rounded-full px-4 py-2 text-xs font-medium text-[#333] hover:bg-[#f0f0f0]'>
-                                    Upload File
-                                  </button>
-                                </div>
-                                <button className='flex-1 whitespace-nowrap rounded-full border-2 border-white bg-[#f0f0f0] px-3 py-1 text-xs font-medium text-[#333] hover:bg-white'>
-                                  <Equal className='h-4 w-4' />
-                                </button>
-                              </div>
-
-                              {/* Upload Area */}
-                              <div className='relative'>
-                                <div
-                                  className='relative overflow-hidden rounded-lg border-4 border-transparent'
-                                  style={{
-                                    background:
-                                      'linear-gradient(to bottom right, white, white) padding-box, linear-gradient(90deg, #0088ff, #ff0055, #6600ff) border-box'
-                                  }}
-                                >
-                                  <div className='flex flex-col items-center justify-center bg-white p-8'>
-                                    <div className='mb-2 flex h-16 w-16 items-center justify-center rounded-full bg-[#f0f0f0]'>
-                                      <div className='relative'>
-                                        <div className='flex h-10 w-8 items-center justify-center rounded-sm bg-[#d0d0d0]'>
-                                          <div className='h-7 w-5 rounded-sm bg-[#e0e0e0]'></div>
-                                        </div>
-                                        <div className='absolute -bottom-2 right-0 flex h-6 w-6 items-center justify-center rounded-full bg-[#4169e1]'>
-                                          <svg
-                                            xmlns='http://www.w3.org/2000/svg'
-                                            width='12'
-                                            height='12'
-                                            viewBox='0 0 24 24'
-                                            fill='none'
-                                            stroke='white'
-                                            strokeWidth='2'
-                                            strokeLinecap='round'
-                                            strokeLinejoin='round'
-                                          >
-                                            <path d='m12 19 7-7-7-7'></path>
-                                            <path d='M19 12H5'></path>
-                                          </svg>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                      </TableCell>
                       <TableCell className='text-xs text-slate-600'>
                         {/* {file.uploadedAt} */}
                         <DriveDropdown
@@ -512,13 +550,11 @@ export default function FileDashboard() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align='end'>
-                            <DropdownMenuItem
-                              onClick={() =>
-                                toast.info(`Downloading ${file.name}`)
-                              }
-                            >
-                              <Download className='mr-2 h-4 w-4' />
-                              Download
+                            <DropdownMenuItem asChild>
+                              <a href={file.url || '#'} download={file.name} onClick={() => toast.info(`Downloading ${file.name}`)}>
+                                <Download className='mr-2 h-4 w-4' />
+                                Download
+                              </a>
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               onClick={() => toast.info(`Sharing ${file.name}`)}
@@ -528,7 +564,7 @@ export default function FileDashboard() {
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
-                              onClick={() => handleDeleteFile(file.name)}
+                              onClick={() => file.id && handleDeleteFile(file.id)}
                               className='text-red-500'
                             >
                               <Trash className='mr-2 h-4 w-4' />
@@ -538,7 +574,7 @@ export default function FileDashboard() {
                         </DropdownMenu>
                       </TableCell>
                     </TableRow>
-                  ))}
+                  )))}
                 </TableBody>
               </Table>
             </CardContent>
@@ -764,84 +800,92 @@ export default function FileDashboard() {
           onFilter={handleFilter}
           onClear={handleClearFilters}
         />
+        <DeleteConfirmationDialog
+          open={deleteConfirmOpen}
+          onOpenChange={setDeleteConfirmOpen}
+          onConfirm={confirmDelete}
+          deleting={deleting}
+          title="Confirm Document Deletion"
+          description="Are you sure you want to delete this document? This action cannot be undone."
+        />
       </div>
     </>
   )
 }
 
-const fileData = [
-  {
-    name: 'WEGVOERING.pdf',
-    type: 'Financial Invoice',
-    shipment: 'SF35749',
-    container: 'All Containers',
-    uploadedAt: 'MAY 01, 2024',
-    size: '68K 26/27MB'
-  },
-  {
-    name: 'UTR.pdf',
-    type: 'Customs Import',
-    shipment: 'SF35749',
-    container: 'All Containers',
-    uploadedAt: 'JUN 15, 2024'
-  },
-  {
-    name: 'UTR-PROVISIONAL',
-    type: 'Customs duties',
-    shipment: 'SF35749',
-    container: 'All Containers',
-    uploadedAt: 'DEC 14, 2024'
-  },
-  {
-    name: 'Gasmeet_rapport.png',
-    type: 'Financial Invoice',
-    shipment: 'SF35749',
-    container: 'All Containers',
-    uploadedAt: 'SEP 23, 2024'
-  },
-  {
-    name: 'x.png',
-    type: 'Customs duties',
-    shipment: 'SF35749',
-    container: 'All Containers',
-    uploadedAt: 'JAN 03, 2024'
-  },
-  {
-    name: 'IMCR001_Bill.pdf',
-    type: 'Gas measurement',
-    shipment: 'SF35749',
-    container: 'All Containers',
-    uploadedAt: 'MAR 11, 2024'
-  },
-  {
-    name: 'Gasmeet_rapport.png',
-    type: 'Other',
-    shipment: 'SF35749',
-    container: 'All Containers',
-    uploadedAt: 'JAN 03, 2024'
-  },
-  {
-    name: 'IMCR001_Bill.pdf',
-    type: 'Delivery order',
-    shipment: 'SF35149',
-    container: 'All Containers',
-    uploadedAt: 'SEP 23, 2024'
-  },
-  {
-    name: '3D motions. Rar',
-    type: 'Financial Invoice',
-    shipment: 'SF35149',
-    container: 'All Containers',
-    uploadedAt: 'APR 14, 2024'
-  },
-  {
-    name: 'UTR.pdf',
-    type: 'Packing list',
-    shipment: 'SF35149',
-    container: 'All Containers',
-    uploadedAt: 'JAN 03, 2024'
-  }
-]
+// const fileData = [
+//   {
+//     name: 'WEGVOERING.pdf',
+//     type: 'Financial Invoice',
+//     shipment: 'SF35749',
+//     container: 'All Containers',
+//     uploadedAt: 'MAY 01, 2024',
+//     size: '68K 26/27MB'
+//   },
+//   {
+//     name: 'UTR.pdf',
+//     type: 'Customs Import',
+//     shipment: 'SF35749',
+//     container: 'All Containers',
+//     uploadedAt: 'JUN 15, 2024'
+//   },
+//   {
+//     name: 'UTR-PROVISIONAL',
+//     type: 'Customs duties',
+//     shipment: 'SF35749',
+//     container: 'All Containers',
+//     uploadedAt: 'DEC 14, 2024'
+//   },
+//   {
+//     name: 'Gasmeet_rapport.png',
+//     type: 'Financial Invoice',
+//     shipment: 'SF35749',
+//     container: 'All Containers',
+//     uploadedAt: 'SEP 23, 2024'
+//   },
+//   {
+//     name: 'x.png',
+//     type: 'Customs duties',
+//     shipment: 'SF35749',
+//     container: 'All Containers',
+//     uploadedAt: 'JAN 03, 2024'
+//   },
+//   {
+//     name: 'IMCR001_Bill.pdf',
+//     type: 'Gas measurement',
+//     shipment: 'SF35749',
+//     container: 'All Containers',
+//     uploadedAt: 'MAR 11, 2024'
+//   },
+//   {
+//     name: 'Gasmeet_rapport.png',
+//     type: 'Other',
+//     shipment: 'SF35749',
+//     container: 'All Containers',
+//     uploadedAt: 'JAN 03, 2024'
+//   },
+//   {
+//     name: 'IMCR001_Bill.pdf',
+//     type: 'Delivery order',
+//     shipment: 'SF35149',
+//     container: 'All Containers',
+//     uploadedAt: 'SEP 23, 2024'
+//   },
+//   {
+//     name: '3D motions. Rar',
+//     type: 'Financial Invoice',
+//     shipment: 'SF35149',
+//     container: 'All Containers',
+//     uploadedAt: 'APR 14, 2024'
+//   },
+//   {
+//     name: 'UTR.pdf',
+//     type: 'Packing list',
+//     shipment: 'SF35149',
+//     container: 'All Containers',
+//     uploadedAt: 'JAN 03, 2024'
+//   }
+// ]
 
 const activities = [
   {

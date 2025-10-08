@@ -2,7 +2,7 @@
 
 import type React from 'react'
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import {
   Search,
   Flag,
@@ -34,11 +34,21 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogFooter
+  // DialogFooter
 } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
+import { updateShipmentAsync } from '@/store/modules/shipments/thunks';
+import { UpdateShipmentPayload } from '@/store/modules/shipments/types';
+import { toast } from 'react-toastify';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { getShipmentsAsync } from '@/store/modules/shipments/thunks';
+import { selectShipments, selectShipmentsLoading, selectShipmentsError } from '@/store/modules/shipments/selectors'; 
+import { Shipment } from '@/store/modules/shipments/types';
+import { getCountries } from '@/utils/locationData';
+
 
 export interface ShipmentItem {
+  _id: string;
   referenceNumber: string
   description: string
   product: string
@@ -46,11 +56,11 @@ export interface ShipmentItem {
   ProductionStage: string
   ApprovalPending: string
   ProductionOnTimeDelayed: string
-  expactedProduction: string
+  expectedProduction: string  
   ReasonDelay: string
   Marketingpictures: string
   sampleDispatchReport: string
-  inspactionReport: string
+  inspectionReport: string  
   cargoType: string
   CBM: string
   googledriveproduction: string
@@ -61,7 +71,7 @@ export interface ShipmentItem {
   originalValue: string
   PaymentTerm: string
   MaturityDate: string
-  paymentRecieved: string
+  paymentReceived: string  
   etd: string
   eta: string
   dayseta: string
@@ -86,260 +96,250 @@ export interface ShipmentItem {
   bcprocessed: string
 }
 
-const transitItems: ShipmentItem[] = [
-  {
-    referenceNumber: 'RHB2412NL',
-    description:
-      'ETD 30-05-2024 NAC 92072 XPR-0108-0063 Knee Pillow Anthra + WhiteX',
-    product: 'Fleece Plaid Sherpa',
-    BrandBrandCountry: 'Nightcare The Netherlands',
-    ProductionStage: 'Completed',
-    ApprovalPending: 'Completed',
-    ProductionOnTimeDelayed: 'Delayed 7 Days',
-    inspactionReport:
-      'Inspection Report Completed CBM Sheet Old Method Not Required',
-    cargoType: '1x40FTHQ',
-    CBM: '56',
-    googledriveproduction: 'https ://drive.google .com/drive/f',
-    googledrivedocument: 'https ://drive.google .com/drive/f',
-    seaFreight: '7135',
-    deposit: '9450',
-    balancevalue: '0',
-    originalValue: '29444.5',
-    PaymentTerm: '20/80% Before Arrival',
-    MaturityDate: ' ',
-    paymentRecieved: 'Received',
-    etd: '22-06-2024',
-    eta: '21-06-2024',
-    dayseta: '=Y44-TODAY()',
-    transitTime: '=X7-Y7',
-    departurePort: 'SHANGHAI',
-    destinationport: 'ROTTERDAM',
-    TrackingLink: '',
-    ShippingLineCarrier: 'one',
-    TelexArranged: 'ARRANGED',
-    ContainerNumber: 'ONEU1208572',
-    BLNumber: 'ONEYSHAE30796600',
-    Vessel: 'HMM COPENHAGEN 014W',
-    UpdatedinERP: '',
-    Scheduledfordelivery: '',
-    Deliveredforstorage: '',
-    DeliveredorHandedoverFinalDestination: '',
-    Deliveryschedulefinaldestinationdatetime: '',
-    Deliveryschedulestorageifapplydatetime: '',
-    Packingslipmade: '',
-    DestinationPaymentReceived: '',
-    invoiceNR: '',
-    bcprocessed: '',
-    expactedProduction: '',
-    ReasonDelay: 'Loading Approval',
-    Marketingpictures: 'N.A.',
-    sampleDispatchReport: 'Old Method'
-  },
-  {
-    referenceNumber: 'RHB2418NL',
-    description:
-      'ETD 10-05-2024 NAC 92951 XWeighted Blanket V-Package week 31X',
-    product: 'Weighted blanket,mattress sample',
-    BrandBrandCountry: 'V Pack The Netherlands',
-    ProductionStage: 'Completed',
-    ApprovalPending: 'Completed',
-    ProductionOnTimeDelayed: 'Delayed 7 Days',
-    inspactionReport:
-      'Inspection Report Completed CBM Sheet Old Method Not Required',
-    cargoType: '1x40FTHQ',
-    CBM: '56',
-    googledriveproduction: 'https ://drive.google .com/drive/f',
-    googledrivedocument: 'https ://drive.google .com/drive/f',
-    seaFreight: '7135',
-    deposit: '9450',
-    balancevalue: '0',
-    originalValue: '29444.5',
-    PaymentTerm: '20/80% Before Arrival',
-    MaturityDate: ' ',
-    paymentRecieved: 'Received',
-    etd: '22-06-2024',
-    eta: '21-06-2024',
-    dayseta: '=Y44-TODAY()',
-    transitTime: '=X7-Y7',
-    departurePort: 'SHANGHAI',
-    destinationport: 'ROTTERDAM',
-    TrackingLink: '',
-    ShippingLineCarrier: 'one',
-    TelexArranged: 'ARRANGED',
-    ContainerNumber: 'ONEU1208572',
-    BLNumber: 'ONEYSHAE30796600',
-    Vessel: 'HMM COPENHAGEN 014W',
-    UpdatedinERP: '',
-    Scheduledfordelivery: '',
-    Deliveredforstorage: '',
-    DeliveredorHandedoverFinalDestination: '',
-    Deliveryschedulefinaldestinationdatetime: '',
-    Deliveryschedulestorageifapplydatetime: '',
-    Packingslipmade: '',
-    DestinationPaymentReceived: '',
-    invoiceNR: '',
-    bcprocessed: '',
-    expactedProduction: '',
-    ReasonDelay: 'Loading Approval',
-    Marketingpictures: 'N.A.',
-    sampleDispatchReport: 'Old Method'
-  },
-  {
-    referenceNumber: 'RHB2415NL',
-    description: 'ETD 04-09-2024 NAP 92951 XPrayer Mat Week 4-2025X',
-    product: 'bamboo pillow',
-    BrandBrandCountry: 'PRO VBI Netherlands',
-    ProductionStage: 'Completed',
-    ApprovalPending: 'Completed',
-    ProductionOnTimeDelayed: 'Delayed 7 Days',
-    inspactionReport:
-      'Inspection Report Completed CBM Sheet Old Method Not Required',
-    cargoType: '1x40FTHQ',
-    CBM: '56',
-    googledriveproduction: 'https ://drive.google .com/drive/f',
-    googledrivedocument: 'https ://drive.google .com/drive/f',
-    seaFreight: '7135',
-    deposit: '9450',
-    balancevalue: '0',
-    originalValue: '29444.5',
-    PaymentTerm: '20/80% Before Arrival',
-    MaturityDate: ' ',
-    paymentRecieved: 'Received',
-    etd: '22-06-2024',
-    eta: '21-06-2024',
-    dayseta: '=Y44-TODAY()',
-    transitTime: '=X7-Y7',
-    departurePort: 'SHANGHAI',
-    destinationport: 'ROTTERDAM',
-    TrackingLink: '',
-    ShippingLineCarrier: 'one',
-    TelexArranged: 'ARRANGED',
-    ContainerNumber: 'ONEU1208572',
-    BLNumber: 'ONEYSHAE30796600',
-    Vessel: 'HMM COPENHAGEN 014W',
-    UpdatedinERP: '',
-    Scheduledfordelivery: '',
-    Deliveredforstorage: '',
-    DeliveredorHandedoverFinalDestination: '',
-    Deliveryschedulefinaldestinationdatetime: '',
-    Deliveryschedulestorageifapplydatetime: '',
-    Packingslipmade: '',
-    DestinationPaymentReceived: '',
-    invoiceNR: '',
-    bcprocessed: '',
-    expactedProduction: '92951 XPrayer Mat Week 4-',
-    ReasonDelay: 'Loading Approval',
-    Marketingpictures: 'Uploaded for Approval',
-    sampleDispatchReport: 'Completed'
-  }
-]
 
-const productionItems: ShipmentItem[] = [
-  {
-    referenceNumber: 'RHB2412NL',
-    description:
-      'ETD 30-05-2024 NAC 92072 XPR-0108-0063 Knee Pillow Anthra + WhiteX',
-    product: 'purple Mat',
-    BrandBrandCountry: 'Nightcare The Netherlands',
-    ProductionStage: 'Completed',
-    ApprovalPending: 'Completed',
-    ProductionOnTimeDelayed: 'Delayed 7 Days',
-    inspactionReport:
-      'Inspection Report Completed CBM Sheet Old Method Not Required',
-    cargoType: '1x40FTHQ',
-    CBM: '56',
-    googledriveproduction: 'https ://drive.google .com/drive/f',
-    googledrivedocument: 'https ://drive.google .com/drive/f',
-    seaFreight: '7135',
-    deposit: '9450',
-    balancevalue: '0',
-    originalValue: '29444.5',
-    PaymentTerm: '20/80% Before Arrival',
-    MaturityDate: ' ',
-    paymentRecieved: 'Received',
-    etd: '22-06-2024',
-    eta: '21-06-2024',
-    dayseta: '=Y44-TODAY()',
-    transitTime: '=X7-Y7',
-    departurePort: 'SHANGHAI',
-    destinationport: 'ROTTERDAM',
-    TrackingLink: '',
-    ShippingLineCarrier: 'one',
-    TelexArranged: 'ARRANGED',
-    ContainerNumber: 'ONEU1208572',
-    BLNumber: 'ONEYSHAE30796600',
-    Vessel: 'HMM COPENHAGEN 014W',
-    UpdatedinERP: '',
-    Scheduledfordelivery: '',
-    Deliveredforstorage: '',
-    DeliveredorHandedoverFinalDestination: '',
-    Deliveryschedulefinaldestinationdatetime: '',
-    Deliveryschedulestorageifapplydatetime: '',
-    Packingslipmade: '',
-    DestinationPaymentReceived: '',
-    invoiceNR: '',
-    bcprocessed: '',
-    expactedProduction: '92951 XPrayer Mat Week 4-2025X',
-    ReasonDelay: 'Loading Approval',
-    Marketingpictures: 'N.A.',
-    sampleDispatchReport: 'Old Method'
-  },
-  {
-    referenceNumber: 'RHB2415NL',
-    description: 'ETD 04-09-2024 NAP 92951 XPrayer Mat Week 4-2025X',
-    product: 'Bamboo plate',
-    BrandBrandCountry: 'Nightcare The Netherlands',
-    ProductionStage: 'Completed',
-    ApprovalPending: 'Completed',
-    ProductionOnTimeDelayed: 'Delayed 7 Days',
-    inspactionReport:
-      'Inspection Report Completed CBM Sheet Old Method Not Required',
-    cargoType: '1x40FTHQ',
-    CBM: '56',
-    googledriveproduction: 'https ://drive.google .com/drive/f',
-    googledrivedocument: 'https ://drive.google .com/drive/f',
-    seaFreight: '7135',
-    deposit: '9450',
-    balancevalue: '0',
-    originalValue: '29444.5',
-    PaymentTerm: '20/80% Before Arrival',
-    MaturityDate: ' ',
-    paymentRecieved: 'Received',
-    etd: '22-06-2024',
-    eta: '21-06-2024',
-    dayseta: '=Y44-TODAY()',
-    transitTime: '=X7-Y7',
-    departurePort: 'SHANGHAI',
-    destinationport: 'ROTTERDAM',
-    TrackingLink: '',
-    ShippingLineCarrier: 'one',
-    TelexArranged: 'ARRANGED',
-    ContainerNumber: 'ONEU1208572',
-    BLNumber: 'ONEYSHAE30796600',
-    Vessel: 'HMM COPENHAGEN 014W',
-    UpdatedinERP: '',
-    Scheduledfordelivery: '',
-    Deliveredforstorage: '',
-    DeliveredorHandedoverFinalDestination: '',
-    Deliveryschedulefinaldestinationdatetime: '',
-    Deliveryschedulestorageifapplydatetime: '',
-    Packingslipmade: '',
-    DestinationPaymentReceived: '',
-    invoiceNR: '',
-    bcprocessed: '',
-    expactedProduction: '92951 XPrayer Mat Week 4-2025X',
-    ReasonDelay: 'Loading Approval',
-    Marketingpictures: 'N.A.',
-    sampleDispatchReport: 'Old Method'
-  }
-]
+
+
 
 export default function ShipmentStatus() {
-  const [transitData, setTransitData] = useState<ShipmentItem[]>(transitItems)
-  const [productionData, setProductionData] =
-    useState<ShipmentItem[]>(productionItems)
-  const [closedData, setClosedData] = useState<ShipmentItem[]>(transitItems)
+
+  const dispatch = useAppDispatch();
+  const shipments = useAppSelector(selectShipments); // Array of Shipment[]
+  const loading = useAppSelector(selectShipmentsLoading);
+  const error = useAppSelector(selectShipmentsError);
+
+const [transitData, setTransitData] = useState<ShipmentItem[]>([]);
+const [productionData, setProductionData] = useState<ShipmentItem[]>([]);
+const [closedData, setClosedData] = useState<ShipmentItem[]>([]);
+
+const [searchQuery, setSearchQuery] = useState('');
+const [category, setCategory] = useState('all');
+const [filterStatus, setFilterStatus] = useState('all');
+const [country, setCountry] = useState('all'); 
+const [availableCountries, setAvailableCountries] = useState<{ id: string; name: string }[]>([]);
+
+
+const [filteredShipments, setFilteredShipments] = useState<Shipment[]>([]);
+
+
+
+const applyFilters = useCallback(() => {
+  if (shipments && shipments.length > 0) {
+    let temp = [...shipments];
+
+    // Search filter
+    if (searchQuery) {
+      temp = temp.filter(s =>
+        (s.items?.[0]?.description?.toLowerCase() || '').includes(searchQuery.toLowerCase()) ||
+        (s.purchaseOrder?.description?.toLowerCase() || '').includes(searchQuery.toLowerCase())
+      );
+    }
+
+    // Category filter
+    if (category !== 'all') {
+      temp = temp.filter(s =>
+        (s.items?.[0]?.description?.toLowerCase() || '').includes(category.toLowerCase())
+      );
+    }
+
+    // Status filter
+    if (filterStatus !== 'all') {
+      let statusMap: string[] = [];
+      if (filterStatus === 'production') statusMap = ['pending'];
+      else if (filterStatus === 'transit') statusMap = ['in transit'];
+      else if (filterStatus === 'closed') statusMap = ['delivered', 'cancelled'];
+      temp = temp.filter(s => statusMap.includes(s.status.toLowerCase()));
+    }
+
+    // Country filter
+    if (country !== 'all') {
+      const selectedCountry = availableCountries.find(c => c.id === country);
+      const fullCountry = selectedCountry ? selectedCountry.name : country;
+      temp = temp.filter(s =>
+        (s.brandCountry?.toLowerCase() || '').includes(fullCountry.toLowerCase()) ||
+        (s.finalDestination?.toLowerCase() || '').includes(fullCountry.toLowerCase())
+      );
+    }
+
+    console.log('Filtered shipments:', temp);
+    setFilteredShipments(temp);
+  }
+}, [shipments, searchQuery, category, filterStatus, country, availableCountries, setFilteredShipments]);
+
+
+    // Fetch and categorize shipments
+  useEffect(() => {
+    dispatch(getShipmentsAsync({ page: 1, limit: 100 })); // Fetch all/recent; adjust params as needed (e.g., add status filter if backend supports)
+  }, [dispatch]);
+
+
+  useEffect(() => {
+  if (shipments && shipments.length > 0) {
+    applyFilters(); // Apply initial (no filters) or current filters
+  }
+}, [shipments, applyFilters]);
+
+  // Map Shipment to ShipmentItem (reuse/adapt from ShipmentDetailsPage)
+  const mapShipmentToItem = (shipment: Shipment): ShipmentItem => {
+    const etaDateStr = shipment.eta || shipment.scheduledDeliveryDate;
+    const etdDateStr = shipment.etd || shipment.dispatchedAt;
+    const etaDate = etaDateStr ? new Date(etaDateStr) : null;
+    const etdDate = etdDateStr ? new Date(etdDateStr) : null;
+
+    const daysEta = etaDate && !isNaN(etaDate.getTime())
+      ? Math.floor((etaDate.getTime() - Date.now()) / (1000 * 3600 * 24)).toString()
+      : 'N/A';
+
+    const transitTimeCalc = etaDate && etdDate && !isNaN(etaDate.getTime()) && !isNaN(etdDate.getTime())
+      ? Math.floor((etaDate.getTime() - etdDate.getTime()) / (1000 * 3600 * 24)).toString()
+      : 'N/A';
+
+    return {
+      _id: shipment._id,
+      referenceNumber: shipment.shipmentNumber || shipment.purchaseOrder?.purchaseOrderNumber || 'N/A', 
+      description: shipment.purchaseOrder?.description || 'N/A',
+      product: shipment.items?.[0]?.description || 'N/A',
+      BrandBrandCountry: `${shipment.brand || 'N/A'} ${shipment.brandCountry || 'N/A'}`,
+      ProductionStage: shipment.productionStage || 'N/A',
+      ApprovalPending: shipment.approvalPending || 'N/A',
+      ProductionOnTimeDelayed: shipment.productionDelayed || shipment.productionOnTime || 'N/A',
+      expectedProduction: shipment.expectedProductionReadyDate ? new Date(shipment.expectedProductionReadyDate).toLocaleDateString('en-GB') : 'N/A', // dd-mm-yyyy
+      ReasonDelay: shipment.reasonDelay || 'N/A',
+      Marketingpictures: shipment.marketingPictures && shipment.marketingPictures.length > 0 ? 'Available' : 'N/A',
+      sampleDispatchReport: shipment.samplesDispatchReport || 'N/A',
+      inspectionReport: `${shipment.inspectionReport || ''} ${shipment.cbmSheet || ''}`.trim() || 'N/A',
+      cargoType: shipment.type || 'N/A',
+      CBM: shipment.cbm?.toString() || 'N/A',
+      googledriveproduction: shipment.googleDriveLinkETDProduction || 'N/A',
+      googledrivedocument: shipment.googleDriveLinkDocuments || 'N/A',
+      seaFreight: shipment.seaFreight?.toString() || 'N/A',
+      deposit: shipment.deposit?.toString() || 'N/A',
+      balancevalue: shipment.balanceValue?.toString() || 'N/A',
+      originalValue: shipment.originalValue?.toString() || 'N/A',
+      PaymentTerm: shipment.paymentTerm || 'N/A',
+      MaturityDate: shipment.maturityDate ? new Date(shipment.maturityDate).toLocaleDateString('en-GB') : 'N/A',
+      paymentReceived: shipment.paymentReceived || (shipment.destinationPaymentReceived ? 'Received' : 'Not Received'),
+      etd: etdDate ? etdDate.toLocaleDateString('en-GB') : 'N/A',
+      eta: etaDate ? etaDate.toLocaleDateString('en-GB') : 'N/A',
+      dayseta: shipment.daysETA?.toString() || daysEta,
+      transitTime: shipment.transitTime?.toString() || transitTimeCalc,
+      departurePort: shipment.departurePort || shipment.departureFrom || 'N/A',
+      destinationport: shipment.destinationPort || shipment.finalDestination || 'N/A',
+      TrackingLink: shipment.trackingLink || 'N/A',
+      ShippingLineCarrier: shipment.shippingLine || shipment.carrier || 'N/A',
+      TelexArranged: shipment.telexArranged ? 'ARRANGED' : 'NOT ARRANGED',
+      ContainerNumber: shipment.containerNumber || 'N/A',
+      BLNumber: shipment.blNumber || 'N/A',
+      Vessel: shipment.vessel || 'N/A',
+      UpdatedinERP: shipment.updatedInERP ? 'Yes' : 'No',
+      Scheduledfordelivery: shipment.scheduledForDelivery ? 'Yes' : 'No',
+      Deliveredforstorage: shipment.deliveredForStorage ? 'Yes' : 'No',
+      DeliveredorHandedoverFinalDestination: shipment.deliveredOrHandedOverFinalDestination ? 'Yes' : 'No',
+      Deliveryschedulefinaldestinationdatetime: shipment.deliveryScheduleFinalDestinationDate 
+        ? `${new Date(shipment.deliveryScheduleFinalDestinationDate).toLocaleString('en-GB')} ${shipment.deliveryScheduleFinalDestinationTime || ''}` 
+        : 'N/A',
+      Deliveryschedulestorageifapplydatetime: shipment.deliveryScheduleStorageDate 
+        ? `${new Date(shipment.deliveryScheduleStorageDate).toLocaleString('en-GB')} ${shipment.deliveryScheduleStorageTime || ''}` 
+        : 'N/A',
+      Packingslipmade: shipment.packingslipMade ? 'Yes' : 'No',
+      DestinationPaymentReceived: shipment.destinationPaymentReceived ? 'Received' : 'Not Received',
+      invoiceNR: shipment.invoiceNumber || 'N/A',
+      bcprocessed: shipment.bcProcessed ? 'Yes' : 'No',
+    };
+  };
+
+// Old (filters after mapping, on ProductionStage):
+// useEffect(() => {
+//   if (shipments && shipments.length > 0) {
+//     let temp = [...shipments];
+
+//     // Search filter (searches in product description or shipment description - adjust fields as needed)
+//     if (searchQuery) {
+//       temp = temp.filter(s =>
+//         (s.items?.[0]?.description?.toLowerCase() || '').includes(searchQuery.toLowerCase()) ||
+//         (s.purchaseOrder?.description?.toLowerCase() || '').includes(searchQuery.toLowerCase())
+//       );
+//     }
+
+//     // Category filter (assuming categories like 'electronics' map to product or description - adjust logic if you have a category field)
+//     if (category !== 'all') {
+//       temp = temp.filter(s =>
+//         (s.items?.[0]?.description?.toLowerCase() || '').includes(category.toLowerCase())  // Example: filter if product mentions the category
+//       );
+//     }
+
+//     // Status filter (maps to shipment.status)
+//     if (filterStatus !== 'all') {
+//       let statusMap: string[] = [];
+//       if (filterStatus === 'production') statusMap = ['pending'];
+//       else if (filterStatus === 'transit') statusMap = ['in_transit'];
+//       else if (filterStatus === 'closed') statusMap = ['delivered', 'cancelled'];
+//       temp = temp.filter(s => statusMap.includes(s.status));
+//     }
+
+//     // Country filter (assuming it filters on brandCountry or finalDestination - adjust as needed)
+//     if (country !== 'all') {  // Add 'all' option to your Country Select if needed
+//       const countryMap: { [key: string]: string } = {
+//         'us': 'United States',
+//         'uk': 'United Kingdom',
+//         // Add more mappings if needed
+//       };
+//       const fullCountry = countryMap[country] || country;
+//       temp = temp.filter(s =>
+//         (s.brandCountry?.toLowerCase() || '').includes(fullCountry.toLowerCase()) ||
+//         (s.finalDestination?.toLowerCase() || '').includes(fullCountry.toLowerCase())
+//       );
+//     }
+
+//     setFilteredShipments(temp);
+//   }
+// }, [shipments, searchQuery, category, filterStatus, country]);
+
+
+
+useEffect(() => {
+  if (shipments && shipments.length > 0) {
+    applyFilters();
+  }
+}, [shipments, applyFilters]);
+
+// New (filters on shipment.status before mapping—more accurate & efficient):
+useEffect(() => {
+  if (filteredShipments.length > 0) {
+    const productionShipments = filteredShipments.filter(s => s.status.toLowerCase() === 'pending');
+    const transitShipments = filteredShipments.filter(s => s.status.toLowerCase() === 'in transit');
+    const closedShipments = filteredShipments.filter(s => ['delivered', 'cancelled'].includes(s.status.toLowerCase()));
+
+    setProductionData(productionShipments.map(mapShipmentToItem));
+    setTransitData(transitShipments.map(mapShipmentToItem));
+    setClosedData(closedShipments.map(mapShipmentToItem));
+  } else {
+    setProductionData([]);
+    setTransitData([]);
+    setClosedData([]);
+  }
+}, [filteredShipments]);
+
+
+useEffect(() => {
+  const countries = getCountries();
+  setAvailableCountries(countries);
+}, []);
+
+  if (loading) {
+    return <div className='mx-auto w-full p-4'>Loading shipments...</div>; 
+  }
+
+if (error) {
+  return (
+    <div className='mx-auto w-full p-4 text-red-500'>
+      Error loading shipments: {error}.{' '}
+      <Button onClick={() => dispatch(getShipmentsAsync({ page: 1, limit: 100 }))}>Retry</Button>
+    </div>
+  );
+}
+
+
+
 
   return (
     <div className='mx-auto w-full p-4'>
@@ -354,14 +354,16 @@ export default function ShipmentStatus() {
               <div className='relative'>
                 <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500' />
                 <input
-                  placeholder='Search For Category'
-                  className='h-10 w-full rounded-3xl bg-white py-2 pl-10 pr-4 text-sm sm:flex-1 min-[640px]:min-w-[360px]'
-                />
+  placeholder='Search For Category'
+  className='h-10 w-full rounded-3xl bg-white py-2 pl-10 pr-4 text-sm sm:flex-1 min-[640px]:min-w-[360px]'
+  value={searchQuery}
+  onChange={e => setSearchQuery(e.target.value)}
+/>
               </div>
             </div>
             <div className='space-y-2'>
               <div className='text-sm font-medium text-white'>Category</div>
-              <Select>
+              <Select value={category} onValueChange={setCategory}>
                 <SelectTrigger className='h-10 w-full bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[160px]'>
                   <SelectValue placeholder='All' />
                 </SelectTrigger>
@@ -375,7 +377,7 @@ export default function ShipmentStatus() {
             </div>
             <div className='space-y-2'>
               <div className='text-sm font-medium text-white'>Status</div>
-              <Select>
+              <Select value={filterStatus} onValueChange={setFilterStatus}>
                 <SelectTrigger className='h-10 w-full bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[160px]'>
                   <SelectValue placeholder='All' />
                 </SelectTrigger>
@@ -390,27 +392,22 @@ export default function ShipmentStatus() {
             <div className='space-y-2'>
               <div className='text-sm font-medium text-white'>Country</div>
               <div className='flex gap-2'>
-                <Select>
-                  <SelectTrigger className='h-10 w-full rounded-3xl bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[160px]'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-5 w-5 rounded-sm object-cover' />
-                      <span className='truncate'>United State</span>
-                    </div>
-                  </SelectTrigger>
-                  <SelectContent className=''>
-                    <SelectItem value='us'>
-                      <div className='flex items-center gap-2'>
-                        <Flag className='h-5 w-5 rounded-sm object-cover' />
-                        United State
-                      </div>
-                    </SelectItem>
-                    <SelectItem value='uk'>
-                      <div className='flex items-center gap-2'>
-                        <Flag className='h-5 w-5 rounded-sm object-cover' />
-                        United Kingdom
-                      </div>
-                    </SelectItem>
-                  </SelectContent>
+                <Select value={country} onValueChange={setCountry}>
+                 <SelectTrigger className='h-10 w-full rounded-3xl bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[160px]'>
+  <SelectValue placeholder="Select Country" />
+</SelectTrigger>
+                  
+              <SelectContent>
+  <SelectItem value='all'>All</SelectItem>
+  {availableCountries.map((countryItem) => (
+    <SelectItem key={countryItem.id} value={countryItem.id}>
+      <div className='flex items-center gap-2'>
+        <Flag className='h-5 w-5 rounded-sm object-cover' />
+        {countryItem.name}
+      </div>
+    </SelectItem>
+  ))}
+</SelectContent>
                 </Select>
                 <div className='flex h-10 w-10 items-center justify-center rounded-lg bg-white'>
                   <ChevronsDown className='h-5 w-5 text-gray-500' />
@@ -419,7 +416,10 @@ export default function ShipmentStatus() {
             </div>
           </div>
           <div className='flex items-end pt-8 sm:ml-auto sm:w-[240px] sm:pl-10 min-[640px]:flex-shrink-0'>
-            <Button className='h-10 w-full rounded-full bg-slate-500 bg-opacity-50 px-6 text-sm font-medium text-white hover:bg-opacity-40 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-full min-[640px]:min-w-[100px]'>
+            <Button className='h-10 w-full rounded-full bg-slate-500 bg-opacity-50 px-6 text-sm font-medium text-white hover:bg-opacity-40 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-full min-[640px]:min-w-[100px]'
+            
+            onClick={applyFilters}
+            >
               Search
             </Button>
           </div>
@@ -466,6 +466,7 @@ export function ShipmentSection({
     rowIndex: number
     item: ShipmentItem
   } | null>(null)
+  const dispatch = useAppDispatch();
 
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -516,23 +517,134 @@ export function ShipmentSection({
   }
 
   // Handle row edit save
-  const handleRowEditSave = () => {
+  // Handle row edit save
+  // Handle row edit save
+  // Handle row edit save
+  const handleRowEditSave = async () => {
     if (editingRow) {
-      const updatedItems = [...items]
-      updatedItems[editingRow.rowIndex] = editingRow.item
-      onUpdateItems(updatedItems)
-      setEditingRow(null)
-    }
-  }
+      // Local update (keep for immediate UI feedback)
+      const updatedItems = [...items];
+      updatedItems[editingRow.rowIndex] = editingRow.item;
+      onUpdateItems(updatedItems);
 
+      // API integration: Construct payload with only valid fields and conversions
+      const item = editingRow.item;
+      const payload: UpdateShipmentPayload = {
+        // Map common fields with name adjustments and type conversions
+        shipmentNumber: item.referenceNumber,  // Assume referenceNumber maps to shipmentNumber
+        // description: no mapping, omit if not in payload
+        // product: omit or map to items if array, but skip for now
+        brand: item.BrandBrandCountry.split(' ')[0],  // e.g., 'Nightcare'
+        brandCountry: item.BrandBrandCountry.split(' ').slice(1).join(' '),  // e.g., 'The Netherlands'
+        productionStage: item.ProductionStage as 'Pending' | 'In Progress' | 'Completed' | 'On Hold' | 'Cancelled' | undefined,
+        approvalPending: item.ApprovalPending as 'Pending' | 'In Progress' | 'Completed' | 'On Hold' | 'Cancelled' | undefined,
+        productionDelayed: item.ProductionOnTimeDelayed,  // Assume this is the delayed string
+        expectedProductionReadyDate: parseDate(item.expectedProduction),
+        reasonDelay: item.ReasonDelay,
+        marketingPictures: item.Marketingpictures ? item.Marketingpictures.split(',') : undefined,  // To array
+        samplesDispatchReport: item.sampleDispatchReport,
+        inspectionReport: item.inspectionReport,
+        // cbmSheet: omit or map if needed
+        type: item.cargoType as 'Ocean' | 'Rail' | 'Air' | 'LCL' | 'Road' | undefined,  // Assume cargoType maps to type
+        cbm: item.CBM ? parseFloat(item.CBM) : undefined,
+        googleDriveLinkETDProduction: item.googledriveproduction,
+        googleDriveLinkDocuments: item.googledrivedocument,
+        seaFreight: item.seaFreight ? parseFloat(item.seaFreight) : undefined,
+        deposit: item.deposit ? parseFloat(item.deposit) : undefined,
+        balanceValue: item.balancevalue ? parseFloat(item.balancevalue) : undefined,
+        originalValue: item.originalValue ? parseFloat(item.originalValue) : undefined,
+        paymentTerm: item.PaymentTerm,
+        maturityDate: parseDate(item.MaturityDate),
+        paymentReceived: item.paymentReceived === 'Received' ? 'Received' : (item.paymentReceived === 'Not Received' ? 'Not Received' : undefined),
+        etd: parseDate(item.etd),
+        eta: parseDate(item.eta),
+        daysETA: item.dayseta ? parseInt(item.dayseta, 10) : undefined,
+        transitTime: item.transitTime ? parseInt(item.transitTime, 10) : undefined,
+        departurePort: item.departurePort,
+        destinationPort: item.destinationport,
+        trackingLink: item.TrackingLink,
+        shippingLine: item.ShippingLineCarrier,
+        telexArranged: item.TelexArranged === 'ARRANGED' ? true : (item.TelexArranged === 'NOT ARRANGED' ? false : undefined),
+        containerNumber: item.ContainerNumber,
+        blNumber: item.BLNumber,
+        vessel: item.Vessel,
+        updatedInERP: item.UpdatedinERP === 'Yes' ? true : (item.UpdatedinERP === 'No' ? false : undefined),
+        scheduledForDelivery: item.Scheduledfordelivery === 'Yes' ? true : (item.Scheduledfordelivery === 'No' ? false : undefined),
+        deliveredForStorage: item.Deliveredforstorage === 'Yes' ? true : (item.Deliveredforstorage === 'No' ? false : undefined),
+        deliveredOrHandedOverFinalDestination: item.DeliveredorHandedoverFinalDestination === 'Yes' ? true : (item.DeliveredorHandedoverFinalDestination === 'No' ? false : undefined),
+        deliveryScheduleFinalDestinationDate: item.Deliveryschedulefinaldestinationdatetime ? parseDate(item.Deliveryschedulefinaldestinationdatetime.split(' ')[0]) : undefined,
+        deliveryScheduleFinalDestinationTime: item.Deliveryschedulefinaldestinationdatetime ? item.Deliveryschedulefinaldestinationdatetime.split(' ')[1] : undefined,
+        deliveryScheduleStorageDate: item.Deliveryschedulestorageifapplydatetime ? parseDate(item.Deliveryschedulestorageifapplydatetime.split(' ')[0]) : undefined,
+        deliveryScheduleStorageTime: item.Deliveryschedulestorageifapplydatetime ? item.Deliveryschedulestorageifapplydatetime.split(' ')[1] : undefined,
+        packingslipMade: item.Packingslipmade === 'Yes' ? true : (item.Packingslipmade === 'No' ? false : undefined),
+        destinationPaymentReceived: item.DestinationPaymentReceived === 'Received' ? true : (item.DestinationPaymentReceived === 'Not Received' ? false : undefined),
+        invoiceNumber: item.invoiceNR,
+        bcProcessed: item.bcprocessed === 'Yes' ? true : (item.bcprocessed === 'No' ? false : undefined),
+        // Add other mappings if needed (e.g., status if editable, etc.)
+        // Omit non-matching like _id, description, product
+      };
+      try {
+        await dispatch(updateShipmentAsync({ id: editingRow.item._id, payload })).unwrap();
+        toast.success('Shipment updated successfully.', {
+          position: 'top-right',
+          autoClose: 1500,
+        });
+        await dispatch(getShipmentsAsync({ page: 1, limit: 100 }));
+        console.log('Shipment updated via API');
+      } catch (error) {
+        toast.error(`Update Failed Due to ${error}`, {
+          position: 'top-right',
+          autoClose: 1500,
+        });
+        console.error('API update failed:', error);
+        // Optional: Add toast.error if you have toast setup like in sample
+      }
+
+      setEditingRow(null);
+    }
+  };
+  const formatToDateInput = (dateStr: string): string => {
+    if (!dateStr || dateStr.trim() === '' || dateStr === ' ') return '';
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      return `${parts[2]}-${parts[1]}-${parts[0]}`; // Convert dd-mm-yyyy to yyyy-mm-dd
+    }
+    return '';
+  };
+
+  const formatFromDateInput = (dateStr: string): string => {
+    if (!dateStr) return '';
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      return `${parts[2]}-${parts[1]}-${parts[0]}`; // Convert yyyy-mm-dd back to dd-mm-yyyy for storage/display consistency
+    }
+    return dateStr;
+  };
+
+  const parseDate = (dateStr: string | undefined): string | undefined => {
+    if (!dateStr || dateStr.trim() === '' || dateStr === 'N/A') {
+      return undefined; // Or null - backend will handle it as no update
+    }
+    const date = new Date(dateStr);
+    if (isNaN(date.getTime())) {
+      console.warn(`Invalid date: ${dateStr}`); // Optional logging
+      return undefined; // Invalid, skip update
+    }
+    return date.toISOString(); // Valid, convert to ISO for backend
+  };
   // Handle row edit field change
   const handleRowEditChange = (key: keyof ShipmentItem, value: string) => {
     if (editingRow) {
+      let formattedValue = value;
+      // Format dates back to dd-mm-yyyy for consistency with sample data
+      if (['expectedProduction', 'etd', 'eta', 'MaturityDate'].includes(key)) { // Add more date keys if you add fields
+        formattedValue = formatFromDateInput(value);
+      }
       setEditingRow({
         ...editingRow,
         item: {
           ...editingRow.item,
-          [key]: value
+          [key]: formattedValue
         }
       })
     }
@@ -798,7 +910,7 @@ export function ShipmentSection({
                       )}
                     </TableCell>
                     <TableCell className='w-96 whitespace-nowrap p-4 text-sm'>
-                      {renderCellContent(item, 'expactedProduction', rowIndex)}
+                      {renderCellContent(item, 'expectedProduction', rowIndex)}
                     </TableCell>
                     <TableCell className='w-72 whitespace-nowrap p-4 text-sm'>
                       {renderCellContent(item, 'ReasonDelay', rowIndex)}
@@ -814,7 +926,7 @@ export function ShipmentSection({
                       )}
                     </TableCell>
                     <TableCell className='w-72 whitespace-nowrap p-4 text-sm'>
-                      {renderCellContent(item, 'inspactionReport', rowIndex)}
+                      {renderCellContent(item, 'inspectionReport', rowIndex)}
                     </TableCell>
                     <TableCell className='w-72 whitespace-nowrap p-4 text-sm'>
                       {renderCellContent(item, 'cargoType', rowIndex)}
@@ -851,7 +963,7 @@ export function ShipmentSection({
                       {renderCellContent(item, 'MaturityDate', rowIndex)}
                     </TableCell>
                     <TableCell className='w-72 whitespace-nowrap p-4 text-sm'>
-                      {renderCellContent(item, 'paymentRecieved', rowIndex)}
+                      {renderCellContent(item, 'paymentReceived', rowIndex)}
                     </TableCell>
                     <TableCell className='w-72 whitespace-nowrap p-4 text-sm'>
                       {renderCellContent(item, 'etd', rowIndex)}
@@ -962,356 +1074,398 @@ export function ShipmentSection({
         open={editingRow !== null}
         onOpenChange={open => !open && setEditingRow(null)}
       >
-        <DialogContent className='max-h-[90vh] max-w-5xl overflow-y-auto'>
-          <DialogHeader>
-            <DialogTitle>Edit Shipment Details</DialogTitle>
-          </DialogHeader>
+        <DialogContent className='max-w-[90vw] sm:max-w-[1000px] max-h-[80vh] flex flex-col overflow-y-auto rounded-[32px] px-2 p-0 border-none bg-white'>
+          <div className="bg-primary py-4 px-6 rounded-t-[32px] shadow-md relative">
+            <DialogHeader>
+              <DialogTitle className="text-lg text-white font-medium">Edit Shipment Details</DialogTitle>
+            </DialogHeader>
+            {/* <Button
+        variant="ghost"
+        size="icon"
+        className="absolute right-4 top-3 text-white hover:text-gray-300"
+        onClick={() => setEditingRow(null)}
+      >
+        <CloseIcon className="h-5 w-5" />
+      </Button> */}
+          </div>
+          <div className="flex-1 p-5 overflow-y-auto">
+            {editingRow && (
+              <div className='grid grid-cols-3 gap-4 py-4'>
+                <div className='space-y-2'>
+                  <Label htmlFor='referenceNumber'>Reference Number</Label>
+                  <input
+                    id='referenceNumber'
+                    value={editingRow.item.referenceNumber}
+                    onChange={e => handleRowEditChange('referenceNumber', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='product'>Product</Label>
+                  <input
+                    id='product'
+                    value={editingRow.item.product}
+                    onChange={e => handleRowEditChange('product', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='BrandBrandCountry'>Brand + Brand Country</Label>
+                  <input
+                    id='BrandBrandCountry'
+                    value={editingRow.item.BrandBrandCountry}
+                    onChange={e => handleRowEditChange('BrandBrandCountry', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='col-span-3 space-y-2'>
+                  <Label htmlFor='description'>Description</Label>
+                  <input
+                    id='description'
+                    value={editingRow.item.description}
+                    onChange={e => handleRowEditChange('description', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='ProductionStage'>Production Stage</Label>
+                  <Select value={editingRow.item.ProductionStage} onValueChange={value => handleRowEditChange('ProductionStage', value)}>
+                    <SelectTrigger className='w-full rounded-md border p-2'>
+                      <SelectValue placeholder="Select stage" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Pending">Pending</SelectItem>
+                      <SelectItem value="In Progress">In Progress</SelectItem>
+                      <SelectItem value="Completed">Completed</SelectItem>
+                      <SelectItem value="On Hold">On Hold</SelectItem>
+                      <SelectItem value="Cancelled">Cancelled</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='ApprovalPending'>Approval Pending</Label>
+                  <Select value={editingRow.item.ApprovalPending} onValueChange={value => handleRowEditChange('ApprovalPending', value)}>
+                    <SelectTrigger className='w-full rounded-md border p-2'>
+                      <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Pending">Pending</SelectItem>
+                      <SelectItem value="In Progress">In Progress</SelectItem>
+                      <SelectItem value="Completed">Completed</SelectItem>
+                      <SelectItem value="On Hold">On Hold</SelectItem>
+                      <SelectItem value="Cancelled">Cancelled</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='ProductionOnTimeDelayed'>Production On Time/Delayed</Label>
+                  <input
+                    id='ProductionOnTimeDelayed'
+                    value={editingRow.item.ProductionOnTimeDelayed}
+                    onChange={e => handleRowEditChange('ProductionOnTimeDelayed', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='expectedProduction'>Expected Production Ready Date</Label>
+                  <input
+                    type='date'
+                    id='expectedProduction'
+                    value={formatToDateInput(editingRow.item.expectedProduction)}
+                    onChange={e => handleRowEditChange('expectedProduction', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='ReasonDelay'>Reason Delay</Label>
+                  <input
+                    id='ReasonDelay'
+                    value={editingRow.item.ReasonDelay}
+                    onChange={e => handleRowEditChange('ReasonDelay', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='Marketingpictures'>Marketing Pictures</Label>
+                  <input
+                    id='Marketingpictures'
+                    value={editingRow.item.Marketingpictures}
+                    onChange={e => handleRowEditChange('Marketingpictures', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='sampleDispatchReport'>Sample Dispatch Report</Label>
+                  <input
+                    id='sampleDispatchReport'
+                    value={editingRow.item.sampleDispatchReport}
+                    onChange={e => handleRowEditChange('sampleDispatchReport', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='inspectionReport'>Inspection Report</Label>
+                  <input
+                    id='inspectionReport'
+                    value={editingRow.item.inspectionReport}
+                    onChange={e => handleRowEditChange('inspectionReport', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='cargoType'>Cargo Type</Label>
+                  <Select value={editingRow.item.cargoType} onValueChange={value => handleRowEditChange('cargoType', value)}>
+                    <SelectTrigger className='w-full rounded-md border p-2'>
+                      <SelectValue placeholder="Select type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Ocean">Ocean</SelectItem>
+                      <SelectItem value="Rail">Rail</SelectItem>
+                      <SelectItem value="Air">Air</SelectItem>
+                      <SelectItem value="LCL">LCL</SelectItem>
+                      <SelectItem value="Road">Road</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='CBM'>CBM</Label>
+                  <input
+                    type="number"
+                    id='CBM'
+                    value={editingRow.item.CBM}
+                    onChange={e => handleRowEditChange('CBM', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='seaFreight'>Sea Freight</Label>
+                  <input
+                    type="number"
+                    id='seaFreight'
+                    value={editingRow.item.seaFreight}
+                    onChange={e => handleRowEditChange('seaFreight', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='deposit'>Deposit</Label>
+                  <input
+                    type="number"
+                    id='deposit'
+                    value={editingRow.item.deposit}
+                    onChange={e => handleRowEditChange('deposit', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='balancevalue'>Balance Value</Label>
+                  <input
+                    type="number"
+                    id='balancevalue'
+                    value={editingRow.item.balancevalue}
+                    onChange={e => handleRowEditChange('balancevalue', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='originalValue'>Original Value</Label>
+                  <input
+                    type="number"
+                    id='originalValue'
+                    value={editingRow.item.originalValue}
+                    onChange={e => handleRowEditChange('originalValue', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='PaymentTerm'>Payment Term</Label>
+                  <input
+                    id='PaymentTerm'
+                    value={editingRow.item.PaymentTerm}
+                    onChange={e => handleRowEditChange('PaymentTerm', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='paymentReceived'>Payment Received</Label>
+                  <Select value={editingRow.item.paymentReceived} onValueChange={value => handleRowEditChange('paymentReceived', value)}>
+                    <SelectTrigger className='w-full rounded-md border p-2'>
+                      <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Received">Received</SelectItem>
+                      <SelectItem value="Not Received">Not Received</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='etd'>ETD</Label>
+                  <input
+                    type='date'
+                    id='etd'
+                    value={formatToDateInput(editingRow.item.etd)}
+                    onChange={e => handleRowEditChange('etd', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='eta'>ETA</Label>
+                  <input
+                    type='date'
+                    id='eta'
+                    value={formatToDateInput(editingRow.item.eta)}
+                    onChange={e => handleRowEditChange('eta', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='departurePort'>Departure Port</Label>
+                  <input
+                    id='departurePort'
+                    value={editingRow.item.departurePort}
+                    onChange={e => handleRowEditChange('departurePort', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='destinationport'>Destination Port</Label>
+                  <input
+                    id='destinationport'
+                    value={editingRow.item.destinationport}
+                    onChange={e => handleRowEditChange('destinationport', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='ShippingLineCarrier'>Shipping Line/Carrier</Label>
+                  <input
+                    id='ShippingLineCarrier'
+                    value={editingRow.item.ShippingLineCarrier}
+                    onChange={e => handleRowEditChange('ShippingLineCarrier', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='ContainerNumber'>Container Number</Label>
+                  <input
+                    id='ContainerNumber'
+                    value={editingRow.item.ContainerNumber}
+                    onChange={e => handleRowEditChange('ContainerNumber', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='BLNumber'>BL Number</Label>
+                  <input
+                    id='BLNumber'
+                    value={editingRow.item.BLNumber}
+                    onChange={e => handleRowEditChange('BLNumber', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='Vessel'>Vessel</Label>
+                  <input
+                    id='Vessel'
+                    value={editingRow.item.Vessel}
+                    onChange={e => handleRowEditChange('Vessel', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
 
-          {editingRow && (
-            <div className='grid grid-cols-3 gap-4 py-4'>
-              <div className='space-y-2'>
-                <Label htmlFor='referenceNumber'>Reference Number</Label>
-                <input
-                  id='referenceNumber'
-                  value={editingRow.item.referenceNumber}
-                  onChange={e =>
-                    handleRowEditChange('referenceNumber', e.target.value)
-                  }
-                  className='w-full rounded-md border p-2'
-                />
+                <div className='space-y-2'>
+                  <Label htmlFor='MaturityDate'>Maturity Date</Label>
+                  <input
+                    type='date'
+                    id='MaturityDate'
+                    value={formatToDateInput(editingRow.item.MaturityDate)}
+                    onChange={e => handleRowEditChange('MaturityDate', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='TelexArranged'>Telex Arranged</Label>
+                  <Select value={editingRow.item.TelexArranged === 'ARRANGED' ? 'Yes' : 'No'} onValueChange={value => handleRowEditChange('TelexArranged', value === 'Yes' ? 'ARRANGED' : 'NOT ARRANGED')}>
+                    <SelectTrigger className='w-full rounded-md border p-2'>
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Yes">Yes</SelectItem>
+                      <SelectItem value="No">No</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='UpdatedinERP'>Updated in ERP</Label>
+                  <Select value={editingRow.item.UpdatedinERP === 'Yes' ? 'Yes' : 'No'} onValueChange={value => handleRowEditChange('UpdatedinERP', value)}>
+                    <SelectTrigger className='w-full rounded-md border p-2'>
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Yes">Yes</SelectItem>
+                      <SelectItem value="No">No</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='Scheduledfordelivery'>Scheduled for Delivery</Label>
+                  <Select value={editingRow.item.Scheduledfordelivery === 'Yes' ? 'Yes' : 'No'} onValueChange={value => handleRowEditChange('Scheduledfordelivery', value)}>
+                    <SelectTrigger className='w-full rounded-md border p-2'>
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Yes">Yes</SelectItem>
+                      <SelectItem value="No">No</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='Deliveredforstorage'>Delivered for Storage</Label>
+                  <Select value={editingRow.item.Deliveredforstorage === 'Yes' ? 'Yes' : 'No'} onValueChange={value => handleRowEditChange('Deliveredforstorage', value)}>
+                    <SelectTrigger className='w-full rounded-md border p-2'>
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Yes">Yes</SelectItem>
+                      <SelectItem value="No">No</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='bcprocessed'>BC Processed</Label>
+                  <Select value={editingRow.item.bcprocessed === 'Yes' ? 'Yes' : 'No'} onValueChange={value => handleRowEditChange('bcprocessed', value)}>
+                    <SelectTrigger className='w-full rounded-md border p-2'>
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Yes">Yes</SelectItem>
+                      <SelectItem value="No">No</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='googledriveproduction'>Google Drive Production</Label>
+                  <input
+                    id='googledriveproduction'
+                    value={editingRow.item.googledriveproduction}
+                    onChange={e => handleRowEditChange('googledriveproduction', e.target.value)}
+                    className='w-full rounded-md border p-2'
+                  />
+                </div>
+
+
+
+
               </div>
+            )}
+          </div>
 
-              <div className='space-y-2'>
-                <Label htmlFor='product'>Product</Label>
-                <input
-                  id='product'
-                  value={editingRow.item.product}
-                  onChange={e => handleRowEditChange('product', e.target.value)}
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='BrandBrandCountry'>Brand + Brand Country</Label>
-                <input
-                  id='BrandBrandCountry'
-                  value={editingRow.item.BrandBrandCountry}
-                  onChange={e =>
-                    handleRowEditChange('BrandBrandCountry', e.target.value)
-                  }
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='col-span-3 space-y-2'>
-                <Label htmlFor='description'>Description</Label>
-                <input
-                  id='description'
-                  value={editingRow.item.description}
-                  onChange={e =>
-                    handleRowEditChange('description', e.target.value)
-                  }
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='ProductionStage'>Production Stage</Label>
-                <input
-                  id='ProductionStage'
-                  value={editingRow.item.ProductionStage}
-                  onChange={e =>
-                    handleRowEditChange('ProductionStage', e.target.value)
-                  }
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='ApprovalPending'>Approval Pending</Label>
-                <input
-                  id='ApprovalPending'
-                  value={editingRow.item.ApprovalPending}
-                  onChange={e =>
-                    handleRowEditChange('ApprovalPending', e.target.value)
-                  }
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='ProductionOnTimeDelayed'>
-                  Production On Time/Delayed
-                </Label>
-                <input
-                  id='ProductionOnTimeDelayed'
-                  value={editingRow.item.ProductionOnTimeDelayed}
-                  onChange={e =>
-                    handleRowEditChange(
-                      'ProductionOnTimeDelayed',
-                      e.target.value
-                    )
-                  }
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='expactedProduction'>
-                  Expected Production Ready Date
-                </Label>
-                <input
-                  id='expactedProduction'
-                  value={editingRow.item.expactedProduction}
-                  onChange={e =>
-                    handleRowEditChange('expactedProduction', e.target.value)
-                  }
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='ReasonDelay'>Reason Delay</Label>
-                <input
-                  id='ReasonDelay'
-                  value={editingRow.item.ReasonDelay}
-                  onChange={e =>
-                    handleRowEditChange('ReasonDelay', e.target.value)
-                  }
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='Marketingpictures'>Marketing Pictures</Label>
-                <input
-                  id='Marketingpictures'
-                  value={editingRow.item.Marketingpictures}
-                  onChange={e =>
-                    handleRowEditChange('Marketingpictures', e.target.value)
-                  }
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='sampleDispatchReport'>
-                  Sample Dispatch Report
-                </Label>
-                <input
-                  id='sampleDispatchReport'
-                  value={editingRow.item.sampleDispatchReport}
-                  onChange={e =>
-                    handleRowEditChange('sampleDispatchReport', e.target.value)
-                  }
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='inspactionReport'>Inspection Report</Label>
-                <input
-                  id='inspactionReport'
-                  value={editingRow.item.inspactionReport}
-                  onChange={e =>
-                    handleRowEditChange('inspactionReport', e.target.value)
-                  }
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='cargoType'>Cargo Type</Label>
-                <input
-                  id='cargoType'
-                  value={editingRow.item.cargoType}
-                  onChange={e =>
-                    handleRowEditChange('cargoType', e.target.value)
-                  }
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='CBM'>CBM</Label>
-                <input
-                  id='CBM'
-                  value={editingRow.item.CBM}
-                  onChange={e => handleRowEditChange('CBM', e.target.value)}
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='seaFreight'>Sea Freight</Label>
-                <input
-                  id='seaFreight'
-                  value={editingRow.item.seaFreight}
-                  onChange={e =>
-                    handleRowEditChange('seaFreight', e.target.value)
-                  }
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='deposit'>Deposit</Label>
-                <input
-                  id='deposit'
-                  value={editingRow.item.deposit}
-                  onChange={e => handleRowEditChange('deposit', e.target.value)}
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='balancevalue'>Balance Value</Label>
-                <input
-                  id='balancevalue'
-                  value={editingRow.item.balancevalue}
-                  onChange={e =>
-                    handleRowEditChange('balancevalue', e.target.value)
-                  }
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='originalValue'>Original Value</Label>
-                <input
-                  id='originalValue'
-                  value={editingRow.item.originalValue}
-                  onChange={e =>
-                    handleRowEditChange('originalValue', e.target.value)
-                  }
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='PaymentTerm'>Payment Term</Label>
-                <input
-                  id='PaymentTerm'
-                  value={editingRow.item.PaymentTerm}
-                  onChange={e =>
-                    handleRowEditChange('PaymentTerm', e.target.value)
-                  }
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='paymentRecieved'>Payment Received</Label>
-                <input
-                  id='paymentRecieved'
-                  value={editingRow.item.paymentRecieved}
-                  onChange={e =>
-                    handleRowEditChange('paymentRecieved', e.target.value)
-                  }
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='etd'>ETD</Label>
-                <input
-                  id='etd'
-                  value={editingRow.item.etd}
-                  onChange={e => handleRowEditChange('etd', e.target.value)}
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='eta'>ETA</Label>
-                <input
-                  id='eta'
-                  value={editingRow.item.eta}
-                  onChange={e => handleRowEditChange('eta', e.target.value)}
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='departurePort'>Departure Port</Label>
-                <input
-                  id='departurePort'
-                  value={editingRow.item.departurePort}
-                  onChange={e =>
-                    handleRowEditChange('departurePort', e.target.value)
-                  }
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='destinationport'>Destination Port</Label>
-                <input
-                  id='destinationport'
-                  value={editingRow.item.destinationport}
-                  onChange={e =>
-                    handleRowEditChange('destinationport', e.target.value)
-                  }
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='ShippingLineCarrier'>
-                  Shipping Line/Carrier
-                </Label>
-                <input
-                  id='ShippingLineCarrier'
-                  value={editingRow.item.ShippingLineCarrier}
-                  onChange={e =>
-                    handleRowEditChange('ShippingLineCarrier', e.target.value)
-                  }
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='ContainerNumber'>Container Number</Label>
-                <input
-                  id='ContainerNumber'
-                  value={editingRow.item.ContainerNumber}
-                  onChange={e =>
-                    handleRowEditChange('ContainerNumber', e.target.value)
-                  }
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='BLNumber'>BL Number</Label>
-                <input
-                  id='BLNumber'
-                  value={editingRow.item.BLNumber}
-                  onChange={e =>
-                    handleRowEditChange('BLNumber', e.target.value)
-                  }
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='Vessel'>Vessel</Label>
-                <input
-                  id='Vessel'
-                  value={editingRow.item.Vessel}
-                  onChange={e => handleRowEditChange('Vessel', e.target.value)}
-                  className='w-full rounded-md border p-2'
-                />
-              </div>
-            </div>
-          )}
-
-          <DialogFooter>
+          <div className="p-4 border-t flex justify-end space-x-2">
             <Button variant='outline' onClick={() => setEditingRow(null)}>
               Cancel
             </Button>
             <Button onClick={handleRowEditSave}>Save Changes</Button>
-          </DialogFooter>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

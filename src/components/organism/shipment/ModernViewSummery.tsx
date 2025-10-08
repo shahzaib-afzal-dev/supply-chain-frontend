@@ -17,8 +17,17 @@ import {
 } from 'lucide-react'
 import Image from 'next/image'
 import TransportSvg from '@/assets/shipment/details/transport.svg'
+import { Shipment } from '@/store/modules/shipments/types';
+import { format } from 'date-fns';
 
-export default function ModernViewSummery() {
+export default function ModernViewSummery({ shipment }: { shipment: Shipment | null }) {
+
+
+  if (!shipment) {
+    return <div className='text-center py-4 text-gray-500'>No shipment data available.</div>;
+  }
+
+
   return (
     <div className='grid grid-cols-1 gap-6 text-[#003F72] md:grid-cols-[2fr,1fr]'>
       <div className='space-y-6'>
@@ -60,46 +69,38 @@ export default function ModernViewSummery() {
             <Button className='mt-4'>View all tasks</Button>
           </div>
           <div>
-            <div className='mb-4 flex items-center justify-between gap-2'>
-              <h2 className='text-lg font-semibold'>5 documents issued</h2>
-              <HelpCircle className='h-4 w-4 text-gray-400' />
+            <div className='ml-2'>
+              <div className='mb-4 flex items-center justify-between gap-2'>
+                <h2 className='text-lg font-semibold'>
+                  {shipment.documents.length} {shipment.documents.length === 1 ? 'document' : 'documents'} issued
+                </h2>
+                <HelpCircle className='h-4 w-4 text-gray-400' />
+              </div>
+              <div className='space-y-4'>
+                {shipment.documents.length > 0 ? (
+                  shipment.documents.slice(0, 3).map((doc) => (  // Show up to 3
+                    <div key={doc?._id} className='shipmentSummaryTab flex items-center justify-between gap-4 rounded-lg p-4 md:gap-14'>
+                      <div>
+                        <div className='font-medium'>{doc?.name || doc?.type || 'Unknown Document'}</div>
+                        <div className='text-sm text-[#012F53]'>
+                          on {doc?.date ? format(new Date(doc.date), 'MMM dd yyyy, HH:mm') : 'N/A'} UTC
+                        </div>
+                      </div>
+                      <Button variant='ghost' size='icon' asChild>
+                        <a href={doc?.url || '#'} download>
+                          <Download className='h-4 w-4' />
+                        </a>
+                      </Button>
+                    </div>
+                  ))
+                ) : (
+                  <div className='text-sm text-gray-500'>No documents available.</div>
+                )}
+              </div>
+              <Button className='mt-4'>View all documents</Button>
             </div>
-            <div className='space-y-4'>
-              <div className='shipmentSummaryTab flex items-center justify-between gap-4 rounded-lg p-4 md:gap-14'>
-                <div>
-                  <div className='font-medium'>Delivery order</div>
-                  <div className='text-sm text-[#012F53]'>
-                    on 13 Sep 2024, 07:38 UTC
-                  </div>
-                </div>
-                <Button variant='ghost' size='icon'>
-                  <Download className='h-4 w-4' />
-                </Button>
-              </div>
-              <div className='shipmentSummaryTab flex items-center justify-between rounded-lg p-4'>
-                <div>
-                  <div className='font-medium'>Arrival notice</div>
-                  <div className='text-sm text-[#012F53]'>
-                    on 10 Sep 2024, 11:07 UTC
-                  </div>
-                </div>
-                <Button variant='ghost' size='icon'>
-                  <Download className='h-4 w-4' />
-                </Button>
-              </div>
-              <div className='shipmentSummaryTab flex items-center justify-between rounded-lg p-4'>
-                <div>
-                  <div className='font-medium'>Original Bill of Lading</div>
-                  <div className='text-sm text-[#012F53]'>
-                    on 15 Aug 2024, 23:35 UTC
-                  </div>
-                </div>
-                <Button variant='ghost' size='icon'>
-                  <Info className='h-4 w-4 text-gray-400' />
-                </Button>
-              </div>
-            </div>
-            <Button className='mt-4'>View all documents</Button>
+
+
           </div>
         </div>
 

@@ -21,169 +21,137 @@ import ShipmentDetailsModrenViewPage from './ShipmentDetailsModrenViewPage'
 import FileDashboard from './details/modernView/Document'
 import ContainerTracking from './details/classicView/Containers'
 import LogTable from './details/classicView/Logs'
-// import { ShipmentItem, ShipmentSection } from './status/ShipmentStatus'
+import { ShipmentSection } from './status/ShipmentStatus'
 import ShippingParties from './details/classicView/ShippingParties'
-import { ShipmentSection, type ShipmentItem } from './status/ShipmentStatus'
+// import { ShipmentSection, type ShipmentItem } from './status/ShipmentStatus'
 import ChargesAndInvoice from './details/classicView/ChargesInvoice'
+import { useParams } from 'next/navigation';
+import { useEffect } from 'react';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { getShipmentAsync } from '@/store/modules/shipments/thunks';
+import { selectCurrentShipment, selectShipmentsLoading, selectShipmentsError } from '@/store/modules/shipments/selectors';
+import { format } from 'date-fns';
+import { ShipmentItem as TableShipmentItem } from './status/ShipmentStatus';
 
-const transitItems: ShipmentItem[] = [
-  {
-    referenceNumber: 'RHB2412NL',
-    description:
-      'ETD 30-05-2024 NAC 92072 XPR-0108-0063 Knee Pillow Anthra + WhiteX',
-    product: 'Fleece Plaid Sherpa',
-    BrandBrandCountry: 'Nightcare The Netherlands',
-    ProductionStage: 'Completed',
-    ApprovalPending: 'Completed',
-    ProductionOnTimeDelayed: 'Delayed 7 Days',
-    inspactionReport:
-      'Inspection Report Completed CBM Sheet Old Method Not Required',
-    cargoType: '1x40FTHQ',
-    CBM: '56',
-    googledriveproduction: 'https ://drive.google .com/drive/f',
-    googledrivedocument: 'https ://drive.google .com/drive/f',
-    seaFreight: '7135',
-    deposit: '9450',
-    balancevalue: '0',
-    originalValue: '29444.5',
-    PaymentTerm: '20/80% Before Arrival',
-    MaturityDate: ' ',
-    paymentRecieved: 'Received',
-    etd: '22-06-2024',
-    eta: '21-06-2024',
-    dayseta: '=Y44-TODAY()',
-    transitTime: '=X7-Y7',
-    departurePort: 'SHANGHAI',
-    destinationport: 'ROTTERDAM',
-    TrackingLink: '',
-    ShippingLineCarrier: 'one',
-    TelexArranged: 'ARRANGED',
-    ContainerNumber: 'ONEU1208572',
-    BLNumber: 'ONEYSHAE30796600',
-    Vessel: 'HMM COPENHAGEN 014W',
-    UpdatedinERP: '',
-    Scheduledfordelivery: '',
-    Deliveredforstorage: '',
-    DeliveredorHandedoverFinalDestination: '',
-    Deliveryschedulefinaldestinationdatetime: '',
-    Deliveryschedulestorageifapplydatetime: '',
-    Packingslipmade: '',
-    DestinationPaymentReceived: '',
-    invoiceNR: '',
-    bcprocessed: '',
-    expactedProduction: '',
-    ReasonDelay: 'Loading Approval',
-    Marketingpictures: 'N.A.',
-    sampleDispatchReport: 'Old Method'
-  }
-  // {
-  //   referenceNumber: 'RHB2418NL',
-  //   description:
-  //     'ETD 10-05-2024 NAC 92951 XWeighted Blanket V-Package week 31X',
-  //   product: 'Weighted blanket,mattress sample',
-  //   BrandBrandCountry: 'V Pack The Netherlands',
-  //   ProductionStage: 'Completed',
-  //   ApprovalPending: 'Completed',
-  //   ProductionOnTimeDelayed: 'Delayed 7 Days',
-  //   inspactionReport:
-  //     'Inspection Report Completed CBM Sheet Old Method Not Required',
-  //   cargoType: '1x40FTHQ',
-  //   CBM: '56',
-  //   googledriveproduction: 'https ://drive.google .com/drive/f',
-  //   googledrivedocument: 'https ://drive.google .com/drive/f',
-  //   seaFreight: '7135',
-  //   deposit: '9450',
-  //   balancevalue: '0',
-  //   originalValue: '29444.5',
-  //   PaymentTerm: '20/80% Before Arrival',
-  //   MaturityDate: ' ',
-  //   paymentRecieved: 'Received',
-  //   etd: '22-06-2024',
-  //   eta: '21-06-2024',
-  //   dayseta: '=Y44-TODAY()',
-  //   transitTime: '=X7-Y7',
-  //   departurePort: 'SHANGHAI',
-  //   destinationport: 'ROTTERDAM',
-  //   TrackingLink: '',
-  //   ShippingLineCarrier: 'one',
-  //   TelexArranged: 'ARRANGED',
-  //   ContainerNumber: 'ONEU1208572',
-  //   BLNumber: 'ONEYSHAE30796600',
-  //   Vessel: 'HMM COPENHAGEN 014W',
-  //   UpdatedinERP: '',
-  //   Scheduledfordelivery: '',
-  //   Deliveredforstorage: '',
-  //   DeliveredorHandedoverFinalDestination: '',
-  //   Deliveryschedulefinaldestinationdatetime: '',
-  //   Deliveryschedulestorageifapplydatetime: '',
-  //   Packingslipmade: '',
-  //   DestinationPaymentReceived: '',
-  //   invoiceNR: '',
-  //   bcprocessed: '',
-  //   expactedProduction: '',
-  //   ReasonDelay: 'Loading Approval',
-  //   Marketingpictures: 'N.A.',
-  //   sampleDispatchReport: 'Old Method'
-  // },
-  // {
-  //   referenceNumber: 'RHB2415NL',
-  //   description: 'ETD 04-09-2024 NAP 92951 XPrayer Mat Week 4-2025X',
-  //   product: 'bamboo pillow',
-  //   BrandBrandCountry: 'PRO VBI Netherlands',
-  //   ProductionStage: 'Completed',
-  //   ApprovalPending: 'Completed',
-  //   ProductionOnTimeDelayed: 'Delayed 7 Days',
-  //   inspactionReport:
-  //     'Inspection Report Completed CBM Sheet Old Method Not Required',
-  //   cargoType: '1x40FTHQ',
-  //   CBM: '56',
-  //   googledriveproduction: 'https ://drive.google .com/drive/f',
-  //   googledrivedocument: 'https ://drive.google .com/drive/f',
-  //   seaFreight: '7135',
-  //   deposit: '9450',
-  //   balancevalue: '0',
-  //   originalValue: '29444.5',
-  //   PaymentTerm: '20/80% Before Arrival',
-  //   MaturityDate: ' ',
-  //   paymentRecieved: 'Received',
-  //   etd: '22-06-2024',
-  //   eta: '21-06-2024',
-  //   dayseta: '=Y44-TODAY()',
-  //   transitTime: '=X7-Y7',
-  //   departurePort: 'SHANGHAI',
-  //   destinationport: 'ROTTERDAM',
-  //   TrackingLink: '',
-  //   ShippingLineCarrier: 'one',
-  //   TelexArranged: 'ARRANGED',
-  //   ContainerNumber: 'ONEU1208572',
-  //   BLNumber: 'ONEYSHAE30796600',
-  //   Vessel: 'HMM COPENHAGEN 014W',
-  //   UpdatedinERP: '',
-  //   Scheduledfordelivery: '',
-  //   Deliveredforstorage: '',
-  //   DeliveredorHandedoverFinalDestination: '',
-  //   Deliveryschedulefinaldestinationdatetime: '',
-  //   Deliveryschedulestorageifapplydatetime: '',
-  //   Packingslipmade: '',
-  //   DestinationPaymentReceived: '',
-  //   invoiceNR: '',
-  //   bcprocessed: '',
-  //   expactedProduction: '92951 XPrayer Mat Week 4-',
-  //   ReasonDelay: 'Loading Approval',
-  //   Marketingpictures: 'Uploaded for Approval',
-  //   sampleDispatchReport: 'Completed'
-  // }
-]
+
+
 
 export default function ShipmentDetailsPage() {
   const [view, setView] = useState('classic')
-  const [transitData, setTransitData] = useState<ShipmentItem[]>(transitItems)
+  // const [transitData, setTransitData] = useState<ShipmentItem[]>(transitItems)
+  const [transitData, setTransitData] = useState<TableShipmentItem[]>([]);
+  const [activeTab, setActiveTab] = useState('summary');
+
+  const { slug } = useParams();
+  console.log('Route parameters:', slug);
+  const dispatch = useAppDispatch();
+  const shipment = useAppSelector(selectCurrentShipment); // Fetched shipment data
+  const loading = useAppSelector(selectShipmentsLoading); // Loading state
+  const error = useAppSelector(selectShipmentsError); // Error state
+
+  useEffect(() => {
+    console.log('Shipment ID from URL:', slug); // Log the ID to verify it's being captured correctly
+    if (slug) {
+      dispatch(getShipmentAsync(slug as string)); // Dispatch the thunk to fetch the shipment
+    }
+  }, [dispatch, slug]);
+
+
+
+  useEffect(() => {
+    if (shipment) {
+      // Map the shipment to TableShipmentItem format
+      const etaDateStr = shipment.eta || shipment.scheduledDeliveryDate;
+      const etdDateStr = shipment.etd || shipment.dispatchedAt;
+      const etaDate = etaDateStr ? new Date(etaDateStr) : null;
+      const etdDate = etdDateStr ? new Date(etdDateStr) : null;
+
+      const daysEta = (etaDate && !isNaN(etaDate.getTime()))
+        ? Math.floor((etaDate.getTime() - Date.now()) / (1000 * 3600 * 24)).toString()
+        : 'N/A';
+
+      const transitTimeCalc = (etaDate && etdDate && !isNaN(etaDate.getTime()) && !isNaN(etdDate.getTime()))
+        ? Math.floor((etaDate.getTime() - etdDate.getTime()) / (1000 * 3600 * 24)).toString()
+        : 'N/A';
+
+      const mappedItem: TableShipmentItem = {
+        _id: shipment._id,  // Add this (required)
+        referenceNumber: shipment.purchaseOrder?.purchaseOrderNumber || 'N/A',
+        description: shipment.purchaseOrder?.description || 'N/A',
+        product: shipment.items?.[0]?.description || 'N/A',
+        BrandBrandCountry: `${shipment.brand || shipment.purchaseOrder?.brand || 'N/A'} ${shipment.brandCountry || shipment.purchaseOrder?.buyerParty?.flag || ''}`,
+        ProductionStage: shipment.productionStage || 'N/A',
+        ApprovalPending: shipment.approvalPending || 'N/A',
+        ProductionOnTimeDelayed: shipment.productionDelayed || shipment.productionOnTime || 'N/A',
+        inspectionReport: `${shipment.inspectionReport || ''} ${shipment.cbmSheet || ''}`.trim() || 'N/A',
+        cargoType: shipment.type || 'N/A',
+        CBM: shipment.cbm?.toString() || 'N/A',
+        googledriveproduction: shipment.googleDriveLinkETDProduction || 'N/A',
+        googledrivedocument: shipment.googleDriveLinkDocuments || 'N/A',
+        seaFreight: shipment.seaFreight?.toString() || 'N/A',
+        deposit: shipment.deposit?.toString() || 'N/A',
+        balancevalue: shipment.balanceValue?.toString() || 'N/A',
+        originalValue: shipment.originalValue?.toString() || 'N/A',
+        PaymentTerm: shipment.paymentTerm || shipment.purchaseOrder?.terms || 'N/A',
+        MaturityDate: shipment.maturityDate ? new Date(shipment.maturityDate).toLocaleDateString() : 'N/A',
+        paymentReceived: shipment.paymentReceived || (shipment.destinationPaymentReceived ? 'Received' : 'Not Received') || 'N/A',
+        etd: etdDate ? etdDate.toLocaleDateString() : 'N/A',
+        eta: etaDate ? etaDate.toLocaleDateString() : 'N/A',
+        dayseta: shipment.daysETA?.toString() || daysEta,
+        transitTime: shipment.transitTime?.toString() || transitTimeCalc,
+        departurePort: shipment.departurePort || shipment.departureFrom || 'N/A',
+        destinationport: shipment.destinationPort || shipment.finalDestination || 'N/A',
+        TrackingLink: shipment.trackingLink || 'N/A',
+        ShippingLineCarrier: shipment.shippingLine || shipment.carrier || 'N/A',
+        TelexArranged: shipment.telexArranged ? 'ARRANGED' : 'NOT ARRANGED',
+        ContainerNumber: shipment.containerNumber || 'N/A',
+        BLNumber: shipment.blNumber || 'N/A',
+        Vessel: shipment.vessel || 'N/A',
+        UpdatedinERP: shipment.updatedInERP ? 'Yes' : 'No',
+        Scheduledfordelivery: shipment.scheduledForDelivery ? 'Yes' : 'No',
+        Deliveredforstorage: shipment.deliveredForStorage ? 'Yes' : 'No',
+        DeliveredorHandedoverFinalDestination: shipment.deliveredOrHandedOverFinalDestination ? 'Yes' : 'No',
+        Deliveryschedulefinaldestinationdatetime: (shipment.deliveryScheduleFinalDestinationDate
+          ? new Date(shipment.deliveryScheduleFinalDestinationDate).toLocaleString() + ' ' + (shipment.deliveryScheduleFinalDestinationTime || '')
+          : 'N/A'),
+        Deliveryschedulestorageifapplydatetime: (shipment.deliveryScheduleStorageDate
+          ? new Date(shipment.deliveryScheduleStorageDate).toLocaleString() + ' ' + (shipment.deliveryScheduleStorageTime || '')
+          : 'N/A'),
+        Packingslipmade: shipment.packingslipMade ? 'Yes' : 'No',
+        DestinationPaymentReceived: shipment.destinationPaymentReceived ? 'Received' : 'Not Received',
+        invoiceNR: shipment.invoiceNumber || 'N/A',
+        bcprocessed: shipment.bcProcessed ? 'Yes' : 'No',
+        expectedProduction: shipment.expectedProductionReadyDate ? new Date(shipment.expectedProductionReadyDate).toLocaleDateString() : 'N/A',
+        ReasonDelay: shipment.reasonDelay || 'N/A',
+        Marketingpictures: shipment.marketingPictures && shipment.marketingPictures.length > 0 ? 'Available' : 'N/A',
+        sampleDispatchReport: shipment.samplesDispatchReport || 'N/A',
+      };
+      setTransitData([mappedItem]);
+    }
+  }, [shipment]);
+
+  if (loading) {
+    return <div className='mx-auto p-4'>Loading shipment details...</div>;
+  }
+
+  if (error) {
+    return <div className='mx-auto p-4'>Error: {error}</div>;
+  }
+
+  if (!shipment) {
+    return <div className='mx-auto p-4'>Shipment not found.</div>;
+  }
+
+
+
+
   return (
     // max-w-[1400px]
     <div className='mx-auto  p-4'>
       <div className='mb-6 flex flex-col items-center justify-between gap-2 md:flex-row'>
         <h1 className='text-2xl font-semibold text-blue-900'>
-          Shipment details
+          Shipment details for {shipment.shipmentNumber || 'N/A'}
+          {/* Shipment details */}
         </h1>
         <div className='flex items-center gap-4 rounded-lg bg-white pl-2 shadow-md'>
           <span className='text-sm text-blue-900'>
@@ -220,7 +188,8 @@ export default function ShipmentDetailsPage() {
             <div className='flex flex-col items-start justify-between md:flex-row'>
               <div>
                 <div className='text-sm text-blue-900'>
-                  B/L number: 278847426: 86784270001
+                  B/L number: {shipment.blNumber || 'N/A'}
+                  {/* B/L number: 278847426: 86784270001 */}
                 </div>
                 <div className='font-bold text-blue-900'>Track</div>
               </div>
@@ -229,25 +198,36 @@ export default function ShipmentDetailsPage() {
                   <div className='mb-1 flex items-center gap-2'>
                     <MapPin className='h-4 w-4' />
                     <span className='font-bold text-blue-900'>
-                      Shanghai, CN
+                      {shipment.departureFrom || 'N/A'}
+                      {/* Shanghai, CN */}
                     </span>
                   </div>
                   <div className='text-sm text-blue-900'>
-                    Departed Shanghai, China, CN
+                    Departed {shipment.departureFrom || 'N/A'}
+                    {/* Shanghai, China, CN */}
                   </div>
-                  <div className='text-sm text-blue-900'>19 JUL, 23:00</div>
+                  <div className='text-sm text-blue-900'>
+                    {shipment.dispatchedAt ? new Date(shipment.dispatchedAt).toLocaleString() : 'N/A'}
+                    {/* 19 JUL, 23:00 */}
+                  </div>
                 </div>
                 <div>
                   <div className='mb-1 flex items-center gap-2'>
                     <MapPin className='h-4 w-4' />
                     <span className='font-bold text-blue-900'>
-                      Rotterdam, NL
+                      {shipment.finalDestination || 'N/A'}
+                      {/* Rotterdam, NL */}
                     </span>
                   </div>
                   <div className='text-sm text-blue-900'>
-                    Arrived Rotterdam, Netherlands, NL
+                    Arrived {shipment.finalDestination || 'N/A'}
+                    {/* Rotterdam, Netherlands, NL */}
                   </div>
-                  <div className='text-sm text-blue-900'>20 JUL, 24:00</div>
+                  <div className='text-sm text-blue-900'>
+                    {/* 20 JUL, 24:00 */}
+                    {shipment.scheduledDeliveryDate ? new Date(shipment.scheduledDeliveryDate).toLocaleString() : 'N/A'}
+
+                  </div>
                 </div>
                 <div>
                   <div className='font-bold text-blue-900'>
@@ -260,7 +240,7 @@ export default function ShipmentDetailsPage() {
               </div>
             </div>
           </Card>
-          <Tabs defaultValue='summary'>
+          <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className='flex h-auto w-full flex-col justify-start rounded-none border-b bg-transparent p-0 md:flex-row'>
               <TabsTrigger
                 value='summary'
@@ -353,51 +333,36 @@ export default function ShipmentDetailsPage() {
                       </div>
                       <Button className='mt-4'>View all tasks</Button>
                     </div>
-                    <div>
-                      <div className='mb-4 flex items-center justify-between gap-2'>
+                    <div className='ml-2'>
+                      <div className='mb-4 flex items-center justify-between gap-2 '>
                         <h2 className='text-lg font-semibold text-blue-900'>
-                          5 documents issued
+                          {shipment.documents.length} {shipment.documents.length === 1 ? 'document' : 'documents'} issued
                         </h2>
                         <HelpCircle className='h-4 w-4 text-gray-400' />
                       </div>
                       <div className='space-y-4'>
-                        <div className='flex items-center justify-between gap-4 rounded-lg bg-white p-4 md:gap-14'>
-                          <div>
-                            <div className='font-medium text-blue-900'>
-                              Delivery order
+                        {shipment.documents.length > 0 ? (
+                          shipment.documents.slice(0, 3).map((doc) => (  // Show up to 3, like static example
+                            <div key={doc?._id} className='flex items-center justify-between gap-4 rounded-lg bg-white p-4 md:gap-14'>
+                              <div>
+                                <div className='font-medium text-blue-900'>
+                                  {doc?.name || doc?.type}  {/* Use name or fallback to type */}
+                                </div>
+                               <div className="text-sm text-blue-900">
+  {doc?.date ? `on ${format(new Date(doc.date), 'MMM dd yyyy, HH:mm')} UTC` : ''}
+</div>
+
+                              </div>
+                              <Button variant='ghost' size='icon' asChild>
+                                <a href={doc?.url} download>
+                                  <Download className='h-4 w-4 text-blue-900' />
+                                </a>
+                              </Button>
                             </div>
-                            <div className='text-sm text-blue-900'>
-                              on 13 Sep 2024, 07:38 UTC
-                            </div>
-                          </div>
-                          <Button variant='ghost' size='icon'>
-                            <Download className='h-4 w-4 text-blue-900' />
-                          </Button>
-                        </div>
-                        <div className='flex items-center justify-between rounded-lg bg-white p-4'>
-                          <div>
-                            <div className='font-medium text-blue-900'>
-                              Arrival notice
-                            </div>
-                            <div className='text-sm text-blue-900'>
-                              on 10 Sep 2024, 11:07 UTC
-                            </div>
-                          </div>
-                          <Button variant='ghost' size='icon'>
-                            <Download className='h-4 w-4 text-blue-900' />
-                          </Button>
-                        </div>
-                        <div className='flex items-center justify-between rounded-lg bg-white p-4'>
-                          <div>
-                            <div className='font-medium text-blue-900'>
-                              Original Bill of Lading
-                            </div>
-                            <div className='text-sm text-blue-900'>
-                              on 15 Aug 2024, 23:35 UTC
-                            </div>
-                          </div>
-                          <Info className='h-4 w-4 text-gray-400' />
-                        </div>
+                          ))
+                        ) : (
+                          <div className='text-sm text-gray-500'>No documents available.</div>
+                        )}
                       </div>
                       <Button className='mt-4'>View all documents</Button>
                     </div>
@@ -483,17 +448,18 @@ export default function ShipmentDetailsPage() {
             <TabsContent value='Shipment Status' className='mt-6'>
               {/* <ShipmentStatus/> */}
               {/* <ShipmentSection title='Transit' items={transitItems} onUpdateItems={updatedItems => setTransitItems(updatedItems)} /> */}
-              <ShipmentSection
-                    title="Transit Items"
-                    items={transitData}
-                    onUpdateItems={(updatedItems) => setTransitData(updatedItems)}
-              />
+              {/* <ShipmentSection
+                title="Transit Items"
+                items={transitData}
+                onUpdateItems={(updatedItems) => setTransitData(updatedItems)}
+              /> */}
+              <ShipmentSection title={`Shipment Details - Status: ${shipment?.status || 'N/A'}`} items={transitData} onUpdateItems={(updatedItems) => setTransitData(updatedItems)} />
             </TabsContent>
             <TabsContent value='documents' className='mt-6'>
-              <FileDashboard />
+              <FileDashboard documents={shipment.documents} shipment={shipment} />
             </TabsContent>
             <TabsContent value='containers' className='mt-6'>
-              <ContainerTracking />
+              <ContainerTracking shipments={shipment ? [shipment] : []} />
             </TabsContent>
             <TabsContent value='parties' className='mt-6'>
               <ShippingParties />
@@ -507,7 +473,7 @@ export default function ShipmentDetailsPage() {
           </Tabs>
         </>
       ) : (
-        <ShipmentDetailsModrenViewPage />
+        <ShipmentDetailsModrenViewPage shipment={shipment} />
       )}
     </div>
   )

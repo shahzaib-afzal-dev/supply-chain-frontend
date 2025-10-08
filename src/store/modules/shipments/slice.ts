@@ -6,7 +6,9 @@ import {
   updateShipmentAsync,
   deleteShipmentAsync,
   updateShipmentStatusAsync,
-  addShipmentDocumentAsync
+  addShipmentDocumentAsync,
+  getShipmentDocumentsAsync,
+  deleteShipmentDocumentAsync
 } from './thunks'
 import { Shipment, PaginationInfo } from './types'
 
@@ -43,9 +45,10 @@ const shipmentsSlice = createSlice({
     },
     removeDocumentFromCurrent: (state, action) => {
       if (state.currentShipment) {
-        state.currentShipment.documents = state.currentShipment.documents.filter(
-          doc => doc._id !== action.payload
-        )
+        state.currentShipment.documents =
+          state.currentShipment.documents.filter(
+            doc => doc._id !== action.payload
+          )
       }
     }
   },
@@ -73,14 +76,18 @@ const shipmentsSlice = createSlice({
         state.loading = true
         state.error = null
       })
-     .addCase(getShipmentsAsync.fulfilled, (state, action) => {
-  state.loading = false
-  state.error = null
-  // Handle both object and array payloads for robustness
-  const payloadData = Array.isArray(action.payload) ? action.payload : action.payload.data || [];
-  state.shipments = Array.isArray(payloadData) ? payloadData : [];
-  state.pagination = Array.isArray(action.payload) ? null : action.payload.pagination || null;
-})
+      .addCase(getShipmentsAsync.fulfilled, (state, action) => {
+        state.loading = false
+        state.error = null
+        // Handle both object and array payloads for robustness
+        const payloadData = Array.isArray(action.payload)
+          ? action.payload
+          : action.payload.data || []
+        state.shipments = Array.isArray(payloadData) ? payloadData : []
+        state.pagination = Array.isArray(action.payload)
+          ? null
+          : action.payload.pagination || null
+      })
       .addCase(getShipmentsAsync.rejected, (state, action) => {
         state.loading = false
         state.error = action.payload as string
@@ -108,7 +115,9 @@ const shipmentsSlice = createSlice({
         state.loading = false
         state.error = null
         state.currentShipment = action.payload
-        const index = state.shipments.findIndex(s => s._id === action.payload._id)
+        const index = state.shipments.findIndex(
+          s => s._id === action.payload._id
+        )
         if (index !== -1) {
           state.shipments[index] = action.payload
         }
@@ -125,7 +134,9 @@ const shipmentsSlice = createSlice({
       .addCase(deleteShipmentAsync.fulfilled, (state, action) => {
         state.loading = false
         state.error = null
-        state.shipments = state.shipments.filter(s => s._id !== action.payload.id)
+        state.shipments = state.shipments.filter(
+          s => s._id !== action.payload.id
+        )
         if (state.currentShipment?._id === action.payload.id) {
           state.currentShipment = null
         }
@@ -143,7 +154,9 @@ const shipmentsSlice = createSlice({
         state.loading = false
         state.error = null
         state.currentShipment = action.payload
-        const index = state.shipments.findIndex(s => s._id === action.payload._id)
+        const index = state.shipments.findIndex(
+          s => s._id === action.payload._id
+        )
         if (index !== -1) {
           state.shipments[index] = action.payload
         }
@@ -153,33 +166,68 @@ const shipmentsSlice = createSlice({
         state.error = action.payload as string
       })
 
-
       //case for add shipment document
 
       // Add Single Document
-.addCase(addShipmentDocumentAsync.pending, state => {
-    state.loading = true
-    state.error = null
-})
-.addCase(addShipmentDocumentAsync.fulfilled, (state, action) => {
-    state.loading = false
-    state.error = null
-    if (state.currentShipment) {
-        state.currentShipment.documents.push(action.payload);
-    }
-})
-.addCase(addShipmentDocumentAsync.rejected, (state, action) => {
-    state.loading = false
-    state.error = action.payload as string
-})
+      .addCase(addShipmentDocumentAsync.pending, state => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(addShipmentDocumentAsync.fulfilled, (state, action) => {
+        state.loading = false
+        state.error = null
+        if (state.currentShipment) {
+          state.currentShipment.documents.push(action.payload)
+        }
+      })
+      .addCase(addShipmentDocumentAsync.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload as string
+      })
+
+      // Get Shipment Documents
+      .addCase(getShipmentDocumentsAsync.pending, state => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(getShipmentDocumentsAsync.fulfilled, (state, action) => {
+        state.loading = false
+        state.error = null
+        if (state.currentShipment) {
+          state.currentShipment.documents = action.payload
+        }
+      })
+      .addCase(getShipmentDocumentsAsync.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload as string
+      })
+      // Delete Shipment Document
+      .addCase(deleteShipmentDocumentAsync.pending, state => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(deleteShipmentDocumentAsync.fulfilled, (state, action) => {
+        state.loading = false
+        state.error = null
+        if (state.currentShipment) {
+          state.currentShipment.documents =
+            state.currentShipment.documents.filter(
+              doc => doc._id !== action.payload.documentId
+            )
+        }
+      })
+      .addCase(deleteShipmentDocumentAsync.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload as string
+      })
   }
 })
 
-export const { 
-  clearError, 
-  clearCurrentShipment, 
-  addDocumentToCurrent, 
-  removeDocumentFromCurrent 
+export const {
+  clearError,
+  clearCurrentShipment,
+  addDocumentToCurrent,
+  removeDocumentFromCurrent
 } = shipmentsSlice.actions
 
 export default shipmentsSlice.reducer

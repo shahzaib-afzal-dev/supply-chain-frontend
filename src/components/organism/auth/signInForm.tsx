@@ -99,7 +99,7 @@ export default function SignInForm() {
           autoClose: 1500
         })
         router.push(`/otp-2fa?userId=${result.userId}`)
-    
+        return;
       }
 
       toast.success(`Welcome, ${result.user?.name || 'User'}!`, {

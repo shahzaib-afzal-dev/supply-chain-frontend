@@ -47,10 +47,10 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
         type: 'Ocean',
         blNumber: '',
         airWaybill: '',
-        numberOfPieces: 0, // Change from 0 (implicitly allowing undefined)
+        numberOfPieces: 0,
         forwarder: '',
         cargo: '',
-        cbm: 0, // Change from 0 (implicitly allowing undefined)
+        cbm: 0,
         items: [],
         documents: []
     });
@@ -84,22 +84,22 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
     const addDocument = () => {
         setShipmentData((prev) => ({
             ...prev,
-            documents: [...(prev.documents || []), { name: '', url: '', type: 'General', file: undefined }]
+            documents: [...(prev.documents || []), { name: '', url: '', type: 'General', date: new Date().toISOString(), description: '', file: undefined }]
         }));
     };
 
-const updateDocument = (index: number, field: 'name' | 'url' | 'type' | 'description', value: string | File) => {
-    setShipmentData((prev) => {
-        const newDocuments = [...(prev.documents || [])];
-        if (field === 'url' && value instanceof File) {
-            console.log('Selected file:', value); // Debug log to verify file
-            newDocuments[index] = { ...newDocuments[index], file: value, url: value.name }; // Store file and display name in url for preview
-        } else if (typeof value === 'string') {
-            newDocuments[index] = { ...newDocuments[index], [field]: value };
-        }
-        return { ...prev, documents: newDocuments };
-    });
-};
+    const updateDocument = (index: number, field: 'name' | 'url' | 'type' | 'description', value: string | File) => {
+        setShipmentData((prev) => {
+            const newDocuments = [...(prev.documents || [])];
+            if (field === 'url' && value instanceof File) {
+                console.log('Selected file:', value);
+                newDocuments[index] = { ...newDocuments[index], file: value, url: value.name };
+            } else if (typeof value === 'string') {
+                newDocuments[index] = { ...newDocuments[index], [field]: value };
+            }
+            return { ...prev, documents: newDocuments };
+        });
+    };
 
     const removeDocument = (index: number) => {
         setShipmentData((prev) => ({
@@ -108,111 +108,108 @@ const updateDocument = (index: number, field: 'name' | 'url' | 'type' | 'descrip
         }));
     };
 
-const handleSubmit = async () => {
-    const validTypes = ['Ocean', 'Rail', 'Air', 'LCL', 'Road'];
-    if (!validTypes.includes(shipmentData.type ?? '')) {
-        toast.error('Please select a valid shipment type');
-        return;
-    }
-    if (!acceptTerms) {
-        toast.error('Please accept terms and conditions');
-        return;
-    }
-    if (!shipmentData.shipmentNumber) {
-        toast.error('Shipment Number is required');
-        return;
-    }
-    if (!shipmentData.purchaseOrder) {
-        toast.error('Purchase Order is required');
-        return;
-    }
-    if (!shipmentData.lineId) {
-        toast.error('Line ID is required');
-        return;
-    }
-    // Validate documents
-    if (shipmentData.documents && shipmentData.documents.length > 0) {
-        for (const doc of shipmentData.documents) {
-            if (!doc.name) {
-                toast.error('Document name is required');
-                return;
-            }
-            if (!doc.type) {
-                toast.error('Document type is required');
-                return;
-            }
-            if (!doc.file) {
-                toast.error('Document file is required');
-                return;
-            }
+    const handleSubmit = async () => {
+        const validTypes = ['Ocean', 'Rail', 'Air', 'LCL', 'Road'];
+        if (!validTypes.includes(shipmentData.type ?? '')) {
+            toast.error('Please select a valid shipment type');
+            return;
         }
-    }
-
-    setLoading(true);
-    try {
-        // Create shipment without documents
-        const creationPayload = { ...shipmentData, documents: [] };
-        const createResponse = await dispatch(createShipmentAsync(creationPayload)).unwrap();
-        console.log('Create Shipment Response:', createResponse); // Debug response structure
-        const shipmentId = createResponse.shipment?._id || createResponse._id; // Handle both structures
-
-        if (!shipmentId) {
-            throw new Error('Shipment ID not found in response');
+        if (!acceptTerms) {
+            toast.error('Please accept terms and conditions');
+            return;
         }
-
-        // Upload documents one by one if any
+        if (!shipmentData.shipmentNumber) {
+            toast.error('Shipment Number is required');
+            return;
+        }
+        if (!shipmentData.purchaseOrder) {
+            toast.error('Purchase Order is required');
+            return;
+        }
+        if (!shipmentData.lineId) {
+            toast.error('Line ID is required');
+            return;
+        }
         if (shipmentData.documents && shipmentData.documents.length > 0) {
             for (const doc of shipmentData.documents) {
-                console.log('Dispatching document:', doc); // Debug document payload
-                await dispatch(addShipmentDocumentAsync({ id: shipmentId, document: doc })).unwrap();
+                if (!doc.name) {
+                    toast.error('Document name is required');
+                    return;
+                }
+                if (!doc.type) {
+                    toast.error('Document type is required');
+                    return;
+                }
+                if (!doc.file) {
+                    toast.error('Document file is required');
+                    return;
+                }
             }
-            toast.success('Documents uploaded successfully!');
         }
 
-        toast.success('New shipment added!');
-        setShipmentData({
-            purchaseOrder: '',
-            lineId: '',
-            shipmentNumber: '',
-            departureFrom: '',
-            dispatchedAt: '',
-            nextDestination: '',
-            finalDestination: '',
-            scheduledDeliveryDate: '',
-            process: '',
-            carrier: '',
-            type: 'Ocean',
-            blNumber: '',
-            airWaybill: '',
-            numberOfPieces: 0,
-            forwarder: '',
-            cargo: '',
-            cbm: 0,
-            items: [],
-            documents: []
-        });
-        setSelectedOrder(null);
-        setAcceptTerms(false);
-        onAddSuccess();
-        setIsOpen(false);
-    } catch (error) {
-        toast.error(String(error));
-    } finally {
-        setLoading(false);
-    }
-};
+        setLoading(true);
+        try {
+            const creationPayload = { ...shipmentData, documents: [] };
+            const createResponse = await dispatch(createShipmentAsync(creationPayload)).unwrap();
+            console.log('Create Shipment Response:', createResponse);
+            const shipmentId = createResponse.shipment?._id || createResponse._id;
+
+            if (!shipmentId) {
+                throw new Error('Shipment ID not found in response');
+            }
+
+            if (shipmentData.documents && shipmentData.documents.length > 0) {
+                for (const doc of shipmentData.documents) {
+                    console.log('Dispatching document:', doc);
+                    await dispatch(addShipmentDocumentAsync({ id: shipmentId, document: doc })).unwrap();
+                }
+                toast.success('Documents uploaded successfully!');
+            }
+
+            toast.success('New shipment added!');
+            setShipmentData({
+                purchaseOrder: '',
+                lineId: '',
+                shipmentNumber: '',
+                departureFrom: '',
+                dispatchedAt: '',
+                nextDestination: '',
+                finalDestination: '',
+                scheduledDeliveryDate: '',
+                process: '',
+                carrier: '',
+                type: 'Ocean',
+                blNumber: '',
+                airWaybill: '',
+                numberOfPieces: 0,
+                forwarder: '',
+                cargo: '',
+                cbm: 0,
+                items: [],
+                documents: []
+            });
+            setSelectedOrder(null);
+            setAcceptTerms(false);
+            onAddSuccess();
+            setIsOpen(false);
+        } catch (error) {
+            toast.error(String(error));
+        } finally {
+            setLoading(false);
+        }
+    };
 
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
-            <DialogContent className="sm:max-w-[1000px] max-h-[80vh] rounded-[32px] px-2 p-0 border-none gap-0 bg-white">
+            <DialogContent className="max-w-[90vw] sm:max-w-[1000px] max-h-[80vh] flex flex-col overflow-y-auto rounded-[32px] px-2 p-0 border-none bg-white">
                 <div className="bg-primary py-4 px-6 rounded-t-[32px] shadow-md relative">
                     <DialogHeader>
                         <DialogTitle className="text-lg text-white font-medium">SHIPMENT</DialogTitle>
                     </DialogHeader>
                 </div>
-                <div className="p-5 max-h-[500px] overflow-y-auto">
+                <div className="flex-1 p-5 overflow-y-auto">
                     <p className="text-sm text-gray-600 mb-4">Put your data according to these fields</p>
-                    <div className="grid grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                         <div className="space-y-4">
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium">Purchase Order</p>
@@ -350,7 +347,7 @@ const handleSubmit = async () => {
                             </div>
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium">Type</p>
-                                <div className="bg-gray-100 rounded-md px-3 py-2">
+                                <div className="bg-gray-100 rounded-md px-3 ">
                                     <Select
                                         value={shipmentData.type}
                                         onValueChange={(value) => handleChange('type', value)}
@@ -444,7 +441,7 @@ const handleSubmit = async () => {
                             </Button>
                         </div>
                         {shipmentData.items.map((item, index) => (
-                            <div key={index} className="grid grid-cols-4 gap-4 mb-4 items-end">
+                            <div key={index} className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4 items-end">
                                 <div className="flex flex-col space-y-1">
                                     <p className="text-sm font-medium">Item ID</p>
                                     <div className="bg-gray-100 rounded-md px-3 py-2">
@@ -496,7 +493,7 @@ const handleSubmit = async () => {
                             </Button>
                         </div>
                         {shipmentData.documents?.map((doc, index) => (
-                            <div key={index} className="grid grid-cols-5 gap-4 mb-4 items-end">
+                            <div key={index} className="grid grid-cols-2 sm:grid-cols-5 gap-4 mb-4 items-end">
                                 <div className="flex flex-col space-y-1">
                                     <p className="text-sm font-medium">Name</p>
                                     <div className="bg-gray-100 rounded-md px-3 py-2">
@@ -509,21 +506,21 @@ const handleSubmit = async () => {
                                     </div>
                                 </div>
                                 <div className="flex flex-col space-y-1">
-    <p className="text-sm font-medium">URL</p>
-    <div className="bg-gray-100 rounded-md px-3 py-2">
-        <input
-            type="file"
-            className="bg-transparent outline-none w-full text-sm px-1"
-            onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) {
-                    updateDocument(index, 'url', file);
-                }
-            }}
-        />
-        {doc.url && <span className="text-xs text-gray-500">{doc.url}</span>}
-    </div>
-</div>
+                                    <p className="text-sm font-medium">URL</p>
+                                    <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <input
+                                            type="file"
+                                            className="bg-transparent outline-none w-full text-sm px-1"
+                                            onChange={(e) => {
+                                                const file = e.target.files?.[0];
+                                                if (file) {
+                                                    updateDocument(index, 'url', file);
+                                                }
+                                            }}
+                                        />
+                                        {doc.url && <span className="text-xs text-gray-500">{doc.url}</span>}
+                                    </div>
+                                </div>
                                 <div className="flex flex-col space-y-1">
                                     <p className="text-sm font-medium">Type</p>
                                     <div className="bg-gray-100 rounded-md px-3 py-2">
@@ -551,8 +548,6 @@ const handleSubmit = async () => {
                                         />
                                     </div>
                                 </div>
-
-                                {/* delete button */}
                                 <Button
                                     variant="destructive"
                                     onClick={() => removeDocument(index)}
@@ -581,18 +576,18 @@ const handleSubmit = async () => {
                 isOpen={isSelectOrderOpen}
                 onOpenChange={setIsSelectOrderOpen}
                 onSelectOrder={(order: PurchaseOrder) => {
-                    setSelectedOrder(order); // Store full order
-                    handleChange('purchaseOrder', order._id); // Set input to order ID
-                    setIsSelectOrderOpen(false); // Close modal
+                    setSelectedOrder(order);
+                    handleChange('purchaseOrder', order._id);
+                    setIsSelectOrderOpen(false);
                 }}
             />
             <SelectLineModal
                 isOpen={isSelectLineOpen}
                 onOpenChange={setIsSelectLineOpen}
-                lines={selectedOrder?.lines || []} // Pass lines from selected order
+                lines={selectedOrder?.lines || []}
                 onSelectLine={(line: Line) => {
-                    handleChange('lineId', line._id || line.position); // Use _id or position as value
-                    setIsSelectLineOpen(false); // Close modal
+                    handleChange('lineId', line._id || line.position);
+                    setIsSelectLineOpen(false);
                 }}
             />
         </Dialog>

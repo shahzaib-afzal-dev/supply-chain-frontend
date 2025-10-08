@@ -1,4 +1,5 @@
 'use client'
+
 import {
   Search,
   MoreVertical,
@@ -38,7 +39,7 @@ import {
 } from '@/components/ui/popover'
 import { Label } from '@/components/ui/label'
 import Image from 'next/image'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
 import MearskSvg from '@/assets/shipment/overview/carrier/Mearsk.svg'
 import CmaSvg from '@/assets/shipment/overview/carrier/Cma.svg'
@@ -51,6 +52,14 @@ import onesvg from '@/assets/productDevelopment/oneDrive.svg'
 import dropboxsvg from '@/assets/productDevelopment/dropbox.svg'
 import TrackContainerPopover from '@/components/organism/items/details/TrackButtonPropover'
 import MenuPopover from '@/components/organism/MenuPopover'
+// import { useAppSelector } from '@/store/hooks';
+// import { selectCurrentShipment } from '@/store/modules/shipments/selectors';
+import { format } from 'date-fns';
+import { Shipment } from '@/store/modules/shipments/types'
+
+interface ContainerTrackingProps {
+  shipments: Shipment[];
+}
 
 interface Container {
   id: string
@@ -68,67 +77,7 @@ interface Container {
   lastUpdate: string
 }
 
-const containers: Container[] = [
-  {
-    id: '1',
-    number: 'CT: CMAU4270001',
-    status: 'In Transit',
-    origin: {
-      port: 'PK, Karachi',
-      date: 'ATD: Dec 12,2023'
-    },
-    destination: {
-      port: 'US, Los Angeles',
-      date: 'ETA: Jan 2,2024'
-    },
-    lastUpdate: 'Jun 4, 2020'
-  },
-  {
-    id: '2',
-    number: 'CT: BMOU4420745',
-    status: 'On Time',
-    origin: {
-      port: 'US, New York',
-      date: 'ATD: Dec 12,2023'
-    },
-    destination: {
-      port: 'IND, Mumbai',
-      date: 'ETA: Jan 2,2024'
-    },
-    lastUpdate: 'Jun 4, 2020'
-  },
-  {
-    id: '3',
-    number: 'CT: BMOU4420745',
-    status: 'In Transit',
-    origin: {
-      port: 'US, New York',
-      date: 'ATD: Dec 12,2023'
-    },
-    destination: {
-      port: 'IND, Mumbai',
-      date: 'ETA: Jan 2,2024'
-    },
-    lastUpdate: 'Jun 4, 2020'
-  },
-  {
-    id: '4',
-    number: 'CT: BMOU4420745',
-    status: 'In Transit',
-    origin: {
-      port: 'US, New York',
-      date: 'ATD: Dec 12,2023'
-    },
-    destination: {
-      port: 'IND, Mumbai',
-      date: 'ETA: Jan 2,2024'
-    },
-    lastUpdate: 'Jun 4, 2020'
-  }
-  // Add more container data as needed
-]
-
-export default function ContainerTracking() {
+export default function ContainerTracking({ shipments }: ContainerTrackingProps) {
   const [isETAPopoverOpen, setIsETAPopoverOpen] = useState(false)
   const [isCarrierPopoverOpen, setIsCarrierPopoverOpen] = useState(false)
   const [isPODPopoverOpen, setIsPODPopoverOpen] = useState(false)
@@ -149,6 +98,57 @@ export default function ContainerTracking() {
   const clearAllMaturityFilters = () => {
     setMaturityFilters([])
   }
+
+  // Add dynamic data mapping
+  // const shipment = useAppSelector(selectCurrentShipment);
+  const [containers, setContainers] = useState<Container[]>([]);
+
+  useEffect(() => {
+    if (!shipments || shipments.length === 0) return;
+    // if (shipments) {
+      // Use the given current date for calculations
+      const currentDate = new Date('2025-10-06');
+
+      // Determine status based on dates and shipment status
+      const mappedContainers = shipments.map((shipment: Shipment) => {
+      let status: Container['status'] = 'On Time';
+      if (shipment.status === 'Delivered') {
+        status = 'Delivered';
+      } else if (shipment.dispatchedAt && new Date(shipment.dispatchedAt) <= currentDate) {
+        status = 'In Transit';
+      }
+
+      // Create mapped container object
+      const mapped: Container = {
+        id: shipment._id,
+        number: shipment.containerNumber ? `CT: ${shipment.containerNumber}` : 'N/A',
+        status,
+        origin: {
+          port: shipment.departureFrom || shipment.departurePort || 'N/A',
+          date: shipment.dispatchedAt ? `ATD: ${format(new Date(shipment.dispatchedAt), 'MMM dd, yyyy')}` : 'N/A'
+        },
+        destination: {
+          port: shipment.finalDestination || shipment.destinationPort || 'N/A',
+          date: shipment.scheduledDeliveryDate ? `ETA: ${format(new Date(shipment.scheduledDeliveryDate), 'MMM dd, yyyy')}` : 'N/A'
+        },
+        lastUpdate: shipment.updatedAt ? format(new Date(shipment.updatedAt), 'MMM d, yyyy') : 'N/A'
+      };
+
+      // Check for delay if not delivered
+      if (status !== 'Delivered' && shipment.scheduledDeliveryDate) {
+        const eta = new Date(shipment.scheduledDeliveryDate);
+        if (eta < currentDate) {
+          const daysDelayed = Math.floor((currentDate.getTime() - eta.getTime()) / (1000 * 3600 * 24));
+          mapped.delay = `Delayed ${daysDelayed} Days`;
+        }
+      }
+      return mapped;
+      }).filter(container => container.number !== 'N/A');
+
+      setContainers(mappedContainers);
+    // }
+  }, [shipments]);
+
   return (
     <div className='space-y-6 p-6'>
       <div className='flex flex-col items-center justify-between gap-4 md:flex-row'>
@@ -581,9 +581,13 @@ export default function ContainerTracking() {
                   <div className='flex w-44 justify-between'>
                     <span className='flex items-center gap-1 rounded-sm bg-green-200 p-2'>
                       <Clock className='h-3 w-3' />
-                      In Transit
+                      {container.status}
                     </span>
-                    <span className='rounded-sm bg-pink-200 p-2'>On Time</span>
+                    {container.delay ? (
+                      <span className='rounded-sm bg-red-200 p-2'>{container.delay}</span>
+                    ) : (
+                      <span className='rounded-sm bg-pink-200 p-2'>On Time</span>
+                    )}
                   </div>
                 </TableCell>
                 <TableCell>

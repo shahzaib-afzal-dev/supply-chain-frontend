@@ -121,7 +121,8 @@ export default function DashboardBoardView() {
                 size: doc.size,
                 format: doc.format,
                 originalName: doc.originalName,
-                fileExtension: doc.fileExtension
+                fileExtension: doc.fileExtension,
+                
             })),
         };
 
