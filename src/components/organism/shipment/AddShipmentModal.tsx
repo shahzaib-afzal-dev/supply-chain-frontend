@@ -12,6 +12,9 @@ import SelectOrderModal from './modals/SelectOrderModal';
 import SelectLineModal from './modals/SelectLineModal';
 import { PurchaseOrder, Line } from '@/store/modules/purchaseorder/types';
 
+type Errors = Partial<Record<keyof CreateShipmentPayload, string>>;
+type DocError = Partial<Record<'name' | 'type' | 'url' | 'description', string>>;
+
 import {
     Select,
     SelectContent,
@@ -33,6 +36,8 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
     const [isSelectOrderOpen, setIsSelectOrderOpen] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState<PurchaseOrder | null>(null);
     const [isSelectLineOpen, setIsSelectLineOpen] = useState(false);
+    const [errors, setErrors] = useState<Errors>({});
+    const [documentErrors, setDocumentErrors] = useState<DocError[]>([]);
     const [shipmentData, setShipmentData] = useState<CreateShipmentPayload>({
         purchaseOrder: '',
         lineId: '',
@@ -57,6 +62,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
 
     const handleChange = (field: keyof CreateShipmentPayload, value: string | number) => {
         setShipmentData((prev) => ({ ...prev, [field]: value }));
+        setErrors((prev) => ({ ...prev, [field]: undefined }));
     };
 
     const addItem = () => {
@@ -86,6 +92,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
             ...prev,
             documents: [...(prev.documents || []), { name: '', url: '', type: 'General', date: new Date().toISOString(), description: '', file: undefined }]
         }));
+        setDocumentErrors((prev) => [...prev, {}]);
     };
 
     const updateDocument = (index: number, field: 'name' | 'url' | 'type' | 'description', value: string | File) => {
@@ -99,6 +106,11 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
             }
             return { ...prev, documents: newDocuments };
         });
+        setDocumentErrors((prev) => {
+            const newDocErrors = [...prev];
+            newDocErrors[index] = { ...newDocErrors[index], [field]: undefined }; // Clear error for this field
+            return newDocErrors;
+        });
     };
 
     const removeDocument = (index: number) => {
@@ -106,52 +118,65 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
             ...prev,
             documents: (prev.documents || []).filter((_, i) => i !== index)
         }));
+        setDocumentErrors((prev) => prev.filter((_, i) => i !== index));
     };
 
     const handleSubmit = async () => {
         const validTypes = ['Ocean', 'Rail', 'Air', 'LCL', 'Road'];
-        if (!validTypes.includes(shipmentData.type ?? '')) {
-            toast.error('Please select a valid shipment type');
-            return;
-        }
-        if (!acceptTerms) {
-            toast.error('Please accept terms and conditions');
-            return;
-        }
-        if (!shipmentData.shipmentNumber) {
-            toast.error('Shipment Number is required');
-            return;
-        }
-        if (!shipmentData.purchaseOrder) {
-            toast.error('Purchase Order is required');
-            return;
-        }
-        if (!shipmentData.lineId) {
-            toast.error('Line ID is required');
-            return;
-        }
+        const newErrors: Errors = {};
+        const newDocumentErrors: DocError[] = Array(shipmentData.documents?.length || 0).fill({});
+
+        // Validate main fields (add checks for all required strings and numbers)
+        if (!shipmentData.purchaseOrder) newErrors.purchaseOrder = 'Required';
+        if (!shipmentData.lineId) newErrors.lineId = 'Required';
+        if (!shipmentData.shipmentNumber) newErrors.shipmentNumber = 'Required';
+        if (!shipmentData.departureFrom) newErrors.departureFrom = 'Required';
+        if (!shipmentData.dispatchedAt) newErrors.dispatchedAt = 'Required';
+        if (!shipmentData.nextDestination) newErrors.nextDestination = 'Required';
+        if (!shipmentData.finalDestination) newErrors.finalDestination = 'Required';
+        if (!shipmentData.scheduledDeliveryDate) newErrors.scheduledDeliveryDate = 'Required';
+        if (!shipmentData.process) newErrors.process = 'Required';
+        if (!shipmentData.carrier) newErrors.carrier = 'Required';
+        if (!validTypes.includes(shipmentData.type ?? '')) newErrors.type = 'Invalid type';
+        if (!shipmentData.blNumber && shipmentData.type === 'Ocean') newErrors.blNumber = 'Required for Ocean';  // Conditional
+        if (!shipmentData.airWaybill && shipmentData.type === 'Air') newErrors.airWaybill = 'Required for Air';  // Conditional
+        if ((shipmentData.numberOfPieces ?? 0) <= 0) newErrors.numberOfPieces = 'Must be greater than 0';
+        if (!shipmentData.forwarder) newErrors.forwarder = 'Required';
+        if (!shipmentData.cargo) newErrors.cargo = 'Required';
+        if ((shipmentData.cbm ?? 0) <= 0) newErrors.cbm = 'Must be greater than 0';
+
+        // Validate documents (if any)
         if (shipmentData.documents && shipmentData.documents.length > 0) {
-            for (const doc of shipmentData.documents) {
+            shipmentData.documents.forEach((doc, index) => {
                 if (!doc.name) {
-                    toast.error('Document name is required');
-                    return;
+                    newDocumentErrors[index] = { ...newDocumentErrors[index], name: 'Required' };
                 }
                 if (!doc.type) {
-                    toast.error('Document type is required');
-                    return;
+                    newDocumentErrors[index] = { ...newDocumentErrors[index], type: 'Required' };
                 }
                 if (!doc.file) {
-                    toast.error('Document file is required');
-                    return;
+                    newDocumentErrors[index] = { ...newDocumentErrors[index], url: 'Required' };
                 }
-            }
+            });
+        }
+
+        // Set errors and check if any exist
+        setErrors(newErrors);
+        setDocumentErrors(newDocumentErrors);
+
+        const hasMainErrors = Object.keys(newErrors).length > 0;
+        const hasDocErrors = newDocumentErrors.some((docErr) => Object.keys(docErr).length > 0);
+
+        if (hasMainErrors || hasDocErrors || !acceptTerms) {
+            if (!acceptTerms) toast.error('Please accept terms and conditions');
+            if (hasMainErrors || hasDocErrors) toast.error('Please fill all required fields');
+            return;
         }
 
         setLoading(true);
         try {
             const creationPayload = { ...shipmentData, documents: [] };
             const createResponse = await dispatch(createShipmentAsync(creationPayload)).unwrap();
-            console.log('Create Shipment Response:', createResponse);
             const shipmentId = createResponse.shipment?._id || createResponse._id;
 
             if (!shipmentId) {
@@ -160,7 +185,6 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
 
             if (shipmentData.documents && shipmentData.documents.length > 0) {
                 for (const doc of shipmentData.documents) {
-                    console.log('Dispatching document:', doc);
                     await dispatch(addShipmentDocumentAsync({ id: shipmentId, document: doc })).unwrap();
                 }
                 toast.success('Documents uploaded successfully!');
@@ -190,6 +214,8 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
             });
             setSelectedOrder(null);
             setAcceptTerms(false);
+            setErrors({});  // Clear errors on success
+            setDocumentErrors([]);  // Clear document errors
             onAddSuccess();
             setIsOpen(false);
         } catch (error) {
@@ -213,7 +239,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
                         <div className="space-y-4">
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium">Purchase Order</p>
-                                <div className="bg-gray-100 rounded-md px-3 py-2 relative">
+                                <div className={`bg-gray-100 rounded-md px-3 py-2 relative ${errors.purchaseOrder ? 'border border-red-500' : ''}`}>
                                     <input
                                         type="text"
                                         className="bg-transparent outline-none w-full text-sm px-1 pr-8"
@@ -232,7 +258,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
 
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium">Line ID</p>
-                                <div className="bg-gray-100 rounded-md px-3 py-2 relative">
+                                <div className={`bg-gray-100 rounded-md px-3 py-2 relative ${errors.lineId ? 'border border-red-500' : ''}`}>
                                     <input
                                         type="text"
                                         className="bg-transparent outline-none w-full text-sm px-1 pr-8"
@@ -257,7 +283,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
 
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium">Shipment Number</p>
-                                <div className="bg-gray-100 rounded-md px-3 py-2">
+                                <div className={`bg-gray-100 rounded-md px-3 py-2 ${errors.shipmentNumber ? 'border border-red-500' : ''}`}>
                                     <input
                                         type="text"
                                         className="bg-transparent outline-none w-full text-sm px-1"
@@ -268,7 +294,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
                             </div>
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium">Departure From</p>
-                                <div className="bg-gray-100 rounded-md px-3 py-2">
+                                <div className={`bg-gray-100 rounded-md px-3 py-2 ${errors.departureFrom ? 'border border-red-500' : ''}`}>
                                     <input
                                         type="text"
                                         className="bg-transparent outline-none w-full text-sm px-1"
@@ -279,7 +305,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
                             </div>
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium">Dispatched At</p>
-                                <div className="bg-gray-100 rounded-md px-3 py-2">
+                                <div className={`bg-gray-100 rounded-md px-3 py-2 ${errors.dispatchedAt ? 'border border-red-500' : ''}`}>
                                     <input
                                         type="date"
                                         className="bg-transparent outline-none w-full text-sm px-1"
@@ -290,7 +316,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
                             </div>
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium">Next Destination</p>
-                                <div className="bg-gray-100 rounded-md px-3 py-2">
+                                <div className={`bg-gray-100 rounded-md px-3 py-2 ${errors.nextDestination ? 'border border-red-500' : ''}`}>
                                     <input
                                         type="text"
                                         className="bg-transparent outline-none w-full text-sm px-1"
@@ -301,7 +327,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
                             </div>
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium">Final Destination</p>
-                                <div className="bg-gray-100 rounded-md px-3 py-2">
+                                <div className={`bg-gray-100 rounded-md px-3 py-2 ${errors.finalDestination ? 'border border-red-500' : ''}`}>
                                     <input
                                         type="text"
                                         className="bg-transparent outline-none w-full text-sm px-1"
@@ -312,7 +338,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
                             </div>
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium">Scheduled Delivery Date</p>
-                                <div className="bg-gray-100 rounded-md px-3 py-2">
+                                <div className={`bg-gray-100 rounded-md px-3 py-2 ${errors.scheduledDeliveryDate ? 'border border-red-500' : ''}`}>
                                     <input
                                         type="date"
                                         className="bg-transparent outline-none w-full text-sm px-1"
@@ -323,7 +349,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
                             </div>
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium">Process</p>
-                                <div className="bg-gray-100 rounded-md px-3 py-2">
+                                <div className={`bg-gray-100 rounded-md px-3 py-2 ${errors.process ? 'border border-red-500' : ''}`}>
                                     <input
                                         type="text"
                                         className="bg-transparent outline-none w-full text-sm px-1"
@@ -336,7 +362,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
                         <div className="space-y-4">
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium">Carrier</p>
-                                <div className="bg-gray-100 rounded-md px-3 py-2">
+                                <div className={`bg-gray-100 rounded-md px-3 py-2 ${errors.carrier ? 'border border-red-500' : ''}`}>
                                     <input
                                         type="text"
                                         className="bg-transparent outline-none w-full text-sm px-1"
@@ -347,7 +373,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
                             </div>
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium">Type</p>
-                                <div className="bg-gray-100 rounded-md px-3 ">
+                                <div className={`bg-gray-100 rounded-md px-3 ${errors.type ? 'border border-red-500' : ''}`}>
                                     <Select
                                         value={shipmentData.type}
                                         onValueChange={(value) => handleChange('type', value)}
@@ -367,7 +393,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
                             </div>
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium">BL Number</p>
-                                <div className="bg-gray-100 rounded-md px-3 py-2">
+                                <div className={`bg-gray-100 rounded-md px-3 py-2 ${errors.blNumber ? 'border border-red-500' : ''}`}>
                                     <input
                                         type="text"
                                         className="bg-transparent outline-none w-full text-sm px-1"
@@ -378,7 +404,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
                             </div>
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium">Air Waybill</p>
-                                <div className="bg-gray-100 rounded-md px-3 py-2">
+                                <div className={`bg-gray-100 rounded-md px-3 py-2 ${errors.airWaybill ? 'border border-red-500' : ''}`}>
                                     <input
                                         type="text"
                                         className="bg-transparent outline-none w-full text-sm px-1"
@@ -389,7 +415,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
                             </div>
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium">Number of Pieces</p>
-                                <div className="bg-gray-100 rounded-md px-3 py-2">
+                                <div className={`bg-gray-100 rounded-md px-3 py-2 ${errors.numberOfPieces ? 'border border-red-500' : ''}`}>
                                     <input
                                         type="number"
                                         className="bg-transparent outline-none w-full text-sm px-1"
@@ -400,7 +426,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
                             </div>
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium">Forwarder</p>
-                                <div className="bg-gray-100 rounded-md px-3 py-2">
+                                <div className={`bg-gray-100 rounded-md px-3 py-2 ${errors.forwarder ? 'border border-red-500' : ''}`}>
                                     <input
                                         type="text"
                                         className="bg-transparent outline-none w-full text-sm px-1"
@@ -411,7 +437,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
                             </div>
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium">Cargo</p>
-                                <div className="bg-gray-100 rounded-md px-3 py-2">
+                                <div className={`bg-gray-100 rounded-md px-3 py-2 ${errors.cargo ? 'border border-red-500' : ''}`}>
                                     <input
                                         type="text"
                                         className="bg-transparent outline-none w-full text-sm px-1"
@@ -422,7 +448,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
                             </div>
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium">CBM</p>
-                                <div className="bg-gray-100 rounded-md px-3 py-2">
+                                <div className={`bg-gray-100 rounded-md px-3 py-2 ${errors.cbm ? 'border border-red-500' : ''}`}>
                                     <input
                                         type="number"
                                         className="bg-transparent outline-none w-full text-sm px-1"
@@ -496,7 +522,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
                             <div key={index} className="grid grid-cols-2 sm:grid-cols-5 gap-4 mb-4 items-end">
                                 <div className="flex flex-col space-y-1">
                                     <p className="text-sm font-medium">Name</p>
-                                    <div className="bg-gray-100 rounded-md px-3 py-2">
+                                    <div className={`bg-gray-100 rounded-md px-3 py-2 ${documentErrors[index]?.name ? 'border border-red-500' : ''}`}>
                                         <input
                                             type="text"
                                             className="bg-transparent outline-none w-full text-sm px-1"
@@ -507,7 +533,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
                                 </div>
                                 <div className="flex flex-col space-y-1">
                                     <p className="text-sm font-medium">URL</p>
-                                    <div className="bg-gray-100 rounded-md px-3 py-2">
+                                    <div className={`bg-gray-100 rounded-md px-3 py-2 ${documentErrors[index]?.url ? 'border border-red-500' : ''}`}>
                                         <input
                                             type="file"
                                             className="bg-transparent outline-none w-full text-sm px-1"
@@ -523,7 +549,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
                                 </div>
                                 <div className="flex flex-col space-y-1">
                                     <p className="text-sm font-medium">Type</p>
-                                    <div className="bg-gray-100 rounded-md px-3 py-2">
+                                    <div className={`bg-gray-100 rounded-md px-3 py-2 ${documentErrors[index]?.type ? 'border border-red-500' : ''}`}>
                                         <select
                                             className="bg-transparent outline-none w-full text-sm px-1"
                                             value={doc.type}
@@ -539,7 +565,7 @@ const AddShipmentModal: React.FC<AddShipmentModalProps> = ({ isOpen, setIsOpen, 
                                 </div>
                                 <div className="flex flex-col space-y-1">
                                     <p className="text-sm font-medium">Description</p>
-                                    <div className="bg-gray-100 rounded-md px-3 py-2">
+                                    <div className={`bg-gray-100 rounded-md px-3 py-2 ${documentErrors[index]?.description ? 'border border-red-500' : ''}`}>
                                         <input
                                             type="text"
                                             className="bg-transparent outline-none w-full text-sm px-1"

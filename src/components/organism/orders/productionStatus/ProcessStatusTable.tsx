@@ -215,17 +215,17 @@ export default function ProcessStatus({ title }: ProcessStatusProps) {
             </tr>
           </thead>
           <tbody>
-      {ordersToDisplay.map((order, index) => {
+            {ordersToDisplay.map((order, index) => {
               // Normalize flags inside the map
               const normalizedBuyerFlag = order.buyerParty?.flag?.toUpperCase() || 'UN';
-              console.log('flag: ',normalizedBuyerFlag)
-            
+              console.log('flag: ', normalizedBuyerFlag)
+
               const normalizedSupplierFlag = order.supplierParty?.flag?.toUpperCase() || 'UN';
 
               return (
                 <tr
                   key={order._id}
-                  className={`${index % 2 === 0 ? 'bg-[#FDE2FD80]' : 'bg-[#00C8FF0D]'} text-center text-sm hover:cursor-pointer`}
+                  className={`${index % 2 === 0 ? 'bg-[#FDE2FD80]' : 'bg-[#00C8FF0D]'} text-center text-sm hover:cursor-pointer relative`}
                   onClick={() => router.push(`/orders/${order._id}`, { scroll: false })}
                 >
                   {loadingOrders[order._id!] && (
@@ -268,9 +268,8 @@ export default function ProcessStatus({ title }: ProcessStatusProps) {
                   <td className='px-4'>
                     <div className='space-y-2 whitespace-nowrap'>
                       <span
-                        className={`inline-flex items-center rounded-full px-3 py-1 text-sm ${
-                          order.status === 'Issued' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
-                        }`}
+                        className={`inline-flex items-center rounded-full px-3 py-1 text-sm ${order.status === 'Issued' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
+                          }`}
                       >
                         • {order.status}
                       </span>
@@ -317,8 +316,8 @@ export default function ProcessStatus({ title }: ProcessStatusProps) {
                         order.priority === 'p1'
                           ? 'border-red-400 bg-red-100 text-red-700'
                           : order.priority === 'p2'
-                          ? 'border-orange-400 bg-orange-100 text-orange-700'
-                          : 'border-blue-400 bg-blue-100 text-blue-700'
+                            ? 'border-orange-400 bg-orange-100 text-orange-700'
+                            : 'border-blue-400 bg-blue-100 text-blue-700'
                       )}
                     >
                       <Flag size={12} className='fill-current' />

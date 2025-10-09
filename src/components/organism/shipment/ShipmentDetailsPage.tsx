@@ -336,11 +336,11 @@ export default function ShipmentDetailsPage() {
                     <div className='ml-2'>
                       <div className='mb-4 flex items-center justify-between gap-2 '>
                         <h2 className='text-lg font-semibold text-blue-900'>
-                          {shipment.documents.length} {shipment.documents.length === 1 ? 'document' : 'documents'} issued
+                          {shipment.documents.length} {shipment.documents?.length === 1 ? 'document' : 'documents'} issued
                         </h2>
                         <HelpCircle className='h-4 w-4 text-gray-400' />
                       </div>
-                      <div className='space-y-4' key={shipment.documents.length}>
+                      <div className='space-y-4' key={shipment.documents?.length}>
                         {shipment.documents.length > 0 ? (
                           shipment.documents.slice(0, 3).map((doc) => (  // Show up to 3, like static example
                             <div key={doc?._id} className='flex items-center justify-between gap-4 rounded-lg bg-white p-4 md:gap-14'>
@@ -348,9 +348,9 @@ export default function ShipmentDetailsPage() {
                                 <div className='font-medium text-blue-900'>
                                   {doc?.name || doc?.type}  {/* Use name or fallback to type */}
                                 </div>
-                               <div className="text-sm text-blue-900">
-  {doc?.date ? `on ${format(new Date(doc.date), 'MMM dd yyyy, HH:mm')} UTC` : ''}
-</div>
+                                <div className="text-sm text-blue-900">
+                                  {doc?.date ? `on ${format(new Date(doc.date), 'MMM dd yyyy, HH:mm')} UTC` : ''}
+                                </div>
 
                               </div>
                               <Button variant='ghost' size='icon' asChild>

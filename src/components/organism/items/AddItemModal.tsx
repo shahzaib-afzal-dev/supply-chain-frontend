@@ -11,13 +11,23 @@ import { CreateMaterialPayload, CreateAttributesPayload, CreateSupplierPayload }
 import { createMaterialAsync, createAttributesAsync, createSupplierAsync } from '@/store/modules/items/thunks';
 import { CirclePlus } from 'lucide-react';
 import { Material, Attributes, Supplier } from '@/store/modules/items/types';
+
 type TransportType = 'Material' | 'Attributes' | 'Supplier';
+
 interface AddItemModalProps {
     isOpen: boolean;
     setIsOpen: (open: boolean) => void;
     onAddSuccess: () => void;
     initialType?: TransportType;
 }
+
+type MaterialMainErrors = Partial<Record<keyof Omit<CreateMaterialPayload, 'material'>, string>>;
+type MaterialNestedErrors = Partial<Record<keyof Material, string>>;
+type AttributesMainErrors = Partial<Record<keyof Omit<CreateAttributesPayload, 'attributes'>, string>>;
+type AttributesNestedErrors = Partial<Record<keyof Attributes, Partial<Record<'value1' | 'value2' | 'value3', string>>>>;
+type SupplierMainErrors = Partial<Record<keyof Omit<CreateSupplierPayload, 'supplier'>, string>>;
+type SupplierNestedErrors = Partial<Record<keyof Supplier, string>>;
+
 const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuccess, initialType = 'Material' }) => {
     const dispatch = useAppDispatch();
     const [activeType, setActiveType] = useState<TransportType>(initialType);
@@ -72,7 +82,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
             EDI_DC40: { value1: '', value2: '', value3: '' },
             E1LFA1M: { value1: '', value2: '', value3: '' },
             E1LFA1M_E1LFB1M: { value1: '', value2: '', value3: '' },
-            E1LFA1M_E1LFM1M: { value1: '', value2: ''},
+            E1LFA1M_E1LFM1M: { value1: '', value2: '' },
             E1LFA1M_E1LFASM: { value1: '', value2: '', value3: '' },
             E1LFA1M_E1LFBKM: { value1: '', value2: '', value3: '' }
         },
@@ -105,11 +115,19 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
         status: 'Not Completed',
         itemStatus: 'Pending'
     });
+    const [materialMainErrors, setMaterialMainErrors] = useState<MaterialMainErrors>({});
+    const [materialNestedErrors, setMaterialNestedErrors] = useState<MaterialNestedErrors>({});
+    const [attributesMainErrors, setAttributesMainErrors] = useState<AttributesMainErrors>({});
+    const [attributesNestedErrors, setAttributesNestedErrors] = useState<AttributesNestedErrors>({});
+    const [supplierMainErrors, setSupplierMainErrors] = useState<SupplierMainErrors>({});
+    const [supplierNestedErrors, setSupplierNestedErrors] = useState<SupplierNestedErrors>({});
+
     const buttons = [
         { type: 'Material' as const, label: 'Material' },
         { type: 'Attributes' as const, label: 'Attributes' },
         { type: 'Supplier' as const, label: 'Supplier' }
     ];
+
     const handleMaterialChange = (field: keyof CreateMaterialPayload | keyof Material, value: string | number | null, nested?: 'material') => {
         setMaterialData((prev) => {
             if (nested) {
@@ -120,7 +138,13 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
             }
             return { ...prev, [field]: value };
         });
+        if (nested) {
+            setMaterialNestedErrors((prev) => ({ ...prev, [field]: undefined }));
+        } else {
+            setMaterialMainErrors((prev) => ({ ...prev, [field]: undefined }));
+        }
     };
+
     const handleAttributesChange = (group: keyof Attributes, subField: 'value1' | 'value2' | 'value3', value: string) => {
         setAttributesData((prev) => ({
             ...prev,
@@ -132,7 +156,15 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                 }
             }
         }));
+        setAttributesNestedErrors((prev) => ({
+            ...prev,
+            [group]: {
+                ...prev[group],
+                [subField]: undefined
+            }
+        }));
     };
+
     const handleSupplierChange = (field: keyof CreateSupplierPayload | keyof Supplier, value: string, nested?: 'supplier') => {
         setSupplierData((prev) => {
             if (nested) {
@@ -143,32 +175,233 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
             }
             return { ...prev, [field]: value };
         });
+        if (nested) {
+            setSupplierNestedErrors((prev) => ({ ...prev, [field]: undefined }));
+        } else {
+            setSupplierMainErrors((prev) => ({ ...prev, [field]: undefined }));
+        }
     };
+
     const handleSubmit = async () => {
         if (!acceptTerms) {
             toast.error('Please accept terms and conditions');
             return;
         }
-        let currentData;
+
+        let hasErrors = false;
+
         if (activeType === 'Material') {
-            currentData = materialData;
+            const newMainErrors: MaterialMainErrors = {};
+            const newNestedErrors: MaterialNestedErrors = {};
+
+            // Validate top-level fields
+            if (!materialData.itemNumber) newMainErrors.itemNumber = 'Required';
+            if (!materialData.name) newMainErrors.name = 'Required';
+            if (!materialData.category) newMainErrors.category = 'Required';
+            if (!materialData.brand) newMainErrors.brand = 'Required';
+            if (!materialData.unitOfMeasure) newMainErrors.unitOfMeasure = 'Required';
+            if (!materialData.countryOfOrigin) newMainErrors.countryOfOrigin = 'Required';
+            if (materialData.netWeight <= 0) newMainErrors.netWeight = 'Must be greater than 0';
+            if (!materialData.weightUnit) newMainErrors.weightUnit = 'Required';
+            if (!materialData.SYS_ACTIVE) newMainErrors.SYS_ACTIVE = 'Required';
+            if (!materialData.SYS_USER) newMainErrors.SYS_USER = 'Required';
+            if (!materialData.SYS_HANDLER) newMainErrors.SYS_HANDLER = 'Required';
+            if (!materialData.SYS_DTINS) newMainErrors.SYS_DTINS = 'Required';
+            if (!materialData.SYS_DTUPD) newMainErrors.SYS_DTUPD = 'Required';
+            if (!materialData.status) newMainErrors.status = 'Required';
+            if (!materialData.itemStatus) newMainErrors.itemStatus = 'Required';
+
+            // Validate nested material fields
+            if (!materialData.material.MATNR) newNestedErrors.MATNR = 'Required';
+            if (!materialData.material.LAEDA) newNestedErrors.LAEDA = 'Required';
+            if (!materialData.material.LVORM) newNestedErrors.LVORM = 'Required';
+            if (!materialData.material.MTART) newNestedErrors.MTART = 'Required';
+            if (!materialData.material.MATKL) newNestedErrors.MATKL = 'Required';
+            if (!materialData.material.BISMT) newNestedErrors.BISMT = 'Required';
+            if (!materialData.material.MEINS) newNestedErrors.MEINS = 'Required';
+            if (materialData.material.BRGEW <= 0) newNestedErrors.BRGEW = 'Must be greater than 0';
+            if (materialData.material.NTGEW <= 0) newNestedErrors.NTGEW = 'Must be greater than 0';
+            if (!materialData.material.GEWEI) newNestedErrors.GEWEI = 'Required';
+            if (materialData.material.VOLUM <= 0) newNestedErrors.VOLUM = 'Must be greater than 0';
+            if (!materialData.material.VOLEH) newNestedErrors.VOLEH = 'Required';
+            if (!materialData.material.GROES) newNestedErrors.GROES = 'Required';
+            if (!materialData.material.EAN11) newNestedErrors.EAN11 = 'Required';
+            if (!materialData.material.XCHPF) newNestedErrors.XCHPF = 'Required';
+            if (materialData.material.LAENG <= 0) newNestedErrors.LAENG = 'Must be greater than 0';
+            if (materialData.material.BREIT <= 0) newNestedErrors.BREIT = 'Must be greater than 0';
+            if (materialData.material.HOEHE === null || materialData.material.HOEHE <= 0) newNestedErrors.HOEHE = 'Must be greater than 0';
+            if (!materialData.material.MEABM) newNestedErrors.MEABM = 'Required';
+            if (!materialData.material.MSTAE) newNestedErrors.MSTAE = 'Required';
+            if (!materialData.material.MSTAV) newNestedErrors.MSTAV = 'Required';
+            if (!materialData.material.MSTDE) newNestedErrors.MSTDE = 'Required';
+            if (!materialData.material.MSTDV) newNestedErrors.MSTDV = 'Required';
+            if (!materialData.material.PROD_ID) newNestedErrors.PROD_ID = 'Required';
+
+            setMaterialMainErrors(newMainErrors);
+            setMaterialNestedErrors(newNestedErrors);
+
+            hasErrors = Object.keys(newMainErrors).length > 0 || Object.keys(newNestedErrors).length > 0;
         } else if (activeType === 'Attributes') {
-            currentData = attributesData;
-        } else {
-            currentData = supplierData;
+            const newMainErrors: AttributesMainErrors = {};
+            const newNestedErrors: AttributesNestedErrors = {};
+
+            if (!attributesData.itemNumber) newMainErrors.itemNumber = 'Required';
+            if (!attributesData.status) newMainErrors.status = 'Required';
+            if (!attributesData.itemStatus) newMainErrors.itemStatus = 'Required';
+
+            // Validate nested attributes
+            Object.keys(attributesData.attributes).forEach((group) => {
+                const attr = attributesData.attributes[group as keyof Attributes];
+                const groupErrors: Partial<Record<'value1' | 'value2' | 'value3', string>> = {};
+                if (!attr.value1) groupErrors.value1 = 'Required';
+                if (!attr.value2) groupErrors.value2 = 'Required';
+                if ('value3' in attr && !attr.value3) groupErrors.value3 = 'Required';
+                if (Object.keys(groupErrors).length > 0) {
+                    newNestedErrors[group as keyof Attributes] = groupErrors;
+                }
+            });
+
+            setAttributesMainErrors(newMainErrors);
+            setAttributesNestedErrors(newNestedErrors);
+
+            hasErrors = Object.keys(newMainErrors).length > 0 || Object.keys(newNestedErrors).length > 0;
+        } else if (activeType === 'Supplier') {
+            const newMainErrors: SupplierMainErrors = {};
+            const newNestedErrors: SupplierNestedErrors = {};
+
+            // Validate top-level fields
+            if (!supplierData.itemNumber) newMainErrors.itemNumber = 'Required';
+            if (!supplierData.SYS_ACTIVE) newMainErrors.SYS_ACTIVE = 'Required';
+            if (!supplierData.SYS_HANDLER) newMainErrors.SYS_HANDLER = 'Required';
+            if (!supplierData.SYS_DTINS) newMainErrors.SYS_DTINS = 'Required';
+            if (!supplierData.status) newMainErrors.status = 'Required';
+            if (!supplierData.itemStatus) newMainErrors.itemStatus = 'Required';
+
+            // Validate nested supplier fields
+            if (!supplierData.supplier.KUNNR) newNestedErrors.KUNNR = 'Required';
+            if (!supplierData.supplier.LIFNR) newNestedErrors.LIFNR = 'Required';
+            if (!supplierData.supplier.KTOKD) newNestedErrors.KTOKD = 'Required';
+            if (!supplierData.supplier.LAND1) newNestedErrors.LAND1 = 'Required';
+            if (!supplierData.supplier.NAME1) newNestedErrors.NAME1 = 'Required';
+            if (!supplierData.supplier.NAME2) newNestedErrors.NAME2 = 'Required';
+            if (!supplierData.supplier.ORT01) newNestedErrors.ORT01 = 'Required';
+            if (!supplierData.supplier.PSTLZ) newNestedErrors.PSTLZ = 'Required';
+            if (!supplierData.supplier.REGIO) newNestedErrors.REGIO = 'Required';
+            if (!supplierData.supplier.STRAS) newNestedErrors.STRAS = 'Required';
+            if (!supplierData.supplier.STCEG) newNestedErrors.STCEG = 'Required';
+            if (!supplierData.supplier.STKZN) newNestedErrors.STKZN = 'Required';
+            if (!supplierData.supplier.AUFSD) newNestedErrors.AUFSD = 'Required';
+            if (!supplierData.supplier.LIFSD) newNestedErrors.LIFSD = 'Required';
+            if (!supplierData.supplier.TELF1) newNestedErrors.TELF1 = 'Required';
+            if (!supplierData.supplier.TELF2) newNestedErrors.TELF2 = 'Required';
+
+            setSupplierMainErrors(newMainErrors);
+            setSupplierNestedErrors(newNestedErrors);
+
+            hasErrors = Object.keys(newMainErrors).length > 0 || Object.keys(newNestedErrors).length > 0;
         }
-        if (!currentData.itemNumber) {
-            toast.error('Item Number is required');
+
+        if (hasErrors) {
+            toast.error('Please fill all required fields');
             return;
         }
+
         setLoading(true);
         try {
             if (activeType === 'Material') {
                 await dispatch(createMaterialAsync(materialData)).unwrap();
+                setMaterialMainErrors({});
+                setMaterialNestedErrors({});
+                setMaterialData({
+                    itemNumber: '',
+                    name: '',
+                    category: '',
+                    brand: '',
+                    unitOfMeasure: '',
+                    countryOfOrigin: '',
+                    netWeight: 0,
+                    weightUnit: '',
+                    material: {
+                        MATNR: '',
+                        LAEDA: '',
+                        LVORM: '',
+                        MTART: '',
+                        MATKL: '',
+                        BISMT: '',
+                        MEINS: '',
+                        BRGEW: 0,
+                        NTGEW: 0,
+                        GEWEI: '',
+                        VOLUM: 0,
+                        VOLEH: '',
+                        GROES: '',
+                        EAN11: '',
+                        XCHPF: '',
+                        LAENG: 0,
+                        BREIT: 0,
+                        HOEHE: null,
+                        MEABM: '',
+                        MSTAE: '',
+                        MSTAV: '',
+                        MSTDE: '',
+                        MSTDV: '',
+                        PROD_ID: ''
+                    },
+                    SYS_ACTIVE: '',
+                    SYS_USER: '',
+                    SYS_HANDLER: '',
+                    SYS_DTINS: '',
+                    SYS_DTUPD: '',
+                    status: 'Not Completed',
+                    itemStatus: 'Pending'
+                });
             } else if (activeType === 'Attributes') {
                 await dispatch(createAttributesAsync(attributesData)).unwrap();
+                setAttributesMainErrors({});
+                setAttributesNestedErrors({});
+                setAttributesData({
+                    itemNumber: '',
+                    attributes: {
+                        EDI_DC40: { value1: '', value2: '', value3: '' },
+                        E1LFA1M: { value1: '', value2: '', value3: '' },
+                        E1LFA1M_E1LFB1M: { value1: '', value2: '', value3: '' },
+                        E1LFA1M_E1LFM1M: { value1: '', value2: '' },
+                        E1LFA1M_E1LFASM: { value1: '', value2: '', value3: '' },
+                        E1LFA1M_E1LFBKM: { value1: '', value2: '', value3: '' }
+                    },
+                    status: 'Not Completed',
+                    itemStatus: 'Pending'
+                });
             } else {
                 await dispatch(createSupplierAsync(supplierData)).unwrap();
+                setSupplierMainErrors({});
+                setSupplierNestedErrors({});
+                setSupplierData({
+                    itemNumber: '',
+                    supplier: {
+                        KUNNR: '',
+                        LIFNR: '',
+                        KTOKD: '',
+                        LAND1: '',
+                        NAME1: '',
+                        NAME2: '',
+                        ORT01: '',
+                        PSTLZ: '',
+                        REGIO: '',
+                        STRAS: '',
+                        STCEG: '',
+                        STKZN: '',
+                        AUFSD: '',
+                        LIFSD: '',
+                        TELF1: '',
+                        TELF2: ''
+                    },
+                    SYS_ACTIVE: '',
+                    SYS_HANDLER: '',
+                    SYS_DTINS: '',
+                    status: 'Not Completed',
+                    itemStatus: 'Pending'
+                });
             }
             toast.success('New item added!');
             onAddSuccess();
@@ -179,6 +412,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
             setLoading(false);
         }
     };
+
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogContent className="sm:max-w-[1000px] max-h-[80vh] rounded-[32px] px-2 p-0 border-none gap-0 bg-white">
@@ -209,7 +443,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                 <div className="space-y-4">
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">Item Number</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialMainErrors.itemNumber ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -220,7 +454,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">Name</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialMainErrors.name ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -231,7 +465,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">Category</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialMainErrors.category ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -242,7 +476,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">Brand</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialMainErrors.brand ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -253,7 +487,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">Unit of Measure</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialMainErrors.unitOfMeasure ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -264,7 +498,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">Country of Origin</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialMainErrors.countryOfOrigin ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -275,7 +509,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">Net Weight</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialMainErrors.netWeight ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="number"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -286,7 +520,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">Weight Unit</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialMainErrors.weightUnit ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -297,7 +531,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">MATNR</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.MATNR ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -308,7 +542,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">LAEDA</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.LAEDA ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="date"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -319,7 +553,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">LVORM</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.LVORM ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -330,7 +564,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">MTART</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.MTART ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -341,7 +575,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">MATKL</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.MATKL ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -352,7 +586,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">BISMT</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.BISMT ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -363,7 +597,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">MEINS</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.MEINS ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -374,7 +608,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">BRGEW</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.BRGEW ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="number"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -385,7 +619,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">NTGEW</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.NTGEW ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="number"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -396,7 +630,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">GEWEI</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.GEWEI ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -407,7 +641,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">VOLUM</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.VOLUM ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="number"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -418,7 +652,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">VOLEH</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.VOLEH ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -429,7 +663,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">GROES</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.GROES ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -442,7 +676,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                 <div className="space-y-4">
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">EAN11</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.EAN11 ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -453,7 +687,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">XCHPF</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.XCHPF ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -464,7 +698,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">LAENG</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.LAENG ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="number"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -475,7 +709,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">BREIT</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.BREIT ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="number"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -486,7 +720,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">HOEHE</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.HOEHE ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="number"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -497,7 +731,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">MEABM</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.MEABM ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -508,7 +742,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">MSTAE</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.MSTAE ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -519,7 +753,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">MSTAV</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.MSTAV ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -530,7 +764,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">SYS_ACTIVE</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialMainErrors.SYS_ACTIVE ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -541,7 +775,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">SYS_USER</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialMainErrors.SYS_USER ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -552,7 +786,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">SYS_HANDLER</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialMainErrors.SYS_HANDLER ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -563,7 +797,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">SYS_DTINS</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialMainErrors.SYS_DTINS ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="datetime-local"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -574,7 +808,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">SYS_DTUPD</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialMainErrors.SYS_DTUPD ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="datetime-local"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -585,7 +819,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">MSTDE</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.MSTDE ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -596,7 +830,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">MSTDV</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.MSTDV ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -607,7 +841,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">PROD_ID</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${materialNestedErrors.PROD_ID ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -622,13 +856,11 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                     )}
                     {activeType === 'Attributes' && (
                         <>
-                            <p className="text-sm text-gray-600 mb-4">
-                                Put your data according to these fields
-                            </p>
+                            <p className="text-sm text-gray-600 mb-4">Put your data according to these fields</p>
                             <div className="space-y-4">
                                 <div className="flex flex-col space-y-1">
                                     <p className="text-sm font-medium">Item Number</p>
-                                    <div className="bg-gray-100 rounded-md px-3 py-2">
+                                    <div className={`bg-gray-100 rounded-md px-3 py-2 ${attributesMainErrors.itemNumber ? 'border border-red-500' : ''}`}>
                                         <input
                                             type="text"
                                             className="bg-transparent outline-none w-full text-sm px-1"
@@ -652,22 +884,22 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                 ].map((row) => (
                                     <div key={row.key} className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">{row.label}</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2 flex items-center">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 flex items-center ${attributesNestedErrors[row.key] && Object.keys(attributesNestedErrors[row.key] || {}).length > 0 ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none flex-1 text-sm px-1"
-                                                value={attributesData.attributes[row.key].value1}
+                                                value={attributesData.attributes[row.key as keyof Attributes].value1}
                                                 onChange={(e) =>
-                                                    handleAttributesChange(row.key, 'value1', e.target.value)
+                                                    handleAttributesChange(row.key as keyof Attributes, 'value1', e.target.value)
                                                 }
                                             />
                                             <div className="mx-2 w-px h-6 bg-gradient-to-b from-transparent via-gray-400 to-transparent" />
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none flex-1 text-sm px-1"
-                                                value={attributesData.attributes[row.key].value2}
+                                                value={attributesData.attributes[row.key as keyof Attributes].value2}
                                                 onChange={(e) =>
-                                                    handleAttributesChange(row.key, 'value2', e.target.value)
+                                                    handleAttributesChange(row.key as keyof Attributes, 'value2', e.target.value)
                                                 }
                                             />
                                             {row.hasValue3 && (
@@ -676,9 +908,9 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                                     <input
                                                         type="text"
                                                         className="bg-transparent outline-none flex-1 text-sm px-1"
-                                                        value={attributesData.attributes[row.key].value3}
+                                                        value={(attributesData.attributes[row.key as keyof Attributes] as { value3: string }).value3}
                                                         onChange={(e) =>
-                                                            handleAttributesChange(row.key, 'value3', e.target.value)
+                                                            handleAttributesChange(row.key as keyof Attributes, 'value3', e.target.value)
                                                         }
                                                     />
                                                 </>
@@ -691,14 +923,12 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                     )}
                     {activeType === 'Supplier' && (
                         <>
-                            <p className="text-sm text-gray-600 mb-4">
-                                Put your data according to these fields
-                            </p>
+                            <p className="text-sm text-gray-600 mb-4">Put your data according to these fields</p>
                             <div className="grid grid-cols-2 gap-6">
                                 <div className="space-y-4">
-                                      <div className="flex flex-col space-y-1">
+                                    <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">Item Number</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${supplierMainErrors.itemNumber ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -709,7 +939,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">KUNNR</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${supplierNestedErrors.KUNNR ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -722,7 +952,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">KTOKD</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${supplierNestedErrors.KTOKD ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -735,7 +965,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">NAME1</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${supplierNestedErrors.NAME1 ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -748,7 +978,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">ORT01</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${supplierNestedErrors.ORT01 ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -761,7 +991,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">REGIO</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${supplierNestedErrors.REGIO ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -774,7 +1004,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">STCEG</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${supplierNestedErrors.STCEG ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -787,7 +1017,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">AUFSD</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${supplierNestedErrors.AUFSD ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -800,7 +1030,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">SYS_ACTIVE</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${supplierMainErrors.SYS_ACTIVE ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -813,7 +1043,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">SYS_DTINS</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${supplierMainErrors.SYS_DTINS ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="datetime-local"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -828,7 +1058,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                 <div className="space-y-4">
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">LIFNR</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${supplierNestedErrors.LIFNR ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -841,7 +1071,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">LAND1</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${supplierNestedErrors.LAND1 ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -854,7 +1084,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">NAME2</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${supplierNestedErrors.NAME2 ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -867,7 +1097,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">PSTLZ</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${supplierNestedErrors.PSTLZ ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -880,7 +1110,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">STRAS</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${supplierNestedErrors.STRAS ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -893,7 +1123,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">STKZN</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${supplierNestedErrors.STKZN ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -906,7 +1136,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">LIFSD</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${supplierNestedErrors.LIFSD ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -919,7 +1149,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">SYS_HANDLER</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${supplierMainErrors.SYS_HANDLER ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -932,7 +1162,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">TELF1</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${supplierNestedErrors.TELF1 ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -945,7 +1175,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                                     </div>
                                     <div className="flex flex-col space-y-1">
                                         <p className="text-sm font-medium">TELF2</p>
-                                        <div className="bg-gray-100 rounded-md px-3 py-2">
+                                        <div className={`bg-gray-100 rounded-md px-3 py-2 ${supplierNestedErrors.TELF2 ? 'border border-red-500' : ''}`}>
                                             <input
                                                 type="text"
                                                 className="bg-transparent outline-none w-full text-sm px-1"
@@ -960,9 +1190,8 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, setIsOpen, onAddSuc
                             </div>
                         </>
                     )}
-              
                 </div>
-                      <div className="p-4 ml-5 border-t flex justify-between items-center">
+                <div className="p-4 ml-5 border-t flex justify-between items-center">
                     <div className="flex items-center -ml-4">
                         <Checkbox id="terms" checked={acceptTerms} onCheckedChange={(checked) => setAcceptTerms(!!checked)} />
                         <label htmlFor="terms" className="ml-2 text-sm text-gray-600">Accept terms and condition</label>

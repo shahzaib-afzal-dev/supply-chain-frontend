@@ -265,57 +265,83 @@ export default function Createorder() {
     []
   )
 
-  const validateForm = (): { [key: string]: string } => {
-    const errors: { [key: string]: string } = {};
+const validateForm = (): { [key: string]: string } => {
+  const errors: { [key: string]: string } = {};
 
-    // Vendor/buyer validations
-    if (!formData.vendorName) errors.vendorName = 'Vendor name is required';
-    if (!formData.contact) errors.contact = 'Contact is required';
-    if (!formData.buyerName) errors.buyerName = 'Buyer name is required';
-    if (!formData.buyerCity) errors.buyerCity = 'Buyer city is required';
-    if (!formData.buyerCountry) errors.buyerCountry = 'Buyer country is required';
-    if (!formData.buyerZipCode) errors.buyerZipCode = 'Buyer ZIP code is required';
-    if (!formData.supplierCompany) errors.supplierCompany = 'Supplier company is required';
-    if (!formData.supplierId) errors.supplierId = 'Supplier ID is required';
+  // Vendor/buyer/supplier validations (existing + remaining)
+  if (!formData.vendorName) errors.vendorName = 'Vendor name is required';
+  if (!formData.contact) errors.contact = 'Contact is required';
+  if (!formData.documentDate) errors.documentDate = 'Document date is required';
+  if (!formData.address) errors.address = 'Address is required';
+  if (!formData.contactNo) errors.contactNo = 'Contact number is required';
+  if (!formData.dueDate) errors.dueDate = 'Due date is required';
+  if (!formData.vendorInvoiceNo) errors.vendorInvoiceNo = 'Vendor invoice number is required';
+  if (!formData.orderDate) errors.orderDate = 'Order date is required';
+  if (!formData.vendorOrderNo) errors.vendorOrderNo = 'Vendor order number is required';
+  if (!formData.brand) errors.brand = 'Brand is required';
+  if (!formData.carrier) errors.carrier = 'Carrier is required';
+  if (!formData.priority) errors.priority = 'Priority is required';
+  if (!formData.buyerName) errors.buyerName = 'Buyer name is required';
+  if (!formData.buyerAddress) errors.buyerAddress = 'Buyer address is required';
+  if (!formData.buyerCity) errors.buyerCity = 'Buyer city is required';
+  if (!formData.buyerState) errors.buyerState = 'Buyer state is required';
+  if (!formData.buyerCountry) errors.buyerCountry = 'Buyer country is required';
+  if (!formData.buyerZipCode) errors.buyerZipCode = 'Buyer ZIP code is required';
+  if (!formData.buyerContactNo) errors.buyerContactNo = 'Buyer contact number is required';
+  if (!formData.buyerContactPerson) errors.buyerContactPerson = 'Buyer contact person is required';
+  if (!formData.supplierCompany) errors.supplierCompany = 'Supplier company is required';
+  if (!formData.supplierId) errors.supplierId = 'Supplier ID is required';
+  if (!formData.supplierCountry) errors.supplierCountry = 'Supplier country is required';
+  if (!formData.supplierState) errors.supplierState = 'Supplier state is required';
+  if (!formData.supplierCity) errors.supplierCity = 'Supplier city is required';
+  if (!formData.supplierZipCode) errors.supplierZipCode = 'Supplier ZIP code is required';
 
-    // Order line validations
-    const requiredLineFields = [
-      'type', 'locationCode', 'quantity', 'reservedQuantity', 'unitOfMeasureCode',
-      'directUnitCost', 'lineAmount', 'qtyToReceive', 'qtyToInvoice',
-      'grossWeight', 'scheduledDate', 'scheduledLocation'
-    ] as const;
+  // Payment/shipping validations (remaining)
+  if (!formData.shipTo) errors.shipTo = 'Ship-to is required';
+  if (!formData.payTo) errors.payTo = 'Pay-to is required';
+  if (!formData.transactionType) errors.transactionType = 'Transaction type is required';
+  if (!formData.transportMethod) errors.transportMethod = 'Transport method is required';
+  if (!formData.prepmtPayment) errors.prepmtPayment = 'Prepayment payment terms are required';
 
-    let hasSelectedLine = false;
+  // Order line validations (existing + remaining fields like no, description, binCode1, binCode2)
+  const requiredLineFields = [
+    'type', 'no', 'description', 'locationCode', 'binCode1', 'binCode2',
+    'quantity', 'reservedQuantity', 'unitOfMeasureCode',
+    'directUnitCost', 'lineAmount', 'qtyToReceive', 'qtyToInvoice',
+    'grossWeight', 'scheduledDate', 'scheduledLocation'
+  ] as const;
 
-    console.log('=== Starting validation on orderLines ===', JSON.stringify(formData.orderLines, null, 2));
+  let hasSelectedLine = false;
 
-    formData.orderLines.forEach((line) => {
-      if (line.selected) {
-        hasSelectedLine = true;
-        // Validate required fields for selected lines
-        requiredLineFields.forEach((field) => {
-          const value = line[field as keyof OrderLine];
-          const isInvalid = !value || (typeof value === 'string' && value.trim() === '');
-          console.log(`Line ${line.id}, Field ${field}: "${value}" -> invalid: ${isInvalid}`);
-          if (isInvalid) {
-            const errorKey = `line${line.id}.${field}`;
-            errors[errorKey] = `${field.replace(/([A-Z])/g, ' $1').trim()} is required for selected line ${line.id}`;
-            console.log(`  Added error: ${errorKey}`);
-          }
-        });
-      }
-    });
+  console.log('=== Starting validation on orderLines ===', JSON.stringify(formData.orderLines, null, 2));
 
-    if (!hasSelectedLine) {
-      errors.orderLines = 'At least one order line must be selected';
-      console.log('Added "no selected lines" error');
+  formData.orderLines.forEach((line) => {
+    if (line.selected) {
+      hasSelectedLine = true;
+      // Validate required fields for selected lines
+      requiredLineFields.forEach((field) => {
+        const value = line[field as keyof OrderLine];
+        const isInvalid = !value || (typeof value === 'string' && value.trim() === '');
+        console.log(`Line ${line.id}, Field ${field}: "${value}" -> invalid: ${isInvalid}`);
+        if (isInvalid) {
+          const errorKey = `line${line.id}.${field}`;
+          errors[errorKey] = `${field.replace(/([A-Z])/g, ' $1').trim()} is required for selected line ${line.id}`;
+          console.log(`  Added error: ${errorKey}`);
+        }
+      });
     }
+  });
 
-    console.log('Final validationErrors:', JSON.stringify(errors, null, 2));
-    console.log('Number of errors:', Object.keys(errors).length);
+  if (!hasSelectedLine) {
+    errors.orderLines = 'At least one order line must be selected';
+    console.log('Added "no selected lines" error');
+  }
 
-    return errors;
-  };
+  console.log('Final validationErrors:', JSON.stringify(errors, null, 2));
+  console.log('Number of errors:', Object.keys(errors).length);
+
+  return errors;
+};
 
   const isDocumentUpload = (doc: Document | DocumentUpload): doc is DocumentUpload =>
     'file' in doc && doc.file instanceof File;
@@ -695,7 +721,7 @@ export default function Createorder() {
                             onChange={e =>
                               handleInputChange('address', e.target.value)
                             }
-                            className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2 pr-8'
+                           className={`w-full rounded-lg text-gray-400 border p-2 pr-8 ${errors.address ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}
                           />
                           <button className='absolute -top-1.5 right-2 text-3xl text-gray-500'>
                             ...
@@ -713,7 +739,7 @@ export default function Createorder() {
                           onChange={e =>
                             handleInputChange('address2', e.target.value)
                           }
-                          className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2'
+                          className={`w-full rounded-lg text-gray-400 border p-2 ${errors.address2 ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}
                         />
                       </div>
 
@@ -728,7 +754,7 @@ export default function Createorder() {
                             onChange={e =>
                               handleInputChange('buyerZipCode', e.target.value)
                             }
-                            className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2 pr-8'
+                           className={`w-full rounded-lg text-gray-400 border p-2 pr-8 ${errors.buyerZipCode ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}
                           />
                           <button className='absolute -top-1.5 right-2 text-3xl text-gray-500'>
                             ...
@@ -747,7 +773,7 @@ export default function Createorder() {
                             onChange={e =>
                               handleInputChange('contactNo', e.target.value)
                             }
-                            className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2 pr-8'
+                            className={`w-full rounded-lg text-gray-400 border p-2 pr-8 ${errors.contactNo ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}
                           />
                           <button className='absolute -top-1.5 right-2 text-3xl text-gray-500'>
                             ...
@@ -764,12 +790,12 @@ export default function Createorder() {
                             type="date"
                             value={formData.documentDate}
                             onChange={e => handleInputChange('documentDate', e.target.value)}
-                            className="w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2 pr-8 
-             [&::-webkit-calendar-picker-indicator]:opacity-0 
-             [&::-webkit-calendar-picker-indicator]:absolute 
-             [&::-webkit-calendar-picker-indicator]:w-full 
-             [&::-webkit-calendar-picker-indicator]:h-full 
-             cursor-pointer"
+                            className={`w-full rounded-lg text-gray-400 border p-2 pr-8 ${errors.documentDate ? 'border-red-500' : 'border-gray-200 bg-gray-100'} 
+[&::-webkit-calendar-picker-indicator]:opacity-0 
+[&::-webkit-calendar-picker-indicator]:absolute 
+[&::-webkit-calendar-picker-indicator]:w-full 
+[&::-webkit-calendar-picker-indicator]:h-full 
+cursor-pointer`}
                           />
 
                           <Calendar className='absolute right-2 top-3.5 h-4 w-4 text-gray-500' />
@@ -787,12 +813,12 @@ export default function Createorder() {
                             onChange={e =>
                               handleInputChange('postingDate', e.target.value)
                             }
-                            className="w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2 pr-8 
-             [&::-webkit-calendar-picker-indicator]:opacity-0 
-             [&::-webkit-calendar-picker-indicator]:absolute 
-             [&::-webkit-calendar-picker-indicator]:w-full 
-             [&::-webkit-calendar-picker-indicator]:h-full 
-             cursor-pointer"
+                            className={`w-full rounded-lg text-gray-400 border p-2 pr-8 ${errors.postingDate ? 'border-red-500' : 'border-gray-200 bg-gray-100'} 
+[&::-webkit-calendar-picker-indicator]:opacity-0 
+[&::-webkit-calendar-picker-indicator]:absolute 
+[&::-webkit-calendar-picker-indicator]:w-full 
+[&::-webkit-calendar-picker-indicator]:h-full 
+cursor-pointer`}
                           />
                           <Calendar className='absolute right-2 top-3.5 h-4 w-4 text-gray-500' />
                         </div>
@@ -807,7 +833,7 @@ export default function Createorder() {
                           onChange={e =>
                             handleInputChange('brand', e.target.value)
                           }
-                          className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2'
+                          className={`w-full rounded-lg text-gray-400 border p-2 ${errors.brand ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}
                         />
                       </div>
 
@@ -822,7 +848,7 @@ export default function Createorder() {
                           onChange={e =>
                             handleInputChange('carrier', e.target.value)
                           }
-                          className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2'
+                          className={`w-full rounded-lg text-gray-400 border p-2 ${errors.carrier ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}
                         />
                       </div>
                     </div>
@@ -839,12 +865,12 @@ export default function Createorder() {
                             onChange={e =>
                               handleInputChange('dueDate', e.target.value)
                             }
-                            className="w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2 pr-8 
-             [&::-webkit-calendar-picker-indicator]:opacity-0 
-             [&::-webkit-calendar-picker-indicator]:absolute 
-             [&::-webkit-calendar-picker-indicator]:w-full 
-             [&::-webkit-calendar-picker-indicator]:h-full 
-             cursor-pointer"
+                            className={`w-full rounded-lg text-gray-400 border p-2 pr-8 ${errors.dueDate ? 'border-red-500' : 'border-gray-200 bg-gray-100'} 
+[&::-webkit-calendar-picker-indicator]:opacity-0 
+[&::-webkit-calendar-picker-indicator]:absolute 
+[&::-webkit-calendar-picker-indicator]:w-full 
+[&::-webkit-calendar-picker-indicator]:h-full 
+cursor-pointer`}
                           />
                           <Calendar className='absolute right-2 top-3.5 h-4 w-4 text-gray-500' />
                         </div>
@@ -860,7 +886,7 @@ export default function Createorder() {
                           onChange={e =>
                             handleInputChange('vendorInvoiceNo', e.target.value)
                           }
-                          className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2'
+                          className={`w-full rounded-lg text-gray-400 border p-2 ${errors.vendorInvoiceNo ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}
                         />
                       </div>
 
@@ -874,7 +900,7 @@ export default function Createorder() {
                           onChange={e =>
                             handleInputChange('purchaserCode', e.target.value)
                           }
-                          className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2'
+                          className={`w-full rounded-lg text-gray-400 border p-2 ${errors.purchaserCode ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}
                         />
                       </div>
 
@@ -891,7 +917,7 @@ export default function Createorder() {
                               e.target.value
                             )
                           }
-                          className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2'
+                          className={`w-full rounded-lg text-gray-400 border p-2 ${errors.noOfArchivedVersions ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}
                         />
                       </div>
 
@@ -906,12 +932,12 @@ export default function Createorder() {
                             onChange={e =>
                               handleInputChange('orderDate', e.target.value)
                             }
-                            className="w-full rounded-lg text-gray-400 border  border-gray-200 bg-gray-100 p-2 pr-8 
-             [&::-webkit-calendar-picker-indicator]:opacity-0 
-             [&::-webkit-calendar-picker-indicator]:absolute 
-             [&::-webkit-calendar-picker-indicator]:w-full 
-             [&::-webkit-calendar-picker-indicator]:h-full 
-             cursor-pointer"
+                           className={`w-full rounded-lg text-gray-400 border p-2 pr-8 ${errors.orderDate ? 'border-red-500' : 'border-gray-200 bg-gray-100'} 
+[&::-webkit-calendar-picker-indicator]:opacity-0 
+[&::-webkit-calendar-picker-indicator]:absolute 
+[&::-webkit-calendar-picker-indicator]:w-full 
+[&::-webkit-calendar-picker-indicator]:h-full 
+cursor-pointer`}
                           />
                           <Calendar className='absolute right-2 top-3.5 h-4 w-4 text-gray-500' />
                         </div>
@@ -927,7 +953,7 @@ export default function Createorder() {
                           onChange={e =>
                             handleInputChange('quoteNo', e.target.value)
                           }
-                          className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2'
+                          className={`w-full rounded-lg text-gray-400 border p-2 ${errors.quoteNo ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}
                         />
                       </div>
 
@@ -941,7 +967,7 @@ export default function Createorder() {
                           onChange={e =>
                             handleInputChange('vendorOrderNo', e.target.value)
                           }
-                          className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2'
+                          className={`w-full rounded-lg text-gray-400 border p-2 ${errors.vendorOrderNo ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}
                         />
                       </div>
 
@@ -958,7 +984,7 @@ export default function Createorder() {
                               e.target.value
                             )
                           }
-                          className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2'
+                          className={`w-full rounded-lg text-gray-400 border p-2 ${errors.vendorShipmentNo ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}
                         />
                       </div>
 
@@ -976,7 +1002,7 @@ export default function Createorder() {
                                 e.target.value
                               )
                             }
-                            className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2 pr-8'
+                            className={`w-full rounded-lg text-gray-400 border p-2 pr-8 ${errors.alternateVendorAddress ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}
                           />
                           <ChevronDown className='absolute right-2 top-3 h-5 w-5 text-gray-500' />
                         </div>
@@ -996,7 +1022,7 @@ export default function Createorder() {
                                 e.target.value
                               )
                             }
-                            className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2 pr-8'
+                            className={`w-full rounded-lg text-gray-400 border p-2 pr-8 ${errors.responsibilityCenter ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}
                           />
                           <ChevronDown className='absolute right-2 top-3 h-5 w-5 text-gray-500' />
                         </div>
@@ -1024,7 +1050,7 @@ export default function Createorder() {
                           onChange={e =>
                             handleInputChange('status', e.target.value)
                           }
-                          className='w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2'
+                          className={`w-full rounded-lg text-gray-400 border p-2 ${errors.status ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}
                         />
                       </div>
 
@@ -1034,7 +1060,7 @@ export default function Createorder() {
                           value={formData.priority}
                           onValueChange={(value) => handleInputChange("priority", value)}
                         >
-                          <SelectTrigger className="w-full rounded-lg text-gray-400 border border-gray-200 bg-gray-100 p-2 pr-8">
+                          <SelectTrigger className={`w-full rounded-lg text-gray-400 p-2 pr-8 ${errors.priority ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}>
                             <SelectValue placeholder="Select Priority" />
                           </SelectTrigger>
                           <SelectContent>
