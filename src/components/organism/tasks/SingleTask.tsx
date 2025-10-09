@@ -46,6 +46,7 @@ import SearchPopover from './popovers/SearchPopover'
 import SharedLinkComponent from '../product-development/boardView/sharedLink'
 import dayjs from 'dayjs'
 import { updatePurchaseOrderAsync } from '@/store/modules/purchaseorder/thunks'
+import { updateShipmentStatusAsync } from '@/store/modules/shipments/thunks'
 import { deleteTaskAsync } from '@/store/modules/task/thunks'
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/navigation';
@@ -64,23 +65,43 @@ export default function SingleTask() {
   // const [isSharePopoverOpen, setIsSharePopoverOpen] = useState(false)
 
   const handleApprove = async () => {
-    if (isProcessing || !task?.relatedOrder?._id) return
+    if (isProcessing) return
     setIsProcessing(true)
     try {
-      // Update order status to 'Confirmed'
-      await dispatch(updatePurchaseOrderAsync({
-        id: task?.relatedOrder._id,
-        updateData: { status: 'Confirmed' }
-      })).unwrap() // .unwrap() to handle promise rejection in try-catch
+      // Check if task type is 'Shipment' or if task has relatedShipment
+      if (task?.type === 'Shipment' || task?.relatedShipment) {
+        // Handle shipment task - update shipment status to 'In Transit'
+        const shipmentId = typeof task?.relatedShipment === 'string' 
+          ? task.relatedShipment 
+          : task?.relatedShipment?._id
+        if (!shipmentId) {
+          throw new Error('Shipment ID not found')
+        }
+        
+        await dispatch(updateShipmentStatusAsync({
+          id: shipmentId,
+          status: 'In Transit'
+        })).unwrap()
+        
+        toast.success('Shipment approved and status updated to In Transit')
+      } else if (task?.relatedOrder?._id) {
+        // Handle order task - update order status to 'Confirmed'
+        await dispatch(updatePurchaseOrderAsync({
+          id: task?.relatedOrder._id,
+          updateData: { status: 'Confirmed' }
+        })).unwrap()
+        
+        toast.success('Order approved and status updated to Confirmed')
+      } else {
+        throw new Error('No related order or shipment found')
+      }
 
       // Delete the task
       await dispatch(deleteTaskAsync(task?._id)).unwrap()
 
-      toast.success('Order approved and task removed successfully')
+      toast.success('Task removed successfully')
       router.push('/tasks/overview') // Redirect to tasks list or wherever appropriate
     } catch (error) {
-      // toast.error(`Error: ${error.message || 'Failed to approve'}`)
-
       const errorMessage =
         typeof error === 'object' && error !== null && 'message' in error
           ? (error as { message?: string }).message
@@ -95,23 +116,43 @@ export default function SingleTask() {
   }
 
   const handleReject = async () => {
-    if (isProcessing || !task?.relatedOrder?._id) return
+    if (isProcessing) return
     setIsProcessing(true)
     try {
-      // Update order status to 'Rejected'
-      await dispatch(updatePurchaseOrderAsync({
-        id: task?.relatedOrder?._id,
-        updateData: { status: 'Rejected' }
-      })).unwrap()
+      // Check if task type is 'Shipment' or if task has relatedShipment
+      if (task?.type === 'Shipment' || task?.relatedShipment) {
+        // Handle shipment task - update shipment status to 'Cancelled'
+        const shipmentId = typeof task?.relatedShipment === 'string' 
+          ? task.relatedShipment 
+          : task?.relatedShipment?._id
+        if (!shipmentId) {
+          throw new Error('Shipment ID not found')
+        }
+        
+        await dispatch(updateShipmentStatusAsync({
+          id: shipmentId,
+          status: 'Cancelled'
+        })).unwrap()
+        
+        toast.success('Shipment rejected and status updated to Cancelled')
+      } else if (task?.relatedOrder?._id) {
+        // Handle order task - update order status to 'Rejected'
+        await dispatch(updatePurchaseOrderAsync({
+          id: task?.relatedOrder?._id,
+          updateData: { status: 'Rejected' }
+        })).unwrap()
+        
+        toast.success('Order rejected and status updated to Rejected')
+      } else {
+        throw new Error('No related order or shipment found')
+      }
 
       // Delete the task
       await dispatch(deleteTaskAsync(task?._id)).unwrap()
 
-      toast.success('Order rejected and task removed successfully')
+      toast.success('Task removed successfully')
       router.push('/tasks/overview') // Redirect to tasks list or wherever appropriate
     } catch (error) {
-      // toast.error(`Error: ${error.message || 'Failed to reject'}`)
-
       const errorMessage =
         typeof error === 'object' && error !== null && 'message' in error
           ? (error as { message?: string }).message

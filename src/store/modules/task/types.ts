@@ -1,4 +1,5 @@
 // types/task.ts
+import { Shipment } from '../shipments/types'
 
 
 
@@ -83,6 +84,7 @@ export interface TaskSummary extends TaskBase {
 
 export interface TaskDetail extends TaskBase {
   relatedOrder: Order;
+  relatedShipment?: string | Shipment; // Union type for string or object
 }
 
 
@@ -136,6 +138,7 @@ export interface Task {
     email?: string;
   };
   relatedOrder?: string | Order; // Union type for string or object
+  relatedShipment?: string | Shipment; // Union type for string or object
   reference1?: string;
   reference2?: string;
   type?: string;
