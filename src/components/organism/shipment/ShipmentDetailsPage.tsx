@@ -340,7 +340,7 @@ export default function ShipmentDetailsPage() {
                         </h2>
                         <HelpCircle className='h-4 w-4 text-gray-400' />
                       </div>
-                      <div className='space-y-4'>
+                      <div className='space-y-4' key={shipment.documents.length}>
                         {shipment.documents.length > 0 ? (
                           shipment.documents.slice(0, 3).map((doc) => (  // Show up to 3, like static example
                             <div key={doc?._id} className='flex items-center justify-between gap-4 rounded-lg bg-white p-4 md:gap-14'>
