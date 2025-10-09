@@ -541,23 +541,23 @@ export default function SingleTask() {
                         {' '}
                         {/* Removed 'w-1/6' */}
                         <div>
-                          {task.assignedBy.name}
+                          {task.assignedBy?.name}
                           <div className='mt-1 text-sm text-gray-500'>
-                            {task.relatedOrder?.lines?.[0].item.name}
+                            {task.relatedOrder?.lines?.[0].item?.name}
                           </div>
                         </div>
                       </TableCell>
                       <TableCell className='text-left'>
                         {' '}
                         {/* Removed 'w-1/7 pl-8' */}
-                        {task.relatedOrder.lines?.[0].item.supplierItemNumber}
+                        {task.relatedOrder?.lines?.[0].item?.supplierItemNumber}
                         asdas
                       </TableCell>
                       <TableCell className='text-left'>
                         {' '}
                         {/* Removed 'w-1/7 ' */}
                         {
-                          task.relatedOrder.lines?.[0].deliverySchedule?.[0]
+                          task.relatedOrder?.lines?.[0].deliverySchedule?.[0]
                             .quantity
                         }{' '}
                         Piece
@@ -565,7 +565,7 @@ export default function SingleTask() {
                       <TableCell className='text-left'>
                         {' '}
                         {/* Removed 'w-1/7' */}
-                        {dayjs(task.relatedOrder.lines?.[0].deliverySchedule?.[0]
+                        {dayjs(task.relatedOrder?.lines?.[0].deliverySchedule?.[0]
                           .date).format(
                             'DD MMM YYYY'
                           )}
@@ -573,21 +573,21 @@ export default function SingleTask() {
                       <TableCell className='text-left'>
                         {' '}
                         {/* Removed 'w-1/6' */}
-                        {task.relatedOrder.lines?.[0].prices.discountPercentage}
+                        {task.relatedOrder?.lines?.[0].prices.discountPercentage}
                         %
                       </TableCell>
                       <TableCell className='text-left'>
                         {' '}
                         {/* No change, was empty */}
                         {
-                          task.relatedOrder.lines?.[0].prices
+                          task.relatedOrder?.lines?.[0].prices
                             .priceInTransactionCurrency.value
                         }
                       </TableCell>
                       <TableCell className='text-left'>
                         {' '}
                         {/* Removed 'w-1/7' */}
-                        {task.relatedOrder.orderType}
+                        {task.relatedOrder?.orderType}
                       </TableCell>
                     </TableRow>
                   </TableBody>
