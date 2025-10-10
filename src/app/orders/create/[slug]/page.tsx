@@ -282,30 +282,30 @@ const validateForm = (): { [key: string]: string } => {
   if (!formData.carrier) errors.carrier = 'Carrier is required';
   if (!formData.priority) errors.priority = 'Priority is required';
   if (!formData.buyerName) errors.buyerName = 'Buyer name is required';
-  if (!formData.buyerAddress) errors.buyerAddress = 'Buyer address is required';
-  if (!formData.buyerCity) errors.buyerCity = 'Buyer city is required';
+  // if (!formData.buyerAddress) errors.buyerAddress = 'Buyer address is required';
+  // if (!formData.buyerCity) errors.buyerCity = 'Buyer city is required';
   if (!formData.buyerState) errors.buyerState = 'Buyer state is required';
   if (!formData.buyerCountry) errors.buyerCountry = 'Buyer country is required';
   if (!formData.buyerZipCode) errors.buyerZipCode = 'Buyer ZIP code is required';
-  if (!formData.buyerContactNo) errors.buyerContactNo = 'Buyer contact number is required';
+  // if (!formData.buyerContactNo) errors.buyerContactNo = 'Buyer contact number is required';
   if (!formData.buyerContactPerson) errors.buyerContactPerson = 'Buyer contact person is required';
   if (!formData.supplierCompany) errors.supplierCompany = 'Supplier company is required';
   if (!formData.supplierId) errors.supplierId = 'Supplier ID is required';
-  if (!formData.supplierCountry) errors.supplierCountry = 'Supplier country is required';
-  if (!formData.supplierState) errors.supplierState = 'Supplier state is required';
-  if (!formData.supplierCity) errors.supplierCity = 'Supplier city is required';
-  if (!formData.supplierZipCode) errors.supplierZipCode = 'Supplier ZIP code is required';
+  // if (!formData.supplierCountry) errors.supplierCountry = 'Supplier country is required';
+  // if (!formData.supplierState) errors.supplierState = 'Supplier state is required';
+  // if (!formData.supplierCity) errors.supplierCity = 'Supplier city is required';
+  // if (!formData.supplierZipCode) errors.supplierZipCode = 'Supplier ZIP code is required';
 
   // Payment/shipping validations (remaining)
   if (!formData.shipTo) errors.shipTo = 'Ship-to is required';
   if (!formData.payTo) errors.payTo = 'Pay-to is required';
-  if (!formData.transactionType) errors.transactionType = 'Transaction type is required';
-  if (!formData.transportMethod) errors.transportMethod = 'Transport method is required';
+  // if (!formData.transactionType) errors.transactionType = 'Transaction type is required';
+  // if (!formData.transportMethod) errors.transportMethod = 'Transport method is required';
   if (!formData.prepmtPayment) errors.prepmtPayment = 'Prepayment payment terms are required';
 
   // Order line validations (existing + remaining fields like no, description, binCode1, binCode2)
   const requiredLineFields = [
-    'type', 'no', 'description', 'locationCode', 'binCode1', 'binCode2',
+    'type', 'no', 'description', 'locationCode', 'binCode1',
     'quantity', 'reservedQuantity', 'unitOfMeasureCode',
     'directUnitCost', 'lineAmount', 'qtyToReceive', 'qtyToInvoice',
     'grossWeight', 'scheduledDate', 'scheduledLocation'
