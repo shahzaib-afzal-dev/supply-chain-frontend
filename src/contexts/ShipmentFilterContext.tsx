@@ -61,7 +61,7 @@ const initialFilterState: ShipmentFilterState = {
   podSender: '',
   podRecipient: '',
   transportType: 'all',
-  country: 'us',
+  country: 'all',
   page: '1',
   perPage: '100',
   activeFilters: [
@@ -158,6 +158,15 @@ export function ShipmentFilterProvider({ children }: { children: ReactNode }) {
     if (filterState.carrier && shipment.carrier?.toLowerCase() !== filterState.carrier.toLowerCase()) {
       return false;
     }
+
+    if (filterState.country && filterState.country !== 'all') {
+  // Normalize to uppercase for comparison (assuming data uses 'US', filter uses 'us')
+  const selectedCode = filterState.country.toUpperCase();
+  const shipmentCountryCode = shipment.finalDestination?.toUpperCase() || '';  // Adjust field if not finalDestination (e.g., if it's an object with countryCodeIso2)
+  if (shipmentCountryCode !== selectedCode) {
+    return false;
+  }
+}
 
     // BL Number filter
     if (filterState.blNumber && shipment.blNumber?.toLowerCase() !== filterState.blNumber.toLowerCase()) {

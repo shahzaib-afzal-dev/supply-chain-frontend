@@ -1,5 +1,5 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   Select,
   SelectContent,
@@ -48,9 +48,11 @@ import kimSvg from '@/assets/shipment/overview/carrier/kim.svg'
 import BellNotificationPopover from '../BellNotification'
 import { useOrderFilter } from '@/contexts/OrderFilterContext'
 import { PurchaseOrder } from '@/store/modules/purchaseorder/types'
+import { getCountries } from '@/utils/locationData';
+import { useRouter } from 'next/navigation'
 
 export default function FiltersHeader() {
-  const [isPopoverOpen, setIsPopoverOpen] = useState(false)
+  // const [isPopoverOpen, setIsPopoverOpen] = useState(false)
   const [isColumnPopoverOpen, setIsColumnPopoverOpen] = useState(false)
   const [newColumnName, setNewColumnName] = useState('')
   const [showAddInput, setShowAddInput] = useState(false)
@@ -61,6 +63,9 @@ export default function FiltersHeader() {
   const [isPODPopoverOpen, setIsPODPopoverOpen] = useState(false)
   const { filterState, updateFilter, clearAllFilters, filteredOrders } =
     useOrderFilter()
+    const [availableCountries, setAvailableCountries] = useState<{ id: string; name: string }[]>([]);
+const [country, setCountry] = useState('all');
+const router = useRouter();
   // type AdvancedFilterKeys = 'createdBy' | 'reference1' | 'reference2' | 'status'
 
   // const [advancedFilters, setAdvancedFilters] = useState({
@@ -80,7 +85,8 @@ export default function FiltersHeader() {
     status: filterState.status || '',
     etaRecipient: filterState.etaRecipient || '',
     carrier: filterState.carrier || '',
-    brand: filterState.brand || ''
+    brand: filterState.brand || '',
+    country: filterState.country || 'all'
   })
   // Function to apply all advanced filters
   // Replace the function with this (use etaRecipient key):
@@ -89,10 +95,10 @@ export default function FiltersHeader() {
       updateFilter(key as keyof typeof filterState, value) // This now works since keys match FilterState
     })
     const newActive = Object.entries(advancedFilters)
-      .filter(([, value]) => value.trim() !== '')
-      .map(([key]) => ({ id: key.toUpperCase(), name: key.toUpperCase() }))
-    setActiveFilters(newActive)
-    setIsPopoverOpen(false)
+  .filter(([, value]) => value.trim() !== '' && value !== 'all')
+  .map(([key]) => ({ id: key.toUpperCase(), name: key.toUpperCase() }));
+setActiveFilters(newActive);
+    // setIsPopoverOpen(false)
   }
 
   // Function to clear all filters
@@ -105,7 +111,9 @@ export default function FiltersHeader() {
       status: '',
       etaRecipient: '',
       carrier: '',
-      brand: ''
+      brand: '',
+      country: 'all'
+
     })
     setActiveFilters([])
     clearAllFilters() // From context
@@ -212,6 +220,11 @@ export default function FiltersHeader() {
     setIsPODPopoverOpen(false)
   }
 
+  useEffect(() => {
+  const countries = getCountries();
+  setAvailableCountries(countries);
+}, []);
+
   return (
     <div>
       {/* <Image
@@ -254,43 +267,25 @@ export default function FiltersHeader() {
                   onChange={e => updateFilter('searchKeyword', e.target.value)}
                 />
               </div>
-              <Select defaultValue='us'>
-                <SelectTrigger className='h-10 w-full rounded-3xl bg-white sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[130px]'>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className='productdevelopmentpopup'>
-                  <SelectItem value='us'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      United State
-                    </div>
-                  </SelectItem>
-                  <SelectItem value='ch'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      China
-                    </div>
-                  </SelectItem>
-                  <SelectItem value='ca'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      Canada
-                    </div>
-                  </SelectItem>
-                  <SelectItem value='gr'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      Germany
-                    </div>
-                  </SelectItem>
-                  <SelectItem value='uk'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      United Kingdom
-                    </div>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+             <Select value={country} onValueChange={(val) => {
+  setCountry(val);
+  updateFilter('country', val);  // Live update filter (add 'country' support in context if not already)
+}}>
+  <SelectTrigger className='h-10 w-full rounded-3xl bg-white sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[130px]'>
+    <SelectValue placeholder="Select Country" />
+  </SelectTrigger>
+  <SelectContent className='productdevelopmentpopup'>
+    <SelectItem value='all'>All</SelectItem>
+    {availableCountries.map((countryItem) => (
+      <SelectItem key={countryItem.id} value={countryItem.id}>
+        <div className='flex items-center gap-2'>
+          <Flag className='h-3 w-4 fill-current' />
+          {countryItem.name}
+        </div>
+      </SelectItem>
+    ))}
+  </SelectContent>
+</Select>
             </div>
           </div>
           {/* Right Section - Action Controls */}
@@ -846,140 +841,15 @@ export default function FiltersHeader() {
                   </div>
                 </PopoverContent>
               </Popover>
-              <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant='outline'
-                    className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[120px]'
-                  >
-                    <PenSquare className='h-4 w-4 flex-shrink-0' />
-                    <span className='truncate'>Add Order</span>
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent
-                  className='productdevelopmentpopup h-fit w-80 overflow-y-auto p-0 text-[#012F53] md:h-[600px] md:w-96'
-                  align='center'
-                >
-                  <div className='p-4'>
-                    <div className='mb-6 flex items-center justify-between'>
-                      <h3 className='font-semibold'>Add Order</h3>
-                      <Button
-                        variant='link'
-                        className='h-auto p-0 text-sm text-blue-950'
-                        onClick={() => setIsPopoverOpen(false)}
-                      >
-                        <X className='h-4 w-4' />
-                      </Button>
-                    </div>
-                    <div className='space-y-4'>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Created By
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Created By'
-                          value={advancedFilters.createdBy}
-                          onChange={e =>
-                            handleFilterChange('createdBy', e.target.value)
-                          }
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Assigned To
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Assigned To'
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Reference 1
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Reference 1'
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Reference 2
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Reference 2'
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Status
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Status'
-                          value={advancedFilters.status}
-                          onChange={e =>
-                            handleFilterChange('status', e.target.value)
-                          }
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          RECIPIENT
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter RECIPIENT'
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Priority
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Priority'
-                          // value={advancedFilters.priority}
-                          // onChange={e => handleFilterChange('priority', e.target.value)}
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          CARRIER
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter CARRIER'
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Brand
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Brand'
-                        />
-                      </div>
-                      <Image
-                        src={HorizrontalLine || '/placeholder.svg'}
-                        alt=''
-                        className='h-1 w-full text-gray-800'
-                      />
-                      <div className='flex items-center justify-between pt-0'>
-                        <Button
-                          className='sideBar w-full rounded-lg px-6 py-2 text-white'
-                          onClick={() => setIsPopoverOpen(false)}
-                        >
-                          Save & Continue
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </PopoverContent>
-              </Popover>
+              <Button
+              variant='outline'
+  className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[120px]'
+  onClick={() => router.push('/orders/create/1', { scroll: false })}
+>
+  <PenSquare className='h-4 w-4 flex-shrink-0' />
+  <span className='truncate'>Add Order</span>
+</Button>
+
               <Popover
                 open={isCarrierPopoverOpen}
                 onOpenChange={setIsCarrierPopoverOpen}

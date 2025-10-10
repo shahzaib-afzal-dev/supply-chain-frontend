@@ -52,6 +52,8 @@ import AddShipmentModal from './AddShipmentModal'
 import { useAppDispatch } from '@/store/hooks';
 import { getShipmentsAsync } from '@/store/modules/shipments/thunks';
 import { toast } from 'react-toastify'
+import { useEffect } from 'react';  // For loading countries in useEffect
+import { getCountries } from '@/utils/locationData';  // Your country library
 // import { Shipment } from '@/store/modules/shipments/types';
 export default function ShipmentHeader() {
   const dispatch = useAppDispatch();
@@ -66,6 +68,8 @@ export default function ShipmentHeader() {
   const [isPopoverOpen, setIsPopoverOpen] = useState(false)
   const { filterState, updateFilter, clearAdvancedFilters, filteredShipments } = useShipmentFilter();
   const [isAddShipmentModalOpen, setIsAddShipmentModalOpen] = useState(false);
+  const [availableCountries, setAvailableCountries] = useState<{ id: string; name: string }[]>([]);
+const [country, setCountry] = useState(filterState.country || 'all');  // Sync with context
  const [localFilters, setLocalFilters] = useState<{
 status: "" | "pending" | "in_transit" | "delivered" | "cancelled";
 carrier: string;
@@ -178,6 +182,11 @@ carrier: filterState.carrier,
     setIsETAPopoverOpen(false)
     setIsPODPopoverOpen(false)
   }
+
+  useEffect(() => {
+  const countries = getCountries();
+  setAvailableCountries(countries);
+}, []);
 
   return (
     <>
@@ -1008,43 +1017,25 @@ carrier: filterState.carrier,
                   </div>
                 </PopoverContent>
               </Popover>
-              <Select defaultValue='us'>
-                <SelectTrigger className='h-10 w-full rounded-3xl bg-white sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[130px]'>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className='productdevelopmentpopup'>
-                  <SelectItem value='us'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      United State
-                    </div>
-                  </SelectItem>
-                  <SelectItem value='ch'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      China
-                    </div>
-                  </SelectItem>
-                  <SelectItem value='ca'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      Canada
-                    </div>
-                  </SelectItem>
-                  <SelectItem value='gr'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      Germany
-                    </div>
-                  </SelectItem>
-                  <SelectItem value='uk'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      United Kingdom
-                    </div>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+              <Select value={country} onValueChange={(val) => {
+  setCountry(val);
+  updateFilter('country', val);  // Live update context filter
+}}>
+  <SelectTrigger className='h-10 w-full rounded-3xl bg-white sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[130px]'>
+    <SelectValue placeholder="Select Country" />
+  </SelectTrigger>
+  <SelectContent className='productdevelopmentpopup'>
+    <SelectItem value='all'>All</SelectItem>
+    {availableCountries.map((countryItem) => (
+      <SelectItem key={countryItem.id} value={countryItem.id}>
+        <div className='flex items-center gap-2'>
+          <Flag className='h-3 w-4 fill-current' />
+          {countryItem.name}
+        </div>
+      </SelectItem>
+    ))}
+  </SelectContent>
+</Select>
             </div>
           </div>
           <div className='flex items-center gap-2 overflow-x-auto sm:ml-auto sm:flex-shrink-0'>

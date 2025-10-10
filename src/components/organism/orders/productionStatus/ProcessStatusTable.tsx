@@ -67,7 +67,10 @@ export default function ProcessStatus({ title }: ProcessStatusProps) {
       await dispatch(
         updatePurchaseOrderAsync({
           id: updatedOrder._id,
-          updateData: { priority: updatedOrder.priority }
+          updateData: {
+            priority: updatedOrder.priority,
+            status: updatedOrder.status
+          }
         })
       ).unwrap()
 
@@ -139,6 +142,25 @@ export default function ProcessStatus({ title }: ProcessStatusProps) {
       setDeleting(false)
     }
   }
+
+  const getStatusColor = (status: string) => {
+  switch (status) {
+    case 'Issued':
+      return 'bg-gray-100 text-gray-700'
+    case 'In Progress':
+      return 'bg-yellow-100 text-yellow-700'
+    case 'Confirmed':
+      return 'bg-blue-100 text-blue-700'
+    case 'Rejected':
+      return 'bg-red-100 text-red-700'
+    case 'Completed':
+      return 'bg-green-100 text-green-700'
+    case 'Cancelled':
+      return 'bg-orange-100 text-orange-700'
+    default:
+      return 'bg-yellow-100 text-yellow-700'
+  }
+}
 
   // Filter based on title (adapt as needed; example logic)
   const ordersToDisplay = filteredOrders.filter(order => {
@@ -226,134 +248,138 @@ export default function ProcessStatus({ title }: ProcessStatusProps) {
                 <tr
                   key={order._id}
                   className={`${index % 2 === 0 ? 'bg-[#FDE2FD80]' : 'bg-[#00C8FF0D]'} text-center text-sm hover:cursor-pointer relative`}
-                  onClick={() => router.push(`/orders/${order._id}`, { scroll: false })}
+                  onClick={() => !loadingOrders[order._id!] && router.push(`/orders/${order._id}`, { scroll: false })}
                 >
-                  {loadingOrders[order._id!] && (
-                    <div className='absolute inset-0 z-10 flex items-center justify-center bg-white bg-opacity-70'>
-                      <Loader2 className='h-6 w-6 animate-spin text-[#1B2559]' />
-                    </div>
-                  )}
-                  <td className='p-4'>
-                    <div className='flex items-center gap-4'>
-                      <SquarePen className='h-4 w-4' />
-                      <div className='flex items-center gap-2'>
-                        <Avatar className='h-8 w-8'>
-                          <AvatarImage src='https://avatar.iran.liara.run/public/86' />
-                        </Avatar>
-                        <div className='flex flex-col whitespace-nowrap text-start'>
-                          <span className='text-sm font-medium'>{isParty(order.createdBy) ? order.createdBy.name : order.createdBy || 'N/A'}</span>
-                          <span className='text-xs text-muted-foreground'>Ocean Electronic</span>
+                  {loadingOrders[order._id!] ? (
+                    <td colSpan={10} className="py-4">
+                      <div className="flex items-center justify-center bg-white bg-opacity-70 h-full">
+                        <Loader2 className='h-6 w-6 animate-spin text-[#1B2559]' />
+                      </div>
+                    </td>
+                  ) : (
+                    <>
+                      <td className='p-4'>
+                        <div className='flex items-center gap-4'>
+                          <SquarePen className='h-4 w-4' />
+                          <div className='flex items-center gap-2'>
+                            <Avatar className='h-8 w-8'>
+                              <AvatarImage src='https://avatar.iran.liara.run/public/86' />
+                            </Avatar>
+                            <div className='flex flex-col whitespace-nowrap text-start'>
+                              <span className='text-sm font-medium'>{isParty(order.createdBy) ? order.createdBy.name : order.createdBy || 'N/A'}</span>
+                              <span className='text-xs text-muted-foreground'>Ocean Electronic</span>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    </div>
-                  </td>
-                  <td className='px-4 py-1'>
-                    <div className='flex items-center gap-2'>
-                      <Avatar className='h-8 w-8'>
-                        <AvatarImage src='https://avatar.iran.liara.run/public/68' />
-                      </Avatar>
-                      <div className='flex flex-col whitespace-nowrap text-start'>
-                        <span className='text-sm font-medium'>{isParty(order.supplierId) ? order.supplierId.name : order.supplierId || 'N/A'}</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td className='px-4 py-1'>{order.reference1}</td>
-                  <td className='px-4 py-1'>
-                    <div className='whitespace-nowrap'>
-                      <div className='text-gray-600'>{order.reference2 || 'N/A'}</div>
-                      <div className='text-sm text-gray-500'>{order.lines?.[0]?.item?.number || 'N/A'}</div>
-                      <div className='text-gray-600'>{order.lines?.[0]?.item?.name || 'N/A'}</div>
-                    </div>
-                  </td>
-                  <td className='px-4'>
-                    <div className='space-y-2 whitespace-nowrap'>
-                      <span
-                        className={`inline-flex items-center rounded-full px-3 py-1 text-sm ${order.status === 'Issued' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
-                          }`}
-                      >
-                        • {order.status}
-                      </span>
-                      <br />
-                      <span className='text-sm text-gray-500'>{dayjs(order.createdAt).format('DD MMM YYYY')}</span>
-                    </div>
-                  </td>
-                  <td className='px-4'>
-                    <div className='flex items-center gap-2'>
-                      <div className='flex items-center gap-1'>
-                        <ReactCountryFlag
-                          countryCode={normalizedBuyerFlag}
-                          svg
-                          style={{ width: '24px', height: '16px', borderRadius: '2px' }}
-                          title={`${normalizedBuyerFlag} flag`}
-                          aria-label={`${normalizedBuyerFlag} flag`}
-                        />
-                        <span className='text-gray-600'>{order.buyerParty?.flag}</span>
-                      </div>
-                      <span className='mx-2 text-gray-400'>→</span>
-                      <div className='flex items-center gap-1'>
-                        <ReactCountryFlag
-                          countryCode={normalizedSupplierFlag}
-                          svg
-                          style={{ width: '24px', height: '16px', borderRadius: '2px' }}
-                          title={`${normalizedSupplierFlag} flag`}
-                          aria-label={`${normalizedSupplierFlag} flag`}
-                        />
-                        <span className='text-gray-600'>{order.supplierParty.flag}</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td className='px-4'>
-                    <div className='flex items-center justify-center'>
-                      <span className='text-gray-600'>{order.carrier || 'N/A'}</span>
-                    </div>
-                  </td>
-                  <td className='px-4'>{order.brand || 'N/A'}</td>
-                  <td className='px-4'>
-                    <Badge
-                      variant='secondary'
-                      className={cn(
-                        'flex h-6 w-12 gap-1 rounded-sm',
-                        order.priority === 'p1'
-                          ? 'border-red-400 bg-red-100 text-red-700'
-                          : order.priority === 'p2'
-                            ? 'border-orange-400 bg-orange-100 text-orange-700'
-                            : 'border-blue-400 bg-blue-100 text-blue-700'
-                      )}
-                    >
-                      <Flag size={12} className='fill-current' />
-                      {order.priority.toUpperCase()}
-                    </Badge>
-                  </td>
-                  <td className='px-4'>
-                    <MenuPopover
-                      trigger={
-                        <Button
-                          onClick={e => {
-                            e.stopPropagation();
-                            setMenuPopoverOpenId(menuPopoverOpenId === order._id ? null : order._id ?? null);
-                          }}
-                          variant='ghost'
-                          size='icon'
-                          className='h-8 w-8'
+                      </td>
+                      <td className='px-4 py-1'>
+                        <div className='flex items-center gap-2'>
+                          <Avatar className='h-8 w-8'>
+                            <AvatarImage src='https://avatar.iran.liara.run/public/68' />
+                          </Avatar>
+                          <div className='flex flex-col whitespace-nowrap text-start'>
+                            <span className='text-sm font-medium'>{isParty(order.supplierId) ? order.supplierId.name : order.supplierId || 'N/A'}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td className='px-4 py-1'>{order.reference1}</td>
+                      <td className='px-4 py-1'>
+                        <div className='whitespace-nowrap'>
+                          <div className='text-gray-600'>{order.reference2 || 'N/A'}</div>
+                          <div className='text-sm text-gray-500'>{order.lines?.[0]?.item?.number || 'N/A'}</div>
+                          <div className='text-gray-600'>{order.lines?.[0]?.item?.name || 'N/A'}</div>
+                        </div>
+                      </td>
+                     <td className='px-4'>
+  <div className='space-y-2 whitespace-nowrap'>
+    <span
+      className={`inline-flex items-center rounded-full px-3 py-1 text-sm ${getStatusColor(order.status)}`}
+    >
+      • {order.status}
+    </span>
+    <br />
+    <span className='text-sm text-gray-500'>{dayjs(order.createdAt).format('DD MMM YYYY')}</span>
+  </div>
+</td>
+                      <td className='px-4'>
+                        <div className='flex items-center gap-2'>
+                          <div className='flex items-center gap-1'>
+                            <ReactCountryFlag
+                              countryCode={normalizedBuyerFlag}
+                              svg
+                              style={{ width: '24px', height: '16px', borderRadius: '2px' }}
+                              title={`${normalizedBuyerFlag} flag`}
+                              aria-label={`${normalizedBuyerFlag} flag`}
+                            />
+                            <span className='text-gray-600'>{order.buyerParty?.flag}</span>
+                          </div>
+                          <span className='mx-2 text-gray-400'>→</span>
+                          <div className='flex items-center gap-1'>
+                            <ReactCountryFlag
+                              countryCode={normalizedSupplierFlag}
+                              svg
+                              style={{ width: '24px', height: '16px', borderRadius: '2px' }}
+                              title={`${normalizedSupplierFlag} flag`}
+                              aria-label={`${normalizedSupplierFlag} flag`}
+                            />
+                            <span className='text-gray-600'>{order.supplierParty.flag}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td className='px-4'>
+                        <div className='flex items-center justify-center'>
+                          <span className='text-gray-600'>{order.carrier || 'N/A'}</span>
+                        </div>
+                      </td>
+                      <td className='px-4'>{order.brand || 'N/A'}</td>
+                      <td className='px-4'>
+                        <Badge
+                          variant='secondary'
+                          className={cn(
+                            'flex h-6 w-12 gap-1 rounded-sm',
+                            order.priority === 'p1'
+                              ? 'border-red-400 bg-red-100 text-red-700'
+                              : order.priority === 'p2'
+                                ? 'border-orange-400 bg-orange-100 text-orange-700'
+                                : 'border-blue-400 bg-blue-100 text-blue-700'
+                          )}
                         >
-                          <MoreHorizontal className='h-4 w-4' />
-                        </Button>
-                      }
-                      open={menuPopoverOpenId === order._id}
-                      onOpenChange={open => setMenuPopoverOpenId(open && order._id ? order._id : null)}
-                      onEdit={() => {
-                        setSelectedOrder(order);
-                        setOrderModalOpen(true);
-                        setMenuPopoverOpenId(null);
-                      }}
-                      onDelete={() => {
-                        handleDeleteOrder(order);
-                        setMenuPopoverOpenId(null);
-                      }}
-                      userRole={User?.role}
-                      isConditionallyRendered={false}
-                    />
-                  </td>
+                          <Flag size={12} className='fill-current' />
+                          {order.priority.toUpperCase()}
+                        </Badge>
+                      </td>
+                      <td className='px-4'>
+                        <MenuPopover
+                          trigger={
+                            <Button
+                              onClick={e => {
+                                e.stopPropagation();
+                                setMenuPopoverOpenId(menuPopoverOpenId === order._id ? null : order._id ?? null);
+                              }}
+                              variant='ghost'
+                              size='icon'
+                              className='h-8 w-8'
+                            >
+                              <MoreHorizontal className='h-4 w-4' />
+                            </Button>
+                          }
+                          open={menuPopoverOpenId === order._id}
+                          onOpenChange={open => setMenuPopoverOpenId(open && order._id ? order._id : null)}
+                          onEdit={() => {
+                            setSelectedOrder(order);
+                            setOrderModalOpen(true);
+                            setMenuPopoverOpenId(null);
+                          }}
+                          onDelete={() => {
+                            handleDeleteOrder(order);
+                            setMenuPopoverOpenId(null);
+                          }}
+                          userRole={User?.role}
+                          isConditionallyRendered={false}
+                        />
+                      </td>
+                    </>
+                  )}
                 </tr>
               );
             })}

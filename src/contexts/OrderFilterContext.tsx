@@ -4,6 +4,10 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { PurchaseOrder } from '@/store/modules/purchaseorder/types' // Adjust path if needed
 import { isParty } from '@/store/modules/purchaseorder/types';
+// import { getCountries } from '@/utils/locationData';
+
+
+// const countries = getCountries();
 
 export interface FilterState {
   searchKeyword: string
@@ -38,7 +42,7 @@ const OrderFilterContext = createContext<OrderFilterContextType | undefined>(
 
 const initialFilterState: FilterState = {
   searchKeyword: '',
-  country: 'us',
+  country: 'all',
   reference1: '',
   reference2: '',
   status: '',
@@ -147,6 +151,15 @@ export function OrderFilterProvider({ children }: { children: ReactNode }) {
     ) {
       return false
     }
+
+   if (filterState.country && filterState.country !== 'all') {
+  // Normalize to uppercase for comparison (your data uses 'US', filter uses 'us')
+  const selectedCode = filterState.country.toUpperCase();
+  const orderCountryCode = order.destination?.countryCodeIso2?.toUpperCase() || '';
+  if (orderCountryCode !== selectedCode) {
+    return false;
+  }
+}
 
     // Reference2 filter (map to supplierAccountNumber as example)
     if (
