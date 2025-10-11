@@ -119,7 +119,7 @@ export default function TaskListViewHeader() {
     reference2: filterState.reference2,
     // containerNr: filterState.containerNr,
     blNumber: filterState.blNumber,
-    status: filterState.status
+    status: filterState.status || 'Open'
   } as Record<AdvancedFilterKeys, string>)
 
   const removeFilter = (filterId: string) => {
@@ -128,9 +128,9 @@ export default function TaskListViewHeader() {
 
 
   useEffect(() => {
-  const countries = getCountries();
-  setAvailableCountries(countries);
-}, []);
+    const countries = getCountries();
+    setAvailableCountries(countries);
+  }, []);
   // const clearAllFilters = () => {
   //   setActiveFilters([])
   // }
@@ -195,54 +195,54 @@ export default function TaskListViewHeader() {
     setTaskForm(prev => ({ ...prev, [field]: value }))
   }
 
-const handleCreateTask = async () => {
-  if (!taskForm.orderId) {
-    alert('Please select an order ID');
-    return;
-  }
+  const handleCreateTask = async () => {
+    if (!taskForm.orderId) {
+      alert('Please select an order ID');
+      return;
+    }
 
-  if (!taskForm.assignedTo) {
-    alert('Please select someone to assign the task to');
-    return;
-  }
+    if (!taskForm.assignedTo) {
+      alert('Please select someone to assign the task to');
+      return;
+    }
 
-  try {
-    const result = await dispatch(createTaskAsync({
-      orderId: taskForm.orderId,
-      taskData: {
-        title: taskForm.taskType || 'New Task',
-        description: '', // Add appropriate description field if needed
-        assignedToId: taskForm.assignedTo, // Pass as ID string
-        assignedById: currentUser?.id || '', // Pass as ID string
-        reference1: taskForm.reference1,
-        reference2: taskForm.reference2,
-        type: taskForm.taskType,
-        dueDate: taskForm.dueDate ? new Date(taskForm.dueDate).toISOString() : undefined,
-        priority: taskForm.priority as 'p1' | 'p2' | 'p3',
-      }
-    })).unwrap();
+    try {
+      const result = await dispatch(createTaskAsync({
+        orderId: taskForm.orderId,
+        taskData: {
+          title: taskForm.taskType || 'New Task',
+          description: '', // Add appropriate description field if needed
+          assignedToId: taskForm.assignedTo, // Pass as ID string
+          assignedById: currentUser?.id || '', // Pass as ID string
+          reference1: taskForm.reference1,
+          reference2: taskForm.reference2,
+          type: taskForm.taskType,
+          dueDate: taskForm.dueDate ? new Date(taskForm.dueDate).toISOString() : undefined,
+          priority: taskForm.priority as 'p1' | 'p2' | 'p3',
+        }
+      })).unwrap();
 
-    console.log('Task created successfully:', result);
-    setIsPopoverOpen(false);
-    
-    // Reset form
-    setTaskForm({
-      orderId: '',
-      assignedTo: '',
-      reference1: '',
-      reference2: '',
-      taskType: '',
-      createdAt: new Date().toISOString().split('T')[0],
-      dueDate: '',
-      priority: ''
-    });
-    
-  } catch (error) {
-    console.error('Failed to create task:', error);
-  }
-};
+      console.log('Task created successfully:', result);
+      setIsPopoverOpen(false);
 
-const taskHeaders: Array<{ key: keyof TaskSummary; label: string }> = [
+      // Reset form
+      setTaskForm({
+        orderId: '',
+        assignedTo: '',
+        reference1: '',
+        reference2: '',
+        taskType: '',
+        createdAt: new Date().toISOString().split('T')[0],
+        dueDate: '',
+        priority: ''
+      });
+
+    } catch (error) {
+      console.error('Failed to create task:', error);
+    }
+  };
+
+  const taskHeaders: Array<{ key: keyof TaskSummary; label: string }> = [
     { key: '_id', label: '_id' },
     { key: 'title', label: 'Title' },
     { key: 'description', label: 'Description' },
@@ -349,11 +349,10 @@ const taskHeaders: Array<{ key: keyof TaskSummary; label: string }> = [
                           >
                             <GripVertical className='h-4 w-4' />
                             <Label
-                              className={`flex-1 cursor-pointer text-sm font-medium ${
-                                column.visible
+                              className={`flex-1 cursor-pointer text-sm font-medium ${column.visible
                                   ? 'text-[#012F53]'
                                   : 'text-gray-500'
-                              }`}
+                                }`}
                             >
                               {column.name}
                             </Label>
@@ -694,172 +693,180 @@ const taskHeaders: Array<{ key: keyof TaskSummary; label: string }> = [
 
             {/* Filter and Share Group */}
             <div className='flex gap-2 overflow-x-auto'>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant='outline'
-                    className='h-10 w-full gap-2 bg-white min-[640px]:w-auto min-[640px]:min-w-[80px] xl:flex-shrink xl:flex-grow-0'
-                  >
-                    <Filter className='h-4 w-4 flex-shrink-0' />
-                    <span className='truncate'>Filter</span>
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent
-                  className='productdevelopmentpopup w-80 p-0 text-[#012F53] md:w-96'
-                  align='center'
+             <Popover>
+  <PopoverTrigger asChild>
+    <Button
+      variant='outline'
+      className='h-10 w-full gap-2 bg-white min-[640px]:w-auto min-[640px]:min-w-[80px] xl:flex-shrink xl:flex-grow-0'
+    >
+      <Filter className='h-4 w-4 flex-shrink-0' />
+      <span className='truncate'>Filter</span>
+    </Button>
+  </PopoverTrigger>
+  <PopoverContent
+    className='productdevelopmentpopup h-fit w-80 overflow-y-auto p-0 text-[#012F53] md:h-[500px] md:w-96'
+    align='center'
+  >
+    <div className='p-4'>
+      <div className='mb-6 flex items-center justify-between'>
+        <h3 className='font-semibold'>Advanced Filters</h3>
+        <Button
+          variant='link'
+          className='h-auto p-0 text-sm text-blue-600'
+        >
+          + Add More Filters
+        </Button>
+      </div>
+      <div className='space-y-4'>
+        <div>
+          <Label className='mb-2 block text-sm font-medium'>
+            Select Type
+          </Label>
+          <Select>
+            <SelectTrigger className='rounded-lg bg-white'>
+              <SelectValue placeholder='Select' />
+            </SelectTrigger>
+            <SelectContent className=''>
+              <SelectItem value='name1'>
+                Supplier Name 1
+              </SelectItem>
+              <SelectItem value='name2'>
+                Supplier Name 2
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label className='mb-2 block text-sm font-medium'>
+            Reference 1
+          </Label>
+          <input
+            className='w-full rounded-lg bg-white p-2 pl-4'
+            placeholder='Enter Reference 1'
+            value={advancedFilters.reference1}
+            onChange={e =>
+              setAdvancedFilters({
+                ...advancedFilters,
+                reference1: e.target.value
+              })
+            }
+          />
+        </div>
+        <div>
+          <Label className='mb-2 block text-sm font-medium'>
+            Reference 2
+          </Label>
+          <input
+            className='w-full rounded-lg bg-white p-2 pl-4'
+            placeholder='Enter Reference 2'
+          />
+        </div>
+        <div>
+          <Label className='mb-2 block text-sm font-medium'>
+            CONTAINER Nr
+          </Label>
+          <input
+            className='w-full rounded-lg bg-white p-2 pl-4'
+            placeholder='Enter CONTAINER Nr'
+          />
+        </div>
+        <div>
+          <Label className='mb-2 block text-sm font-medium'>
+            BL NUMBER
+          </Label>
+          <input
+            className='w-full rounded-lg bg-white p-2 pl-4'
+            placeholder='Enter BL NUMBER'
+          />
+        </div>
+        <div>
+          <Label className='mb-2 block text-sm font-medium'>
+            STATUS
+          </Label>
+          <Select
+            value={advancedFilters.status}
+            onValueChange={(value) =>
+              setAdvancedFilters({
+                ...advancedFilters,
+                status: value
+              })
+            }
+          >
+            <SelectTrigger className='rounded-lg bg-white'>
+              <SelectValue placeholder='Select Status' />
+            </SelectTrigger>
+            <SelectContent className='productdevelopmentpopup'>
+              <SelectItem value='Open'>Open</SelectItem>
+              <SelectItem value='In Progress'>In Progress</SelectItem>
+              <SelectItem value='Completed'>Completed</SelectItem>
+              <SelectItem value='Rejected'>Rejected</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        {activeFilters.length > 0 && (
+          <div className='border-t border-gray-300 pt-1'>
+            <div className='h-1 w-full rounded bg-gray-300'></div>
+            <Label className='mb-3 block text-sm font-medium'>
+              Active Filters
+            </Label>
+            <div className='flex flex-wrap gap-2'>
+              {activeFilters.map(filter => (
+                <div
+                  key={filter.id}
+                  className='flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-700'
                 >
-                  <div className='p-4'>
-                    <div className='mb-6 flex items-center justify-between'>
-                      <h3 className='font-semibold'>Advanced Filters</h3>
-                      <Button
-                        variant='link'
-                        className='h-auto p-0 text-sm text-blue-600'
-                      >
-                        + Add More Filters
-                      </Button>
-                    </div>
-                    <div className='space-y-4'>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Select Type
-                        </Label>
-                        <Select>
-                          <SelectTrigger className='rounded-lg bg-white'>
-                            <SelectValue placeholder='Select' />
-                          </SelectTrigger>
-                          <SelectContent className=''>
-                            <SelectItem value='name1'>
-                              Supplier Name 1
-                            </SelectItem>
-                            <SelectItem value='name2'>
-                              Supplier Name 2
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Reference 1
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Reference 1'
-                          value={advancedFilters.reference1}
-                          onChange={e =>
-                            setAdvancedFilters({
-                              ...advancedFilters,
-                              reference1: e.target.value
-                            })
-                          }
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Reference 2
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Reference 2'
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          CONTAINER Nr
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter CONTAINER Nr'
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          BL NUMBER
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter BL NUMBER'
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          STATUS
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter STATUS'
-                          value={advancedFilters.status}
-                          onChange={e =>
-                            setAdvancedFilters({
-                              ...advancedFilters,
-                              status: e.target.value
-                            })
-                          }
-                        />
-                      </div>
-                      {activeFilters.length > 0 && (
-                        <div className='border-t border-gray-300 pt-1'>
-                          <div className='h-1 w-full rounded bg-gray-300'></div>
-                          <Label className='mb-3 block text-sm font-medium'>
-                            Active Filters
-                          </Label>
-                          <div className='flex flex-wrap gap-2'>
-                            {activeFilters.map(filter => (
-                              <div
-                                key={filter.id}
-                                className='flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-700'
-                              >
-                                <span>{filter.name}</span>
-                                <Button
-                                  variant='ghost'
-                                  size='icon'
-                                  className='h-4 w-4 rounded-full hover:bg-blue-200'
-                                  onClick={() => removeFilter(filter.id)}
-                                >
-                                  <X className='h-3 w-3' />
-                                </Button>
-                              </div>
-                            ))}
-                          </div>
-                          <div className='mt-4 h-1 w-full rounded bg-gray-300'></div>
-                        </div>
-                      )}
-                      <div className='flex items-center justify-between pt-6'>
-                        <Button
-                          variant='link'
-                          className='flex h-auto items-center gap-1 p-0 text-sm text-red-600'
-                          onClick={clearAllFilters}
-                        >
-                          <Trash2 className='h-4 w-4' />
-                          Clear All Filters
-                        </Button>
+                  <span>{filter.name}</span>
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    className='h-4 w-4 rounded-full hover:bg-blue-200'
+                    onClick={() => removeFilter(filter.id)}
+                  >
+                    <X className='h-3 w-3' />
+                  </Button>
+                </div>
+              ))}
+            </div>
+            <div className='mt-4 h-1 w-full rounded bg-gray-300'></div>
+          </div>
+        )}
+        <div className='flex items-center justify-between pt-6'>
+          <Button
+            variant='link'
+            className='flex h-auto items-center gap-1 p-0 text-sm text-red-600'
+            onClick={clearAllFilters}
+          >
+            <Trash2 className='h-4 w-4' />
+            Clear All Filters
+          </Button>
 
-                        <Button
-                          className='sideBar rounded-lg px-6 py-2 text-white'
-                          onClick={() => {
-                            // Only update filters for keys that exist in filterState
-                            ;(
-                              Object.entries(advancedFilters) as [
-                                AdvancedFilterKeys,
-                                string
-                              ][]
-                            )
-                              .filter(([key]) => key in filterState)
-                              .forEach(([key, value]) => {
-                                updateFilter(
-                                  key as keyof typeof filterState,
-                                  value
-                                )
-                              })
-                            setIsPopoverOpen(false) // Close the filter popover
-                          }}
-                        >
-                          Apply Filters
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </PopoverContent>
-              </Popover>
+          <Button
+            className='sideBar rounded-lg px-6 py-2 text-white'
+            onClick={() => {
+              // Only update filters for keys that exist in filterState
+              ; (
+                Object.entries(advancedFilters) as [
+                  AdvancedFilterKeys,
+                  string
+                ][]
+              )
+                .filter(([key]) => key in filterState)
+                .forEach(([key, value]) => {
+                  updateFilter(
+                    key as keyof typeof filterState,
+                    value
+                  )
+                })
+              setIsPopoverOpen(false) // Close the filter popover
+            }}
+          >
+            Apply Filters
+          </Button>
+        </div>
+      </div>
+    </div>
+  </PopoverContent>
+</Popover>
 
               <Popover
                 open={isSharePopoverOpen}
@@ -1090,22 +1097,22 @@ const taskHeaders: Array<{ key: keyof TaskSummary; label: string }> = [
               />
             </div>
 
-                        <Select value={filterState.country || 'all'} onValueChange={(val) => updateFilter('country', val)}>
-  <SelectTrigger className='h-10 w-full rounded-3xl bg-white sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[130px]'>
-    <SelectValue placeholder="Select Country" />
-  </SelectTrigger>
-  <SelectContent className='productdevelopmentpopup'>
-    <SelectItem value='all'>All</SelectItem>
-    {availableCountries.map((countryItem) => (
-      <SelectItem key={countryItem.id} value={countryItem.id}>
-        <div className='flex items-center gap-2'>
-          <Flag className='h-3 w-4 fill-current' />
-          {countryItem.name}
-        </div>
-      </SelectItem>
-    ))}
-  </SelectContent>
-</Select>
+            <Select value={filterState.country || 'all'} onValueChange={(val) => updateFilter('country', val)}>
+              <SelectTrigger className='h-10 w-full rounded-3xl bg-white sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[130px]'>
+                <SelectValue placeholder="Select Country" />
+              </SelectTrigger>
+              <SelectContent className='productdevelopmentpopup'>
+                <SelectItem value='all'>All</SelectItem>
+                {availableCountries.map((countryItem) => (
+                  <SelectItem key={countryItem.id} value={countryItem.id}>
+                    <div className='flex items-center gap-2'>
+                      <Flag className='h-3 w-4 fill-current' />
+                      {countryItem.name}
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
             {/* <Button
               variant='outline'

@@ -1524,9 +1524,9 @@ export default function FiltersHeader() {
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
-                  className='productdevelopmentpopup w-80 p-0 text-[#012F53] md:w-96'
-                  align='center'
-                >
+  className='productdevelopmentpopup h-fit w-80 overflow-y-auto p-0 text-[#012F53] md:h-[500px] md:w-96'
+  align='center'
+>
                   <div className='p-4'>
                     <div className='mb-6 flex items-center justify-between'>
                       <h3 className='font-semibold'>Advanced Filters</h3>

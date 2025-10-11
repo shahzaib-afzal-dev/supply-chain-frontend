@@ -13,7 +13,8 @@ import { toast } from 'react-toastify'
 import {
   updatePurchaseOrderAsync,
   deletePurchaseOrderAsync,
-  updateOrderStatusAsync
+  updateOrderStatusAsync,
+  getAllPurchaseOrdersAsync
 } from '@/store/modules/purchaseorder/thunks'
 import MenuPopover from '../../MenuPopover'
 import DeleteConfirmationDialog from '@/components/organism/dashboard/DeleteConfirmationDialog'
@@ -176,19 +177,24 @@ export default function LogisticsStatus() {
   const [columnLoading, setColumnLoading] = useState<ColumnLoadingState>({})
 
   useEffect(() => {
-    setDisplayedOrders(filteredOrders)
-  }, [filteredOrders])
+  const validOrders = filteredOrders.filter(order => order && order._id);
+  console.log('Invalid orders filtered out:', filteredOrders.length - validOrders.length);
+  console.log('Sample filteredOrders:', filteredOrders.slice(0, 2)); // Log first few for inspection
+  setDisplayedOrders(validOrders);
+}, [filteredOrders])
 
   useEffect(() => {
     const currentStatuses = getColumnHeaders(selected)
     const groupedOrders = currentStatuses.map(status => ({
       id: status.toLowerCase().replace(/\s+/g, '-'),
       title: status,
-      orders: displayedOrders.filter(
-        order =>
-          order.status === statusMapping[status.toUpperCase()] ||
-          order.status === status
-      )
+    orders: displayedOrders.filter(
+  order =>
+    order &&
+    order._id &&
+    (order.status === statusMapping[status.toUpperCase()] ||
+    order.status === status)
+)
     }))
 
     setColumns(groupedOrders)
@@ -219,16 +225,16 @@ export default function LogisticsStatus() {
     setDragOverColumn(columnId)
   }
 
-  const handleDragOverOrder = (e: React.DragEvent, orderId: string) => {
-    e.preventDefault()
-    if (draggedOrder?.orderId === orderId) return
+ const handleDragOverOrder = (e: React.DragEvent, orderId: string) => {
+  e.preventDefault()
+  if (!orderId || draggedOrder?.orderId === orderId) return
 
-    setDragOverOrderId(orderId)
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
-    const y = e.clientY - rect.top
-    const position = y < rect.height / 2 ? 'top' : 'bottom'
-    setDragOverPosition(position)
-  }
+  setDragOverOrderId(orderId)
+  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+  const y = e.clientY - rect.top
+  const position = y < rect.height / 2 ? 'top' : 'bottom'
+  setDragOverPosition(position)
+}
 
   const handleDragLeave = () => {
     setDragOverOrderId(null)
@@ -242,6 +248,12 @@ export default function LogisticsStatus() {
 
     if (sourceColumnId === targetColumnId) return
 
+
+if (!orderId || !sourceColumnId) {
+  console.warn('Invalid drag data'); // For debugging
+  return; // Exit early without changes
+}
+
     setColumnLoading(prev => ({ ...prev, [targetColumnId]: true }))
 
     // Take snapshot for revert
@@ -251,32 +263,32 @@ export default function LogisticsStatus() {
 
     // Optimistic UI update
     setColumns(prevColumns => {
-      const newColumns = JSON.parse(JSON.stringify(prevColumns)) as ColumnType[]
-      const sourceIndex = newColumns.findIndex(col => col.id === sourceColumnId)
-      const targetIndex = newColumns.findIndex(col => col.id === targetColumnId)
-      if (sourceIndex === -1 || targetIndex === -1) return prevColumns
+  const newColumns = JSON.parse(JSON.stringify(prevColumns)) as ColumnType[]
+  const sourceIndex = newColumns.findIndex(col => col.id === sourceColumnId)
+  const targetIndex = newColumns.findIndex(col => col.id === targetColumnId)
+  if (sourceIndex === -1 || targetIndex === -1) return prevColumns
 
-      const orderIdx = newColumns[sourceIndex].orders.findIndex(
-        o => o._id === orderId
-      )
-      if (orderIdx === -1) return prevColumns
+  const orderIdx = newColumns[sourceIndex].orders.findIndex(
+    o => o?._id === orderId
+  )
+  if (orderIdx === -1) return prevColumns
 
-      const [movedOrder] = newColumns[sourceIndex].orders.splice(orderIdx, 1)
+  const [movedOrder] = newColumns[sourceIndex].orders.splice(orderIdx, 1)
 
-      let insertIndex = newColumns[targetIndex].orders.length
-      if (dragOverOrderId) {
-        const targetOrderIdx = newColumns[targetIndex].orders.findIndex(
-          o => o._id === dragOverOrderId
-        )
-        if (targetOrderIdx !== -1) {
-          insertIndex =
-            dragOverPosition === 'top' ? targetOrderIdx : targetOrderIdx + 1
-        }
-      }
-      newColumns[targetIndex].orders.splice(insertIndex, 0, movedOrder)
+  let insertIndex = newColumns[targetIndex].orders.length
+  if (dragOverOrderId) {
+    const targetOrderIdx = newColumns[targetIndex].orders.findIndex(
+      o => o?._id === dragOverOrderId
+    )
+    if (targetOrderIdx !== -1) {
+      insertIndex =
+        dragOverPosition === 'top' ? targetOrderIdx : targetOrderIdx + 1
+    }
+  }
+  newColumns[targetIndex].orders.splice(insertIndex, 0, movedOrder)
 
-      return newColumns
-    })
+  return newColumns
+})
 
     // Get new status from target column
     const targetColumn = columns.find(col => col.id === targetColumnId)
@@ -301,6 +313,14 @@ export default function LogisticsStatus() {
         })
       ).unwrap()
       toast.success('Order status updated!')
+      dispatch(
+    getAllPurchaseOrdersAsync({
+      page: 1,
+      limit: 100,
+      status: '',
+      orderType: ''
+    })
+  );
     } catch (error) {
       if (revertSnapshotRef.current) {
         setColumns(revertSnapshotRef.current)
@@ -455,8 +475,8 @@ export default function LogisticsStatus() {
                 <button
                   onClick={() => handleClick(label)}
                   className={`${selected === label
-                      ? 'shipmentTabsButton text-white'
-                      : 'bg-transparent text-blue-900'
+                    ? 'shipmentTabsButton text-white'
+                    : 'bg-transparent text-blue-900'
                     } rounded-full px-4 text-sm ${index !== buttonLabels.length - 1 ? 'border-r' : ''}`}
                 >
                   {label}
@@ -492,16 +512,18 @@ export default function LogisticsStatus() {
                 {column.orders.length > 0 ? (
                   column.orders.map((order, index) => (
                     <div
-                      key={order._id}
+                      key={order._id || `invalid-order-${index}`}
                       id={`order-${order._id}`}
                       className='draggable-order relative cursor-pointer p-2 transition-all duration-300 ease-in-out'
-                      draggable
+                      draggable={!!order._id}
                       onDragStart={e => {
-                        e.stopPropagation()
-                        if (order._id) {
-                          handleDragStart(e, order._id, column.id, index)
-                        }
-                      }}
+    e.stopPropagation()
+    if (order._id) {
+      handleDragStart(e, order._id, column.id, index)
+    } else {
+      e.preventDefault(); 
+    }
+  }}
                       onDragOver={e => handleDragOverOrder(e, order._id)}
                       onDragLeave={handleDragLeave}
                       onDragEnd={handleDragEnd}

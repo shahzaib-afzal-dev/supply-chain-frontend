@@ -144,23 +144,23 @@ export default function ProcessStatus({ title }: ProcessStatusProps) {
   }
 
   const getStatusColor = (status: string) => {
-  switch (status) {
-    case 'Issued':
-      return 'bg-gray-100 text-gray-700'
-    case 'In Progress':
-      return 'bg-yellow-100 text-yellow-700'
-    case 'Confirmed':
-      return 'bg-blue-100 text-blue-700'
-    case 'Rejected':
-      return 'bg-red-100 text-red-700'
-    case 'Completed':
-      return 'bg-green-100 text-green-700'
-    case 'Cancelled':
-      return 'bg-orange-100 text-orange-700'
-    default:
-      return 'bg-yellow-100 text-yellow-700'
+    switch (status) {
+      case 'Issued':
+        return 'bg-gray-100 text-gray-700'
+      case 'In Progress':
+        return 'bg-yellow-100 text-yellow-700'
+      case 'Confirmed':
+        return 'bg-blue-100 text-blue-700'
+      case 'Rejected':
+        return 'bg-red-100 text-red-700'
+      case 'Completed':
+        return 'bg-green-100 text-green-700'
+      case 'Cancelled':
+        return 'bg-orange-100 text-orange-700'
+      default:
+        return 'bg-yellow-100 text-yellow-700'
+    }
   }
-}
 
   // Filter based on title (adapt as needed; example logic)
   const ordersToDisplay = filteredOrders.filter(order => {
@@ -290,17 +290,17 @@ export default function ProcessStatus({ title }: ProcessStatusProps) {
                           <div className='text-gray-600'>{order.lines?.[0]?.item?.name || 'N/A'}</div>
                         </div>
                       </td>
-                     <td className='px-4'>
-  <div className='space-y-2 whitespace-nowrap'>
-    <span
-      className={`inline-flex items-center rounded-full px-3 py-1 text-sm ${getStatusColor(order.status)}`}
-    >
-      • {order.status}
-    </span>
-    <br />
-    <span className='text-sm text-gray-500'>{dayjs(order.createdAt).format('DD MMM YYYY')}</span>
-  </div>
-</td>
+                      <td className='px-4'>
+                        <div className='space-y-2 whitespace-nowrap'>
+                          <span
+                            className={`inline-flex items-center rounded-full px-3 py-1 text-sm ${getStatusColor(order.status)}`}
+                          >
+                            • {order.status}
+                          </span>
+                          <br />
+                          <span className='text-sm text-gray-500'>{dayjs(order.createdAt).format('DD MMM YYYY')}</span>
+                        </div>
+                      </td>
                       <td className='px-4'>
                         <div className='flex items-center gap-2'>
                           <div className='flex items-center gap-1'>

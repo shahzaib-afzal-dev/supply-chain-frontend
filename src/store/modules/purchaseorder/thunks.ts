@@ -240,7 +240,7 @@ export const updateOrderStatusAsync = createAsyncThunk(
       const response = await api.put<{
         success: boolean
         message: string
-        order: PurchaseOrder
+        order?: PurchaseOrder
       }>(
         `/purchase-order/${id}/status`,
         { status, notes },

@@ -4,7 +4,13 @@ import React, { Fragment, useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import Input from '@/components/ui/Input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Line, PurchaseOrder, DeliverySchedule } from '@/store/modules/purchaseorder/types';  // Updated import
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { addPurchaseOrderLineAsync } from '@/store/modules/purchaseorder/thunks';
@@ -87,18 +93,26 @@ const AddOrderLineModal: React.FC<AddOrderLineModalProps> = ({ isOpen, setIsOpen
     }
   }, [isItemDialogOpen, itemsData.length, dispatch]);
 
+  const capitalizeEnum = (value: string): string => {
+    return value.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ');
+  };
+
   const handleInputChange = (
     field: string,
     value: string,
     nested?: keyof Partial<Line>
   ) => {
+    let parsedValue: string | number = value;
+    if (['grossPrice', 'discountPercentage', 'netPrice', 'netWeight'].includes(field)) {
+      parsedValue = Number(value) || 0;
+    } else if (['process', 'logistics'].includes(field)) {
+      parsedValue = capitalizeEnum(value); // Normalize casing for enums
+    }
+
     setFormData((prev: Partial<Line>): Partial<Line> => {
       if (nested) {
         const nestedValue = prev[nested];
         if (nestedValue && typeof nestedValue === 'object' && !Array.isArray(nestedValue) && nestedValue !== null) {
-          const parsedValue = ['grossPrice', 'discountPercentage', 'netPrice', 'netWeight'].includes(field)
-            ? Number(value) || 0
-            : value;
           return {
             ...prev,
             [nested]: { ...nestedValue, [field]: parsedValue }
@@ -131,24 +145,33 @@ const AddOrderLineModal: React.FC<AddOrderLineModalProps> = ({ isOpen, setIsOpen
         return {
           ...prev,
           deliverySchedule: prev.deliverySchedule
-            ? [{ ...prev.deliverySchedule[0], status: value as DeliverySchedule['status'] }]
-            : [{ status: value as DeliverySchedule['status'], date: '', quantity: 0, location: '', logisticalStatus: 'Open' }]
+            ? [{ ...prev.deliverySchedule[0], status: parsedValue as DeliverySchedule['status'] }]
+            : [{ status: parsedValue as DeliverySchedule['status'], date: '', quantity: 0, location: '', logisticalStatus: 'Open' }]
         };
       } else if (field === 'logistics') {
         return {
           ...prev,
           deliverySchedule: prev.deliverySchedule
-            ? [{ ...prev.deliverySchedule[0], logisticalStatus: value as DeliverySchedule['logisticalStatus'] }]
-            : [{ logisticalStatus: value as DeliverySchedule['logisticalStatus'], date: '', quantity: 0, location: '', status: 'In Progress' }]
+            ? [{ ...prev.deliverySchedule[0], logisticalStatus: parsedValue as DeliverySchedule['logisticalStatus'] }]
+            : [{ logisticalStatus: parsedValue as DeliverySchedule['logisticalStatus'], date: '', quantity: 0, location: '', status: 'In Progress' }]
         };
       } else if (field === 'itemManagement') {
         return { ...prev, itemManagement: value };
+      } else if (field === 'position') {
+        return { ...prev, position: value };
+      } else if (field === 'salesOrderNumber') {
+        return { ...prev, salesOrderNumber: value };
       }
       return { ...prev, [field]: value };
     });
   };
 
   const handleSubmit = async () => {
+
+    if (order?.status === 'Completed') {
+      toast.error('Cannot add lines to a completed order');
+      return;
+    }
     if (!acceptTerms) {
       toast.error('Please accept terms and conditions');
       return;
@@ -173,6 +196,13 @@ const AddOrderLineModal: React.FC<AddOrderLineModalProps> = ({ isOpen, setIsOpen
     }
     if (formData.prices?.netPrice == null || formData.prices.netPrice < 0) {
       newErrors['netPrice'] = 'Net Price must be non-negative';
+    }
+
+    if (!formData.deliverySchedule?.[0]?.status) {
+      newErrors['process'] = 'Process status is required';
+    }
+    if (!formData.deliverySchedule?.[0]?.logisticalStatus) {
+      newErrors['logistics'] = 'Logistics status is required';
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -213,81 +243,134 @@ const AddOrderLineModal: React.FC<AddOrderLineModalProps> = ({ isOpen, setIsOpen
             <p className="text-sm text-gray-600 mb-4">Put your data according to these field of OneSCP?</p>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-4">
-                <Input
-                  label="Purchase Order Line"
-                  placeholder="Enter Purchase Order Line"
-                  value={formData.position || ''}
-                  onChange={(e) => handleInputChange('position', e.target.value)}
-                />
-                <div className="relative">
-                  <Input
-                    label="Items"
-                    placeholder="Select Item"
-                    value={formData.item?.number || ''}
-                    onChange={() => { }}  // Read-only, no change handler
-                    readOnly
-                    className={errors.item ? 'border-red-300' : ''}
-                  />
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="absolute right-2 top-9 h-8 w-8"
-                    onClick={openItemDialog}
-                  >
-                    <MoreHorizontal className="h-4 w-4" />
-                  </Button>
+                <div className="flex flex-col space-y-1">
+                  <p className="text-sm font-medium">Purchase Order Line</p>
+                  <div className={`bg-gray-100 rounded-md px-3 py-2 ${errors.position ? 'border border-red-500' : ''}`}>
+                    <input
+                      type="text"
+                      className="bg-transparent outline-none w-full text-sm px-1"
+                      value={formData.position || ''}
+                      onChange={(e) => handleInputChange('position', e.target.value)}
+                    />
+                  </div>
                 </div>
-                <Input
-                  label="First Delivery"
-                  type="date"
-                  placeholder="dd/mm/yyyy"
-                  value={formData.deliverySchedule?.[0].date || ''}
-                  onChange={(e) => handleInputChange('firstDelivery', e.target.value)}
-                  className={errors.date ? 'border-red-300' : ''}
-                />
-                <Input
-                  label="Process"
-                  placeholder="Enter Process"
-                  value={formData.deliverySchedule?.[0].status || ''}
-                  onChange={(e) => handleInputChange('process', e.target.value)}
-                />
+                <div className="flex flex-col space-y-1">
+                  <p className="text-sm font-medium">Items</p>
+                  <div className={`bg-gray-100 rounded-md px-3 py-2 relative ${errors.item ? 'border border-red-500' : ''}`}>
+                    <input
+                      type="text"
+                      className="bg-transparent outline-none w-full text-sm px-1 pr-8"
+                      value={formData.item?.number || ''}
+                      readOnly
+                    />
+                    <button
+                      type="button"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 text-xl"
+                      onClick={openItemDialog}
+                    >
+                      ...
+                    </button>
+                  </div>
+                </div>
+                <div className="flex flex-col space-y-1">
+                  <p className="text-sm font-medium">First Delivery</p>
+                  <div className={`bg-gray-100 rounded-md px-3 py-2 ${errors.date ? 'border border-red-500' : ''}`}>
+                    <input
+                      type="date"
+                      className="bg-transparent outline-none w-full text-sm px-1"
+                      value={formData.deliverySchedule?.[0].date || ''}
+                      onChange={(e) => handleInputChange('firstDelivery', e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-col space-y-1">
+                  <p className="text-sm font-medium">Process</p>
+                  <div className={`bg-gray-100 rounded-md px-3 ${errors.process ? 'border border-red-500' : ''}`}>
+                    <Select
+                      value={formData.deliverySchedule?.[0].status || ''}
+                      onValueChange={(value) => handleInputChange('process', value)}
+                    >
+                      <SelectTrigger className="bg-transparent border-0 outline-none w-full text-sm px-1">
+                        <SelectValue placeholder="Select Process" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Issued">Issued</SelectItem>
+                        <SelectItem value="In Progress">In Progress</SelectItem>
+                        <SelectItem value="Confirmed">Confirmed</SelectItem>
+                        <SelectItem value="Completed">Completed</SelectItem>
+                        <SelectItem value="Cancelled">Cancelled</SelectItem>
+                        <SelectItem value="Rejected">Rejected</SelectItem>
+                        <SelectItem value="Reopened">Reopened</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
               </div>
               <div className="space-y-4">
-                <Input
-                  label="Sales Order Line"
-                  placeholder="Enter Sales Order Line"
-                  value={formData.salesOrderNumber || ''}
-                  onChange={(e) => handleInputChange('salesOrderNumber', e.target.value)}
-                />
-                <Input
-                  label="Quantity"
-                  type="number"
-                  placeholder="Enter Quantity"
-                  value={formData.deliverySchedule?.[0].quantity?.toString() || ''}
-                  onChange={(e) => handleInputChange('quantity', e.target.value)}
-                  className={errors.quantity ? 'border-red-300' : ''}
-                />
-                <Input
-                  label="Net Price"
-                  type="number"
-                  placeholder="Enter Net Price"
-                  value={formData.prices?.netPrice?.toString() || ''}
-                  onChange={(e) => handleInputChange('netPrice', e.target.value, 'prices')}
-                  className={errors.netPrice ? 'border-red-300' : ''}
-                />
-                <Input
-                  label="Logistics"
-                  placeholder="Enter Logistics"
-                  value={formData.deliverySchedule?.[0].logisticalStatus || ''}
-                  onChange={(e) => handleInputChange('logistics', e.target.value)}
-                />
-                <Input
-                  label="Location"
-                  placeholder="Enter Location"
-                  value={formData.deliverySchedule?.[0].location || ''}
-                  onChange={(e) => handleInputChange('location', e.target.value)}
-                  className={errors.location ? 'border-red-300' : ''}
-                />
+                <div className="flex flex-col space-y-1">
+                  <p className="text-sm font-medium">Sales Order Line</p>
+                  <div className={`bg-gray-100 rounded-md px-3 py-2 ${errors.salesOrderNumber ? 'border border-red-500' : ''}`}>
+                    <input
+                      type="text"
+                      className="bg-transparent outline-none w-full text-sm px-1"
+                      value={formData.salesOrderNumber || ''}
+                      onChange={(e) => handleInputChange('salesOrderNumber', e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-col space-y-1">
+                  <p className="text-sm font-medium">Quantity</p>
+                  <div className={`bg-gray-100 rounded-md px-3 py-2 ${errors.quantity ? 'border border-red-500' : ''}`}>
+                    <input
+                      type="number"
+                      className="bg-transparent outline-none w-full text-sm px-1"
+                      value={formData.deliverySchedule?.[0].quantity?.toString() || ''}
+                      onChange={(e) => handleInputChange('quantity', e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-col space-y-1">
+                  <p className="text-sm font-medium">Net Price</p>
+                  <div className={`bg-gray-100 rounded-md px-3 py-2 ${errors.netPrice ? 'border border-red-500' : ''}`}>
+                    <input
+                      type="number"
+                      className="bg-transparent outline-none w-full text-sm px-1"
+                      value={formData.prices?.netPrice?.toString() || ''}
+                      onChange={(e) => handleInputChange('netPrice', e.target.value, 'prices')}
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-col space-y-1">
+                  <p className="text-sm font-medium">Logistics</p>
+                  <div className={`bg-gray-100 rounded-md px-3 ${errors.logistics ? 'border border-red-500' : ''}`}>
+                    <Select
+                      value={formData.deliverySchedule?.[0].logisticalStatus || ''}
+                      onValueChange={(value) => handleInputChange('logistics', value)}
+                    >
+                      <SelectTrigger className="bg-transparent border-0 outline-none w-full text-sm px-1">
+                        <SelectValue placeholder="Select Logistics" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Open">Open</SelectItem>
+                        <SelectItem value="Produced">Produced</SelectItem>
+                        <SelectItem value="Ready to Ship">Ready to Ship</SelectItem>
+                        <SelectItem value="Shipped">Shipped</SelectItem>
+                        <SelectItem value="Delivered">Delivered</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="flex flex-col space-y-1">
+                  <p className="text-sm font-medium">Location</p>
+                  <div className={`bg-gray-100 rounded-md px-3 py-2 ${errors.location ? 'border border-red-500' : ''}`}>
+                    <input
+                      type="text"
+                      className="bg-transparent outline-none w-full text-sm px-1"
+                      value={formData.deliverySchedule?.[0].location || ''}
+                      onChange={(e) => handleInputChange('location', e.target.value)}
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 

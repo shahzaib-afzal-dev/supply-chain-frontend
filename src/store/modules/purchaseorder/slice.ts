@@ -195,33 +195,24 @@ const purchaseOrderSlice = createSlice({
       //case for stutus update
 
       // Add this case to your extraReducers
-      .addCase(updateOrderStatusAsync.pending, state => {
-        state.loading = true
-        state.error = null
+      .addCase(updateOrderStatusAsync.pending, (state) => {
+        state.loading = true;
+        state.error = null;
       })
       .addCase(updateOrderStatusAsync.fulfilled, (state, action) => {
-        state.loading = false
-
-        // Update the specific order in the orders array
-        const updatedOrder = action.payload.order
-        const index = state.orders.findIndex(
-          order => order._id === updatedOrder._id
-        )
-
-        if (index !== -1) {
-          state.orders[index] = updatedOrder
-        }
-
-        // Also update currentOrder if it's the one being updated
-        if (state.currentOrder && state.currentOrder._id === updatedOrder._id) {
-          state.currentOrder = updatedOrder
+        state.loading = false;
+        const updatedOrder = action.payload.order;
+        if (updatedOrder && updatedOrder._id) {  // Guard against undefined or missing _id
+          const index = state.orders.findIndex(o => o._id === updatedOrder._id);
+          if (index !== -1) {
+            state.orders[index] = { ...state.orders[index], ...updatedOrder };  // Merge to update
+          }
         }
       })
       .addCase(updateOrderStatusAsync.rejected, (state, action) => {
-        state.loading = false
-        state.error = action.payload as string
+        state.loading = false;
+        state.error = action.payload as string;
       })
-
       .addCase(addPurchaseOrderDocumentAsync.pending, state => {
         state.loading = true
         state.error = null

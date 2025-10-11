@@ -108,102 +108,105 @@ export function OrderFilterProvider({ children }: { children: ReactNode }) {
     }))
   }
 
-  const filteredOrders = orders.filter(order => {
-    // Search keyword filter (search through key fields)
-    if (filterState.searchKeyword) {
-      const keyword = filterState.searchKeyword.toLowerCase()
-      const searchableText = [
-       isParty(order.createdBy) ? order.createdBy.name : order.createdBy,
-       isParty(order.supplierId) ? order.supplierId.name : order.supplierId || '',
-        order.purchaseOrderNumber,
-        order.status,
-        order.logisticalStatus,
-        order.orderType,
-        order.createdAt,
-        order.updatedAt,
-        order.supplierAccountNumber,
-        order.reference1,
-        order.reference2,
-      ]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase()
-      if (!searchableText.includes(keyword)) return false
-    }
-    if (
-      filterState.createdBy &&
-       (
+const filteredOrders = orders.filter(order => {
+  if (!order || !order._id) return false;
+
+  // Search keyword filter (search through key fields)
+  if (filterState.searchKeyword) {
+    const keyword = filterState.searchKeyword.toLowerCase()
+    const searchableText = [
+      isParty(order.createdBy) ? order.createdBy.name : order.createdBy,
+      isParty(order.supplierId) ? order.supplierId.name : order.supplierId || '',
+      order.purchaseOrderNumber,
+      order.status,
+      order.logisticalStatus,
+      order.orderType,
+      order.createdAt,
+      order.updatedAt,
+      order.supplierAccountNumber,
+      order.reference1,
+      order.reference2,
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
+    if (!searchableText.includes(keyword)) return false
+  }
+
+  if (
+    filterState.createdBy &&
+    (
       isParty(order.createdBy)
         ? !order.createdBy.name?.includes(filterState.createdBy)
-        : !order.createdBy?.includes(filterState.createdBy) // 
+        : !order.createdBy?.includes(filterState.createdBy)
     )
-    ) {
-      console.log('Filtering out order due to createdBy mismatch:', order)
-      return false
-    }
-
-    // Reference1 filter (purchaseOrderNumber)
-    if (
-      filterState.reference1 &&
-      !order.purchaseOrderNumber
-        ?.toLowerCase()
-        .includes(filterState.reference1.toLowerCase())
-    ) {
-      return false
-    }
-
-   if (filterState.country && filterState.country !== 'all') {
-  // Normalize to uppercase for comparison (your data uses 'US', filter uses 'us')
-  const selectedCode = filterState.country.toUpperCase();
-  const orderCountryCode = order.destination?.countryCodeIso2?.toUpperCase() || '';
-  if (orderCountryCode !== selectedCode) {
-    return false;
+  ) {
+    console.log('Filtering out order due to createdBy mismatch:', order)
+    return false
   }
-}
 
-    // Reference2 filter (map to supplierAccountNumber as example)
-    if (
-      filterState.reference2 &&
-      !order.supplierAccountNumber
-        ?.toLowerCase()
-        .includes(filterState.reference2.toLowerCase())
-    ) {
-      return false
-    }
-    // Carrier filter (exact match - adjust to .includes() if partial match needed)
-   if (filterState.carrier) {
-      const selectedCarriers = filterState.carrier.split(',').map((c) => c.trim());
-      if (!selectedCarriers.includes(order.carrier)) {
-        return false;
-      }
-    }
+  // Reference1 filter (purchaseOrderNumber)
+  if (
+    filterState.reference1 &&
+    !order.purchaseOrderNumber
+      ?.toLowerCase()
+      .includes(filterState.reference1.toLowerCase())
+  ) {
+    return false
+  }
 
-    // Priority filter (exact match on order.priority)
-    if (filterState.priority && order.priority !== filterState.priority) {
-      return false
+  if (filterState.country && filterState.country !== 'all') {
+    // Normalize to uppercase for comparison (your data uses 'US', filter uses 'us')
+    const selectedCode = filterState.country.toUpperCase();
+    const orderCountryCode = order.destination?.countryCodeIso2?.toUpperCase() || '';
+    if (orderCountryCode !== selectedCode) {
+      return false;
     }
+  }
 
-    // Brand filter (text search on order.brand - if brand exists in data)
-    if (
-      filterState.brand &&
-      !order.brand?.toLowerCase().includes(filterState.brand.toLowerCase())
-    ) {
-      return false
+  // Reference2 filter (map to supplierAccountNumber as example)
+  if (
+    filterState.reference2 &&
+    !order.supplierAccountNumber
+      ?.toLowerCase()
+      .includes(filterState.reference2.toLowerCase())
+  ) {
+    return false
+  }
+
+  if (filterState.carrier) {
+    const selectedCarriers = filterState.carrier.split(',').map((c) => c.trim());
+    if (!selectedCarriers.includes(order.carrier)) {
+      return false;
     }
+  }
 
-    // Status filter (combine status + logisticalStatus)
-    if (
-      filterState.status &&
-      ![order.status, order.logisticalStatus].includes(
-        filterState.status as typeof order.status
-      )
-    ) {
-      return false
-    }
+  // Priority filter (exact match on order.priority)
+  if (filterState.priority && order.priority !== filterState.priority) {
+    return false
+  }
 
-    // Skip unmapped filters (e.g., carrier, priority) or add logic if API adds them
-    return true
-  })
+  // Brand filter (text search on order.brand - if brand exists in data)
+  if (
+    filterState.brand &&
+    !order.brand?.toLowerCase().includes(filterState.brand.toLowerCase())
+  ) {
+    return false
+  }
+
+  // Status filter (combine status + logisticalStatus)
+  if (
+    filterState.status &&
+    ![order.status, order.logisticalStatus].includes(
+      filterState.status as typeof order.status
+    )
+  ) {
+    return false
+  }
+
+  // Skip unmapped filters (e.g., carrier, priority) or add logic if API adds them
+  return true
+})
 
   return (
     <OrderFilterContext.Provider

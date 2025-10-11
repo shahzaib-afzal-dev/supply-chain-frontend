@@ -14,6 +14,9 @@ import { ToastContainer, toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import AddLable from './AddLable'
 import AttachFile from '@/components/organism/orders/AttachFile'
+import { useDispatch } from 'react-redux'
+import { AppDispatch } from '@/store'
+import { updateOrderStatusAsync, getPurchaseOrderByIdAsync } from '@/store/modules/purchaseorder/thunks'
 
 interface ActionsMenuProps {
   orderId?: string;
@@ -21,6 +24,7 @@ interface ActionsMenuProps {
 
 export default function ActionsMenu({ orderId }: ActionsMenuProps) {
   const [showStatusOptions, setShowStatusOptions] = useState(false)
+  const dispatch = useDispatch<AppDispatch>()
 
   // Handle resend action
   const handleResend = () => {
@@ -35,8 +39,20 @@ export default function ActionsMenu({ orderId }: ActionsMenuProps) {
     { label: 'Cancelled', value: 'cancelled' }
   ]
 
-  const updateStatus = (status: string) => {
-    toast.info(`Status updated to "${status}"`)
+  const updateStatus = async (value: string, label: string) => {
+    if (!orderId) {
+      toast.error('No order ID available')
+      return
+    }
+    try {
+      await dispatch(updateOrderStatusAsync({ id: orderId, status: value })).unwrap()
+
+        toast.success(`Status updated to "${label}"`)
+        // Refetch the order to update the Redux store and UI immediately
+        await dispatch(getPurchaseOrderByIdAsync(orderId))
+    } catch (error) {
+      toast.error(`Failed to update status: ${error as string}`)
+    }
   }
 
   return (
@@ -108,7 +124,7 @@ export default function ActionsMenu({ orderId }: ActionsMenuProps) {
                 {statuses.map(status => (
                   <DropdownMenuItem
                     key={status.value}
-                    onClick={() => updateStatus(status.label)}
+                    onClick={() => updateStatus(status.value, status.label)}
                   >
                     {status.label}
                   </DropdownMenuItem>

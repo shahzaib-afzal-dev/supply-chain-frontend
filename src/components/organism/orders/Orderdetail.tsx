@@ -48,6 +48,7 @@ const formatFileSize = (size?: number) => {
 }
 
 export default function Orderdetail({
+  // currentStep,
   order
 }: OrderProgressProps) {
   const [activeTab, setActiveTab] = React.useState('messages')
@@ -276,68 +277,64 @@ export default function Orderdetail({
             </div>
           ) : (
             <div className="max-h-64 overflow-y-auto space-y-2 rounded-xl">
-              {documentsLoading && (
-                <div key="loading" className="text-center py-4">
+              {documentsLoading ? (
+                <div className="text-center py-4">
                   <p className="text-sm text-gray-500">Loading documents...</p>
                 </div>
-              )}
-
-              {documentsError && (
-                <div key="error" className="text-center py-4">
+              ) : documentsError ? (
+                <div className="text-center py-4">
                   <p className="text-sm text-red-500">Error loading documents: {documentsError}</p>
                 </div>
-              )}
-
-              {!documentsLoading && documents.length === 0 && (
-                <div key="empty" className="text-center py-4">
+              ) : !documents || documents.length === 0 ? (
+                <div className="text-center py-4">
                   <p className="text-sm text-gray-500">No documents available yet.</p>
                 </div>
+              ) : (
+                documents.map((doc: Document) => (
+                  <div
+                    key={doc._id}
+                    className="group flex items-center border border-gray-300  bg-white justify-between px-3 py-1 rounded-xl hover:shadow-xl transition-shadow"
+                  >
+                    <div className="flex items-center space-x-3">
+                      <div className="p-1 rounded-lg border border-gray-300">
+                        <FileText
+                          // type={doc.type || doc.fileExtension || ''}
+                          className="h-5 w-5 text-gray-400 group-hover:text-blue-700"
+                        />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-gray-600 truncate group-hover:text-blue-700">
+                          {doc.name}
+                        </p>
+                        <p className="text-xs text-gray-400 group-hover:text-blue-700">
+                          {formatFileSize(doc.size)}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDownload(doc.url, doc.name)}
+                        className="text-gray-400 group-hover:text-blue-700 hover:bg-transparent"
+                      >
+                        <Download className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDeleteDocument(doc._id)}
+                        className={`${deletingDocument
+                          ? 'text-gray-400 cursor-not-allowed'
+                          : 'text-gray-400 group-hover:text-blue-700 hover:bg-transparent'
+                          }`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))
               )}
-
-              {documents.map((doc: Document) => (
-                <div
-                  key={doc._id}
-                  className="group flex items-center border border-gray-300  bg-white justify-between px-3 py-1 rounded-xl hover:shadow-xl transition-shadow"
-                >
-                  <div className="flex items-center space-x-3">
-                    <div className="p-1 rounded-lg border border-gray-300">
-                      <FileText
-                        // type={doc.type || doc.fileExtension || ''}
-                        className="h-5 w-5 text-gray-400 group-hover:text-blue-700"
-                      />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-600 truncate group-hover:text-blue-700">
-                        {doc.name}
-                      </p>
-                      <p className="text-xs text-gray-400 group-hover:text-blue-700">
-                        {formatFileSize(doc.size)}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleDownload(doc.url, doc.name)}
-                      className="text-gray-400 group-hover:text-blue-700 hover:bg-transparent"
-                    >
-                      <Download className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleDeleteDocument(doc._id)}
-                      className={`${deletingDocument
-                        ? 'text-gray-400 cursor-not-allowed'
-                        : 'text-gray-400 group-hover:text-blue-700 hover:bg-transparent'
-                        }`}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              ))}
             </div>
           )}
         </div>
