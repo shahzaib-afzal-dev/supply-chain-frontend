@@ -80,6 +80,7 @@ export interface TaskBase {
 
 export interface TaskSummary extends TaskBase {
   relatedOrder: string;
+  countryCode?: string; 
 }
 
 export interface TaskDetail extends TaskBase {

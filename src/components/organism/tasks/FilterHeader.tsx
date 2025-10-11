@@ -1198,7 +1198,7 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   Select,
   SelectContent,
@@ -1246,6 +1246,7 @@ import kimSvg from '@/assets/shipment/overview/carrier/kim.svg'
 import BellNotificationPopover from '../BellNotification'
 import { useTaskFilter } from '@/contexts/TaskFilterContext'
 import { TaskSummary } from '@/store/modules/task/types'
+import { getCountries } from '@/utils/locationData';
 
 export default function FiltersHeader() {
   const { filterState, updateFilter, clearAllFilters, addTask, filteredTasks } =
@@ -1260,6 +1261,7 @@ export default function FiltersHeader() {
   const [isETAPopoverOpen, setIsETAPopoverOpen] = useState(false)
   const [isPODPopoverOpen, setIsPODPopoverOpen] = useState(false)
   const [isPriorityPopoverOpen, setIsPriorityPopoverOpen] = useState(false)
+  const [availableCountries, setAvailableCountries] = useState<{ id: string; name: string }[]>([]);
 
   const [newTask, setNewTask] = useState({
     createdBy: '',
@@ -1282,6 +1284,12 @@ export default function FiltersHeader() {
     { id: 'cosco', name: CoscoSvg },
     { id: 'kim', name: kimSvg }
   ])
+
+
+  useEffect(() => {
+    const countries = getCountries();
+    setAvailableCountries(countries);
+  }, []);
 
   const toggleColumnVisibility = (columnId: string) => {
     const updatedColumns = filterState.columns.map(col =>
@@ -1393,22 +1401,22 @@ export default function FiltersHeader() {
     setIsPriorityPopoverOpen(false)
   }
   const taskHeaders: Array<{ key: keyof TaskSummary; label: string }> = [
-      { key: '_id', label: '_id' },
-      { key: 'title', label: 'Title' },
-      { key: 'description', label: 'Description' },
-      { key: 'status', label: 'Status' },
-      { key: 'priority', label: 'Priority' },
-      { key: 'assignedTo', label: 'Assigned To' },
-      { key: 'assignedBy', label: 'Assigned By' },
-      { key: 'reference1', label: 'Reference 1' },
-      { key: 'reference2', label: 'Reference 2' },
-      { key: 'orderNumber', label: 'Order Number' },
-      { key: 'purchaseOrder', label: 'Purchase Order' },
-      { key: 'type', label: 'Type' },
-      { key: 'createdAt', label: 'Created At' },
-      { key: 'dueDate', label: 'Due Date' },
-      { key: 'relatedOrder', label: 'Related Order' },
-    ]
+    { key: '_id', label: '_id' },
+    { key: 'title', label: 'Title' },
+    { key: 'description', label: 'Description' },
+    { key: 'status', label: 'Status' },
+    { key: 'priority', label: 'Priority' },
+    { key: 'assignedTo', label: 'Assigned To' },
+    { key: 'assignedBy', label: 'Assigned By' },
+    { key: 'reference1', label: 'Reference 1' },
+    { key: 'reference2', label: 'Reference 2' },
+    { key: 'orderNumber', label: 'Order Number' },
+    { key: 'purchaseOrder', label: 'Purchase Order' },
+    { key: 'type', label: 'Type' },
+    { key: 'createdAt', label: 'Created At' },
+    { key: 'dueDate', label: 'Due Date' },
+    { key: 'relatedOrder', label: 'Related Order' },
+  ]
 
   return (
     <div>
@@ -1455,46 +1463,22 @@ export default function FiltersHeader() {
                   onChange={e => updateFilter('searchKeyword', e.target.value)}
                 />
               </div>
-              <Select
-                value={filterState.country}
-                onValueChange={value => updateFilter('country', value)}
-              >
-                <SelectTrigger className='h-10 w-full rounded-3xl bg-white sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[130px]'>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className='productdevelopmentpopup'>
-                  <SelectItem value='us'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      United State
-                    </div>
-                  </SelectItem>
-                  <SelectItem value='ch'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      China
-                    </div>
-                  </SelectItem>
-                  <SelectItem value='ca'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      Canada
-                    </div>
-                  </SelectItem>
-                  <SelectItem value='gr'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      Germany
-                    </div>
-                  </SelectItem>
-                  <SelectItem value='uk'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      United Kingdom
-                    </div>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+             <Select value={filterState.country || 'all'} onValueChange={(val) => updateFilter('country', val)}>
+  <SelectTrigger className='h-10 w-full rounded-3xl bg-white sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[130px]'>
+    <SelectValue placeholder="Select Country" />
+  </SelectTrigger>
+  <SelectContent className='productdevelopmentpopup'>
+    <SelectItem value='all'>All</SelectItem>
+    {availableCountries.map((countryItem) => (
+      <SelectItem key={countryItem.id} value={countryItem.id}>
+        <div className='flex items-center gap-2'>
+          <Flag className='h-3 w-4 fill-current' />
+          {countryItem.name}
+        </div>
+      </SelectItem>
+    ))}
+  </SelectContent>
+</Select>
             </div>
           </div>
           {/* Right Section - Action Controls */}
@@ -2628,11 +2612,11 @@ export default function FiltersHeader() {
           <div className='flex items-center gap-2 overflow-x-auto sm:ml-auto sm:flex-shrink-0'>
             <ImportButton />
             <ExportButton<TaskSummary>
-                          data={filteredTasks || []}
-                          headers={taskHeaders}
-                          fileName='tasks_export.csv'
-                          disabled={!filteredTasks || filteredTasks.length === 0}
-                        />
+              data={filteredTasks || []}
+              headers={taskHeaders}
+              fileName='tasks_export.csv'
+              disabled={!filteredTasks || filteredTasks.length === 0}
+            />
             {/* <ExportButton /> */}
           </div>
         </div>

@@ -56,6 +56,7 @@ import type { PurchaseOrder } from '@/store/modules/purchaseorder/types' // If t
 import { createTaskAsync } from '@/store/modules/task/thunks'
 import { selectTaskCreateLoading } from '@/store/modules/task/selectors'
 import { TaskSummary } from '@/store/modules/task/types'
+import { getCountries } from '@/utils/locationData';
 // import { useAppDispatch, useAppSelector } from "@/store/hooks"
 // import { getTasksAsync } from "@/store/modules/task/thunks"
 // import { selectTasks, selectTasksLoading, selectTasksError } from "@/store/modules/task/selectors"
@@ -69,6 +70,7 @@ export default function TaskListViewHeader() {
   const companyUsers = useAppSelector(selectUsers)
   const orders = useAppSelector(selectPurchaseOrders)
   const hasFetchedOrders = useAppSelector(selectHasFetchedOrders)
+  const [availableCountries, setAvailableCountries] = useState<{ id: string; name: string }[]>([]);
 
   const ordersLoading = useAppSelector(selectPurchaseOrdersLoading)
   const createLoading = useAppSelector(selectTaskCreateLoading)
@@ -124,6 +126,11 @@ export default function TaskListViewHeader() {
     setActiveFilters(activeFilters.filter(filter => filter.id !== filterId))
   }
 
+
+  useEffect(() => {
+  const countries = getCountries();
+  setAvailableCountries(countries);
+}, []);
   // const clearAllFilters = () => {
   //   setActiveFilters([])
   // }
@@ -1083,46 +1090,22 @@ const taskHeaders: Array<{ key: keyof TaskSummary; label: string }> = [
               />
             </div>
 
-            <Select defaultValue='us'>
-              <SelectTrigger
-                aria-label='select country'
-                className='w-full rounded-3xl bg-white min-[640px]:w-[130px] xl:flex-shrink xl:flex-grow-0'
-              >
-                <SelectValue></SelectValue>
-              </SelectTrigger>
-              <SelectContent className='productdevelopmentpopup'>
-                <SelectItem value='us'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-3 w-4 fill-current' />
-                    United State
-                  </div>
-                </SelectItem>
-                <SelectItem value='ch'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-3 w-4 fill-current' />
-                    China
-                  </div>
-                </SelectItem>
-                <SelectItem value='ca'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-3 w-4 fill-current' />
-                    Canada
-                  </div>
-                </SelectItem>
-                <SelectItem value='gr'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-3 w-4 fill-current' />
-                    Germany
-                  </div>
-                </SelectItem>
-                <SelectItem value='uk'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-3 w-4 fill-current' />
-                    United Kingdom
-                  </div>
-                </SelectItem>
-              </SelectContent>
-            </Select>
+                        <Select value={filterState.country || 'all'} onValueChange={(val) => updateFilter('country', val)}>
+  <SelectTrigger className='h-10 w-full rounded-3xl bg-white sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[130px]'>
+    <SelectValue placeholder="Select Country" />
+  </SelectTrigger>
+  <SelectContent className='productdevelopmentpopup'>
+    <SelectItem value='all'>All</SelectItem>
+    {availableCountries.map((countryItem) => (
+      <SelectItem key={countryItem.id} value={countryItem.id}>
+        <div className='flex items-center gap-2'>
+          <Flag className='h-3 w-4 fill-current' />
+          {countryItem.name}
+        </div>
+      </SelectItem>
+    ))}
+  </SelectContent>
+</Select>
 
             {/* <Button
               variant='outline'

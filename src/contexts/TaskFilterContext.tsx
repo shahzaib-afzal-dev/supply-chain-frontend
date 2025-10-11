@@ -77,7 +77,7 @@ const TaskFilterContext = createContext<TaskFilterContextType | undefined>(
 
 const initialFilterState: FilterState = {
   searchKeyword: '',
-  country: 'us',
+  country: 'all',
   selectType: '',
   reference1: '',
   reference2: '',
@@ -195,6 +195,15 @@ export function TaskFilterProvider({ children }: { children: ReactNode }) {
     ) {
       return false
     }
+
+    if (filterState.country && filterState.country !== 'all') {
+  const selectedCode = filterState.country.toUpperCase();
+  // Assuming tasks have a 'countryCode' field (adjust based on your TaskSummary type; if not, add it or skip filtering)
+  const taskCountryCode = task.countryCode?.toUpperCase() || ''; // Replace 'countryCode' with actual field if exists
+  if (taskCountryCode !== selectedCode) {
+    return false;
+  }
+}
 
     // Priority filter
     if (filterState.priority) {

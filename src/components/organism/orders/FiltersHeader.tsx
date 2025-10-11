@@ -63,9 +63,9 @@ export default function FiltersHeader() {
   const [isPODPopoverOpen, setIsPODPopoverOpen] = useState(false)
   const { filterState, updateFilter, clearAllFilters, filteredOrders } =
     useOrderFilter()
-    const [availableCountries, setAvailableCountries] = useState<{ id: string; name: string }[]>([]);
-const [country, setCountry] = useState('all');
-const router = useRouter();
+  const [availableCountries, setAvailableCountries] = useState<{ id: string; name: string }[]>([]);
+  const [country, setCountry] = useState('all');
+  const router = useRouter();
   // type AdvancedFilterKeys = 'createdBy' | 'reference1' | 'reference2' | 'status'
 
   // const [advancedFilters, setAdvancedFilters] = useState({
@@ -95,9 +95,9 @@ const router = useRouter();
       updateFilter(key as keyof typeof filterState, value) // This now works since keys match FilterState
     })
     const newActive = Object.entries(advancedFilters)
-  .filter(([, value]) => value.trim() !== '' && value !== 'all')
-  .map(([key]) => ({ id: key.toUpperCase(), name: key.toUpperCase() }));
-setActiveFilters(newActive);
+      .filter(([, value]) => value.trim() !== '' && value !== 'all')
+      .map(([key]) => ({ id: key.toUpperCase(), name: key.toUpperCase() }));
+    setActiveFilters(newActive);
     // setIsPopoverOpen(false)
   }
 
@@ -123,19 +123,19 @@ setActiveFilters(newActive);
     key: keyof PurchaseOrder
     label: string
   }> = [
-    { key: '_id', label: 'ID' },
-    { key: 'purchaseOrderNumber', label: 'PO Number' },
-    { key: 'createdBy', label: 'Created By' },
-    { key: 'reference1', label: 'Reference 1' },
-    { key: 'reference2', label: 'Reference 2' },
-    { key: 'status', label: 'Status' },
-    { key: 'priority', label: 'Priority' },
-    // { key: 'recipient', label: 'Recipient' },
-    { key: 'carrier', label: 'Carrier' },
-    { key: 'brand', label: 'Brand' },
-    { key: 'createdAt', label: 'Created At' }
-    // Add other PurchaseOrder fields
-  ]
+      { key: '_id', label: 'ID' },
+      { key: 'purchaseOrderNumber', label: 'PO Number' },
+      { key: 'createdBy', label: 'Created By' },
+      { key: 'reference1', label: 'Reference 1' },
+      { key: 'reference2', label: 'Reference 2' },
+      { key: 'status', label: 'Status' },
+      { key: 'priority', label: 'Priority' },
+      // { key: 'recipient', label: 'Recipient' },
+      { key: 'carrier', label: 'Carrier' },
+      { key: 'brand', label: 'Brand' },
+      { key: 'createdAt', label: 'Created At' }
+      // Add other PurchaseOrder fields
+    ]
 
   // Update individual filter fields
   const handleFilterChange = (
@@ -221,9 +221,9 @@ setActiveFilters(newActive);
   }
 
   useEffect(() => {
-  const countries = getCountries();
-  setAvailableCountries(countries);
-}, []);
+    const countries = getCountries();
+    setAvailableCountries(countries);
+  }, []);
 
   return (
     <div>
@@ -267,25 +267,25 @@ setActiveFilters(newActive);
                   onChange={e => updateFilter('searchKeyword', e.target.value)}
                 />
               </div>
-             <Select value={country} onValueChange={(val) => {
-  setCountry(val);
-  updateFilter('country', val);  // Live update filter (add 'country' support in context if not already)
-}}>
-  <SelectTrigger className='h-10 w-full rounded-3xl bg-white sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[130px]'>
-    <SelectValue placeholder="Select Country" />
-  </SelectTrigger>
-  <SelectContent className='productdevelopmentpopup'>
-    <SelectItem value='all'>All</SelectItem>
-    {availableCountries.map((countryItem) => (
-      <SelectItem key={countryItem.id} value={countryItem.id}>
-        <div className='flex items-center gap-2'>
-          <Flag className='h-3 w-4 fill-current' />
-          {countryItem.name}
-        </div>
-      </SelectItem>
-    ))}
-  </SelectContent>
-</Select>
+              <Select value={country} onValueChange={(val) => {
+                setCountry(val);
+                updateFilter('country', val);  // Live update filter (add 'country' support in context if not already)
+              }}>
+                <SelectTrigger className='h-10 w-full rounded-3xl bg-white sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[130px]'>
+                  <SelectValue placeholder="Select Country" />
+                </SelectTrigger>
+                <SelectContent className='productdevelopmentpopup'>
+                  <SelectItem value='all'>All</SelectItem>
+                  {availableCountries.map((countryItem) => (
+                    <SelectItem key={countryItem.id} value={countryItem.id}>
+                      <div className='flex items-center gap-2'>
+                        <Flag className='h-3 w-4 fill-current' />
+                        {countryItem.name}
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
           {/* Right Section - Action Controls */}
@@ -499,7 +499,7 @@ setActiveFilters(newActive);
                           variant='link'
                           className='flex h-auto items-center gap-1 p-0 text-sm text-red-600'
                           onClick={handleClearAllFilters}
-                          // onClick={clearAllFilters}
+                        // onClick={clearAllFilters}
                         >
                           <Trash2 className='h-4 w-4' />
                           Clear All Filters
@@ -842,13 +842,13 @@ setActiveFilters(newActive);
                 </PopoverContent>
               </Popover>
               <Button
-              variant='outline'
-  className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[120px]'
-  onClick={() => router.push('/orders/create/1', { scroll: false })}
->
-  <PenSquare className='h-4 w-4 flex-shrink-0' />
-  <span className='truncate'>Add Order</span>
-</Button>
+                variant='outline'
+                className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[120px]'
+                onClick={() => router.push('/orders/create/1', { scroll: false })}
+              >
+                <PenSquare className='h-4 w-4 flex-shrink-0' />
+                <span className='truncate'>Add Order</span>
+              </Button>
 
               <Popover
                 open={isCarrierPopoverOpen}
