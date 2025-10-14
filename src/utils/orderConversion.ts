@@ -42,10 +42,10 @@ export const createSupplierAddressFromFormData = (
   formData: OrderFormData
 ): Address => ({
   addressLines: [formData.address, formData.address2].filter(Boolean),
-  postalCode: formData.supplierZipCode,
-  city: formData.supplierCity,
-  countryCodeIso2: formData.supplierCountry || 'US',
-  countryName: formData.supplierCountry
+  postalCode: formData.buyerZipCode,
+  city: formData.buyerCity,
+  countryCodeIso2: formData.buyerCountry || 'US',
+  countryName: formData.buyerCountry
 })
 
 // Helper for creating buyer address from form data
