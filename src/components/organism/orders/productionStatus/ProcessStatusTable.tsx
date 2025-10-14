@@ -305,17 +305,6 @@ export default function ProcessStatus({ title }: ProcessStatusProps) {
                         <div className='flex items-center gap-2'>
                           <div className='flex items-center gap-1'>
                             <ReactCountryFlag
-                              countryCode={normalizedBuyerFlag}
-                              svg
-                              style={{ width: '24px', height: '16px', borderRadius: '2px' }}
-                              title={`${normalizedBuyerFlag} flag`}
-                              aria-label={`${normalizedBuyerFlag} flag`}
-                            />
-                            <span className='text-gray-600'>{order.buyerParty?.flag}</span>
-                          </div>
-                          <span className='mx-2 text-gray-400'>→</span>
-                          <div className='flex items-center gap-1'>
-                            <ReactCountryFlag
                               countryCode={normalizedSupplierFlag}
                               svg
                               style={{ width: '24px', height: '16px', borderRadius: '2px' }}
@@ -323,6 +312,20 @@ export default function ProcessStatus({ title }: ProcessStatusProps) {
                               aria-label={`${normalizedSupplierFlag} flag`}
                             />
                             <span className='text-gray-600'>{order.supplierParty.flag}</span>
+                          </div>
+                          
+                          <span className='mx-2 text-gray-400'>→</span>
+                          
+
+                          <div className='flex items-center gap-1'>
+                            <ReactCountryFlag
+                              countryCode={normalizedBuyerFlag}
+                              svg
+                              style={{ width: '24px', height: '16px', borderRadius: '2px' }}
+                              title={`${normalizedBuyerFlag} flag`}
+                              aria-label={`${normalizedBuyerFlag} flag`}
+                            />
+                            <span className='text-gray-600'>{order.buyerParty?.flag}</span>
                           </div>
                         </div>
                       </td>

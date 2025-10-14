@@ -61,6 +61,19 @@ interface RegisterResponse {
   }
 }
 
+
+interface RegisterPayload {
+  name: string;
+  password: string;
+  email: string;
+  country?: string;
+  state?: string;
+  city?: string;
+  address?: string;
+  postalCode?: string;
+}
+
+
 // LOGIN (unchanged)
 export const loginAsync = createAsyncThunk(
   'auth/loginAsync',
@@ -102,38 +115,23 @@ export const loginAsync = createAsyncThunk(
 // REGISTER (unchanged)
 export const registerAsync = createAsyncThunk(
   'auth/registerAsync',
-  async (
-    {
-      name,
-      password,
-      email
-    }: { name: string; password: string; email: string },
-    { rejectWithValue }
-  ) => {
+  async (payload: RegisterPayload, { rejectWithValue }) => {
     try {
-      const response = await api.post<RegisterResponse>('/auth/register', {
-        name,
-        password,
-        email
-      })
-      const { token, user } = response.data
-      // localStorage.setItem('token', token); // Not needed
-
-      return { token, user }
+      const response = await api.post<RegisterResponse>('/auth/register', payload);
+      const { token, user } = response.data;
+      return { token, user };
     } catch (error: unknown) {
-      const err = error as AxiosError<{ message?: string }>
+      const err = error as AxiosError<{ message?: string }>;
       if (err.response) {
-        return rejectWithValue(
-          err.response.data?.message || 'Registration failed'
-        )
+        return rejectWithValue(err.response.data?.message || 'Registration failed');
       } else if (err.request) {
-        return rejectWithValue('No response from server')
+        return rejectWithValue('No response from server');
       } else {
-        return rejectWithValue(err.message || 'An error occurred')
+        return rejectWithValue(err.message || 'An error occurred');
       }
     }
   }
-)
+);
 
 // RESET PASSWORD REQUEST (unchanged)
 export const resetPasswordRequestAsync = createAsyncThunk(

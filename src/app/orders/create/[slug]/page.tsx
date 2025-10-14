@@ -44,7 +44,7 @@ import {
 import { createPurchaseOrderAsync, getPurchaseOrderByIdAsync, addPurchaseOrderDocumentAsync, addLineDocumentAsync } from '@/store/modules/purchaseorder/thunks'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
-import { Company } from '@/store/modules/company/types'
+// import { Company } from '@/store/modules/company/types'
 import { searchCompaniesAsync } from '@/store/modules/connections/thunks'
 import {
   selectSearchResults,
@@ -58,8 +58,16 @@ import { OrderFormData, OrderLine, CustomField, DocumentUpload, Document } from 
 import DocumentUploadDialog from '@/components/organism/orders/create/orderSlug/DocumentUploadDialog';
 import { toast } from 'react-toastify'
 import { filterToDocuments } from '@/utils/orderConversion';
+import { Company, User } from '@/store/modules/company/types';
 
 export default function Createorder() {
+
+  interface SupplierUser {
+  company: Company;
+  user: User;
+}
+
+
   const dispatch = useAppDispatch()
   const currentUser = useAppSelector(selectUser);
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -508,22 +516,21 @@ const validateForm = (): { [key: string]: string } => {
     setShowVendorSearchResults(false)
   }
 
-  const handleSelectVendor = (company: Company) => {
-    const supplierUser = company.users?.find(u => u.role === 'supplier')
-    if (!supplierUser) {
-      alert('Selected company has no supplier user. Cannot select.')
-      return
-    }
+ const handleSelectSupplier = (company: Company, user: User) => {
+  handleInputChange('vendorName', user.name);
+  handleInputChange('contact', user.email || '');
+  handleInputChange('supplierId', user._id);
+  handleInputChange('supplierCompany', company._id);
+  handleInputChange('address', company.address || '');
+  handleInputChange('supplierCountry', company.country || '');
+  handleInputChange('supplierState', company.state || '');
+  handleInputChange('supplierCity', company.city || '');
+  handleInputChange('supplierZipCode', company.postalCode || '');
+  // Optional: Set contactNo or other fields if needed, e.g., from company.phone
+  // handleInputChange('contactNo', company.phone || '');
 
-    handleInputChange('vendorName', supplierUser.name)
-    handleInputChange('contact', supplierUser.email || '')
-    handleInputChange('supplierCompany', company._id)
-    handleInputChange('supplierId', supplierUser._id)
-
-    if (company.address) handleInputChange('address', company.address)
-
-    setIsDialogOpen(false)
-  }
+  setIsDialogOpen(false);
+};
 
   return (
     <div className='relative'>
@@ -596,12 +603,13 @@ const validateForm = (): { [key: string]: string } => {
                         <label className='text-sm text-[#002b49]'>Vendor Name</label>
                         <div className='relative'>
                           <input
-                            type='text'
-                            value={formData.vendorName}
-                            onChange={e => handleInputChange('vendorName', e.target.value)}
-                            className={`w-full rounded-lg text-gray-400 border p-2 pr-8 ${errors.vendorName ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}
-                            readOnly
-                          />
+  type='text'
+  value={formData.vendorName}
+  onChange={e => handleInputChange('vendorName', e.target.value)}
+  className={`w-full rounded-lg text-gray-400 border p-2 pr-8 cursor-pointer ${errors.vendorName ? 'border-red-500' : 'border-gray-200 bg-gray-100'}`}
+  readOnly
+  onClick={() => setIsDialogOpen(true)}  // Add this to open dialog on click
+/>
                           <button
                             className='absolute -top-1 right-2 text-3xl text-gray-500'
                             onClick={() => setIsDialogOpen(true)}
@@ -1075,7 +1083,7 @@ cursor-pointer`}
                           <h3 className="text-sm font-medium text-[#002b49]">Custom Fields</h3>
                           {formData.customFields.map((field, index) => (
                             <div key={index} className="space-y-1">
-                              <label className="text-sm text-[#002b49]">{field.label || 'Unnamed Field'}</label>
+                              <label className="text-sm text-[#002b49]">{field.fieldName || 'Unnamed Field'}</label>
                               <input
                                 type={field.type}
                                 value={field.value.toString()}
@@ -1355,100 +1363,93 @@ cursor-pointer`}
             <div className='max-h-[400px] overflow-auto'>
               <Table className='min-w-[800px]'>
                 <TableHeader>
-                  <TableRow className='bg-white hover:bg-gray-100'>
-                    <TableHead className='whitespace-nowrap p-2 text-left text-xs font-medium text-gray-600'>
-                      NO.
-                    </TableHead>
-                    <TableHead className='whitespace-nowrap p-2 text-left text-xs font-medium text-gray-600'>
-                      Name
-                    </TableHead>
-                    <TableHead className='whitespace-nowrap p-2 text-left text-xs font-medium text-gray-600'>
-                      Location Code
-                    </TableHead>
-                    <TableHead className='whitespace-nowrap p-2 text-left text-xs font-medium text-gray-600'>
-                      Address
-                    </TableHead>
-                    <TableHead className='whitespace-nowrap p-2 text-left text-xs font-medium text-gray-600'>
-                      City
-                    </TableHead>
-                  </TableRow>
+                 <TableRow className='bg-white hover:bg-gray-100'>
+  <TableHead className='whitespace-nowrap p-2 text-left text-xs font-medium text-gray-600'>
+    NO. (User ID)
+  </TableHead>
+  <TableHead className='whitespace-nowrap p-2 text-left text-xs font-medium text-gray-600'>
+    Name (User)
+  </TableHead>
+  <TableHead className='whitespace-nowrap p-2 text-left text-xs font-medium text-gray-600'>
+    Company
+  </TableHead>
+  <TableHead className='whitespace-nowrap p-2 text-left text-xs font-medium text-gray-600'>
+    Address
+  </TableHead>
+  <TableHead className='whitespace-nowrap p-2 text-left text-xs font-medium text-gray-600'>
+    City
+  </TableHead>
+</TableRow>
                 </TableHeader>
                 <TableBody>
-                  {showVendorSearchResults ? (
-                    companySearchLoading ? (
-                      <TableRow>
-                        <TableCell colSpan={5} className='p-4 text-center'>
-                          Loading...
-                        </TableCell>
-                      </TableRow>
-                    ) : companySearchError ? (
-                      <TableRow>
-                        <TableCell
-                          colSpan={5}
-                          className='p-4 text-center text-red-500'
-                        >
-                          {companySearchError}
-                        </TableCell>
-                      </TableRow>
-                    ) : companySearchResults.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={5} className='p-4 text-center'>
-                          No suppliers found
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      (() => {
-                        const filteredCompanies = companySearchResults.filter(
-                          company =>
-                            company.users?.some(u => u.role === 'supplier')
-                        )
-                        return filteredCompanies.length === 0 ? (
-                          <TableRow>
-                            <TableCell colSpan={5} className='p-4 text-center'>
-                              No suppliers found
-                            </TableCell>
-                          </TableRow>
-                        ) : (
-                          filteredCompanies.map((company, index) => (
-                            <Fragment key={index}>
-                              <TableRow
-                                onClick={() => handleSelectVendor(company)}
-                                className='bg-[#EEEEEE] hover:cursor-pointer hover:bg-[#e5f0ff]'
-                              >
-                                <TableCell className='rounded-l-xl px-2 py-3 text-sm'>
-                                  {company._id}
-                                </TableCell>
-                                <TableCell className='px-2 py-3 text-sm'>
-                                  {company.name}
-                                </TableCell>
-                                <TableCell className='px-2 py-3 text-sm'>
-                                  {''}
-                                </TableCell>
-                                <TableCell className='px-2 py-3 text-sm'>
-                                  {''}
-                                </TableCell>
-                                <TableCell className='rounded-r-xl px-2 py-3 text-sm'>
-                                  {''}
-                                </TableCell>
-                              </TableRow>
-                              <tr>
-                                <td
-                                  colSpan={5}
-                                  className='h-2 bg-transparent'
-                                ></td>
-                              </tr>
-                            </Fragment>
-                          ))
-                        )
-                      })()
-                    )
-                  ) : (
-                    <TableRow>
-                      <TableCell colSpan={5} className='p-4 text-center'>
-                        Start searching for suppliers
-                      </TableCell>
-                    </TableRow>
-                  )}
+                 {showVendorSearchResults ? (
+  companySearchLoading ? (
+    <TableRow>
+      <TableCell colSpan={5} className='p-4 text-center'>
+        Loading...
+      </TableCell>
+    </TableRow>
+  ) : companySearchError ? (
+    <TableRow>
+      <TableCell colSpan={5} className='p-4 text-center text-red-500'>
+        {companySearchError}
+      </TableCell>
+    </TableRow>
+  ) : companySearchResults.length === 0 ? (
+    <TableRow>
+      <TableCell colSpan={5} className='p-4 text-center'>
+        No suppliers found
+      </TableCell>
+    </TableRow>
+  ) : (
+    (() => {
+      const supplierUsers: SupplierUser[] = companySearchResults.flatMap(company =>
+        (company.users || []).filter(u => u.role === 'supplier').map(user => ({ company, user }))
+      );
+      return supplierUsers.length === 0 ? (
+        <TableRow>
+          <TableCell colSpan={5} className='p-4 text-center'>
+            No suppliers found
+          </TableCell>
+        </TableRow>
+      ) : (
+        supplierUsers.map((su, index) => (
+          <Fragment key={index}>
+            <TableRow
+              onClick={() => handleSelectSupplier(su.company, su.user)}
+              className='bg-[#EEEEEE] hover:cursor-pointer hover:bg-[#e5f0ff]'
+            >
+              <TableCell className='rounded-l-xl px-2 py-3 text-sm'>
+                {su.user._id}
+              </TableCell>
+              <TableCell className='px-2 py-3 text-sm'>
+                {su.user.name}
+              </TableCell>
+              <TableCell className='px-2 py-3 text-sm'>
+                {su.company.name}
+              </TableCell>
+              <TableCell className='px-2 py-3 text-sm'>
+                {su.company.address || ''}
+              </TableCell>
+              <TableCell className='rounded-r-xl px-2 py-3 text-sm'>
+                {su.company.city || ''}
+              </TableCell>
+            </TableRow>
+            <tr>
+              <td colSpan={5} className='h-2 bg-transparent'></td>
+            </tr>
+          </Fragment>
+        ))
+      );
+    })()
+  )
+) : (
+  <TableRow>
+    <TableCell colSpan={5} className='p-4 text-center'>
+      Start searching for suppliers
+    </TableCell>
+  </TableRow>
+)}
                 </TableBody>
               </Table>
             </div>

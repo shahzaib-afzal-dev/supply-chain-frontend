@@ -9,6 +9,10 @@ import { Company } from './types'
 export interface CreateCompanyPayload {
   name: string
   email: string
+  country?: string
+  state?: string
+  city?: string
+  postalCode?: string
 }
 
 export interface CreateCompanyResponse {
@@ -18,6 +22,10 @@ export interface CreateCompanyResponse {
     _id: string
     name: string
     email: string
+    country?: string
+    state?: string
+    city?: string
+    postalCode?: string
     address?: string
     phone?: string
     website?: string

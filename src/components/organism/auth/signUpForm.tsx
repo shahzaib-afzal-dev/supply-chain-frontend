@@ -12,14 +12,14 @@ import rightLine from '@/assets/auth/rightLine.svg'
 import {
   Select,
   SelectContent,
-  SelectGroup,
+  // SelectGroup,
   SelectItem,
-  SelectLabel,
+  // SelectLabel,
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import { registerAsync } from '../../../store/modules/auth/thunks'
 import {
@@ -27,6 +27,12 @@ import {
   selectLoading
 } from '../../../store/modules/auth/selectors'
 import { toast } from 'react-toastify'
+import {
+  getCountries,
+  getStates,
+  getCities
+} from '@/utils/locationData'
+
 // import dynamic from 'next/dynamic'
 
 // // Lazy load heavy deps
@@ -42,12 +48,44 @@ export default function SignUpForm() {
   const loading = useAppSelector(selectLoading)
   const error = useAppSelector(selectError)
   const [formData, setFormData] = useState({
-    firstName: '',
-    email: '',
-    sureName: '',
-    password: '',
-    confirmPassword: ''
-  })
+  firstName: '',
+  sureName: '',
+  email: '',
+  password: '',
+  confirmPassword: '',
+  country: '',
+  state: '',
+  city: '',
+  address: '',
+  postalCode: ''
+});
+  const [countries, setCountries] = useState<{ id: string; name: string }[]>([]);
+const [states, setStates] = useState<{ id: string; name: string }[]>([]);
+const [cities, setCities] = useState<{ id: string; name: string }[]>([]);
+const [countryCode, setCountryCode] = useState('');
+const [stateCode, setStateCode] = useState('');
+
+
+useEffect(() => {
+  const loadedCountries = getCountries();
+  setCountries(loadedCountries);
+}, []);
+
+useEffect(() => {
+  if (countryCode) {
+    setStates(getStates(countryCode));
+  } else {
+    setStates([]);
+  }
+}, [countryCode]);
+
+useEffect(() => {
+  if (countryCode && stateCode) {
+    setCities(getCities(countryCode, stateCode));
+  } else {
+    setCities([]);
+  }
+}, [countryCode, stateCode]);
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword)
@@ -97,7 +135,16 @@ export default function SignUpForm() {
     const name = `${firstName} ${sureName}`.trim()
 
     try {
-      await dispatch(registerAsync({ name, email, password })).unwrap()
+      await dispatch(registerAsync({ 
+  name, 
+  email, 
+  password,
+  country: formData.country,
+  state: formData.state,
+  city: formData.city,
+  address: formData.address,
+  postalCode: formData.postalCode
+})).unwrap();
       toast.success('Registration successful!', {
         position: 'top-left',
         autoClose: 3000,
@@ -152,19 +199,7 @@ export default function SignUpForm() {
               className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
             />
           </div>
-          <div className='mb-3'>
-            <label htmlFor='email' className='text-md font-bold'>
-              Email
-            </label>
-            <input
-              id='email'
-              type='email'
-              value={formData.email}
-              onChange={handleInputChange}
-              placeholder='Enter Your Email'
-              className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
-            />
-          </div>
+        
           <div className='mb-3'>
             <label htmlFor='sureName' className='text-md font-bold'>
               Surname
@@ -178,7 +213,111 @@ export default function SignUpForm() {
               className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
             />
           </div>
-          <div className='mb-3'>
+            <div className='mb-3'>
+            <label htmlFor='email' className='text-md font-bold'>
+              Email
+            </label>
+            <input
+              id='email'
+              type='email'
+              value={formData.email}
+              onChange={handleInputChange}
+              placeholder='Enter Your Email'
+              className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
+            />
+          </div>
+          
+         <div className='mb-4'>
+  <label htmlFor='country' className='text-md font-bold'>
+    Select Country
+  </label>
+  <Select value={formData.country} onValueChange={(val) => {
+    setFormData(prev => ({ ...prev, country: val }));
+    const found = countries.find(c => c.name === val);
+    setCountryCode(found ? found.id : '');
+    setFormData(prev => ({ ...prev, state: '', city: '' }));
+    setStateCode('');
+  }}>
+    <SelectTrigger className='countryDropdown mt-2 p-4 py-6'>
+      <SelectValue placeholder='Select Country' />
+    </SelectTrigger>
+    <SelectContent>
+      {countries.map((countryItem) => (
+        <SelectItem key={countryItem.id} value={countryItem.name}>
+          {countryItem.name}
+        </SelectItem>
+      ))}
+    </SelectContent>
+  </Select>
+</div>
+<div className='mb-4'>
+  <label htmlFor='state' className='text-md font-bold'>
+    Select State
+  </label>
+  <Select value={formData.state} onValueChange={(val) => {
+    setFormData(prev => ({ ...prev, state: val }));
+    const found = states.find(s => s.name === val);
+    setStateCode(found ? found.id : '');
+    setFormData(prev => ({ ...prev, city: '' }));
+  }}>
+    <SelectTrigger className='mt-2 p-4 py-6' disabled={!states.length}>
+      <SelectValue placeholder='Select State' />
+    </SelectTrigger>
+    <SelectContent>
+      {states.map((stateItem) => (
+        <SelectItem key={stateItem.id} value={stateItem.name}>
+          {stateItem.name}
+        </SelectItem>
+      ))}
+    </SelectContent>
+  </Select>
+</div>
+<div className='mb-4'>
+  <label htmlFor='city' className='text-md font-bold'>
+    Select City
+  </label>
+  <Select value={formData.city} onValueChange={(val) => {
+    setFormData(prev => ({ ...prev, city: val }));
+  }}>
+    <SelectTrigger className='mt-2 p-4 py-6' disabled={!cities.length}>
+      <SelectValue placeholder='Select City' />
+    </SelectTrigger>
+    <SelectContent>
+      {cities.map((cityItem) => (
+        <SelectItem key={cityItem.id} value={cityItem.name}>
+          {cityItem.name}
+        </SelectItem>
+      ))}
+    </SelectContent>
+  </Select>
+</div>
+<div className='mb-4'>
+  <label htmlFor='address' className='text-md font-bold'>
+    Street Address
+  </label>
+  <input
+    id='address'
+    type='text'
+    value={formData.address}
+    onChange={handleInputChange}
+    placeholder='Enter Your Street Address'
+    className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
+  />
+</div>
+<div className='mb-4'>
+  <label htmlFor='postalCode' className='text-md font-bold'>
+    Postal Code
+  </label>
+  <input
+    id='postalCode'
+    type='text'
+    value={formData.postalCode}
+    onChange={handleInputChange}
+    placeholder='Enter Your Postal Code'
+    className='mt-2 w-full rounded-md border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary'
+  />
+</div>
+<div className='mb-3'>
             <label htmlFor='password' className='text-md font-bold'>
               Password
             </label>
@@ -200,39 +339,6 @@ export default function SignUpForm() {
                 onClick={togglePasswordVisibility}
               />
             </div>
-          </div>
-          <div className='mb-4'>
-            <label htmlFor='country' className='text-md font-bold'>
-              Select Country
-            </label>
-            <Select>
-              <SelectTrigger className='countryDropdown mt-2 p-4 py-6'>
-                <SelectValue placeholder='Select Country' />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectLabel>North America</SelectLabel>
-                  <SelectItem value='est'>
-                    Eastern Standard Time (EST)
-                  </SelectItem>
-                  <SelectItem value='cst'>
-                    Central Standard Time (CST)
-                  </SelectItem>
-                  <SelectItem value='mst'>
-                    Mountain Standard Time (MST)
-                  </SelectItem>
-                  <SelectItem value='pst'>
-                    Pacific Standard Time (PST)
-                  </SelectItem>
-                  <SelectItem value='akst'>
-                    Alaska Standard Time (AKST)
-                  </SelectItem>
-                  <SelectItem value='hst'>
-                    Hawaii Standard Time (HST)
-                  </SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
           </div>
           <div className='mb-8'>
             <label htmlFor='confirmPassword' className='text-md font-bold'>

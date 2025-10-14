@@ -26,7 +26,7 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table';
-import { ChevronDown, MoreHorizontal, Search, Maximize2, Minimize2, X } from 'lucide-react';
+import { ChevronDown, Search, Maximize2, Minimize2, X } from 'lucide-react';
 
 interface AddOrderLineModalProps {
   isOpen: boolean;
