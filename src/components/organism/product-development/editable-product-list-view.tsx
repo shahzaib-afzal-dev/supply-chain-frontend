@@ -720,6 +720,10 @@
 //   )
 // }
 /* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 
 import React from "react"
@@ -734,6 +738,7 @@ import { Label } from "@/components/ui/label"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import TaskDetailModal from "./boardView/TaskDetailModal"
+
 
 const dragStyles = `
   .dragging-row {
@@ -772,14 +777,11 @@ export interface ProductItem {
     avatar: string
     department: string
   }
-  type: {
-    status: string
-  }
+  status: string // Added: matches backend "status"
+  type: string // Changed: string to match backend "type"
   reference1: string
-  reference2: {
-    etd: string
-    code: string
-  }
+  reference2: string // Changed: string to match backend
+  deadline: string // Added: matches backend "deadline"
   country: string
   brand: string
   originalSamples: string
@@ -790,13 +792,17 @@ interface EditableProductListViewProps {
   initialProducts?: ProductItem[]
   onAddProduct?: (product: ProductItem) => void
   title?: string
+  typeFilter?: string 
   onUpdateProduct?: (index: number, product: ProductItem) => void
 }
 
+const emptyProducts: ProductItem[] = [];
+
 export default function EditableProductListView({
-  initialProducts = [],
+  initialProducts = emptyProducts,
   onAddProduct,
   title = "Legenda",
+  typeFilter,
   onUpdateProduct,
 }: EditableProductListViewProps): React.JSX.Element {
   const [products, setProducts] = useState<ProductItem[]>(initialProducts)
@@ -822,6 +828,21 @@ export default function EditableProductListView({
   const touchTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const touchMoveCountRef = useRef<number>(0)
 
+  // Update local products when initialProducts or typeFilter changes
+  useEffect(() => {
+    setProducts((prev) => {
+      const filteredProducts = typeFilter
+        ? initialProducts.filter((product) => product.type === typeFilter) // Fixed: product.type (string) === typeFilter
+        : initialProducts;
+      
+      // Shallow check: only update if the arrays differ (prevents unnecessary re-renders)
+      if (JSON.stringify(prev) !== JSON.stringify(filteredProducts)) {
+        return filteredProducts;
+      }
+      return prev;
+    });
+  }, [initialProducts, typeFilter]);
+
   // Form state for new product
   const [newProduct, setNewProduct] = useState<ProductItem>({
     name: "",
@@ -830,14 +851,11 @@ export default function EditableProductListView({
       avatar: "",
       department: "Ocean Electronic",
     },
-    type: {
-      status: "Pending",
-    },
+    status: "Pending", // Fixed: status as string
+    type: typeFilter || "Priority 1", // Fixed: type as string, default to typeFilter
     reference1: "",
-    reference2: {
-      etd: "",
-      code: "92072 XPR-0108-0063",
-    },
+    reference2: "92072 XPR-0108-0063", // Fixed: string
+    deadline: "", // Fixed: added
     country: "",
     brand: "",
     originalSamples: "",
@@ -850,15 +868,15 @@ export default function EditableProductListView({
       id: `product-${index}`,
       title: product.name || "Untitled Product",
       description: `Product from ${product.brand || "Unknown Brand"} - ${product.country || "Unknown Country"}`,
-      status: product.type.status,
+      status: product.status, // Fixed: product.status
       priority: "Medium",
       assignee: {
         name: product.accountable.name,
         avatar: product.accountable.avatar,
         initials: product.accountable.name.charAt(0),
       },
-      dueDate: product.reference2.etd
-        ? new Date(product.reference2.etd.split("-").reverse().join("-")).toISOString().split("T")[0]
+      dueDate: product.deadline
+        ? new Date(product.deadline).toISOString().split("T")[0]
         : "",
       tags: [
         product.brand,
@@ -896,21 +914,16 @@ export default function EditableProductListView({
               ? `https://avatar.iran.liara.run/public/${updatedTask.assignee.name.length + 30}`
               : products[index].accountable.avatar),
         },
-        type: {
-          status: updatedTask.status,
-        },
-        reference2: {
-          ...products[index].reference2,
-          etd: updatedTask.dueDate
-            ? new Date(updatedTask.dueDate)
-                .toLocaleDateString("en-GB", {
-                  day: "2-digit",
-                  month: "2-digit",
-                  year: "numeric",
-                })
-                .replace(/\//g, "-")
-            : products[index].reference2.etd,
-        },
+        status: updatedTask.status, // Fixed: status
+        deadline: updatedTask.dueDate
+          ? new Date(updatedTask.dueDate)
+              .toLocaleDateString("en-GB", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+              })
+              .replace(/\//g, "-")
+          : products[index].deadline,
       }
 
       const newProducts = [...products]
@@ -1141,20 +1154,17 @@ export default function EditableProductListView({
         avatar: "",
         department: "Ocean Electronic",
       },
-      type: {
-        status: "Pending",
-      },
+      status: "Pending", // Fixed
+      type: typeFilter || "Priority 1", // Fixed
       reference1: `RHB${Math.floor(1000 + Math.random() * 9000)}NL`,
-      reference2: {
-        etd: new Date()
-          .toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-          })
-          .replace(/\//g, "-"),
-        code: "92072 XPR-0108-0063",
-      },
+      reference2: "92072 XPR-0108-0063", // Fixed
+      deadline: new Date()
+        .toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+        })
+        .replace(/\//g, "-"), // Fixed
       country: "USA",
       brand: "",
       originalSamples: "",
@@ -1174,20 +1184,20 @@ export default function EditableProductListView({
           avatar: value ? `https://avatar.iran.liara.run/public/${value.length + 30}` : "",
         },
       })
-    } else if (field === "reference2.etd") {
+    } else if (field === "deadline") { // Fixed: was reference2.etd
       setNewProduct({
         ...newProduct,
-        reference2: {
-          ...newProduct.reference2,
-          etd: value,
-        },
+        deadline: value,
       })
-    } else if (field === "type.status") {
+    } else if (field === "status") { // Fixed: was type.status
       setNewProduct({
         ...newProduct,
-        type: {
-          status: value,
-        },
+        status: value,
+      })
+    } else if (field === "reference2") { // Fixed: was reference2.code
+      setNewProduct({
+        ...newProduct,
+        reference2: value,
       })
     } else {
       setNewProduct({
@@ -1247,20 +1257,20 @@ export default function EditableProductListView({
           avatar: value ? `https://avatar.iran.liara.run/public/${value.length + 30}` : "",
         },
       })
-    } else if (field === "reference2.etd") {
+    } else if (field === "deadline") { // Fixed
       setEditingProduct({
         ...editingProduct,
-        reference2: {
-          ...editingProduct.reference2,
-          etd: value,
-        },
+        deadline: value,
       })
-    } else if (field === "type.status") {
+    } else if (field === "status") { // Fixed
       setEditingProduct({
         ...editingProduct,
-        type: {
-          status: value,
-        },
+        status: value,
+      })
+    } else if (field === "reference2") { // Fixed
+      setEditingProduct({
+        ...editingProduct,
+        reference2: value,
       })
     } else {
       setEditingProduct({
@@ -1303,7 +1313,6 @@ export default function EditableProductListView({
         </TableHeader>
         <TableBody>
           {products && products.length > 0 ? (
-            // Map through products if they exist
             products.map((product, index) => (
               <React.Fragment key={`${product.reference1}-${index}`}>
                 {/* Top drop indicator */}
@@ -1340,54 +1349,54 @@ export default function EditableProductListView({
                   <TableCell>
                     {editingIndex === index && editingProduct ? (
                       <input
-                        type="text"
+                        type='text'
                         value={editingProduct.name}
-                        onChange={(e) => handleEditChange("name", e.target.value)}
-                        className="w-full rounded border p-1"
+                        onChange={(e) => handleEditChange('name', e.target.value)}
+                        className='w-full rounded border p-1'
                         onClick={(e) => e.stopPropagation()}
                       />
                     ) : (
-                      <div className="whitespace-nowrap text-sm">{product.name}</div>
+                      <div className='whitespace-nowrap text-sm'>{product.name}</div>
                     )}
                   </TableCell>
                   <TableCell>
                     {editingIndex === index && editingProduct ? (
                       <input
-                        type="text"
+                        type='text'
                         value={editingProduct.accountable.name}
-                        onChange={(e) => handleEditChange("accountable.name", e.target.value)}
-                        className="w-full rounded border p-1"
+                        onChange={(e) => handleEditChange('accountable.name', e.target.value)}
+                        className='w-full rounded border p-1'
                         onClick={(e) => e.stopPropagation()}
                       />
                     ) : (
-                      <div className="flex items-center gap-2 whitespace-nowrap">
-                        <Avatar className="h-8 w-8">
+                      <div className='flex items-center gap-2 whitespace-nowrap'>
+                        <Avatar className='h-8 w-8'>
                           <AvatarImage src={product.accountable.avatar || "/placeholder.svg"} />
                           <AvatarFallback>{product.accountable.name.charAt(0)}</AvatarFallback>
                         </Avatar>
-                        <div className="flex flex-col">
-                          <span className="text-sm font-medium">{product.accountable.name}</span>
-                          <span className="text-xs text-muted-foreground">{product.accountable.department}</span>
+                        <div className='flex flex-col'>
+                          <span className='text-sm font-medium'>{product.accountable.name}</span>
+                          <span className='text-xs text-muted-foreground'>{product.accountable.department}</span>
                         </div>
                       </div>
                     )}
                   </TableCell>
                   <TableCell>
-                    <div className="flex justify-center">
-                      <Package className="h-6 w-6 text-blue-950" />
+                    <div className='flex justify-center'>
+                      <Package className='h-6 w-6 text-blue-950' />
                     </div>
                   </TableCell>
                   <TableCell>
                     {editingIndex === index && editingProduct ? (
                       <select
-                        value={editingProduct.type.status}
-                        onChange={(e) => handleEditChange("type.status", e.target.value)}
-                        className="w-full rounded border p-1"
+                        value={editingProduct.status} // Fixed
+                        onChange={(e) => handleEditChange('status', e.target.value)} // Fixed
+                        className='w-full rounded border p-1'
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <option value="InProgress">InProgress</option>
-                        <option value="Pending">Pending</option>
-                        <option value="Completed">Completed</option>
+                        <option value='InProgress'>InProgress</option>
+                        <option value='Pending'>Pending</option>
+                        <option value='Completed'>Completed</option>
                       </select>
                     ) : (
                       <Badge
@@ -1395,17 +1404,19 @@ export default function EditableProductListView({
                         className="rounded-md border-amber-300 bg-amber-100 px-2 py-1 text-amber-800"
                       >
                         <span className="text-xs">• </span>
-                        {product.type.status}
+                        {product.status} {/* Fixed */}
                       </Badge>
                     )}
                   </TableCell>
                   <TableCell className="font-medium">
                     {editingIndex === index && editingProduct ? (
                       <input
-                        type="text"
+                        type='text'
                         value={editingProduct.reference1}
-                        onChange={(e) => handleEditChange("reference1", e.target.value)}
-                        className="w-full rounded border p-1"
+                        onChange={(e) =>
+                          handleEditChange('reference1', e.target.value)
+                        }
+                        className='w-full rounded border p-1'
                         onClick={(e) => e.stopPropagation()}
                       />
                     ) : (
@@ -1414,39 +1425,43 @@ export default function EditableProductListView({
                   </TableCell>
                   <TableCell>
                     {editingIndex === index && editingProduct ? (
-                      <div className="flex items-center gap-2">
+                      <div className='flex items-center gap-2'>
                         <input
-                          type="text"
-                          value={editingProduct.reference2.etd}
-                          onChange={(e) => handleEditChange("reference2.etd", e.target.value)}
-                          className="w-full rounded border p-1"
+                          type='text'
+                          value={editingProduct.deadline} // Fixed: was reference2.etd
+                          onChange={(e) => handleEditChange('deadline', e.target.value)} // Fixed
+                          className='w-full rounded border p-1'
                           onClick={(e) => e.stopPropagation()}
                         />
-                        <div className="flex gap-1">
+                        <div className='flex gap-1'>
                           <button
                             onClick={(e) => {
                               e.stopPropagation()
                               saveEditing()
                             }}
-                            className="rounded bg-green-100 p-1 hover:bg-green-200"
+                            className='rounded bg-green-100 p-1 hover:bg-green-200'
                           >
-                            <Check className="h-4 w-4 text-green-600" />
+                            <Check className='h-4 w-4 text-green-600' />
                           </button>
                           <button
                             onClick={(e) => {
                               e.stopPropagation()
                               cancelEditing()
                             }}
-                            className="rounded bg-red-100 p-1 hover:bg-red-200"
+                            className='rounded bg-red-100 p-1 hover:bg-red-200'
                           >
-                            <X className="h-4 w-4 text-red-600" />
+                            <X className='h-4 w-4 text-red-600' />
                           </button>
                         </div>
                       </div>
                     ) : (
-                      <div className="flex flex-col whitespace-nowrap">
-                        <span className="text-sm">ETD {product.reference2.etd} NAC</span>
-                        <span className="text-xs text-muted-foreground">{product.reference2.code}</span>
+                      <div className='flex flex-col whitespace-nowrap'>
+                        <span className='text-sm'>
+                          ETD {product.deadline.split('T')[0].split('-').reverse().join('-')} NAC {/* Fixed: format deadline */}
+                        </span>
+                        <span className='text-xs text-muted-foreground'>
+                          {product.reference2} {/* Fixed */}
+                        </span>
                       </div>
                     )}
                   </TableCell>
@@ -1614,8 +1629,8 @@ export default function EditableProductListView({
                         Status
                       </Label>
                       <Select
-                        defaultValue={newProduct.type.status}
-                        onValueChange={(value) => handleInputChange("type.status", value)}
+                        defaultValue={newProduct.status} // Fixed
+                        onValueChange={(value) => handleInputChange("status", value)} // Fixed
                       >
                         <SelectTrigger className="profileSettingBtn w-full rounded-full">
                           <SelectValue placeholder="Select Status" />
@@ -1650,8 +1665,8 @@ export default function EditableProductListView({
                         <input
                           id="reference2"
                           type="text"
-                          value={newProduct.reference2.code}
-                          onChange={(e) => handleInputChange("reference2", e.target.value)}
+                          value={newProduct.reference2} // Fixed
+                          onChange={(e) => handleInputChange("reference2", e.target.value)} // Fixed
                           className="w-full rounded-lg border p-2"
                           placeholder="Enter Reference 2"
                         />
@@ -1665,8 +1680,8 @@ export default function EditableProductListView({
                         <input
                           id="etd"
                           type="text"
-                          value={newProduct.reference2.etd}
-                          onChange={(e) => handleInputChange("reference2.etd", e.target.value)}
+                          value={newProduct.deadline} // Fixed
+                          onChange={(e) => handleInputChange("deadline", e.target.value)} // Fixed
                           className="w-full rounded-lg border p-2"
                           placeholder="Enter Deadline"
                         />
@@ -1704,9 +1719,6 @@ export default function EditableProductListView({
     </div>
   )
 }
-
-
-
 
 
 // "use client"

@@ -46,6 +46,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import ImportButton from '../Import'
 // import ExportButton from '../Export'
 import BellNotificationPopover from '../BellNotification'
+import { useProductFilter } from '@/contexts/ProductFilterContext'
 
 export default function ProductDevelopmentHeader() {
   const [activeFilters, setActiveFilters] = useState([
@@ -71,6 +72,7 @@ export default function ProductDevelopmentHeader() {
   const [isSharePopoverOpen, setIsSharePopoverOpen] = useState(false)
   const [isMenuPopoverOpen, setIsMenuPopoverOpen] = useState(false)
   const [isColumnPopoverOpen, setIsColumnPopoverOpen] = useState(false)
+  const { filterState, updateFilter } = useProductFilter()
   const [activeMaturityFilters, setMaturityFilters] = useState([
     { id: 'one', name: OneSvg },
     { id: 'mearsk', name: MearskSvg },
@@ -131,17 +133,17 @@ export default function ProductDevelopmentHeader() {
   return (
     <div>
       {/* <Image src={MapImage3} alt='Map' className='w-full rounded-3xl' /> */}
-         <Image
-                src={MapImage3}
-                alt='Map'
-                width={1200}
-                height={600}
-                quality={75}
-                priority
-                placeholder="blur"
-                blurDataURL="/placeholder.svg"
-                className='w-full rounded-3xl'
-              />
+      <Image
+        src={MapImage3}
+        alt='Map'
+        width={1200}
+        height={600}
+        quality={75}
+        priority
+        placeholder="blur"
+        blurDataURL="/placeholder.svg"
+        className='w-full rounded-3xl'
+      />
       <div className='sideBar mt-4 space-y-4 rounded-xl p-3 sm:p-4 lg:p-5'>
         {/* Header */}
         <header className='element flex flex-col gap-3 overflow-scroll sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pb-2'>
@@ -157,6 +159,8 @@ export default function ProductDevelopmentHeader() {
               <div className='relative w-full sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[150px]'>
                 <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
                 <input
+                  value={filterState.searchKeyword}
+                  onChange={(e) => updateFilter('searchKeyword', e.target.value)}
                   className='h-10 w-full rounded-3xl bg-white p-2 pl-9 pr-4 text-sm'
                   placeholder='Search by keyword'
                   type='search'
@@ -576,11 +580,10 @@ export default function ProductDevelopmentHeader() {
                           >
                             <GripVertical className='h-4 w-4' />
                             <Label
-                              className={`flex-1 cursor-pointer text-sm font-medium ${
-                                column.visible
+                              className={`flex-1 cursor-pointer text-sm font-medium ${column.visible
                                   ? 'text-[#012F53]'
                                   : 'text-gray-500'
-                              }`}
+                                }`}
                             >
                               {column.name}
                             </Label>
