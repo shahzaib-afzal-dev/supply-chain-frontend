@@ -9,7 +9,7 @@ import {
 import { Button } from '@/components/ui/button'
 import {
   AudioLines,
-  ChevronDown,
+  // ChevronDown,
   ChevronRight,
   Edit,
   Equal,
@@ -32,29 +32,38 @@ import {
   PopoverTrigger
 } from '@/components/ui/popover'
 import { Label } from '@/components/ui/label'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import HorizrontalLine from '@/assets/supplier/horizontalLine.svg'
 import googlesvg from '@/assets/productDevelopment/googleDrive.svg'
 import onesvg from '@/assets/productDevelopment/oneDrive.svg'
 import dropboxsvg from '@/assets/productDevelopment/dropbox.svg'
-import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
-import MearskSvg from '@/assets/shipment/overview/carrier/Mearsk.svg'
-import CmaSvg from '@/assets/shipment/overview/carrier/Cma.svg'
-import CoscoSvg from '@/assets/shipment/overview/carrier/Cosco.svg'
-import kimSvg from '@/assets/shipment/overview/carrier/kim.svg'
+// import OneSvg from '@/assets/shipment/overview/carrier/One.svg'
+// import MearskSvg from '@/assets/shipment/overview/carrier/Mearsk.svg'
+// import CmaSvg from '@/assets/shipment/overview/carrier/Cma.svg'
+// import CoscoSvg from '@/assets/shipment/overview/carrier/Cosco.svg'
+// import kimSvg from '@/assets/shipment/overview/carrier/kim.svg'
 import { Checkbox } from '@/components/ui/checkbox'
 import ImportButton from '../Import'
-// import ExportButton from '../Export'
+import ExportButton from '../Export'
 import BellNotificationPopover from '../BellNotification'
 import { useProductFilter } from '@/contexts/ProductFilterContext'
+import { FilterState } from '@/contexts/ProductFilterContext'
+import { getCountries } from '@/utils/locationData';
+import AddProductDevelopmentModal from './modal/AddProductDevelopmentModal';
+import { getProductDevelopmentsAsync } from '@/store/modules/product/thunks';
+// import { toast } from 'react-toastify';
+import { ProductDevelopment } from '@/store/modules/product/types'
+import { useAppDispatch } from '@/store/hooks'
 
 export default function ProductDevelopmentHeader() {
-  const [activeFilters, setActiveFilters] = useState([
-    { id: 'name', name: 'Name' },
-    { id: 'reference1', name: 'Reference 1' },
-    { id: 'reference2', name: 'Reference 2' },
-    { id: 'accountable', name: 'Accountable' }
-  ])
+  // const [activeFilters, setActiveFilters] = useState([
+  //   { id: 'name', name: 'Name' },
+  //   { id: 'reference1', name: 'Reference 1' },
+  //   { id: 'reference2', name: 'Reference 2' },
+  //   { id: 'accountable', name: 'Accountable' }
+  // ])
+
+  const dispatch = useAppDispatch();
   const [columns, setColumns] = useState([
     { id: 'name', name: 'Name', visible: true },
     { id: 'Accountable', name: 'Accountable', visible: true },
@@ -63,23 +72,141 @@ export default function ProductDevelopmentHeader() {
     { id: 'reference-1', name: 'Reference 1', visible: true },
     { id: 'reference-2', name: 'Reference 2', visible: true }
   ])
+
   const [newColumnName, setNewColumnName] = useState('')
   const [showAddInput, setShowAddInput] = useState(false)
-  const [isPopoverOpen, setIsPopoverOpen] = useState(false)
-  const [isCarrierPopoverOpen, setIsCarrierPopoverOpen] = useState(false)
-  const [isETAPopoverOpen, setIsETAPopoverOpen] = useState(false)
-  const [isPODPopoverOpen, setIsPODPopoverOpen] = useState(false)
+  // const [isPopoverOpen, setIsPopoverOpen] = useState(false)
+  // const [isCarrierPopoverOpen, setIsCarrierPopoverOpen] = useState(false)
+  // const [isETAPopoverOpen, setIsETAPopoverOpen] = useState(false)
+  // const [isPODPopoverOpen, setIsPODPopoverOpen] = useState(false)
   const [isSharePopoverOpen, setIsSharePopoverOpen] = useState(false)
   const [isMenuPopoverOpen, setIsMenuPopoverOpen] = useState(false)
   const [isColumnPopoverOpen, setIsColumnPopoverOpen] = useState(false)
-  const { filterState, updateFilter } = useProductFilter()
-  const [activeMaturityFilters, setMaturityFilters] = useState([
-    { id: 'one', name: OneSvg },
-    { id: 'mearsk', name: MearskSvg },
-    { id: 'cma', name: CmaSvg },
-    { id: 'cosco', name: CoscoSvg },
-    { id: 'kim', name: kimSvg }
-  ])
+  const [availableCountries, setAvailableCountries] = useState<{ id: string; name: string }[]>([]);
+
+  const { filterState, updateFilter, clearAdvancedFilters } = useProductFilter()
+  const [isAddProductModalOpen, setIsAddProductModalOpen] = useState(false);
+  const { filteredProducts } = useProductFilter();
+
+  type StatusType = '' | 'Pending' | 'In Progress' | 'Completed' | 'On Hold' | 'Cancelled';
+  type TypeType = '' | 'Legenda' | 'Priority 1' | 'Priority 2' | 'Priority 3' | 'Priority 4' | 'Priority 5' | 'Priority 6' | 'Worked out but Prices';
+
+
+
+  const [isAdvancedOpen, setIsAdvancedOpen] = useState(false)
+  const [tempFilters, setTempFilters] = useState<{
+    vendor: string;
+    brand: string;
+    accountable: string;
+    status: StatusType;
+    type: TypeType;
+    reference1: string;
+    reference2: string;
+    deadlineFrom: string;
+    deadlineTo: string;
+    country: string;  // Add this
+  }>({
+    vendor: filterState.vendor,
+    brand: filterState.brand,
+    accountable: filterState.accountable,
+    status: filterState.status as StatusType,
+    type: filterState.type as TypeType,
+    reference1: filterState.reference1,
+    reference2: filterState.reference2,
+    deadlineFrom: filterState.deadlineFrom,
+    deadlineTo: filterState.deadlineTo,
+    country: filterState.country,  // Add this
+  });
+
+  useEffect(() => {
+    const countries = getCountries();
+    setAvailableCountries(countries);
+  }, []);
+
+  // useEffect(() => {
+  //   if (isAdvancedOpen) {
+  //     setTempFilters({
+  //       vendor: filterState.vendor,
+  //       brand: filterState.brand,
+  //       accountable: filterState.accountable,
+  //       status: filterState.status as StatusType,
+  //       type: filterState.type as TypeType,
+  //       reference1: filterState.reference1,
+  //       reference2: filterState.reference2,
+  //       deadlineFrom: filterState.deadlineFrom,
+  //       deadlineTo: filterState.deadlineTo,
+  //       country: filterState.country,  // Add this
+  //     });
+  //   }
+  // }, [isAdvancedOpen, filterState]);
+
+  useEffect(() => {
+    if (isAdvancedOpen) {
+      setTempFilters({
+        vendor: filterState.vendor,
+        brand: filterState.brand,
+        accountable: filterState.accountable,
+        status: filterState.status as StatusType,
+        type: filterState.type as TypeType,
+        reference1: filterState.reference1,
+        reference2: filterState.reference2,
+        deadlineFrom: filterState.deadlineFrom,
+        deadlineTo: filterState.deadlineTo,
+        country: filterState.country,  // Add this
+      });
+    }
+  }, [isAdvancedOpen, filterState]);
+  // const [activeMaturityFilters, setMaturityFilters] = useState([
+  //   { id: 'one', name: OneSvg },
+  //   { id: 'mearsk', name: MearskSvg },
+  //   { id: 'cma', name: CmaSvg },
+  //   { id: 'cosco', name: CoscoSvg },
+  //   { id: 'kim', name: kimSvg }
+  // ])
+
+
+  const productHeaders: Array<{
+    key: keyof ProductDevelopment;
+    label: string;
+  }> = [
+      { key: '_id', label: 'ID' },
+      { key: 'vendor', label: 'Vendor' },
+      { key: 'destinationCountry', label: 'Destination Country' },
+      { key: 'brand', label: 'Brand' },
+      { key: 'originalSamplesAvailable', label: 'Original Samples Available' },
+      { key: 'retailOrOnline', label: 'Retail or Online' },
+      { key: 'accountable', label: 'Accountable' },
+      { key: 'status', label: 'Status' },
+      { key: 'reference1', label: 'Reference 1' },
+      { key: 'reference2', label: 'Reference 2' },
+      { key: 'deadline', label: 'Deadline' },
+      { key: 'type', label: 'Type' },
+      { key: 'description', label: 'Description' },
+      { key: 'notes', label: 'Notes' },
+      { key: 'progress', label: 'Progress' },
+      { key: 'createdBy', label: 'Created By' },
+      { key: 'companyId', label: 'Company ID' },
+      { key: 'createdAt', label: 'Created At' },
+      { key: 'updatedAt', label: 'Updated At' },
+      // Note: documents will be stringified in CSV
+    ];
+  const keyMap: { [key: string]: keyof FilterState } = {
+    VENDOR: 'vendor',
+    BRAND: 'brand',
+    ACCOUNTABLE: 'accountable',
+    STATUS: 'status',
+    TYPE: 'type',
+    REFERENCE1: 'reference1',
+    REFERENCE2: 'reference2',
+    DEADLINEFROM: 'deadlineFrom',
+    DEADLINETO: 'deadlineTo',
+    COUNTRY: 'country',  // Add this line
+  }
+
+  const removeFilter = (filterId: string) => {
+    const key = keyMap[filterId]
+    if (key) updateFilter(key, '')
+  }
 
   const toggleColumnVisibility = (columnId: string) => {
     setColumns(
@@ -106,29 +233,29 @@ export default function ProductDevelopmentHeader() {
     setColumns(columns.filter(col => col.id !== columnId))
   }
 
-  const removeFilter = (filterId: string) => {
-    setActiveFilters(activeFilters.filter(filter => filter.id !== filterId))
-  }
+  // const removeFilter = (filterId: string) => {
+  //   setActiveFilters(activeFilters.filter(filter => filter.id !== filterId))
+  // }
 
-  const clearAllFilters = () => {
-    setActiveFilters([])
-  }
+  // const clearAllFilters = () => {
+  //   setActiveFilters([])
+  // }
 
-  const removeMaturotyFilter = (filterId: string) => {
-    setMaturityFilters(
-      activeMaturityFilters.filter(filter => filter.id !== filterId)
-    )
-  }
+  // const removeMaturotyFilter = (filterId: string) => {
+  //   setMaturityFilters(
+  //     activeMaturityFilters.filter(filter => filter.id !== filterId)
+  //   )
+  // }
 
-  const clearAllMaturityFilters = () => {
-    setMaturityFilters([])
-  }
+  // const clearAllMaturityFilters = () => {
+  //   setMaturityFilters([])
+  // }
 
-  const applyFilters = () => {
-    setIsCarrierPopoverOpen(false)
-    setIsETAPopoverOpen(false)
-    setIsPODPopoverOpen(false)
-  }
+  // const applyFilters = () => {
+  //   setIsCarrierPopoverOpen(false)
+  //   setIsETAPopoverOpen(false)
+  //   setIsPODPopoverOpen(false)
+  // }
 
   return (
     <div>
@@ -195,7 +322,7 @@ export default function ProductDevelopmentHeader() {
               </Select>
             </div>
             <div className='flex gap-2 overflow-x-auto'>
-              <Popover>
+              <Popover open={isAdvancedOpen} onOpenChange={setIsAdvancedOpen}>
                 <PopoverTrigger asChild>
                   <Button
                     variant='outline'
@@ -206,7 +333,7 @@ export default function ProductDevelopmentHeader() {
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
-                  className='productdevelopmentpopup w-80 p-0 text-[#012F53] md:w-96'
+                  className='productdevelopmentpopup h-fit w-80 overflow-y-auto p-0 text-[#012F53] md:h-[500px] md:w-96'
                   align='center'
                 >
                   <div className='p-4'>
@@ -221,69 +348,116 @@ export default function ProductDevelopmentHeader() {
                     </div>
                     <div className='space-y-4'>
                       <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Name
-                        </Label>
-                        <Select>
+                        <Label className='mb-2 block text-sm font-medium'>Vendor</Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Vendor'
+                          value={tempFilters.vendor}
+                          onChange={(e) => setTempFilters({ ...tempFilters, vendor: e.target.value })}
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>Brand</Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Brand'
+                          value={tempFilters.brand}
+                          onChange={(e) => setTempFilters({ ...tempFilters, brand: e.target.value })}
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>Accountable</Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Accountable'
+                          value={tempFilters.accountable}
+                          onChange={(e) => setTempFilters({ ...tempFilters, accountable: e.target.value })}
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>Status</Label>
+                        <Select
+                          value={tempFilters.status === '' ? 'all' : tempFilters.status}
+                          onValueChange={(v: StatusType | 'all') => {
+                            const value = v === 'all' ? '' : v;
+                            setTempFilters({ ...tempFilters, status: value });
+                          }}
+                        >
                           <SelectTrigger className='rounded-lg bg-white'>
-                            <SelectValue placeholder='Select' />
+                            <SelectValue placeholder='Select Status' />
                           </SelectTrigger>
-                          <SelectContent className=''>
-                            <SelectItem value='name1'>
-                              Supplier Name 1
-                            </SelectItem>
-                            <SelectItem value='name2'>
-                              Supplier Name 2
-                            </SelectItem>
+                          <SelectContent>
+                            <SelectItem value='all'>All</SelectItem>
+                            <SelectItem value='Pending'>Pending</SelectItem>
+                            <SelectItem value='In Progress'>In Progress</SelectItem>
+                            <SelectItem value='Completed'>Completed</SelectItem>
+                            <SelectItem value='On Hold'>On Hold</SelectItem>
+                            <SelectItem value='Cancelled'>Cancelled</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
                       <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Reference 1
-                        </Label>
+                        <Label className='mb-2 block text-sm font-medium'>Type</Label>
+                        <Select
+                          value={tempFilters.type === '' ? 'all' : tempFilters.type}
+                          onValueChange={(v: TypeType | 'all') => {
+                            const value = v === 'all' ? '' : v;
+                            setTempFilters({ ...tempFilters, type: value });
+                          }}
+                        >
+                          <SelectTrigger className='rounded-lg bg-white'>
+                            <SelectValue placeholder='Select Type' />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value='all'>All</SelectItem>
+                            <SelectItem value='Legenda'>Legenda</SelectItem>
+                            <SelectItem value='Priority 1'>Priority 1</SelectItem>
+                            <SelectItem value='Priority 2'>Priority 2</SelectItem>
+                            <SelectItem value='Priority 3'>Priority 3</SelectItem>
+                            <SelectItem value='Priority 4'>Priority 4</SelectItem>
+                            <SelectItem value='Priority 5'>Priority 5</SelectItem>
+                            <SelectItem value='Priority 6'>Priority 6</SelectItem>
+                            <SelectItem value='Worked out but Prices'>Worked out but Prices</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>Reference 1</Label>
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter Reference 1'
+                          value={tempFilters.reference1}
+                          onChange={(e) => setTempFilters({ ...tempFilters, reference1: e.target.value })}
                         />
                       </div>
                       <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Reference 2
-                        </Label>
+                        <Label className='mb-2 block text-sm font-medium'>Reference 2</Label>
                         <input
                           className='w-full rounded-lg bg-white p-2 pl-4'
                           placeholder='Enter Reference 2'
+                          value={tempFilters.reference2}
+                          onChange={(e) => setTempFilters({ ...tempFilters, reference2: e.target.value })}
                         />
                       </div>
                       <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Accountable
-                        </Label>
+                        <Label className='mb-2 block text-sm font-medium'>Deadline From</Label>
                         <input
+                          type='date'
                           className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Accountable'
+                          value={tempFilters.deadlineFrom}
+                          onChange={(e) => setTempFilters({ ...tempFilters, deadlineFrom: e.target.value })}
                         />
                       </div>
                       <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Vervaldatum
-                        </Label>
+                        <Label className='mb-2 block text-sm font-medium'>Deadline To</Label>
                         <input
+                          type='date'
                           className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Vervaldatum'
+                          value={tempFilters.deadlineTo}
+                          onChange={(e) => setTempFilters({ ...tempFilters, deadlineTo: e.target.value })}
                         />
                       </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Type
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Type'
-                        />
-                      </div>
-                      {activeFilters.length > 0 && (
+                      {filterState.activeFilters.length > 0 && (
                         <div className='border-t border-gray-300 pt-1'>
                           <Image
                             src={HorizrontalLine}
@@ -294,7 +468,7 @@ export default function ProductDevelopmentHeader() {
                             Active Filters
                           </Label>
                           <div className='flex flex-wrap gap-2'>
-                            {activeFilters.map(filter => (
+                            {filterState.activeFilters.map(filter => (
                               <div
                                 key={filter.id}
                                 className='flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-700'
@@ -322,12 +496,20 @@ export default function ProductDevelopmentHeader() {
                         <Button
                           variant='link'
                           className='flex h-auto items-center gap-1 p-0 text-sm text-red-600'
-                          onClick={clearAllFilters}
+                          onClick={() => clearAdvancedFilters()}
                         >
                           <Trash2 className='h-4 w-4' />
                           Clear All Filters
                         </Button>
-                        <Button className='sideBar rounded-lg px-6 py-2 text-white'>
+                        <Button
+                          className='sideBar rounded-lg px-6 py-2 text-white'
+                          onClick={() => {
+                            Object.entries(tempFilters).forEach(([key, value]) => {
+                              updateFilter(key as keyof FilterState, value)
+                            })
+                            setIsAdvancedOpen(false)
+                          }}
+                        >
                           Apply Filters
                         </Button>
                       </div>
@@ -581,8 +763,8 @@ export default function ProductDevelopmentHeader() {
                             <GripVertical className='h-4 w-4' />
                             <Label
                               className={`flex-1 cursor-pointer text-sm font-medium ${column.visible
-                                  ? 'text-[#012F53]'
-                                  : 'text-gray-500'
+                                ? 'text-[#012F53]'
+                                : 'text-gray-500'
                                 }`}
                             >
                               {column.name}
@@ -662,104 +844,15 @@ export default function ProductDevelopmentHeader() {
                   </div>
                 </PopoverContent>
               </Popover>
-              <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant='outline'
-                    className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[120px]'
-                  >
-                    <Edit className='h-4 w-4 flex-shrink-0' />
-                    <span className='truncate'>Add Product</span>
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent
-                  className='productdevelopmentpopup h-fit w-80 overflow-y-auto p-0 text-[#012F53] md:h-[600px] md:w-96'
-                  align='center'
-                >
-                  <div className='p-4'>
-                    <div className='mb-6 flex items-center justify-between'>
-                      <h3 className='font-semibold'>Add Product</h3>
-                      <Button
-                        variant='link'
-                        className='h-auto p-0 text-sm text-blue-950'
-                        onClick={() => setIsPopoverOpen(false)}
-                      >
-                        <X className='h-4 w-4' />
-                      </Button>
-                    </div>
-                    <div className='space-y-4'>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Name
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Name'
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Reference 1
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Reference 1'
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Reference 2
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Reference 2'
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Accountable
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Accountable'
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Vervaldatum
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Vervaldatum'
-                        />
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Type
-                        </Label>
-                        <input
-                          className='w-full rounded-lg bg-white p-2 pl-4'
-                          placeholder='Enter Type'
-                        />
-                      </div>
-                      <Image
-                        src={HorizrontalLine}
-                        alt=''
-                        className='h-1 w-full text-gray-800'
-                      />
-                      <div className='flex items-center justify-between pt-0'>
-                        <Button
-                          className='sideBar w-full rounded-lg px-6 py-2 text-white'
-                          onClick={() => setIsPopoverOpen(false)}
-                        >
-                          Save & Continue
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </PopoverContent>
-              </Popover>
-              <Popover
+              <Button
+                variant='outline'
+                className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[120px]'
+                onClick={() => setIsAddProductModalOpen(true)}
+              >
+                <Edit className='h-4 w-4 flex-shrink-0' />
+                <span className='truncate'>Add Product</span>
+              </Button>
+              {/* <Popover
                 open={isCarrierPopoverOpen}
                 onOpenChange={setIsCarrierPopoverOpen}
               >
@@ -1081,52 +1174,57 @@ export default function ProductDevelopmentHeader() {
                     </div>
                   </div>
                 </PopoverContent>
-              </Popover>
-              <Select defaultValue='us'>
+              </Popover> */}
+              <Select
+                value={filterState.country === '' ? 'all' : filterState.country}
+                onValueChange={(v) => {
+                  const value = v === 'all' ? '' : v;
+                  updateFilter('country', value);
+                }}
+              >
                 <SelectTrigger className='h-10 w-full rounded-3xl bg-white sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[130px]'>
-                  <SelectValue />
+                  <SelectValue placeholder="Select Country" />
                 </SelectTrigger>
                 <SelectContent className='productdevelopmentpopup'>
-                  <SelectItem value='us'>
+                  <SelectItem value='all'>
                     <div className='flex items-center gap-2'>
                       <Flag className='h-3 w-4 fill-current' />
-                      United State
+                      All
                     </div>
                   </SelectItem>
-                  <SelectItem value='ch'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      China
-                    </div>
-                  </SelectItem>
-                  <SelectItem value='ca'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      Canada
-                    </div>
-                  </SelectItem>
-                  <SelectItem value='gr'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      Germany
-                    </div>
-                  </SelectItem>
-                  <SelectItem value='uk'>
-                    <div className='flex items-center gap-2'>
-                      <Flag className='h-3 w-4 fill-current' />
-                      United Kingdom
-                    </div>
-                  </SelectItem>
+                  {availableCountries.map((countryItem) => (
+                    <SelectItem key={countryItem.id} value={countryItem.id}>
+                      <div className='flex items-center gap-2'>
+                        <Flag className='h-3 w-4 fill-current' />
+                        {countryItem.name}
+                      </div>
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
             <div className='flex items-center gap-2 overflow-x-auto sm:ml-auto sm:flex-shrink-0'>
               <ImportButton />
+              <ExportButton<ProductDevelopment>
+                data={filteredProducts || []}
+                headers={productHeaders}
+                fileName={`products_export_${new Date().toISOString().split('T')[0]}.csv`}
+                disabled={!filteredProducts || filteredProducts.length === 0}
+              />
               {/* <ExportButton /> */}
             </div>
           </div>
         </div>
       </div>
+
+      <AddProductDevelopmentModal
+        isOpen={isAddProductModalOpen}
+        setIsOpen={setIsAddProductModalOpen}
+        onAddSuccess={() => {
+          dispatch(getProductDevelopmentsAsync({ page: 1, limit: 100 }));
+          // toast.success('Product development added successfully!'); 
+        }}
+      />
     </div>
   )
 }

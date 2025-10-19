@@ -69,14 +69,14 @@ export default function ShipmentHeader() {
   const { filterState, updateFilter, clearAdvancedFilters, filteredShipments } = useShipmentFilter();
   const [isAddShipmentModalOpen, setIsAddShipmentModalOpen] = useState(false);
   const [availableCountries, setAvailableCountries] = useState<{ id: string; name: string }[]>([]);
-const [country, setCountry] = useState(filterState.country || 'all');  // Sync with context
- const [localFilters, setLocalFilters] = useState<{
-status: "" | "pending" | "in_transit" | "delivered" | "cancelled";
-carrier: string;
-}>({
-status: filterState.status,
-carrier: filterState.carrier,
-});
+  const [country, setCountry] = useState(filterState.country || 'all');  // Sync with context
+  const [localFilters, setLocalFilters] = useState<{
+    status: "" | "pending" | "in_transit" | "delivered" | "cancelled";
+    carrier: string;
+  }>({
+    status: filterState.status,
+    carrier: filterState.carrier,
+  });
   const advancedKeys = ['status', 'carrier'];
   const activeAdvancedFilters = advancedKeys
     .filter(k => filterState[k as keyof typeof filterState])
@@ -109,31 +109,31 @@ carrier: filterState.carrier,
 
 
   const shipmentHeaders: Array<{
-  key: keyof Shipment;
-  label: string;
-}> = [
-  { key: '_id', label: 'ID' },
-  { key: 'shipmentNumber', label: 'Shipment Number' },
-  { key: 'departureFrom', label: 'Departure From' },
-  { key: 'dispatchedAt', label: 'Dispatched At' },
-  { key: 'nextDestination', label: 'Next Destination' },
-  { key: 'finalDestination', label: 'Final Destination' },
-  { key: 'scheduledDeliveryDate', label: 'Scheduled Delivery Date' },
-  { key: 'process', label: 'Process' },
-  { key: 'status', label: 'Status' },
-  { key: 'carrier', label: 'Carrier' },
-  { key: 'type', label: 'Type' },
-  { key: 'blNumber', label: 'BL Number' },
-  { key: 'airWaybill', label: 'Air Waybill' },
-  { key: 'numberOfPieces', label: 'Number of Pieces' },
-  { key: 'forwarder', label: 'Forwarder' },
-  { key: 'cargo', label: 'Cargo' },
-  { key: 'cbm', label: 'CBM' },
-  { key: 'lineId', label: 'Line ID' },
-  // Note: Nested fields like 'purchaseOrder', 'items', 'documents', 'history' are skipped for simplicity.
-  // If you need them, you'll have to flatten them (e.g., export purchaseOrder._id as a separate column).
-  // For arrays (e.g., items), the ExportButton might stringify them automatically, but test it.
-];
+    key: keyof Shipment;
+    label: string;
+  }> = [
+      { key: '_id', label: 'ID' },
+      { key: 'shipmentNumber', label: 'Shipment Number' },
+      { key: 'departureFrom', label: 'Departure From' },
+      { key: 'dispatchedAt', label: 'Dispatched At' },
+      { key: 'nextDestination', label: 'Next Destination' },
+      { key: 'finalDestination', label: 'Final Destination' },
+      { key: 'scheduledDeliveryDate', label: 'Scheduled Delivery Date' },
+      { key: 'process', label: 'Process' },
+      { key: 'status', label: 'Status' },
+      { key: 'carrier', label: 'Carrier' },
+      { key: 'type', label: 'Type' },
+      { key: 'blNumber', label: 'BL Number' },
+      { key: 'airWaybill', label: 'Air Waybill' },
+      { key: 'numberOfPieces', label: 'Number of Pieces' },
+      { key: 'forwarder', label: 'Forwarder' },
+      { key: 'cargo', label: 'Cargo' },
+      { key: 'cbm', label: 'CBM' },
+      { key: 'lineId', label: 'Line ID' },
+      // Note: Nested fields like 'purchaseOrder', 'items', 'documents', 'history' are skipped for simplicity.
+      // If you need them, you'll have to flatten them (e.g., export purchaseOrder._id as a separate column).
+      // For arrays (e.g., items), the ExportButton might stringify them automatically, but test it.
+    ];
   const removeMaturotyFilter = (filterId: string) => {
     setMaturityFilters(
       activeMaturityFilters.filter(filter => filter.id !== filterId)
@@ -184,9 +184,9 @@ carrier: filterState.carrier,
   }
 
   useEffect(() => {
-  const countries = getCountries();
-  setAvailableCountries(countries);
-}, []);
+    const countries = getCountries();
+    setAvailableCountries(countries);
+  }, []);
 
   return (
     <>
@@ -672,14 +672,14 @@ carrier: filterState.carrier,
                   </div>
                 </PopoverContent>
               </Popover>
-            <Button
-  variant='outline'
-  className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[120px]'
-  onClick={() => setIsAddShipmentModalOpen(true)}
->
-  <Edit className='h-4 w-4 flex-shrink-0' />
-  <span className='truncate'>Add Shipments</span>
-</Button>
+              <Button
+                variant='outline'
+                className='flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[120px]'
+                onClick={() => setIsAddShipmentModalOpen(true)}
+              >
+                <Edit className='h-4 w-4 flex-shrink-0' />
+                <span className='truncate'>Add Shipments</span>
+              </Button>
               <Popover
                 open={isCarrierPopoverOpen}
                 onOpenChange={setIsCarrierPopoverOpen}
@@ -1018,38 +1018,38 @@ carrier: filterState.carrier,
                 </PopoverContent>
               </Popover>
               <Select value={country} onValueChange={(val) => {
-  setCountry(val);
-  updateFilter('country', val);  // Live update context filter
-}}>
-  <SelectTrigger className='h-10 w-full rounded-3xl bg-white sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[130px]'>
-    <SelectValue placeholder="Select Country" />
-  </SelectTrigger>
-  <SelectContent className='productdevelopmentpopup'>
-    <SelectItem value='all'>All</SelectItem>
-    {availableCountries.map((countryItem) => (
-      <SelectItem key={countryItem.id} value={countryItem.id}>
-        <div className='flex items-center gap-2'>
-          <Flag className='h-3 w-4 fill-current' />
-          {countryItem.name}
-        </div>
-      </SelectItem>
-    ))}
-  </SelectContent>
-</Select>
+                setCountry(val);
+                updateFilter('country', val);  // Live update context filter
+              }}>
+                <SelectTrigger className='h-10 w-full rounded-3xl bg-white sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[130px]'>
+                  <SelectValue placeholder="Select Country" />
+                </SelectTrigger>
+                <SelectContent className='productdevelopmentpopup'>
+                  <SelectItem value='all'>All</SelectItem>
+                  {availableCountries.map((countryItem) => (
+                    <SelectItem key={countryItem.id} value={countryItem.id}>
+                      <div className='flex items-center gap-2'>
+                        <Flag className='h-3 w-4 fill-current' />
+                        {countryItem.name}
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
           <div className='flex items-center gap-2 overflow-x-auto sm:ml-auto sm:flex-shrink-0'>
             <ImportButton />
             <ExportButton<Shipment>
-  data={filteredShipments || []}
-  headers={shipmentHeaders}
-  fileName={`shipments_export_${new Date().toISOString().split('T')[0]}.csv`}
-  disabled={!filteredShipments || filteredShipments.length === 0}
-/>
+              data={filteredShipments || []}
+              headers={shipmentHeaders}
+              fileName={`shipments_export_${new Date().toISOString().split('T')[0]}.csv`}
+              disabled={!filteredShipments || filteredShipments.length === 0}
+            />
             {/* <ExportButton /> */}
           </div>
         </div>
-        <AddShipmentModal isOpen={isAddShipmentModalOpen} setIsOpen={setIsAddShipmentModalOpen} onAddSuccess={() => {dispatch(getShipmentsAsync({ page: 1, limit: 100 }));toast.success('Shipment added successfully!');}} />
+        <AddShipmentModal isOpen={isAddShipmentModalOpen} setIsOpen={setIsAddShipmentModalOpen} onAddSuccess={() => { dispatch(getShipmentsAsync({ page: 1, limit: 100 })); toast.success('Shipment added successfully!'); }} />
       </div>
     </>
   )

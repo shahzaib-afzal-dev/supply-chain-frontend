@@ -724,6 +724,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-explicit-any */
+
+
+
+
+
+
 "use client"
 
 import React from "react"
@@ -737,8 +743,15 @@ import { Check, Package, Plus, X } from "lucide-react"
 import { Label } from "@/components/ui/label"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import TaskDetailModal from "./boardView/TaskDetailModal"
-
+// import TaskDetailModal from "./boardView/TaskDetailModal"
+import { MoreHorizontal } from 'lucide-react'
+import MenuPopover from '../MenuPopover'  // Replace with the correct path, e.g., '@/components/MenuPopover'
+import DeleteConfirmationDialog from '@/components/organism/dashboard/DeleteConfirmationDialog'  // Replace with the correct path
+import { useAppDispatch } from '@/store/hooks'
+import { deleteProductDevelopmentAsync, getProductDevelopmentsAsync } from '@/store/modules/product/thunks'
+import { toast } from 'react-toastify'
+import { Doc } from '@/store/modules/product/types'
+import ProductDetailModal from "./detail/ProductDetailModal" 
 
 const dragStyles = `
   .dragging-row {
@@ -771,21 +784,30 @@ const dragStyles = `
 `
 
 export interface ProductItem {
+  _id?: string
   name: string
   accountable: {
     name: string
     avatar: string
     department: string
   }
-  status: string // Added: matches backend "status"
-  type: string // Changed: string to match backend "type"
+  status: string
+  type: string
   reference1: string
-  reference2: string // Changed: string to match backend
-  deadline: string // Added: matches backend "deadline"
+  reference2: string
+  deadline: string
   country: string
   brand: string
   originalSamples: string
   retailOrOnline: string
+  description?: string  
+  notes?: string       
+  progress: number      
+  documents: Doc[]      
+  createdBy: string | { _id: string; email: string }    // Updated
+  companyId: string | { _id: string; name: string }     // Updated
+  createdAt: string     
+  updatedAt: string     
 }
 
 interface EditableProductListViewProps {
@@ -794,6 +816,7 @@ interface EditableProductListViewProps {
   title?: string
   typeFilter?: string 
   onUpdateProduct?: (index: number, product: ProductItem) => void
+  onDeleteProduct?: (product: ProductItem) => void
 }
 
 const emptyProducts: ProductItem[] = [];
@@ -805,14 +828,16 @@ export default function EditableProductListView({
   typeFilter,
   onUpdateProduct,
 }: EditableProductListViewProps): React.JSX.Element {
+
+  const dispatch = useAppDispatch()
   const [products, setProducts] = useState<ProductItem[]>(initialProducts)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [editingIndex, setEditingIndex] = useState<number | null>(null)
   const [editingProduct, setEditingProduct] = useState<ProductItem | null>(null)
 
   // Modal states
-  const [isModalOpen, setIsModalOpen] = useState(false)
-  const [selectedTask, setSelectedTask] = useState<any>(null)
+  // const [isModalOpen, setIsModalOpen] = useState(false)
+  // const [selectedTask, setSelectedTask] = useState<any>(null)
 
   // Drag and drop states
   const [draggedRow, setDraggedRow] = useState<{ rowId: string; index: number } | null>(null)
@@ -827,6 +852,12 @@ export default function EditableProductListView({
   const [touchSourceIndex, setTouchSourceIndex] = useState<number | null>(null)
   const touchTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const touchMoveCountRef = useRef<number>(0)
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
+// const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
+const [isProductModalOpen, setIsProductModalOpen] = useState(false)
+const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null)
+// const [updating, setUpdating] = useState(false)  // For save loading
+const [deleting, setDeleting] = useState(false)  // Add if not present
 
   // Update local products when initialProducts or typeFilter changes
   useEffect(() => {
@@ -844,97 +875,106 @@ export default function EditableProductListView({
   }, [initialProducts, typeFilter]);
 
   // Form state for new product
-  const [newProduct, setNewProduct] = useState<ProductItem>({
+// Form state for new product - COMPLETE with all required fields
+const [newProduct, setNewProduct] = useState<ProductItem>({
+  name: "",
+  accountable: {
     name: "",
-    accountable: {
-      name: "",
-      avatar: "",
-      department: "Ocean Electronic",
-    },
-    status: "Pending", // Fixed: status as string
-    type: typeFilter || "Priority 1", // Fixed: type as string, default to typeFilter
-    reference1: "",
-    reference2: "92072 XPR-0108-0063", // Fixed: string
-    deadline: "", // Fixed: added
-    country: "",
-    brand: "",
-    originalSamples: "",
-    retailOrOnline: "",
-  })
+    avatar: "",
+    department: "Ocean Electronic",
+  },
+  status: "Pending",
+  type: typeFilter || "Priority 1",
+  reference1: "",
+  reference2: "",
+  deadline: "",
+  country: "",
+  brand: "",
+  originalSamples: "",
+  retailOrOnline: "",
+  description: "",
+  notes: "",
+  progress: 0,
+  documents: [],
+  createdBy: "",
+  companyId: "",
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
+})
 
   // Convert product to task format
-  const convertProductToTask = (product: ProductItem, index: number): any => {
-    return {
-      id: `product-${index}`,
-      title: product.name || "Untitled Product",
-      description: `Product from ${product.brand || "Unknown Brand"} - ${product.country || "Unknown Country"}`,
-      status: product.status, // Fixed: product.status
-      priority: "Medium",
-      assignee: {
-        name: product.accountable.name,
-        avatar: product.accountable.avatar,
-        initials: product.accountable.name.charAt(0),
-      },
-      dueDate: product.deadline
-        ? new Date(product.deadline).toISOString().split("T")[0]
-        : "",
-      tags: [
-        product.brand,
-        product.country,
-        product.retailOrOnline,
-        product.originalSamples === "Yes" ? "Samples Available" : "No Samples",
-      ].filter(Boolean),
-      comments: [],
-      projects: ["Product Development"],
-      attachments: [],
-    }
-  }
+  // const convertProductToTask = (product: ProductItem, index: number): any => {
+  //   return {
+  //     id: `product-${index}`,
+  //     title: product.name || "Untitled Product",
+  //     description: `Product from ${product.brand || "Unknown Brand"} - ${product.country || "Unknown Country"}`,
+  //     status: product.status, // Fixed: product.status
+  //     priority: "Medium",
+  //     assignee: {
+  //       name: product.accountable.name,
+  //       avatar: product.accountable.avatar,
+  //       initials: product.accountable.name.charAt(0),
+  //     },
+  //     dueDate: product.deadline
+  //       ? new Date(product.deadline).toISOString().split("T")[0]
+  //       : "",
+  //     tags: [
+  //       product.brand,
+  //       product.country,
+  //       product.retailOrOnline,
+  //       product.originalSamples === "Yes" ? "Samples Available" : "No Samples",
+  //     ].filter(Boolean),
+  //     comments: [],
+  //     projects: ["Product Development"],
+  //     attachments: [],
+  //   }
+  // }
 
   // Handle double click to open modal
-  const handleDoubleClick = (index: number) => {
-    const product = products[index]
-    const task = convertProductToTask(product, index)
-    setSelectedTask(task)
-    setIsModalOpen(true)
-  }
+  // const handleDoubleClick = (index: number) => {
+  //   const product = products[index]
+  //   const task = convertProductToTask(product, index)
+  //   setSelectedTask(task)
+  //   setIsModalOpen(true)
+  // }
 
   // Handle task update from modal
-  const handleTaskUpdate = (updatedTask: any) => {
-    const index = Number.parseInt(updatedTask.id.replace("product-", ""))
-    if (index >= 0 && index < products.length) {
-      const updatedProduct: ProductItem = {
-        ...products[index],
-        name: updatedTask.title,
-        accountable: {
-          ...products[index].accountable,
-          name: updatedTask.assignee?.name || updatedTask.assignee,
-          avatar:
-            updatedTask.assignee?.avatar ||
-            (updatedTask.assignee?.name
-              ? `https://avatar.iran.liara.run/public/${updatedTask.assignee.name.length + 30}`
-              : products[index].accountable.avatar),
-        },
-        status: updatedTask.status, // Fixed: status
-        deadline: updatedTask.dueDate
-          ? new Date(updatedTask.dueDate)
-              .toLocaleDateString("en-GB", {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric",
-              })
-              .replace(/\//g, "-")
-          : products[index].deadline,
-      }
+  // const handleTaskUpdate = (updatedTask: any) => {
+  //   const index = Number.parseInt(updatedTask.id.replace("product-", ""))
+  //   if (index >= 0 && index < products.length) {
+  //     const updatedProduct: ProductItem = {
+  //       ...products[index],
+  //       name: updatedTask.title,
+  //       accountable: {
+  //         ...products[index].accountable,
+  //         name: updatedTask.assignee?.name || updatedTask.assignee,
+  //         avatar:
+  //           updatedTask.assignee?.avatar ||
+  //           (updatedTask.assignee?.name
+  //             ? `https://avatar.iran.liara.run/public/${updatedTask.assignee.name.length + 30}`
+  //             : products[index].accountable.avatar),
+  //       },
+  //       status: updatedTask.status, // Fixed: status
+  //       deadline: updatedTask.dueDate
+  //         ? new Date(updatedTask.dueDate)
+  //             .toLocaleDateString("en-GB", {
+  //               day: "2-digit",
+  //               month: "2-digit",
+  //               year: "numeric",
+  //             })
+  //             .replace(/\//g, "-")
+  //         : products[index].deadline,
+  //     }
 
-      const newProducts = [...products]
-      newProducts[index] = updatedProduct
-      setProducts(newProducts)
+  //     const newProducts = [...products]
+  //     newProducts[index] = updatedProduct
+  //     setProducts(newProducts)
 
-      if (onUpdateProduct) {
-        onUpdateProduct(index, updatedProduct)
-      }
-    }
-  }
+  //     if (onUpdateProduct) {
+  //       onUpdateProduct(index, updatedProduct)
+  //     }
+  //   }
+  // }
 
   // Drag handlers
   const handleDragStart = (e: React.DragEvent, index: number) => {
@@ -1146,66 +1186,69 @@ export default function EditableProductListView({
   }
 
   // Function to open dialog with default values
-  const openAddDialog = () => {
-    setNewProduct({
+// Function to open dialog with default values
+const openAddDialog = () => {
+  setNewProduct({
+    name: "",
+    accountable: {
       name: "",
-      accountable: {
-        name: "",
-        avatar: "",
-        department: "Ocean Electronic",
-      },
-      status: "Pending", // Fixed
-      type: typeFilter || "Priority 1", // Fixed
-      reference1: `RHB${Math.floor(1000 + Math.random() * 9000)}NL`,
-      reference2: "92072 XPR-0108-0063", // Fixed
-      deadline: new Date()
-        .toLocaleDateString("en-GB", {
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-        })
-        .replace(/\//g, "-"), // Fixed
-      country: "USA",
-      brand: "",
-      originalSamples: "",
-      retailOrOnline: "",
-    })
-    setIsDialogOpen(true)
-  }
+      avatar: "",
+      department: "Ocean Electronic",
+    },
+    status: "Pending",
+    type: typeFilter || "Priority 1",
+    reference1: `RHB${Math.floor(1000 + Math.random() * 9000)}NL`,
+    reference2: "92072 XPR-0108-0063",
+    deadline: new Date()
+      .toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      })
+      .replace(/\//g, "-"),
+    country: "USA",
+    brand: "",
+    originalSamples: "",
+    retailOrOnline: "",
+    // Add required fields with sensible defaults
+    description: "",        // Empty string for new product
+    notes: "",              // Empty string for new product
+    progress: 0,            // Start at 0% progress
+    documents: [],          // Empty array for new documents
+    createdBy: "",          // Will be set by backend on creation
+    companyId: "",          // Will be set by backend on creation
+    createdAt: new Date().toISOString(),  // Current timestamp
+    updatedAt: new Date().toISOString(),  // Current timestamp
+  })
+  setIsDialogOpen(true)
+}
 
   // Function to handle form input changes for new product
-  const handleInputChange = (field: string, value: string) => {
-    if (field === "accountable.name") {
-      setNewProduct({
-        ...newProduct,
-        accountable: {
-          ...newProduct.accountable,
-          name: value,
-          avatar: value ? `https://avatar.iran.liara.run/public/${value.length + 30}` : "",
-        },
-      })
-    } else if (field === "deadline") { // Fixed: was reference2.etd
-      setNewProduct({
-        ...newProduct,
-        deadline: value,
-      })
-    } else if (field === "status") { // Fixed: was type.status
-      setNewProduct({
-        ...newProduct,
-        status: value,
-      })
-    } else if (field === "reference2") { // Fixed: was reference2.code
-      setNewProduct({
-        ...newProduct,
-        reference2: value,
-      })
-    } else {
-      setNewProduct({
-        ...newProduct,
-        [field]: value,
-      })
-    }
+ // Function to handle form input changes for new product
+const handleInputChange = (field: keyof ProductItem | 'accountable.name', value: string) => {
+  if (field === "accountable.name") {
+    setNewProduct({
+      ...newProduct,
+      accountable: {
+        ...newProduct.accountable,
+        name: value,
+        avatar: value ? `https://avatar.iran.liara.run/public/${value.length + 30}` : "",
+      },
+    })
+  } else if (field === "progress") {
+    // Handle numeric progress field
+    setNewProduct({
+      ...newProduct,
+      progress: parseInt(value) || 0,
+    })
+  } else {
+    // Handle all other string fields
+    setNewProduct({
+      ...newProduct,
+      [field]: value,
+    })
   }
+}
 
   // Function to add the new product
   const addNewProduct = () => {
@@ -1280,6 +1323,38 @@ export default function EditableProductListView({
     }
   }
 
+
+const handleEdit = (index: number) => {
+  setSelectedProduct(products[index])
+  setIsProductModalOpen(true)
+}
+
+const handleDelete = (index: number) => {
+  setSelectedProduct(products[index])
+  setDeleteConfirmOpen(true)
+}
+
+const confirmDelete = async () => {
+  if (!selectedProduct?._id) return
+  setDeleting(true)
+  try {
+    await dispatch(deleteProductDevelopmentAsync(selectedProduct._id)).unwrap()
+    toast.success('Product deleted successfully!', { autoClose: 3000, position: 'top-right' })
+    // Refresh list
+    await dispatch(getProductDevelopmentsAsync({ page: 1, limit: 100 }))
+    setDeleteConfirmOpen(false)
+    setSelectedProduct(null)
+  } catch (error: unknown) {
+    let errorMessage = 'Failed to delete product. Please try again.'
+    if (error instanceof Error) errorMessage = error.message
+    else if (typeof error === 'string') errorMessage = error
+    else if (error && typeof error === 'object' && 'message' in error) errorMessage = (error as { message: string }).message
+    toast.error(errorMessage, { autoClose: 3000, position: 'top-right' })
+  } finally {
+    setDeleting(false)
+  }
+}
+
   // Cleanup effect
   useEffect(() => {
     return () => {
@@ -1308,7 +1383,8 @@ export default function EditableProductListView({
             <TableHead className="whitespace-nowrap text-white">VERVALDATUM</TableHead>
             <TableHead className="whitespace-nowrap text-white">TYPE</TableHead>
             <TableHead className="whitespace-nowrap text-white">REFERENCE 1</TableHead>
-            <TableHead className="whitespace-nowrap rounded-tr-xl text-white">REFERENCE 2</TableHead>
+            <TableHead className="whitespace-nowrap text-white">REFERENCE 2</TableHead>
+            <TableHead className="whitespace-nowrap rounded-tr-xl text-white">ACTIONS</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -1335,7 +1411,7 @@ export default function EditableProductListView({
                   draggable={editingIndex !== index}
                   onDoubleClick={(e) => {
                     e.preventDefault()
-                    handleDoubleClick(index)
+                    handleEdit(index)
                   }}
                   onDragStart={(e) => handleDragStart(e, index)}
                   onDragOver={(e) => handleDragOver(e, index)}
@@ -1465,6 +1541,24 @@ export default function EditableProductListView({
                       </div>
                     )}
                   </TableCell>
+                  <TableCell>
+  <MenuPopover
+    trigger={
+      <Button
+        onClick={e => { e.stopPropagation() }}
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8"
+      >
+        <MoreHorizontal className="h-4 w-4" />
+      </Button>
+    }
+    onEdit={() => handleEdit(index)}
+    onDelete={() => handleDelete(index)}
+    userRole="admin"
+    isConditionallyRendered={false}
+  />
+</TableCell>
                 </TableRow>
 
                 {/* Bottom drop indicator */}
@@ -1710,12 +1804,43 @@ export default function EditableProductListView({
       </Table>
 
       {/* Task Detail Modal */}
-      <TaskDetailModal
+      {/* <TaskDetailModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         task={selectedTask}
         onTaskUpdate={handleTaskUpdate}
-      />
+      /> */}
+
+
+
+
+{selectedProduct && (
+  <ProductDetailModal
+    isOpen={isProductModalOpen}
+    onClose={() => setIsProductModalOpen(false)}
+    product={selectedProduct}
+    onProductUpdate={(updated) => {
+      const index = products.findIndex(p => p._id === updated._id)
+      if (index >= 0) {
+        const newProducts = [...products]
+        newProducts[index] = updated
+        setProducts(newProducts)
+        if (onUpdateProduct) onUpdateProduct(index, updated)
+      }
+    }}
+  />
+)}
+
+
+
+<DeleteConfirmationDialog
+  open={deleteConfirmOpen}
+  onOpenChange={setDeleteConfirmOpen}
+  onConfirm={confirmDelete}
+  deleting={deleting}
+  title='Confirm Product Deletion'
+  description='Are you sure you want to delete this product? This action cannot be undone.'
+/>
     </div>
   )
 }

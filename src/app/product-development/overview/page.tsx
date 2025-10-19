@@ -11,7 +11,7 @@ import ProductDevelopmentHeader from "@/components/organism/product-development/
 import { ProductFilterProvider } from '@/contexts/ProductFilterContext'
 import { useAppSelector } from '@/store/hooks'
 import {
-  selectProductDevelopments,
+  selectProductDevelopments, // Uncomment this
   selectProductDevelopmentLoading,
   selectProductDevelopmentError
 } from '@/store/modules/product/selectors'
@@ -20,60 +20,45 @@ import { getProductDevelopmentsAsync } from '@/store/modules/product/thunks'
 import ProductDataInitializer from '@/components/organism/product-development/ProductDataInitializer'
 import { ProductItem } from "@/components/organism/product-development/editable-product-list-view"
 import { ProductDevelopment } from '@/store/modules/product/types'
+import { useProductFilter } from '@/contexts/ProductFilterContext'
 
+// Inner component that uses the context (wrapped by provider)
+function ProductContent() {
+  const { filteredProducts } = useProductFilter()
+  const productsForInit = useAppSelector(selectProductDevelopments) || [];
 
-export default function ProductOverview() {
-  const products = useAppSelector(selectProductDevelopments)
+  const mappedProducts: ProductItem[] = filteredProducts.map((pd: ProductDevelopment) => ({
+    _id: pd._id,
+    name: pd.vendor,
+    accountable: {
+      name: pd.accountable,
+      avatar: pd.accountable ? `https://avatar.iran.liara.run/public/${pd.accountable.length + 30}` : "",
+      department: "Ocean Electronic",
+    },
+    status: pd.status,
+    type: pd.type,
+    reference1: pd.reference1,
+    reference2: pd.reference2,
+    deadline: pd.deadline.split('T')[0].split('-').reverse().join('-'),
+    country: pd.destinationCountry,
+    brand: pd.brand,
+    originalSamples: pd.originalSamplesAvailable,
+    retailOrOnline: pd.retailOrOnline,
+    description: pd.description || '',
+    notes: pd.notes || '',
+    progress: pd.progress || 0,
+    documents: pd.documents || [],
+    createdBy: pd.createdBy || '',
+    companyId: pd.companyId || '',
+    createdAt: pd.createdAt || '',
+    updatedAt: pd.updatedAt || '',
+  }))
 
-
-
-  const mappedProducts: ProductItem[] = products.map((pd: ProductDevelopment) => ({
-  name: pd.vendor,
-  accountable: {
-    name: pd.accountable,
-    avatar: pd.accountable ? `https://avatar.iran.liara.run/public/${pd.accountable.length + 30}` : "",
-    department: "Ocean Electronic",
-  },
-  status: pd.status,
-  type: pd.type,
-  reference1: pd.reference1,
-  reference2: pd.reference2,
-  deadline: pd.deadline.split('T')[0].split('-').reverse().join('-'), // Format to dd-mm-yyyy if it's ISO format
-  country: pd.destinationCountry,
-  brand: pd.brand,
-  originalSamples: pd.originalSamplesAvailable,
-  retailOrOnline: pd.retailOrOnline,
-}));
-
-
-  const loading = useAppSelector(selectProductDevelopmentLoading)
-  const error = useAppSelector(selectProductDevelopmentError)
-  const dispatch = useAppDispatch()
   const [activeTab, setActiveTab] = useState('List')
 
-  useEffect(() => {
-    dispatch(getProductDevelopmentsAsync({ page: 1, limit: 100 }))
-  }, [dispatch])
-
-  if (loading) {
-    return (
-      <div className='flex h-64 items-center justify-center'>
-        Loading products...
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <div className='flex h-64 items-center justify-center text-red-500'>
-        Error: {error}
-      </div>
-    )
-  }
-
   return (
-    <ProductFilterProvider>
-      <ProductDataInitializer initialProducts={products} />
+    <>
+      <ProductDataInitializer initialProducts={productsForInit} />
       <div className="w-full space-y-6">
         <div className="space-y-4">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -106,17 +91,49 @@ export default function ProductOverview() {
             <ProductDevelopmentHeader />
 
             <TabsContent value="List" className="space-y-4 mt-8">
-              <EditableProductListView initialProducts={mappedProducts} title="Legenda" typeFilter="Legenda" />
-              <EditableProductListView  initialProducts={mappedProducts} title="Priority 1" typeFilter="Priority 1" />
-              <EditableProductListView initialProducts={mappedProducts} title="Priority 2" typeFilter="Priority 2" />
-              <EditableProductListView initialProducts={mappedProducts} title="Priority 3" typeFilter="Priority 3" />
-              <EditableProductListView initialProducts={mappedProducts} title="Priority 4" typeFilter="Priority 4" />
-              <EditableProductListView initialProducts={mappedProducts} title="Priority 5" typeFilter="Priority 5" />
-              <EditableProductListView initialProducts={mappedProducts} title="Priority 6" typeFilter="Priority 6" />
-              <EditableProductListView initialProducts={mappedProducts} title="Worked out but Prices" typeFilter="Worked out but Prices" />
+              <EditableProductListView
+                initialProducts={mappedProducts.filter(p => p.type === "Legenda")}
+                title="Legenda"
+                typeFilter="Legenda"
+              />
+              <EditableProductListView
+                initialProducts={mappedProducts.filter(p => p.type === "Priority 1")}
+                title="Priority 1"
+                typeFilter="Priority 1"
+              />
+              <EditableProductListView
+                initialProducts={mappedProducts.filter(p => p.type === "Priority 2")}
+                title="Priority 2"
+                typeFilter="Priority 2"
+              />
+              <EditableProductListView
+                initialProducts={mappedProducts.filter(p => p.type === "Priority 3")}
+                title="Priority 3"
+                typeFilter="Priority 3"
+              />
+              <EditableProductListView
+                initialProducts={mappedProducts.filter(p => p.type === "Priority 4")}
+                title="Priority 4"
+                typeFilter="Priority 4"
+              />
+              <EditableProductListView
+                initialProducts={mappedProducts.filter(p => p.type === "Priority 5")}
+                title="Priority 5"
+                typeFilter="Priority 5"
+              />
+              <EditableProductListView
+                initialProducts={mappedProducts.filter(p => p.type === "Priority 6")}
+                title="Priority 6"
+                typeFilter="Priority 6"
+              />
+              <EditableProductListView
+                initialProducts={mappedProducts.filter(p => p.type === "Worked out but Prices")}
+                title="Worked out but Prices"
+                typeFilter="Worked out but Prices"
+              />
             </TabsContent>
             <TabsContent value="Grid">
-              <ProductGridView />
+              <ProductGridView products={productsForInit} />
             </TabsContent>
             <TabsContent value="Board">
               <ProductBoardView />
@@ -124,6 +141,40 @@ export default function ProductOverview() {
           </Tabs>
         </div>
       </div>
+    </>
+  )
+}
+
+// Main component that handles Redux and wraps with provider
+export default function ProductOverview() {
+  const products = useAppSelector(selectProductDevelopments)
+  const loading = useAppSelector(selectProductDevelopmentLoading)
+  const error = useAppSelector(selectProductDevelopmentError)
+  const dispatch = useAppDispatch()
+
+  useEffect(() => {
+    dispatch(getProductDevelopmentsAsync({ page: 1, limit: 100 }))
+  }, [dispatch])
+
+  if (loading) {
+    return (
+      <div className='flex h-64 items-center justify-center'>
+        Loading products...
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className='flex h-64 items-center justify-center text-red-500'>
+        Error: {error}
+      </div>
+    )
+  }
+
+  return (
+    <ProductFilterProvider initialProducts={products}>
+      <ProductContent />
     </ProductFilterProvider>
   )
 }

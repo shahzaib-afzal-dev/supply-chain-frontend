@@ -3,7 +3,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useContext,
+  useState,
+  useMemo,
+  useEffect,
+  type ReactNode
+} from 'react'
 import { ProductDevelopment } from '@/store/modules/product/types'
 
 export interface FilterState {
@@ -11,12 +18,13 @@ export interface FilterState {
   vendor: string
   brand: string
   accountable: string
-  status: 'Pending' | 'In Progress' | 'Completed' | 'On Hold' | 'Cancelled' | ''
-  type: 'Legenda' | 'Priority 1' | 'Priority 2' | 'Priority 3' | 'Priority 4' | 'Priority 5' | 'Priority 6' | 'Worked out but Prices' | ''
+  status: '' | 'Pending' | 'In Progress' | 'Completed' | 'On Hold' | 'Cancelled'
+  type: '' | 'Legenda' | 'Priority 1' | 'Priority 2' | 'Priority 3' | 'Priority 4' | 'Priority 5' | 'Priority 6' | 'Worked out but Prices'
   reference1: string
   reference2: string
   deadlineFrom: string
   deadlineTo: string
+  country: string  // Add this line
   activeFilters: Array<{ id: string; name: string }>
   columns: Array<{ id: string; name: string; visible: boolean }>
 }
@@ -34,8 +42,7 @@ const ProductFilterContext = createContext<ProductFilterContextType | undefined>
   undefined
 )
 
-const advancedKeys = ['vendor', 'brand', 'accountable', 'status', 'type', 'reference1', 'reference2', 'deadlineFrom', 'deadlineTo']
-
+const advancedKeys = ['vendor', 'brand', 'accountable', 'status', 'type', 'reference1', 'reference2', 'deadlineFrom', 'deadlineTo', 'country']
 const initialFilterState: FilterState = {
   searchKeyword: '',
   vendor: '',
@@ -47,6 +54,7 @@ const initialFilterState: FilterState = {
   reference2: '',
   deadlineFrom: '',
   deadlineTo: '',
+  country: '',  // Add this line
   activeFilters: [
     { id: 'VENDOR', name: 'Vendor' },
     { id: 'BRAND', name: 'Brand' },
@@ -66,21 +74,42 @@ const initialFilterState: FilterState = {
   ]
 }
 
-export function ProductFilterProvider({ children }: { children: ReactNode }) {
-  const [filterState, setFilterState] =
-    useState<FilterState>(initialFilterState)
-  const [products, setProductsState] = useState<ProductDevelopment[]>([])
+interface ProductFilterProviderProps {
+  children: ReactNode
+  initialProducts?: ProductDevelopment[]
+}
+
+export function ProductFilterProvider({
+  children,
+  initialProducts = []
+}: ProductFilterProviderProps) {
+  const [filterState, setFilterState] = useState<FilterState>(initialFilterState)
+  const [products, setProductsState] = useState<ProductDevelopment[]>(initialProducts)
+
+  // Update products when initialProducts prop changes (from Redux)
+  useEffect(() => {
+    if (initialProducts && initialProducts.length > 0) {
+      setProductsState(initialProducts)
+    }
+  }, [initialProducts])
 
   const updateFilter = (key: keyof FilterState, value: any) => {
     setFilterState(prev => {
       const newState = { ...prev, [key]: value }
+
+      // Update active filters for advanced filters
       if (advancedKeys.includes(key)) {
         const newActive = [...prev.activeFilters.filter(f => !advancedKeys.includes(f.id.toLowerCase()))]
-        if (value) {
-          newActive.push({ id: key.toUpperCase(), name: `${key.toUpperCase()}: ${value}` })
+
+        if (value && value !== '') {
+          newActive.push({
+            id: key.toUpperCase(),
+            name: `${key.charAt(0).toUpperCase() + key.slice(1)}: ${value}`
+          })
         }
         newState.activeFilters = newActive
       }
+
       return newState
     })
   }
@@ -109,53 +138,75 @@ export function ProductFilterProvider({ children }: { children: ReactNode }) {
     }))
   }
 
-  const filteredProducts = products.filter(product => {
-    if (filterState.searchKeyword) {
-      const keyword = filterState.searchKeyword.toLowerCase()
-      const searchableText = [
-        product.vendor,
-        product.brand,
-        product.accountable,
-        product.status,
-        product.type,
-        product.reference1,
-        product.reference2,
-        product.deadline,
-        product.description,
-        product.notes,
-      ].filter(Boolean).join(' ').toLowerCase()
+  // Memoized filtered products computation
+  const filteredProducts = useMemo(() => {
+    return (products || []).filter(product => {
+      // Search keyword filter
+      if (filterState.searchKeyword) {
+        const keyword = filterState.searchKeyword.toLowerCase()
+        const searchableText = [
+          product.vendor,
+          product.brand,
+          product.accountable,
+          product.status,
+          product.type,
+          product.reference1,
+          product.reference2,
+          product.deadline,
+          product.destinationCountry,  // Add this for country search
+          product.description || '',
+          product.notes || '',
+        ].filter(Boolean).join(' ').toLowerCase()
 
-      if (!searchableText.includes(keyword)) return false
-    }
+        if (!searchableText.includes(keyword)) return false
+      }
 
-    if (filterState.vendor && product.vendor.toLowerCase() !== filterState.vendor.toLowerCase()) return false
-    if (filterState.brand && product.brand.toLowerCase() !== filterState.brand.toLowerCase()) return false
-    if (filterState.accountable && product.accountable.toLowerCase() !== filterState.accountable.toLowerCase()) return false
-    if (filterState.status && product.status.toLowerCase() !== filterState.status.toLowerCase()) return false
-    if (filterState.type && product.type.toLowerCase() !== filterState.type.toLowerCase()) return false
-    if (filterState.reference1 && product.reference1 !== filterState.reference1) return false
-    if (filterState.reference2 && product.reference2 !== filterState.reference2) return false
-    if (filterState.deadlineFrom && new Date(product.deadline) < new Date(filterState.deadlineFrom)) return false
-    if (filterState.deadlineTo && new Date(product.deadline) > new Date(filterState.deadlineTo)) return false
+      // Individual field filters
+      if (filterState.vendor && product.vendor.toLowerCase() !== filterState.vendor.toLowerCase()) return false
+      if (filterState.brand && product.brand.toLowerCase() !== filterState.brand.toLowerCase()) return false
+      if (filterState.accountable && product.accountable.toLowerCase() !== filterState.accountable.toLowerCase()) return false
+      if (filterState.status && product.status !== filterState.status) return false
+      if (filterState.type && product.type !== filterState.type) return false
+      if (filterState.reference1 && product.reference1 !== filterState.reference1) return false
+      if (filterState.reference2 && product.reference2 !== filterState.reference2) return false
+      if (filterState.country && product.destinationCountry.toLowerCase() !== filterState.country.toLowerCase()) return false  // Add this line for country filter
 
-    return true
-  })
+      // Date range filters
+      if (filterState.deadlineFrom) {
+        const productDate = new Date(product.deadline)
+        const fromDate = new Date(filterState.deadlineFrom)
+        if (productDate < fromDate) return false
+      }
+
+      if (filterState.deadlineTo) {
+        const productDate = new Date(product.deadline)
+        const toDate = new Date(filterState.deadlineTo)
+        if (productDate > toDate) return false
+      }
+
+      return true
+    })
+  }, [products, filterState])
+
+  // Removed unused removeFilter function
+
+  const value: ProductFilterContextType = {
+    filterState,
+    updateFilter,
+    filteredProducts,
+    setProducts,
+    clearAdvancedFilters,
+    addProduct
+  }
 
   return (
-    <ProductFilterContext.Provider
-      value={{
-        filterState,
-        updateFilter,
-        filteredProducts,
-        setProducts,
-        clearAdvancedFilters,
-        addProduct
-      }}
-    >
+    <ProductFilterContext.Provider value={value}>
       {children}
     </ProductFilterContext.Provider>
   )
 }
+
+
 
 export function useProductFilter() {
   const context = useContext(ProductFilterContext)
@@ -164,3 +215,6 @@ export function useProductFilter() {
   }
   return context
 }
+
+// Export types for use in other components
+export type { ProductFilterContextType }
