@@ -20,10 +20,11 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
+import { getCountries } from '@/utils/locationData'
 import MenuPopover from '../MenuPopover'
 import { useAppSelector, useAppDispatch } from '@/store/hooks'
 import { selectProductDevelopments } from '@/store/modules/product/selectors'
-import { getProductDevelopmentsAsync, deleteProductDevelopmentAsync, updateProductDevelopmentAsync } from '@/store/modules/product/thunks'  // Add updateProductDevelopmentAsync
+import { getProductDevelopmentsAsync, deleteProductDevelopmentAsync, updateProductDevelopmentAsync, createProductDevelopmentAsync } from '@/store/modules/product/thunks'  // Add create thunk
 import ProductDetailModal from "./detail/ProductDetailModal"
 import DeleteConfirmationDialog from '@/components/organism/dashboard/DeleteConfirmationDialog'
 import { toast } from 'react-toastify'
@@ -334,6 +335,16 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [activeColumnId, setActiveColumnId] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({})
+  const [countries, setCountries] = useState<{ id: string; name: string }[]>([])
+  const todayISO = new Date().toISOString().split('T')[0]
+
+  useEffect(() => {
+    try {
+      const loaded = getCountries()
+      setCountries(loaded)
+    } catch {}
+  }, [])
 
   // Modal states for task detail
   // const [isModalOpen, setIsModalOpen] = useState(false)
@@ -992,7 +1003,8 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
       status: "In Progress",
       reference1: `RHB${Math.floor(1000 + Math.random() * 9000)}NL`,
       reference2: "92072 XPR-0108-0063",
-      deadline: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" }).replace(/\//g, "-"),
+      // Default deadline to today in ISO date (YYYY-MM-DDT00:00:00.000Z)
+      deadline: `${new Date().toISOString().split('T')[0]}T00:00:00.000Z`,
       type: getTypeFromColumn(columnId),  // Set type based on column
       description: "",
       notes: "",
@@ -1050,7 +1062,7 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
   // }
 
   // Completely new approach to add a product
-  const addNewProduct = (e: React.MouseEvent) => {
+  const addNewProduct = async (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
 
@@ -1058,7 +1070,55 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
 
     setIsSubmitting(true)
 
-    const uniqueId = `card-${Date.now()}`
+    // Basic validation similar to modal
+    const newErrors: Record<string, string> = {}
+    if (!newProduct.vendor) newErrors.vendor = 'Required'
+    if (!newProduct.destinationCountry) newErrors.destinationCountry = 'Required'
+    if (!newProduct.brand) newErrors.brand = 'Required'
+    if (!newProduct.accountable) newErrors.accountable = 'Required'
+    if (!newProduct.status) newErrors.status = 'Required'
+    if (!newProduct.reference1) newErrors.reference1 = 'Required'
+    if (!newProduct.reference2) newErrors.reference2 = 'Required'
+    if (!newProduct.deadline) {
+      newErrors.deadline = 'Required'
+    } else {
+      // Normalize deadline to ISO and validate
+      const normalizeDeadline = (value: string): string | null => {
+        if (!value) return null
+        if (value.includes('T')) return value // already ISO-like
+        // Handle dd-mm-yyyy
+        const ddmmyyyy = value.match(/^(\d{2})-(\d{2})-(\d{4})$/)
+        if (ddmmyyyy) {
+          const [, d, m, y] = ddmmyyyy
+          return `${y}-${m}-${d}T00:00:00.000Z`
+        }
+        // Handle yyyy-mm-dd
+        const yyyymmdd = value.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+        if (yyyymmdd) {
+          const [, y, m, d] = yyyymmdd
+          return `${y}-${m}-${d}T00:00:00.000Z`
+        }
+        return null
+      }
+      const normalized = normalizeDeadline(newProduct.deadline)
+      if (!normalized) {
+        newErrors.deadline = 'Invalid date format'
+      }
+      const picked = new Date(normalized || newProduct.deadline)
+      const today = new Date()
+      today.setHours(0,0,0,0)
+      if (picked < today) newErrors.deadline = 'Deadline cannot be in the past'
+    }
+    if (!newProduct.type) newErrors.type = 'Required'
+
+    setFormErrors(newErrors)
+    if (Object.keys(newErrors).length > 0) {
+      toast.error('Please fill all required fields')
+      setIsSubmitting(false)
+      return
+    }
+
+    const uniqueId = `temp-${Date.now()}`
     if (lastAddedCardIdRef.current === uniqueId) {
       setIsSubmitting(false)
       setIsDialogOpen(false)
@@ -1068,6 +1128,22 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
     lastAddedCardIdRef.current = uniqueId
 
     // Create new ProductDevelopment-like object (for local add)
+    // Ensure deadline is normalized to ISO before using in local/product payloads
+    const toIsoDeadline = (value: string): string => {
+      if (value.includes('T')) return value
+      const ddmmyyyy = value.match(/^(\d{2})-(\d{2})-(\d{4})$/)
+      if (ddmmyyyy) {
+        const [, d, m, y] = ddmmyyyy
+        return `${y}-${m}-${d}T00:00:00.000Z`
+      }
+      const yyyymmdd = value.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+      if (yyyymmdd) {
+        const [, y, m, d] = yyyymmdd
+        return `${y}-${m}-${d}T00:00:00.000Z`
+      }
+      return `${new Date().toISOString().split('T')[0]}T00:00:00.000Z`
+    }
+
     const newPd: ProductDevelopment = {
       _id: uniqueId,
       vendor: newProduct.vendor || 'New Vendor',
@@ -1079,7 +1155,7 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
       status: newProduct.status as 'Pending' | 'In Progress' | 'Completed' | 'On Hold' | 'Cancelled',
       reference1: newProduct.reference1 || 'RHB2412NL',
       reference2: newProduct.reference2 || 'ETD 30-05-2024 NAC 92072 XPR-0108-0063',
-      deadline: newProduct.deadline,
+      deadline: toIsoDeadline(newProduct.deadline),
       type: newProduct.type as ProductDevelopment['type'],
       description: newProduct.description,
       notes: newProduct.notes,
@@ -1091,55 +1167,69 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
       updatedAt: new Date().toISOString(),
     };
 
-    // Local add: Update columns by adding to the target column's cards
-    setColumns(prevColumns => prevColumns.map(column => {
-      if (column.id === activeColumnId) {
-        const newCard: CardType = {
-          id: newPd._id,
-          name: newPd.vendor,
-          accountable: {
-            name: newPd.accountable,
-            company: 'Ocean Electronic',
-            avatar: `https://avatar.iran.liara.run/public/${newPd.accountable.length + 30}`,
-          },
-          reference1: newPd.reference1,
-          reference2: newPd.reference2,
-          status: newPd.status,
-          isActive: false,
-        }
-        return {
-          ...column,
-          cards: [...column.cards, newCard],
-        }
-      }
-      return column
-    }))
+    // Optimistically add to local products, which in turn rebuilds columns via useEffect
+    setProducts(prev => [
+      ...prev,
+      newPd,
+    ])
 
-    // Reset form and close
-    setNewProduct({
-      vendor: '',
-      destinationCountry: '',
-      brand: '',
-      originalSamplesAvailable: 'Yes',
-      retailOrOnline: 'Online',
-      accountable: '',
-      status: 'In Progress',
-      reference1: '',
-      reference2: '',
-      deadline: '',
-      type: 'Legenda',
-      description: '',
-      notes: '',
-      progress: 0,
+    // Build API payload
+    const apiPayload = {
+      vendor: newPd.vendor,
+      destinationCountry: newPd.destinationCountry,
+      brand: newPd.brand,
+      originalSamplesAvailable: newPd.originalSamplesAvailable,
+      retailOrOnline: newPd.retailOrOnline,
+      accountable: newPd.accountable,
+      status: newPd.status,
+      reference1: newPd.reference1,
+      reference2: newPd.reference2,
+      deadline: newPd.deadline,
+      type: newPd.type,
+      description: newPd.description,
+      notes: newPd.notes,
+      progress: newPd.progress,
       documents: [],
-      createdBy: '',
-      companyId: '',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    })
-    setIsDialogOpen(false)
-    setActiveColumnId(null)
-    setIsSubmitting(false)
+    } as const
+
+    try {
+      const created = await dispatch(createProductDevelopmentAsync(apiPayload as any)).unwrap()
+
+      // Replace temp product with created product in local products
+      setProducts(prev => prev.map(p => (p._id === uniqueId ? created : p)))
+      toast.success('New product added!')
+    } catch (err) {
+      // Rollback optimistic add
+      setProducts(prev => prev.filter(p => p._id !== uniqueId))
+      toast.error(String(err) || 'Failed to create product')
+    } finally {
+      // Reset form and close
+      setNewProduct({
+        vendor: '',
+        destinationCountry: '',
+        brand: '',
+        originalSamplesAvailable: 'Yes',
+        retailOrOnline: 'Online',
+        accountable: '',
+        status: 'In Progress',
+        reference1: '',
+        reference2: '',
+        deadline: '',
+        type: 'Legenda',
+        description: '',
+        notes: '',
+        progress: 0,
+        documents: [],
+        createdBy: '',
+        companyId: '',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      })
+      setFormErrors({})
+      setIsDialogOpen(false)
+      setActiveColumnId(null)
+      setIsSubmitting(false)
+    }
   }
 
 
@@ -1501,23 +1591,26 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
                               <SelectItem value='Shenzhen Tech Ltd'>Shenzhen Tech Ltd</SelectItem>
                             </SelectContent>
                           </Select>
+                          {formErrors.vendor && <div className='text-xs text-red-500 mt-1'>{formErrors.vendor}</div>}
                         </div>
                         <div className='space-y-1'>
                           <Label htmlFor='destinationCountry' className='text-sm font-medium text-[#012F53]'>Destination Country</Label>
                           <Select defaultValue={newProduct.destinationCountry} onValueChange={value => handleInputChange('destinationCountry', value)}>
                             <SelectTrigger className='profileSettingBtn w-full rounded-full'>
-                              <SelectValue placeholder='Select country' />
+                              <SelectValue placeholder='Select Country' />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value='USA'>🇺🇸 United States</SelectItem>
-                              <SelectItem value='Canada'>🇨🇦 Canada</SelectItem>
-                              <SelectItem value='United Kingdom'>🇬🇧 United Kingdom</SelectItem>
+                              {countries.map(c => (
+                                <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>
+                              ))}
                             </SelectContent>
                           </Select>
+                          {formErrors.destinationCountry && <div className='text-xs text-red-500 mt-1'>{formErrors.destinationCountry}</div>}
                         </div>
                         <div className='space-y-1'>
                           <Label htmlFor='brand' className='text-sm font-medium text-[#012F53]'>Brand</Label>
                           <input id='brand' type='text' value={newProduct.brand} onChange={e => handleInputChange('brand', e.target.value)} className='w-full rounded-lg border bg-white p-2' placeholder='Enter Brand' />
+                          {formErrors.brand && <div className='text-xs text-red-500 mt-1'>{formErrors.brand}</div>}
                         </div>
                         <div className='grid grid-cols-2 gap-4'>
                           <div className='space-y-1'>
@@ -1550,6 +1643,7 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
                         <div className='space-y-1'>
                           <Label htmlFor='accountable' className='text-sm font-medium text-[#012F53]'>Accountable</Label>
                           <input id='accountable' type='text' value={newProduct.accountable} onChange={e => handleInputChange('accountable', e.target.value)} className='w-full rounded-lg border bg-white p-2' placeholder='Person Name' />
+                          {formErrors.accountable && <div className='text-xs text-red-500 mt-1'>{formErrors.accountable}</div>}
                         </div>
                         <div className='space-y-1'>
                           <Label htmlFor='status' className='text-sm font-medium text-[#012F53]'>Status</Label>
@@ -1565,18 +1659,22 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
                               <SelectItem value='Cancelled'>Cancelled</SelectItem>
                             </SelectContent>
                           </Select>
+                          {formErrors.status && <div className='text-xs text-red-500 mt-1'>{formErrors.status}</div>}
                         </div>
                         <div className='space-y-1'>
                           <Label htmlFor='reference1' className='text-sm font-medium text-[#012F53]'>Reference 1</Label>
                           <input id='reference1' type='text' value={newProduct.reference1} onChange={e => handleInputChange('reference1', e.target.value)} className='w-full rounded-lg border p-2' placeholder='Enter Reference 1' />
+                          {formErrors.reference1 && <div className='text-xs text-red-500 mt-1'>{formErrors.reference1}</div>}
                         </div>
                         <div className='space-y-1'>
                           <Label htmlFor='reference2' className='text-sm font-medium text-[#012F53]'>Reference 2</Label>
                           <input id='reference2' type='text' value={newProduct.reference2} onChange={e => handleInputChange('reference2', e.target.value)} className='w-full rounded-lg border p-2' placeholder='Enter Reference 2' />
+                          {formErrors.reference2 && <div className='text-xs text-red-500 mt-1'>{formErrors.reference2}</div>}
                         </div>
                         <div className='space-y-1'>
                           <Label htmlFor='deadline' className='text-sm font-medium text-[#012F53]'>Deadline</Label>
-                          <input id='deadline' type='date' value={newProduct.deadline.split('T')[0]} onChange={e => handleInputChange('deadline', `${e.target.value}T00:00:00.000Z`)} className='w-full rounded-lg border p-2' />
+                          <input id='deadline' type='date' min={todayISO} value={newProduct.deadline.split('T')[0]} onChange={e => handleInputChange('deadline', `${e.target.value}T00:00:00.000Z`)} className='w-full rounded-lg border p-2' />
+                          {formErrors.deadline && <div className='text-xs text-red-500 mt-1'>{formErrors.deadline}</div>}
                         </div>
                       </div>
                       <div className='flex justify-end'>
