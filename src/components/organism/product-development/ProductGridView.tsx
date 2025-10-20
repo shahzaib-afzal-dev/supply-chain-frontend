@@ -4,7 +4,7 @@ import type React from 'react'
 import { useMemo, useRef, useState, useEffect } from 'react'  // Add useRef if not there
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Ellipsis, Package2, Plus, Triangle, X, MoreVertical, Loader2 } from 'lucide-react'  // Add Loader2
+import { Ellipsis, Package2, Plus, Triangle, X, MoreVertical } from 'lucide-react'  // Add Loader2
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
@@ -35,7 +35,7 @@ const dragStyles = `
   .dragging {
   box-shadow: 0 20px 25px -5px rgba(128, 128, 128, 0.3), 0 10px 10px -5px rgba(128, 128, 128, 0.2);
   transform: rotate(5deg);
-  opacity: 0 !important;  // Change from 1 to 0 to hide original
+  opacity: 0.5 !important;  // Make it semi-transparent instead of completely hidden
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
   
@@ -213,9 +213,6 @@ type ColumnType = {
   cards: CardType[]
 }
 
-interface ColumnLoadingState {
-  [key: string]: boolean;
-}
 
 // Task interface for modal compatibility
 // interface Task {
@@ -250,9 +247,17 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
   const lastAddedCardIdRef = useRef<string | null>(null)
   const dispatch = useAppDispatch()
   const selectedProducts = useAppSelector(selectProductDevelopments);
-  const products = useMemo(() => passedProducts || selectedProducts || [], [passedProducts, selectedProducts]);
+  const initialProducts = useMemo(() => passedProducts || selectedProducts || [], [passedProducts, selectedProducts]);
+  
+  // Local products state for drag and drop (like board view)
+  const [products, setProducts] = useState<ProductDevelopment[]>(initialProducts)
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
+
+  // Sync local products with Redux state
+  useEffect(() => {
+    setProducts(initialProducts)
+  }, [initialProducts])
 
 
   // Drag and drop states
@@ -269,20 +274,25 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
   const touchTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const touchMoveCountRef = useRef<number>(0)
 
-  // Add for API loading and revert
-  const [columnLoading, setColumnLoading] = useState<ColumnLoadingState>({});
-  const revertSnapshotRef = useRef<ColumnType[] | null>(null);
+  // Remove complex loading states - using board view approach
 
   // useEffect(() => {
   //   dispatch(getProductDevelopmentsAsync({ page: 1, limit: 100 }))
   // }, [dispatch])
 
   useEffect(() => {
-    const updatedColumns = columnConfigs.map(config => ({
-      ...config,
-      cards: products
-        .filter(pd => pd.type.toLowerCase().replace(/\s+/g, '') === config.id)
-        .map((pd: ProductDevelopment) => ({
+    console.log('Updating columns with products:', products.length)
+    const updatedColumns = columnConfigs.map(config => {
+      const filteredProducts = products.filter(pd => {
+        // More robust type matching
+        const normalizedType = pd.type.toLowerCase().replace(/\s+/g, '').replace(/[^a-z0-9]/g, '');
+        const normalizedConfigId = config.id.toLowerCase().replace(/[^a-z0-9]/g, '');
+        return normalizedType === normalizedConfigId;
+      });
+      console.log(`Column ${config.id}: ${filteredProducts.length} products`);
+      return {
+        ...config,
+        cards: filteredProducts.map((pd: ProductDevelopment) => ({
           id: pd._id,
           name: pd.vendor,
           accountable: {
@@ -295,7 +305,8 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
           status: pd.status,
           isActive: false,
         })),
-    }))
+      };
+    })
     setColumns(updatedColumns)
   }, [products])
 
@@ -452,7 +463,6 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
     try {
       await dispatch(deleteProductDevelopmentAsync(selectedProduct._id)).unwrap()
       toast.success('Product deleted successfully!', { autoClose: 3000, position: 'top-right' })
-      await dispatch(getProductDevelopmentsAsync({ page: 1, limit: 100 }))  // Refetch
       setDeleteConfirmOpen(false)
       setSelectedProduct(null)
     } catch (error: unknown) {
@@ -565,6 +575,8 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
   columnId: string,
   index: number
 ) => {
+  console.log('Drag start:', { cardId, columnId, index })
+  
   e.dataTransfer.setData('cardId', cardId)
   e.dataTransfer.setData('sourceColumnId', columnId)
   e.dataTransfer.setData('sourceIndex', index.toString())
@@ -575,7 +587,7 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
   setTimeout(() => {
     const element = document.getElementById(`card-${cardId}`)
     if (element) {
-      element.style.opacity = '0';  // Change to '0' to hide original
+      element.style.opacity = '0.5';  // Make it semi-transparent instead of completely hidden
       element.classList.add('dragging')
     }
   }, 0)
@@ -584,6 +596,7 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
   // Function to handle drag over a column
   const handleDragOver = (e: React.DragEvent, columnId: string) => {
     e.preventDefault()
+    console.log('Drag over column:', columnId, 'draggedCard:', draggedCard?.cardId)
     setDragOverColumn(columnId)
   }
 
@@ -638,66 +651,74 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
     })
   }
 
-  // Function to handle drop
+  // Function to handle drop - following board view pattern
   const handleDrop = async (e: React.DragEvent, targetColumnId: string) => {
     e.preventDefault()
 
     const cardId = e.dataTransfer.getData('cardId')
     const sourceColumnId = e.dataTransfer.getData('sourceColumnId')
 
-    if (sourceColumnId === targetColumnId) return
+    console.log('Drop event:', { cardId, sourceColumnId, targetColumnId })
 
-    setColumnLoading(prev => ({ ...prev, [targetColumnId]: true }));
-
-    revertSnapshotRef.current = JSON.parse(JSON.stringify(columns)) as ColumnType[];
-
-    setColumns(prevColumns => {
-      const newColumns = JSON.parse(JSON.stringify(prevColumns)) as ColumnType[];
-      const sourceCol = newColumns.find(col => col.id === sourceColumnId);
-      const targetCol = newColumns.find(col => col.id === targetColumnId);
-      if (!sourceCol || !targetCol) return prevColumns;
-
-      const cardIdx = sourceCol.cards.findIndex(card => card.id === cardId);
-      if (cardIdx === -1) return prevColumns;
-
-      const [movedCard] = sourceCol.cards.splice(cardIdx, 1);
-
-      let insertIndex = targetCol.cards.length;
-      if (dragOverCardId) {
-        const targetIdx = targetCol.cards.findIndex(card => card.id === dragOverCardId);
-        if (targetIdx !== -1) {
-          insertIndex = dragOverPosition === 'top' ? targetIdx : targetIdx + 1;
-        }
-      }
-      targetCol.cards.splice(insertIndex, 0, movedCard);
-
-      return newColumns;
-    });
-
-    const newType = getTypeFromColumn(targetColumnId);
-
-    try {
-      await dispatch(updateProductDevelopmentAsync({ id: cardId, payload: { type: newType } })).unwrap();
-      await dispatch(getProductDevelopmentsAsync({ page: 1, limit: 100 })).unwrap();
-      toast.success('Product type updated!');
-    } catch (error: unknown) {
-      if (revertSnapshotRef.current) setColumns(revertSnapshotRef.current);
-      let errorMessage = 'Failed to update type. Reverted.';
-      if (error instanceof Error) errorMessage = error.message;
-      toast.error(errorMessage, { autoClose: 3000, position: 'top-right' });
-    } finally {
-      setColumnLoading(prev => ({ ...prev, [targetColumnId]: false }));
-      revertSnapshotRef.current = null;
+    // Find the product in the products array
+    const productIndex = products.findIndex(p => p._id === cardId)
+    if (productIndex === -1) {
+      console.log('Product not found:', cardId)
+      return
     }
 
+    const movedProduct = { ...products[productIndex] }
+    const newType = getTypeFromColumn(targetColumnId)
+
+    console.log('Product before update:', movedProduct.type)
+    console.log('New type:', newType)
+
+    // Store original products for potential revert
+    const originalProducts = [...products]
+
+    // Update the product type immediately (optimistic update)
+    movedProduct.type = newType
+    console.log('Product after update:', movedProduct.type)
+
+    // Update the products array directly (like board view does with tasks)
+    const updatedProducts = [...products]
+    updatedProducts[productIndex] = movedProduct
+    console.log('Setting products:', updatedProducts[productIndex])
+    setProducts(updatedProducts)
+
+    // Dispatch the API call in the background
+    dispatch(updateProductDevelopmentAsync({ id: cardId, payload: { type: newType } }))
+      .unwrap()
+      .then(() => {
+        toast.success('Product type updated!')
+      })
+      .catch((error: unknown) => {
+        // Revert on error - revert to the original products array
+        setProducts(originalProducts)
+        let errorMessage = 'Failed to update type. Reverted.'
+        if (error instanceof Error) errorMessage = error.message
+        toast.error(errorMessage, { autoClose: 3000, position: 'top-right' })
+      })
+
+    // Clean up all drag states
     setDraggedCard(null)
     setDragOverColumn(null)
     setDragOverCardId(null)
     setDragOverPosition(null)
+
+    // Clean up visual states
+    const cards = document.querySelectorAll('.draggable-card')
+    cards.forEach(card => {
+      const cardElement = card as HTMLElement
+      cardElement.style.opacity = '1'
+      cardElement.style.transform = 'translateY(0)'
+      cardElement.classList.remove('dragging')
+    })
   }
 
   // Function to handle drag end
   const handleDragEnd = () => {
+    // Clean up all visual states
     const cards = document.querySelectorAll('.draggable-card')
     cards.forEach(card => {
       const cardElement = card as HTMLElement
@@ -706,6 +727,7 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
       cardElement.classList.remove('dragging')
     })
 
+    // Clean up all drag states
     setDraggedCard(null)
     setDragOverColumn(null)
     setDragOverCardId(null)
@@ -742,7 +764,7 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
       document.body.appendChild(clone)
       setTouchCardClone(clone)
 
-      card.style.opacity = '0'
+      card.style.opacity = '0.5'
     }, 200) // 200ms hold to start dragging
   }
 
@@ -860,9 +882,11 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
       const sourceColumnId = draggedCard.columnId
 
       if (sourceColumnId === targetColumnId) {
-        // Clean up
+        // Clean up even if dropping in same column
         if (touchCard) touchCard.style.opacity = '1'
-        if (touchCardClone) document.body.removeChild(touchCardClone)
+        if (touchCardClone && document.body.contains(touchCardClone)) {
+          document.body.removeChild(touchCardClone)
+        }
         setTouchCardClone(null)
         setTouchDragging(false)
         setTouchCard(null)
@@ -870,50 +894,46 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
         setDragOverColumn(null)
         setDragOverCardId(null)
         setDragOverPosition(null)
+        
+        // Clean up visual states
+        const cards = document.querySelectorAll('.draggable-card')
+        cards.forEach(card => {
+          const cardElement = card as HTMLElement
+          cardElement.style.transform = 'translateY(0)'
+        })
         return
       }
 
-      setColumnLoading(prev => ({ ...prev, [targetColumnId]: true }));
+      // Find the product in the products array
+      const productIndex = products.findIndex(p => p._id === draggedCard.cardId)
+      if (productIndex !== -1) {
+        const movedProduct = { ...products[productIndex] }
+        const newType = getTypeFromColumn(targetColumnId)
 
-      revertSnapshotRef.current = JSON.parse(JSON.stringify(columns)) as ColumnType[];
+        // Store original products for potential revert
+        const originalProducts = [...products]
 
-      setColumns(prevColumns => {
-        const newColumns = JSON.parse(JSON.stringify(prevColumns)) as ColumnType[];
-        const sourceCol = newColumns.find(col => col.id === sourceColumnId);
-        const targetCol = newColumns.find(col => col.id === targetColumnId);
-        if (!sourceCol || !targetCol) return prevColumns;
+        // Update the product type immediately (optimistic update)
+        movedProduct.type = newType
 
-        const cardIdx = sourceCol.cards.findIndex(card => card.id === draggedCard.cardId);
-        if (cardIdx === -1) return prevColumns;
+        // Update the products array directly (like board view does with tasks)
+        const updatedProducts = [...products]
+        updatedProducts[productIndex] = movedProduct
+        setProducts(updatedProducts)
 
-        const [movedCard] = sourceCol.cards.splice(cardIdx, 1);
-
-        let insertIndex = targetCol.cards.length;
-        if (dragOverCardId) {
-          const targetIdx = targetCol.cards.findIndex(card => card.id === dragOverCardId);
-          if (targetIdx !== -1) {
-            insertIndex = dragOverPosition === 'top' ? targetIdx : targetIdx + 1;
-          }
-        }
-        targetCol.cards.splice(insertIndex, 0, movedCard);
-
-        return newColumns;
-      });
-
-      const newType = getTypeFromColumn(targetColumnId);
-
-      try {
-        await dispatch(updateProductDevelopmentAsync({ id: draggedCard.cardId, payload: { type: newType } })).unwrap();
-        await dispatch(getProductDevelopmentsAsync({ page: 1, limit: 100 })).unwrap();
-        toast.success('Product type updated!');
-      } catch (error: unknown) {
-        if (revertSnapshotRef.current) setColumns(revertSnapshotRef.current);
-        let errorMessage = 'Failed to update type. Reverted.';
-        if (error instanceof Error) errorMessage = error.message;
-        toast.error(errorMessage, { autoClose: 3000, position: 'top-right' });
-      } finally {
-        setColumnLoading(prev => ({ ...prev, [targetColumnId]: false }));
-        revertSnapshotRef.current = null;
+        // Dispatch the API call in the background
+        dispatch(updateProductDevelopmentAsync({ id: draggedCard.cardId, payload: { type: newType } }))
+          .unwrap()
+          .then(() => {
+            toast.success('Product type updated!')
+          })
+          .catch((error: unknown) => {
+            // Revert on error - revert to the original products array
+            setProducts(originalProducts)
+            let errorMessage = 'Failed to update type. Reverted.'
+            if (error instanceof Error) errorMessage = error.message
+            toast.error(errorMessage, { autoClose: 3000, position: 'top-right' })
+          })
       }
     }
 
@@ -935,11 +955,13 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
     setDragOverCardId(null)
     setDragOverPosition(null)
 
-
+    // Clean up all visual states
     const cards = document.querySelectorAll('.draggable-card')
     cards.forEach(card => {
       const cardElement = card as HTMLElement
       cardElement.style.transform = 'translateY(0)'
+      cardElement.style.opacity = '1'
+      cardElement.classList.remove('dragging')
     })
   }
 
@@ -1138,7 +1160,8 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
     handleTouchEnd,
     handleDoubleClick,
     dragOverCardId,
-    dragOverPosition
+    dragOverPosition,
+    draggedCard
   }: {
     card: CardType
     column: ColumnType
@@ -1154,6 +1177,7 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
     handleDoubleClick: (cardId: string) => void
     dragOverCardId: string | null
     dragOverPosition: 'top' | 'bottom' | null
+    draggedCard: { cardId: string; columnId: string; index: number } | null
   }) {
     const [menuPopoverOpen, setMenuPopoverOpen] = useState(false)
 
@@ -1161,12 +1185,9 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
       <div
         key={card.id}
         id={`card-${card.id}`}
-        className={`draggable-card relative mb-3 cursor-pointer transition-all duration-200 ${dragOverCardId === card.id ? 'z-10' : ''}`}
+        className={`draggable-card relative mb-3 cursor-pointer transition-all duration-200 ${dragOverCardId === card.id ? 'z-10' : ''} ${draggedCard?.cardId === card.id ? 'dragging' : ''}`}
         draggable
         onDragStart={e => handleDragStart(e, card.id, column.id, index)}
-        onDragOver={e => handleDragOverCard(e, card.id, column.id)}  // Add column.id here
-        onDragLeave={handleDragLeave}
-        onDrop={e => handleDrop(e, column.id)}
         onDragEnd={handleDragEnd}
         onTouchStart={e => handleTouchStart(e, card.id, column.id, index)}
         onTouchMove={handleTouchMove}
@@ -1298,63 +1319,146 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
           <div
             key={column.id}
             data-column-id={column.id}
-            className={`w-[300px] flex-shrink-0 relative ${dragOverColumn === column.id ? 'column-highlight' : ''}`}
+            className={`w-[300px] flex-shrink-0 flex flex-col gap-3 bg-blue-100 rounded-3xl pb-4 relative ${dragOverColumn === column.id ? 'column-highlight' : ''}`}
             onDragOver={e => handleDragOver(e, column.id)}
             onDrop={e => handleDrop(e, column.id)}
           >
-            {columnLoading[column.id] && (
-              <div className="absolute inset-0 z-10 flex items-center justify-center bg-blue-50 bg-opacity-70">
-                <Loader2 className="h-6 w-6 animate-spin text-[#1B2559]" />
-              </div>
-            )}
-            <div className='flex flex-col gap-4'>
-              <div className='mr-4 flex items-center gap-1'>
-                <span className='text-sm font-medium'>{column.title}</span>
-                <div className='ml-1 h-5 w-5 rounded-full bg-[#FF1B60] text-center text-sm text-white'>
-                  {column.cards.length}
-                </div>
-                <div className='ml-auto flex items-center gap-1'>
-                  <div
-                    className={`flex h-5 w-5 items-center justify-center rounded bg-[#906EC3] text-white hover:cursor-pointer`}
-                    onClick={e => {
-                      e.preventDefault()
-                      openAddDialog(column.id)
-                    }}
-                  >
-                    <Plus />
-                  </div>
-                  <div className='productMenuButton flex h-6 w-6 items-center justify-center rounded-full hover:cursor-pointer'>
-                    <MenuPopover trigger={<Ellipsis className='h-4 w-4' />} />
-                  </div>
-                </div>
-              </div>
-              <div>
+            <div className={`${column.headerColor} ${column.title === 'Legenda' || column.title === 'Priority 1' || column.title === 'Priority 2' ? 'text-white' : 'text-blue-950'} font-medium py-2 px-5 rounded-t-3xl flex items-center justify-between`}>
+              <span>{column.title} ({column.cards.length})</span>
+              <div className='flex items-center gap-1'>
                 <div
-                  className={`${column.headerColor} ${column.title === 'Legenda' || column.title === 'Priority 1' || column.title === 'Priority 2' ? 'text-white' : 'text-blue-950'} rounded-t-3xl px-4 py-2 font-medium`}
+                  className={`flex h-5 w-5 items-center justify-center rounded bg-[#906EC3] text-white hover:cursor-pointer`}
+                  onClick={e => {
+                    e.preventDefault()
+                    openAddDialog(column.id)
+                  }}
                 >
-                  {column.title}
+                  <Plus />
                 </div>
-                <div className='flex flex-col gap-3 rounded-b-xl bg-blue-100 px-2 py-4'>
-                  {column.cards.map((card, index) => (
-                    <ProductCard
-                      key={card.id}
-                      card={card}
-                      column={column}
-                      index={index}
-                      handleDragStart={handleDragStart}
-                      handleDragOverCard={handleDragOverCard}
-                      handleDragLeave={handleDragLeave}
-                      handleDrop={handleDrop}
-                      handleDragEnd={handleDragEnd}
-                      handleTouchStart={handleTouchStart}
-                      handleTouchMove={handleTouchMove}
-                      handleTouchEnd={handleTouchEnd}
-                      handleDoubleClick={handleDoubleClick}
-                      dragOverCardId={dragOverCardId}
-                      dragOverPosition={dragOverPosition}
-                    />
-                  ))}
-                  <Popover
+                <div className='productMenuButton flex h-6 w-6 items-center justify-center rounded-full hover:cursor-pointer'>
+                  <MenuPopover trigger={<Ellipsis className='h-4 w-4' />} />
+                </div>
+              </div>
+            </div>
+            {column.cards.map((card, index) => (
+              <div
+                key={card.id}
+                id={`card-${card.id}`}
+                className={`draggable-card relative mb-3 cursor-pointer transition-all duration-200 ${draggedCard?.cardId === card.id ? 'dragging' : ''}`}
+                draggable
+                onDragStart={e => handleDragStart(e, card.id, column.id, index)}
+                onDragEnd={handleDragEnd}
+                onDoubleClick={() => handleDoubleClick(card.id)}
+              >
+                {/* Top drop indicator */}
+                {dragOverCardId === card.id && dragOverPosition === 'top' && (
+                  <div className='absolute left-0 right-0 top-0 z-20 h-2 -translate-y-1 rounded-full bg-blue-500 shadow-md'></div>
+                )}
+
+                <Card
+                  className={`overflow-hidden border-l-[7px] shadow-sm ${column.borderColor} ${card.isActive ? 'card-active' : 'bg-blue-50'}`}
+                >
+                  <CardContent className='relative p-4 pt-4'>
+                    <div className='space-y-4 text-xs'>
+                      <div className='flex items-start justify-between'>
+                        <div>
+                          <div className={`mb-1 font-bold ${card.isActive ? 'text-white' : 'text-gray-800'}`}>
+                            NAME
+                          </div>
+                          <div className={`text-xs ${card.isActive ? 'text-gray-200' : 'text-gray-600'}`}>
+                            {card.name}
+                          </div>
+                        </div>
+                        <div className='flex items-start gap-2'>
+                          <button className='bg-[#FFD7FF] px-2 py-1 text-lg leading-none text-[#A3AED0]'>
+                            1
+                          </button>
+                          <MenuPopover
+                            trigger={
+                              <Button
+                                onClick={e => {
+                                  e.stopPropagation()
+                                }}
+                                variant='ghost'
+                                size='icon'
+                                className='h-8 w-8'
+                              >
+                                <MoreVertical className='h-4 w-4' />
+                              </Button>
+                            }
+                            onEdit={() => handleDoubleClick(card.id)}
+                            onDelete={() => handleDelete(card.id)}
+                            userRole="admin"
+                            isConditionallyRendered={false}
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className={`mb-1 font-bold ${card.isActive ? 'text-white' : 'text-gray-800'}`}>
+                          ACCOUNTABLE
+                        </div>
+                        <div className='flex items-center gap-2'>
+                          <Avatar className='h-8 w-8'>
+                            <AvatarImage src={card.accountable.avatar} alt={card.accountable.name} />
+                            <AvatarFallback className='bg-blue-200 text-blue-800 text-xs'>
+                              {card.accountable.name.charAt(0)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <div className={`text-xs font-medium ${card.isActive ? 'text-white' : 'text-gray-800'}`}>
+                              {card.accountable.name}
+                            </div>
+                            <div className={`text-xs ${card.isActive ? 'text-gray-200' : 'text-gray-600'}`}>
+                              {card.accountable.company}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className={`mb-1 font-bold ${card.isActive ? 'text-white' : 'text-gray-800'}`}>
+                          REFERENCE 1
+                        </div>
+                        <div className={`text-xs ${card.isActive ? 'text-gray-200' : 'text-gray-600'}`}>
+                          {card.reference1}
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className={`mb-1 font-bold ${card.isActive ? 'text-white' : 'text-gray-800'}`}>
+                          REFERENCE 2
+                        </div>
+                        <div className={`text-xs ${card.isActive ? 'text-gray-200' : 'text-gray-600'}`}>
+                          {card.reference2}
+                        </div>
+                      </div>
+
+                      <div className='flex items-center justify-between'>
+                        <div>
+                          <div className={`mb-1 font-bold ${card.isActive ? 'text-white' : 'text-gray-800'}`}>
+                            STATUS
+                          </div>
+                          <Badge 
+                            variant={card.status === 'Active' ? 'default' : 'secondary'}
+                            className={`text-xs ${card.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}
+                          >
+                            {card.status}
+                          </Badge>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Bottom drop indicator */}
+                {dragOverCardId === card.id && dragOverPosition === 'bottom' && (
+                  <div className='absolute bottom-0 left-0 right-0 z-20 h-2 translate-y-1 rounded-full bg-blue-500 shadow-md'></div>
+                )}
+              </div>
+            ))}
+            
+            <Popover
                     open={isDialogOpen && activeColumnId === column.id}
                     onOpenChange={open => {
                       if (!open && !isSubmitting) {
@@ -1496,9 +1600,6 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
                       </div>
                     </PopoverContent>
                   </Popover>
-                </div>
-              </div>
-            </div>
           </div>
         ))}
       </div>
@@ -1508,11 +1609,10 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
           isOpen={isProductModalOpen}
           onClose={() => {
             setIsProductModalOpen(false)
-            dispatch(getProductDevelopmentsAsync({ page: 1, limit: 100 }))  // Refetch to sync changes
           }}
           product={selectedProduct}
           onProductUpdate={() => {
-            dispatch(getProductDevelopmentsAsync({ page: 1, limit: 100 }))  // Refetch on update
+            // No need to refetch - Redux will update automatically
           }}
         />
       )}
