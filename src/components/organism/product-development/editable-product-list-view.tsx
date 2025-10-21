@@ -750,8 +750,10 @@ import DeleteConfirmationDialog from '@/components/organism/dashboard/DeleteConf
 import { useAppDispatch } from '@/store/hooks'
 import { deleteProductDevelopmentAsync, getProductDevelopmentsAsync } from '@/store/modules/product/thunks'
 import { toast } from 'react-toastify'
-import { Doc } from '@/store/modules/product/types'
+import { Doc, ProductDevelopment } from '@/store/modules/product/types'
 import ProductDetailModal from "./detail/ProductDetailModal" 
+import { createProductDevelopmentAsync } from '@/store/modules/product/thunks'
+import { getCountries } from '@/utils/locationData'
 
 const dragStyles = `
   .dragging-row {
@@ -823,7 +825,7 @@ const emptyProducts: ProductItem[] = [];
 
 export default function EditableProductListView({
   initialProducts = emptyProducts,
-  onAddProduct,
+  // onAddProduct,
   title = "Legenda",
   typeFilter,
   onUpdateProduct,
@@ -858,6 +860,19 @@ const [isProductModalOpen, setIsProductModalOpen] = useState(false)
 const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null)
 // const [updating, setUpdating] = useState(false)  // For save loading
 const [deleting, setDeleting] = useState(false)  // Add if not present
+const [isSubmitting, setIsSubmitting] = useState(false)
+const [formErrors, setFormErrors] = useState<Record<string, string>>({})
+const [countries, setCountries] = useState<{ id: string; name: string }[]>([])
+const todayISO = new Date().toISOString().split('T')[0]
+const lastAddedIdRef = useRef<string | null>(null)
+
+
+useEffect(() => {
+  try {
+    const loaded = getCountries()
+    setCountries(loaded)
+  } catch {}
+}, [])
 
   // Update local products when initialProducts or typeFilter changes
   useEffect(() => {
@@ -1195,72 +1210,177 @@ const openAddDialog = () => {
       avatar: "",
       department: "Ocean Electronic",
     },
-    status: "Pending",
+    status: "In Progress",
     type: typeFilter || "Priority 1",
     reference1: `RHB${Math.floor(1000 + Math.random() * 9000)}NL`,
     reference2: "92072 XPR-0108-0063",
-    deadline: new Date()
-      .toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-      })
-      .replace(/\//g, "-"),
+    deadline: new Date().toISOString().split('T')[0],  // yyyy-mm-dd
     country: "USA",
     brand: "",
-    originalSamples: "",
-    retailOrOnline: "",
-    // Add required fields with sensible defaults
-    description: "",        // Empty string for new product
-    notes: "",              // Empty string for new product
-    progress: 0,            // Start at 0% progress
-    documents: [],          // Empty array for new documents
-    createdBy: "",          // Will be set by backend on creation
-    companyId: "",          // Will be set by backend on creation
-    createdAt: new Date().toISOString(),  // Current timestamp
-    updatedAt: new Date().toISOString(),  // Current timestamp
+    originalSamples: "Yes",
+    retailOrOnline: "Online",
+    description: "",
+    notes: "",
+    progress: 0,
+    documents: [],
+    createdBy: "",
+    companyId: "",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   })
+  setFormErrors({})
   setIsDialogOpen(true)
 }
 
   // Function to handle form input changes for new product
  // Function to handle form input changes for new product
 const handleInputChange = (field: keyof ProductItem | 'accountable.name', value: string) => {
-  if (field === "accountable.name") {
-    setNewProduct({
-      ...newProduct,
-      accountable: {
-        ...newProduct.accountable,
-        name: value,
-        avatar: value ? `https://avatar.iran.liara.run/public/${value.length + 30}` : "",
-      },
-    })
-  } else if (field === "progress") {
-    // Handle numeric progress field
-    setNewProduct({
-      ...newProduct,
-      progress: parseInt(value) || 0,
-    })
-  } else {
-    // Handle all other string fields
-    setNewProduct({
-      ...newProduct,
-      [field]: value,
-    })
-  }
+  setNewProduct(prev => {
+    if (field === 'accountable.name') {
+      return {
+        ...prev,
+        accountable: {
+          ...prev.accountable,
+          name: value,
+          avatar: value ? `https://avatar.iran.liara.run/public/${value.length + 30}` : "",
+        },
+      }
+    }
+    return { ...prev, [field]: value }
+  })
 }
 
   // Function to add the new product
-  const addNewProduct = () => {
-    if (!newProduct.name || !newProduct.accountable.name || !newProduct.reference1) {
-      return
-    }
-    setProducts([...products, newProduct])
-    if (onAddProduct) {
-      onAddProduct(newProduct)
-    }
-    setIsDialogOpen(false)
+  const addNewProduct = async (e: React.MouseEvent) => {
+  e.preventDefault()
+  e.stopPropagation()
+
+  if (isSubmitting) return
+
+  setIsSubmitting(true)
+
+  // Validation
+  const newErrors: Record<string, string> = {}
+  if (!newProduct.name) newErrors.name = 'Required'
+  if (!newProduct.country) newErrors.country = 'Required'
+  if (!newProduct.brand) newErrors.brand = 'Required'
+  if (!newProduct.accountable.name) newErrors.accountable = 'Required'
+  if (!newProduct.status) newErrors.status = 'Required'
+  if (!newProduct.reference1) newErrors.reference1 = 'Required'
+  if (!newProduct.reference2) newErrors.reference2 = 'Required'
+  if (!newProduct.deadline) {
+    newErrors.deadline = 'Required'
+  } else {
+    const picked = new Date(newProduct.deadline)
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    if (picked < today) newErrors.deadline = 'Deadline cannot be in the past'
   }
+  if (!newProduct.type) newErrors.type = 'Required'
+
+  setFormErrors(newErrors)
+  if (Object.keys(newErrors).length > 0) {
+    toast.error('Please fill all required fields')
+    setIsSubmitting(false)
+    return
+  }
+
+  const uniqueId = `temp-${Date.now()}`
+  if (lastAddedIdRef.current === uniqueId) {
+    setIsSubmitting(false)
+    setIsDialogOpen(false)
+    return
+  }
+  lastAddedIdRef.current = uniqueId
+
+  // Create temp ProductItem for optimistic add
+  const tempItem: ProductItem = {
+    _id: uniqueId,
+    name: newProduct.name,
+    accountable: {
+      name: newProduct.accountable.name,
+      avatar: `https://avatar.iran.liara.run/public/${newProduct.accountable.name.length + 30}`,
+      department: "Ocean Electronic",
+    },
+    status: newProduct.status,
+    type: newProduct.type,
+    reference1: newProduct.reference1,
+    reference2: newProduct.reference2,
+    deadline: newProduct.deadline,  // yyyy-mm-dd
+    country: newProduct.country,
+    brand: newProduct.brand,
+    originalSamples: newProduct.originalSamples,
+    retailOrOnline: newProduct.retailOrOnline,
+    description: '',
+    notes: '',
+    progress: 0,
+    documents: [],
+    createdBy: '',
+    companyId: '',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  }
+
+  // Optimistic add to local products
+  setProducts(prev => [...prev, tempItem])
+
+  // API payload (map to ProductDevelopment format)
+  const apiPayload = {
+    vendor: newProduct.name,
+    destinationCountry: newProduct.country,
+    brand: newProduct.brand,
+    originalSamplesAvailable: newProduct.originalSamples as 'Yes' | 'No' | 'Partial',
+    retailOrOnline: newProduct.retailOrOnline as 'Retail' | 'Online' | 'Both',
+    accountable: newProduct.accountable.name,
+    status: newProduct.status as 'Pending' | 'In Progress' | 'Completed' | 'On Hold' | 'Cancelled',
+    reference1: newProduct.reference1,
+    reference2: newProduct.reference2,
+    deadline: `${newProduct.deadline}T00:00:00.000Z`,
+    type: newProduct.type as ProductDevelopment['type'],
+    description: '',
+    notes: '',
+    progress: 0,
+    documents: [],
+  }
+
+  try {
+    await dispatch(createProductDevelopmentAsync(apiPayload)).unwrap()
+    await dispatch(getProductDevelopmentsAsync({ page: 1, limit: 100 }))
+    toast.success('New product added!')
+  } catch (err) {
+    setProducts(prev => prev.filter(p => p._id !== uniqueId))
+    toast.error(String(err) || 'Failed to create product')
+  } finally {
+    setNewProduct({ 
+      name: "",
+      accountable: {
+        name: "",
+        avatar: "",
+        department: "Ocean Electronic",
+      },
+      status: "Pending",
+      type: typeFilter || "Priority 1",
+      reference1: "",
+      reference2: "",
+      deadline: "",
+      country: "",
+      brand: "",
+      originalSamples: "",
+      retailOrOnline: "",
+      description: "",
+      notes: "",
+      progress: 0,
+      documents: [],
+      createdBy: "",
+      companyId: "",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    })
+    setFormErrors({})
+    setIsDialogOpen(false)
+    setIsSubmitting(false)
+  }
+}
 
   // Function to start editing a product
   // const startEditing = (index: number) => {
@@ -1377,15 +1497,15 @@ const confirmDelete = async () => {
       </div>
       <Table>
         <TableHeader className="sideBar text-white">
-          <TableRow>
-            <TableHead className="whitespace-nowrap rounded-tl-xl py-5 pl-8 text-white">NAME</TableHead>
-            <TableHead className="whitespace-nowrap text-white">ACCOUNTABLE</TableHead>
-            <TableHead className="whitespace-nowrap text-white">VERVALDATUM</TableHead>
-            <TableHead className="whitespace-nowrap text-white">TYPE</TableHead>
-            <TableHead className="whitespace-nowrap text-white">REFERENCE 1</TableHead>
-            <TableHead className="whitespace-nowrap text-white">REFERENCE 2</TableHead>
-            <TableHead className="whitespace-nowrap rounded-tr-xl text-white">ACTIONS</TableHead>
-          </TableRow>
+         <TableRow>
+  <TableHead className="w-[200px] whitespace-nowrap rounded-tl-xl py-5 pl-8 text-white">NAME</TableHead>
+  <TableHead className="w-[200px] whitespace-nowrap text-white">ACCOUNTABLE</TableHead>
+  <TableHead className="w-[120px] whitespace-nowrap text-white">VERVALDATUM</TableHead>
+  <TableHead className="w-[120px] whitespace-nowrap text-white">TYPE</TableHead>
+  <TableHead className="w-[150px] whitespace-nowrap text-white">REFERENCE 1</TableHead>
+  <TableHead className="w-[200px] whitespace-nowrap text-white">REFERENCE 2</TableHead>
+  <TableHead className="w-[100px] whitespace-nowrap rounded-tr-xl text-white">ACTIONS</TableHead>
+</TableRow>
         </TableHeader>
         <TableBody>
           {products && products.length > 0 ? (
@@ -1573,16 +1693,16 @@ const confirmDelete = async () => {
             ))
           ) : (
             // Show a message if no products exist
-            <TableRow>
-              <TableCell colSpan={6} className="py-4 text-center">
-                No products found. Add a new product using the button below.
-              </TableCell>
-            </TableRow>
+           <TableRow>
+  <TableCell colSpan={7} className="py-4 text-center">
+    No products found. Add a new product using the button below.
+  </TableCell>
+</TableRow>
           )}
           {/* Add New Line Button Row */}
           <TableRow className={cn("h-[72px] bg-purple-50")}>
-            <TableCell colSpan={5}></TableCell>
-            <TableCell colSpan={1} className="p-0">
+  <TableCell colSpan={6}></TableCell>
+  <TableCell className="p-0">
               <Popover open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <PopoverTrigger asChild>
                   <Button
@@ -1598,204 +1718,128 @@ const confirmDelete = async () => {
                   align="start"
                 >
                   <div className="flex items-center justify-between p-1 px-4">
-                    <h1>Add New line Information</h1>
-                    <X className="hover:cursor-pointer" onClick={() => setIsDialogOpen(false)} />
-                  </div>
-                  <div className="grid gap-4 px-4 py-4">
-                    <div className="space-y-1">
-                      <Label htmlFor="vendor" className="text-sm font-medium text-[#012F53]">
-                        Vendor
-                      </Label>
-                      <Select
-                        defaultValue={newProduct.name}
-                        onValueChange={(value) => handleInputChange("name", value)}
-                      >
-                        <SelectTrigger className="profileSettingBtn w-full rounded-full">
-                          <SelectValue placeholder="Select vendor" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Guangzhou Textile, Ltd">Guangzhou Textile, Ltd</SelectItem>
-                          <SelectItem value="Shanghai Electronics Co.">Shanghai Electronics Co.</SelectItem>
-                          <SelectItem value="Shenzhen Tech Ltd">Shenzhen Tech Ltd</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-1">
-                      <Label htmlFor="destinationCountry" className="text-sm font-medium text-[#012F53]">
-                        Destination Country
-                      </Label>
-                      <Select
-                        defaultValue={newProduct.country}
-                        onValueChange={(value) => handleInputChange("country", value)}
-                      >
-                        <SelectTrigger className="profileSettingBtn w-full rounded-full">
-                          <div className="flex items-center gap-2">
-                            <SelectValue placeholder="Select country" />
-                          </div>
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="USA">
-                            <div className="flex items-center gap-2">
-                              <span>🇺🇸</span>
-                              <span>United State</span>
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="Canada">
-                            <div className="flex items-center gap-2">
-                              <span>🇨🇦</span>
-                              <span>Canada</span>
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="United Kingdom">
-                            <div className="flex items-center gap-2">
-                              <span>🇬🇧</span>
-                              <span>United Kingdom</span>
-                            </div>
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-1">
-                      <Label htmlFor="brand" className="text-sm font-medium text-[#012F53]">
-                        Brand
-                      </Label>
-                      <input
-                        id="brand"
-                        type="text"
-                        value={newProduct.brand}
-                        onChange={(e) => handleInputChange("brand", e.target.value)}
-                        className="w-full rounded-lg border bg-white p-2"
-                        placeholder="Enter Brand"
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-1">
-                        <Label htmlFor="originalSamples" className="text-sm font-medium text-[#012F53]">
-                          Original Samples Available
-                        </Label>
-                        <Select
-                          defaultValue={newProduct.originalSamples}
-                          onValueChange={(value) => handleInputChange("originalSamples", value)}
-                        >
-                          <SelectTrigger className="profileSettingBtn w-full rounded-full">
-                            <SelectValue placeholder="Select" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Yes">Yes</SelectItem>
-                            <SelectItem value="No">No</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-1">
-                        <Label htmlFor="retailOrOnline" className="text-sm font-medium text-[#012F53]">
-                          Retail or Online
-                        </Label>
-                        <Select
-                          defaultValue={newProduct.retailOrOnline}
-                          onValueChange={(value) => handleInputChange("retailOrOnline", value)}
-                        >
-                          <SelectTrigger className="profileSettingBtn w-full rounded-full">
-                            <SelectValue placeholder="Select" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Online">Online</SelectItem>
-                            <SelectItem value="Retail">Retail</SelectItem>
-                            <SelectItem value="Both">Both</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                    <div className="space-y-1">
-                      <Label htmlFor="accountable" className="text-sm font-medium text-[#012F53]">
-                        Accountable
-                      </Label>
-                      <input
-                        id="accountable"
-                        type="text"
-                        value={newProduct.accountable.name}
-                        onChange={(e) => handleInputChange("accountable.name", e.target.value)}
-                        className="w-full rounded-lg border bg-white p-2"
-                        placeholder="Person Name"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <Label htmlFor="status" className="text-sm font-medium text-[#012F53]">
-                        Status
-                      </Label>
-                      <Select
-                        defaultValue={newProduct.status} // Fixed
-                        onValueChange={(value) => handleInputChange("status", value)} // Fixed
-                      >
-                        <SelectTrigger className="profileSettingBtn w-full rounded-full">
-                          <SelectValue placeholder="Select Status" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="InProgress">InProgress</SelectItem>
-                          <SelectItem value="Pending">Pending</SelectItem>
-                          <SelectItem value="Completed">Completed</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-1">
-                      <Label htmlFor="reference1" className="text-right text-[#012F53]">
-                        Reference 1
-                      </Label>
-                      <div className="col-span-3">
-                        <input
-                          id="reference1"
-                          type="text"
-                          value={newProduct.reference1}
-                          onChange={(e) => handleInputChange("reference1", e.target.value)}
-                          className="w-full rounded-lg border p-2"
-                          placeholder="Enter Reference 1"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-1">
-                      <Label htmlFor="reference2" className="text-right text-[#012F53]">
-                        Reference 2
-                      </Label>
-                      <div className="col-span-3">
-                        <input
-                          id="reference2"
-                          type="text"
-                          value={newProduct.reference2} // Fixed
-                          onChange={(e) => handleInputChange("reference2", e.target.value)} // Fixed
-                          className="w-full rounded-lg border p-2"
-                          placeholder="Enter Reference 2"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-1">
-                      <Label htmlFor="etd" className="text-right text-[#012F53]">
-                        Deadline
-                      </Label>
-                      <div className="col-span-3">
-                        <input
-                          id="etd"
-                          type="text"
-                          value={newProduct.deadline} // Fixed
-                          onChange={(e) => handleInputChange("deadline", e.target.value)} // Fixed
-                          className="w-full rounded-lg border p-2"
-                          placeholder="Enter Deadline"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex justify-end">
-                    <div className="rounded-full bg-white p-1">
-                      <Button
-                        variant="outline"
-                        className="rounded-full border-none bg-transparent"
-                        onClick={() => setIsDialogOpen(false)}
-                      >
-                        Cancel
-                      </Button>
-                      <Button className="rounded-full" onClick={addNewProduct}>
-                        Save Changes
-                      </Button>
-                    </div>
-                  </div>
+  <h1>Add New line Information</h1>
+  <X className="hover:cursor-pointer" onClick={() => setIsDialogOpen(false)} />
+</div>
+<div className="grid gap-4 px-4 py-4">
+  <div className="space-y-1">
+    <Label htmlFor="vendor" className="text-sm font-medium text-[#012F53]">Vendor</Label>
+    <Select value={newProduct.name} onValueChange={value => handleInputChange('name', value)}>
+      <SelectTrigger className="profileSettingBtn w-full rounded-full">
+        <SelectValue placeholder="Select vendor" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="Guangzhou Textile, Ltd">Guangzhou Textile, Ltd</SelectItem>
+        <SelectItem value="Shanghai Electronics Co.">Shanghai Electronics Co.</SelectItem>
+        <SelectItem value="Shenzhen Tech Ltd">Shenzhen Tech Ltd</SelectItem>
+      </SelectContent>
+    </Select>
+    {formErrors.name && <div className="text-xs text-red-500 mt-1">{formErrors.name}</div>}
+  </div>
+  <div className="space-y-1">
+    <Label htmlFor="destinationCountry" className="text-sm font-medium text-[#012F53]">Destination Country</Label>
+    <Select value={newProduct.country} onValueChange={value => handleInputChange('country', value)}>
+      <SelectTrigger className="profileSettingBtn w-full rounded-full">
+        <SelectValue placeholder="Select Country" />
+      </SelectTrigger>
+      <SelectContent>
+        {countries.map(c => (
+          <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+    {formErrors.country && <div className="text-xs text-red-500 mt-1">{formErrors.country}</div>}
+  </div>
+  <div className="space-y-1">
+    <Label htmlFor="brand" className="text-sm font-medium text-[#012F53]">Brand</Label>
+    <input id="brand" type="text" value={newProduct.brand} onChange={e => handleInputChange('brand', e.target.value)} className="w-full rounded-lg border bg-white p-2" placeholder="Enter Brand" />
+    {formErrors.brand && <div className="text-xs text-red-500 mt-1">{formErrors.brand}</div>}
+  </div>
+  <div className="grid grid-cols-2 gap-4">
+    <div className="space-y-1">
+      <Label htmlFor="originalSamples" className="text-sm font-medium text-[#012F53]">Original Samples Available</Label>
+      <Select value={newProduct.originalSamples} onValueChange={value => handleInputChange('originalSamples', value)}>
+        <SelectTrigger className="profileSettingBtn w-full rounded-full">
+          <SelectValue placeholder="Select" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="Yes">Yes</SelectItem>
+          <SelectItem value="No">No</SelectItem>
+          <SelectItem value="Partial">Partial</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
+    <div className="space-y-1">
+      <Label htmlFor="retailOrOnline" className="text-sm font-medium text-[#012F53]">Retail or Online</Label>
+      <Select value={newProduct.retailOrOnline} onValueChange={value => handleInputChange('retailOrOnline', value)}>
+        <SelectTrigger className="profileSettingBtn w-full rounded-full">
+          <SelectValue placeholder="Select" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="Retail">Retail</SelectItem>
+          <SelectItem value="Online">Online</SelectItem>
+          <SelectItem value="Both">Both</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
+  </div>
+  <div className="space-y-1">
+    <Label htmlFor="accountable" className="text-sm font-medium text-[#012F53]">Accountable</Label>
+    <input id="accountable" type="text" value={newProduct.accountable.name} onChange={e => handleInputChange('accountable.name', e.target.value)} className="w-full rounded-lg border bg-white p-2" placeholder="Person Name" />
+    {formErrors.accountable && <div className="text-xs text-red-500 mt-1">{formErrors.accountable}</div>}
+  </div>
+  <div className="space-y-1">
+    <Label htmlFor="status" className="text-sm font-medium text-[#012F53]">Status</Label>
+    <Select value={newProduct.status} onValueChange={value => handleInputChange('status', value)}>
+      <SelectTrigger className="profileSettingBtn w-full rounded-full">
+        <SelectValue placeholder="Select Status" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="Pending">Pending</SelectItem>
+        <SelectItem value="In Progress">In Progress</SelectItem>
+        <SelectItem value="Completed">Completed</SelectItem>
+        <SelectItem value="On Hold">On Hold</SelectItem>
+        <SelectItem value="Cancelled">Cancelled</SelectItem>
+      </SelectContent>
+    </Select>
+    {formErrors.status && <div className="text-xs text-red-500 mt-1">{formErrors.status}</div>}
+  </div>
+  <div className="space-y-1">
+    <Label htmlFor="reference1" className="text-sm font-medium text-[#012F53]">Reference 1</Label>
+    <input id="reference1" type="text" value={newProduct.reference1} onChange={e => handleInputChange('reference1', e.target.value)} className="w-full rounded-lg border p-2" placeholder="Enter Reference 1" />
+    {formErrors.reference1 && <div className="text-xs text-red-500 mt-1">{formErrors.reference1}</div>}
+  </div>
+  <div className="space-y-1">
+    <Label htmlFor="reference2" className="text-sm font-medium text-[#012F53]">Reference 2</Label>
+    <input id="reference2" type="text" value={newProduct.reference2} onChange={e => handleInputChange('reference2', e.target.value)} className="w-full rounded-lg border p-2" placeholder="Enter Reference 2" />
+    {formErrors.reference2 && <div className="text-xs text-red-500 mt-1">{formErrors.reference2}</div>}
+  </div>
+  <div className="space-y-1">
+    <Label htmlFor="deadline" className="text-sm font-medium text-[#012F53]">Deadline</Label>
+    <input id="deadline" type="date" min={todayISO} value={newProduct.deadline} onChange={e => handleInputChange('deadline', e.target.value)} className="w-full rounded-lg border p-2" />
+    {formErrors.deadline && <div className="text-xs text-red-500 mt-1">{formErrors.deadline}</div>}
+  </div>
+</div>
+<div className="flex justify-end">
+  <div className="rounded-full bg-white p-1">
+    <Button
+      variant="outline"
+      className="rounded-full border-none"
+      onClick={() => setIsDialogOpen(false)}
+      disabled={isSubmitting}
+    >
+      Cancel
+    </Button>
+    <Button
+      className="rounded-full"
+      disabled={isSubmitting}
+      onClick={addNewProduct}
+    >
+      {isSubmitting ? 'Saving...' : 'Save Changes'}
+    </Button>
+  </div>
+</div>
+                 
                 </PopoverContent>
               </Popover>
             </TableCell>

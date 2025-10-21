@@ -54,7 +54,14 @@ function ProductContent() {
     updatedAt: pd.updatedAt || '',
   }))
 
-  const [activeTab, setActiveTab] = useState('List')
+  const [activeTab, setActiveTab] = useState(() => {
+  const savedTab = localStorage.getItem('productViewTab');
+  return savedTab || 'List';
+});
+
+useEffect(() => {
+  localStorage.setItem('productViewTab', activeTab);
+}, [activeTab]);
 
   return (
     <>
@@ -133,10 +140,10 @@ function ProductContent() {
               />
             </TabsContent>
             <TabsContent value="Grid">
-              <ProductGridView products={productsForInit} />
+              <ProductGridView products={filteredProducts} />
             </TabsContent>
             <TabsContent value="Board">
-              <ProductBoardView />
+              <ProductBoardView products={filteredProducts} />
             </TabsContent>
           </Tabs>
         </div>

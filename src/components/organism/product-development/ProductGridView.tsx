@@ -4,7 +4,7 @@ import type React from 'react'
 import { useMemo, useRef, useState, useEffect } from 'react'  // Add useRef if not there
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Ellipsis, Package2, Plus, Triangle, X, MoreVertical } from 'lucide-react'  // Add Loader2
+import { Ellipsis, Plus, X, MoreVertical } from 'lucide-react'  // Add Loader2
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
@@ -31,6 +31,12 @@ import { toast } from 'react-toastify'
 import { Doc, ProductDevelopment } from '@/store/modules/product/types'
 import { ProductItem } from "@/components/organism/product-development/editable-product-list-view"
 
+
+
+type CreateProductPayload = Omit<ProductDevelopment, '_id' | 'createdAt' | 'updatedAt' | 'progress' | 'documents' | 'createdBy' | 'companyId'> & {
+  progress?: number;
+  documents?: Doc[];
+};
 
 const dragStyles = `
   .dragging {
@@ -249,7 +255,7 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
   const dispatch = useAppDispatch()
   const selectedProducts = useAppSelector(selectProductDevelopments);
   const initialProducts = useMemo(() => passedProducts || selectedProducts || [], [passedProducts, selectedProducts]);
-  
+
   // Local products state for drag and drop (like board view)
   const [products, setProducts] = useState<ProductDevelopment[]>(initialProducts)
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
@@ -343,7 +349,7 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
     try {
       const loaded = getCountries()
       setCountries(loaded)
-    } catch {}
+    } catch { }
   }, [])
 
   // Modal states for task detail
@@ -581,28 +587,28 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
   // Function to handle drag start
   // Function to handle drag start
   const handleDragStart = (
-  e: React.DragEvent,
-  cardId: string,
-  columnId: string,
-  index: number
-) => {
-  console.log('Drag start:', { cardId, columnId, index })
-  
-  e.dataTransfer.setData('cardId', cardId)
-  e.dataTransfer.setData('sourceColumnId', columnId)
-  e.dataTransfer.setData('sourceIndex', index.toString())
-  e.dataTransfer.effectAllowed = 'move'
+    e: React.DragEvent,
+    cardId: string,
+    columnId: string,
+    index: number
+  ) => {
+    console.log('Drag start:', { cardId, columnId, index })
 
-  setDraggedCard({ cardId, columnId, index })
+    e.dataTransfer.setData('cardId', cardId)
+    e.dataTransfer.setData('sourceColumnId', columnId)
+    e.dataTransfer.setData('sourceIndex', index.toString())
+    e.dataTransfer.effectAllowed = 'move'
 
-  setTimeout(() => {
-    const element = document.getElementById(`card-${cardId}`)
-    if (element) {
-      element.style.opacity = '0.5';  // Make it semi-transparent instead of completely hidden
-      element.classList.add('dragging')
-    }
-  }, 0)
-}
+    setDraggedCard({ cardId, columnId, index })
+
+    setTimeout(() => {
+      const element = document.getElementById(`card-${cardId}`)
+      if (element) {
+        element.style.opacity = '0.5';  // Make it semi-transparent instead of completely hidden
+        element.classList.add('dragging')
+      }
+    }, 0)
+  }
 
   // Function to handle drag over a column
   const handleDragOver = (e: React.DragEvent, columnId: string) => {
@@ -614,40 +620,40 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
   // Function to handle drag over a card
   // Function to handle drag over a card
   const handleDragOverCard = (
-  e: React.DragEvent,
-  cardId: string,
-  columnId: string
-) => {
-  e.preventDefault()
-  if (draggedCard?.cardId === cardId) return
+    e: React.DragEvent,
+    cardId: string,
+    columnId: string
+  ) => {
+    e.preventDefault()
+    if (draggedCard?.cardId === cardId) return
 
-  setDragOverCardId(cardId)
-  setDragOverColumn(columnId);  // Add this line for consistent highlighting
+    setDragOverCardId(cardId)
+    setDragOverColumn(columnId);  // Add this line for consistent highlighting
 
-  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
-  const y = e.clientY - rect.top
-  const position = y < rect.height / 2 ? 'top' : 'bottom'
-  setDragOverPosition(position)
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+    const y = e.clientY - rect.top
+    const position = y < rect.height / 2 ? 'top' : 'bottom'
+    setDragOverPosition(position)
 
-  // Visual feedback (shift cards) - already there
-  const column = document.querySelector(`[data-column-id="${columnId}"]`)
-  if (column) {
-    const cards = column.querySelectorAll('.draggable-card')
-    cards.forEach(card => {
-      const cardElement = card as HTMLElement
-      const cId = cardElement.id.replace('card-', '')
+    // Visual feedback (shift cards) - already there
+    const column = document.querySelector(`[data-column-id="${columnId}"]`)
+    if (column) {
+      const cards = column.querySelectorAll('.draggable-card')
+      cards.forEach(card => {
+        const cardElement = card as HTMLElement
+        const cId = cardElement.id.replace('card-', '')
 
-      if (draggedCard && cId !== draggedCard.cardId) {
-        cardElement.style.transform = 'translateY(0)'
-        if (cId === dragOverCardId) {
-          if (position === 'top') {
-            cardElement.style.transform = 'translateY(10px)'
+        if (draggedCard && cId !== draggedCard.cardId) {
+          cardElement.style.transform = 'translateY(0)'
+          if (cId === dragOverCardId) {
+            if (position === 'top') {
+              cardElement.style.transform = 'translateY(10px)'
+            }
           }
         }
-      }
-    })
+      })
+    }
   }
-}
 
   // Function to handle drag leave
   // Function to handle drag leave
@@ -665,11 +671,31 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
   // Function to handle drop - following board view pattern
   const handleDrop = async (e: React.DragEvent, targetColumnId: string) => {
     e.preventDefault()
+    e.stopPropagation();
 
     const cardId = e.dataTransfer.getData('cardId')
     const sourceColumnId = e.dataTransfer.getData('sourceColumnId')
 
     console.log('Drop event:', { cardId, sourceColumnId, targetColumnId })
+
+    if (sourceColumnId === targetColumnId) {
+      // Clean up drag states
+      setDraggedCard(null);
+      setDragOverColumn(null);
+      setDragOverCardId(null);
+      setDragOverPosition(null);
+
+      // Clean up visual states
+      const cards = document.querySelectorAll('.draggable-card');
+      cards.forEach(card => {
+        const cardElement = card as HTMLElement;
+        cardElement.style.opacity = '1';
+        cardElement.style.transform = 'translateY(0)';
+        cardElement.classList.remove('dragging');
+      });
+
+      return;
+    }
 
     // Find the product in the products array
     const productIndex = products.findIndex(p => p._id === cardId)
@@ -702,6 +728,7 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
       .unwrap()
       .then(() => {
         toast.success('Product type updated!')
+        dispatch(getProductDevelopmentsAsync({ page: 1, limit: 100 }));
       })
       .catch((error: unknown) => {
         // Revert on error - revert to the original products array
@@ -905,7 +932,7 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
         setDragOverColumn(null)
         setDragOverCardId(null)
         setDragOverPosition(null)
-        
+
         // Clean up visual states
         const cards = document.querySelectorAll('.draggable-card')
         cards.forEach(card => {
@@ -937,6 +964,7 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
           .unwrap()
           .then(() => {
             toast.success('Product type updated!')
+            dispatch(getProductDevelopmentsAsync({ page: 1, limit: 100 }));
           })
           .catch((error: unknown) => {
             // Revert on error - revert to the original products array
@@ -1106,7 +1134,7 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
       }
       const picked = new Date(normalized || newProduct.deadline)
       const today = new Date()
-      today.setHours(0,0,0,0)
+      today.setHours(0, 0, 0, 0)
       if (picked < today) newErrors.deadline = 'Deadline cannot be in the past'
     }
     if (!newProduct.type) newErrors.type = 'Required'
@@ -1174,26 +1202,26 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
     ])
 
     // Build API payload
-    const apiPayload = {
-      vendor: newPd.vendor,
-      destinationCountry: newPd.destinationCountry,
-      brand: newPd.brand,
-      originalSamplesAvailable: newPd.originalSamplesAvailable,
-      retailOrOnline: newPd.retailOrOnline,
-      accountable: newPd.accountable,
-      status: newPd.status,
-      reference1: newPd.reference1,
-      reference2: newPd.reference2,
-      deadline: newPd.deadline,
-      type: newPd.type,
-      description: newPd.description,
-      notes: newPd.notes,
-      progress: newPd.progress,
-      documents: [],
-    } as const
+    const apiPayload: CreateProductPayload = {
+  vendor: newPd.vendor,
+  destinationCountry: newPd.destinationCountry,
+  brand: newPd.brand,
+  originalSamplesAvailable: newPd.originalSamplesAvailable,
+  retailOrOnline: newPd.retailOrOnline,
+  accountable: newPd.accountable,
+  status: newPd.status,
+  reference1: newPd.reference1,
+  reference2: newPd.reference2,
+  deadline: newPd.deadline,
+  type: newPd.type,
+  description: newPd.description,
+  notes: newPd.notes,
+  progress: newPd.progress,
+  documents: [],
+};
 
     try {
-      const created = await dispatch(createProductDevelopmentAsync(apiPayload as any)).unwrap()
+      const created = await dispatch(createProductDevelopmentAsync(apiPayload)).unwrap();
 
       // Replace temp product with created product in local products
       setProducts(prev => prev.map(p => (p._id === uniqueId ? created : p)))
@@ -1236,169 +1264,169 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
 
   // Add this INSIDE ProductGridView function, before the return statement
   // Add this INSIDE ProductGridView function, before the return statement
-  function ProductCard({
-    card,
-    column,
-    index,
-    handleDragStart,
-    handleDragOverCard,
-    handleDragLeave,
-    handleDrop,
-    handleDragEnd,
-    handleTouchStart,
-    handleTouchMove,
-    handleTouchEnd,
-    handleDoubleClick,
-    dragOverCardId,
-    dragOverPosition,
-    draggedCard
-  }: {
-    card: CardType
-    column: ColumnType
-    index: number
-    handleDragStart: (e: React.DragEvent, cardId: string, columnId: string, index: number) => void
-    handleDragOverCard: (e: React.DragEvent, cardId: string, columnId: string) => void  // Update this line to add columnId
-    handleDragLeave: () => void
-    handleDrop: (e: React.DragEvent, targetColumnId: string) => void
-    handleDragEnd: () => void
-    handleTouchStart: (e: React.TouchEvent, cardId: string, columnId: string, index: number) => void
-    handleTouchMove: (e: React.TouchEvent) => void
-    handleTouchEnd: () => void
-    handleDoubleClick: (cardId: string) => void
-    dragOverCardId: string | null
-    dragOverPosition: 'top' | 'bottom' | null
-    draggedCard: { cardId: string; columnId: string; index: number } | null
-  }) {
-    const [menuPopoverOpen, setMenuPopoverOpen] = useState(false)
+  // function ProductCard({
+  //   card,
+  //   column,
+  //   index,
+  //   handleDragStart,
+  //   handleDragOverCard,
+  //   handleDragLeave,
+  //   handleDrop,
+  //   handleDragEnd,
+  //   handleTouchStart,
+  //   handleTouchMove,
+  //   handleTouchEnd,
+  //   handleDoubleClick,
+  //   dragOverCardId,
+  //   dragOverPosition,
+  //   draggedCard
+  // }: {
+  //   card: CardType
+  //   column: ColumnType
+  //   index: number
+  //   handleDragStart: (e: React.DragEvent, cardId: string, columnId: string, index: number) => void
+  //   handleDragOverCard: (e: React.DragEvent, cardId: string, columnId: string) => void  // Update this line to add columnId
+  //   handleDragLeave: () => void
+  //   handleDrop: (e: React.DragEvent, targetColumnId: string) => void
+  //   handleDragEnd: () => void
+  //   handleTouchStart: (e: React.TouchEvent, cardId: string, columnId: string, index: number) => void
+  //   handleTouchMove: (e: React.TouchEvent) => void
+  //   handleTouchEnd: () => void
+  //   handleDoubleClick: (cardId: string) => void
+  //   dragOverCardId: string | null
+  //   dragOverPosition: 'top' | 'bottom' | null
+  //   draggedCard: { cardId: string; columnId: string; index: number } | null
+  // }) {
+  //   const [menuPopoverOpen, setMenuPopoverOpen] = useState(false)
 
-    return (
-      <div
-        key={card.id}
-        id={`card-${card.id}`}
-        className={`draggable-card relative mb-3 cursor-pointer transition-all duration-200 ${dragOverCardId === card.id ? 'z-10' : ''} ${draggedCard?.cardId === card.id ? 'dragging' : ''}`}
-        draggable
-        onDragStart={e => handleDragStart(e, card.id, column.id, index)}
-        onDragEnd={handleDragEnd}
-        onTouchStart={e => handleTouchStart(e, card.id, column.id, index)}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        onDoubleClick={() => handleDoubleClick(card.id)}
-      >
-        {/* Top drop indicator */}
-        {dragOverCardId === card.id && dragOverPosition === 'top' && (
-          <div className='absolute left-0 right-0 top-0 z-20 h-2 -translate-y-1 rounded-full bg-blue-500 shadow-md'></div>
-        )}
+  //   return (
+  //     <div
+  //       key={card.id}
+  //       id={`card-${card.id}`}
+  //       className={`draggable-card relative mb-3 cursor-pointer transition-all duration-200 ${dragOverCardId === card.id ? 'z-10' : ''} ${draggedCard?.cardId === card.id ? 'dragging' : ''}`}
+  //       draggable
+  //       onDragStart={e => handleDragStart(e, card.id, column.id, index)}
+  //       onDragEnd={handleDragEnd}
+  //       onTouchStart={e => handleTouchStart(e, card.id, column.id, index)}
+  //       onTouchMove={handleTouchMove}
+  //       onTouchEnd={handleTouchEnd}
+  //       onDoubleClick={() => handleDoubleClick(card.id)}
+  //     >
+  //       {/* Top drop indicator */}
+  //       {dragOverCardId === card.id && dragOverPosition === 'top' && (
+  //         <div className='absolute left-0 right-0 top-0 z-20 h-2 -translate-y-1 rounded-full bg-blue-500 shadow-md'></div>
+  //       )}
 
-        <Card
-          className={`overflow-hidden border-l-[7px] shadow-sm ${column.borderColor} ${card.isActive ? 'card-active' : 'bg-blue-50'}`}
-        >
-          <CardContent className='relative p-4 pt-4'>
-            <div className='space-y-4 text-xs'>
-              <div className='flex items-start justify-between'>
-                <div>
-                  <div className={`mb-1 font-bold ${card.isActive ? 'text-white' : 'text-gray-800'}`}>
-                    NAME
-                  </div>
-                  <div className={`text-xs ${card.isActive ? 'text-gray-200' : 'text-gray-600'}`}>
-                    {card.name}
-                  </div>
-                </div>
-                <div className='flex items-start gap-2'>
-                  <button className='bg-[#FFD7FF] px-2 py-1 text-lg leading-none text-[#A3AED0]'>
-                    1
-                  </button>
-                  <MenuPopover
-                    trigger={
-                      <Button
-                        onClick={e => {
-                          e.stopPropagation()
-                          setMenuPopoverOpen(!menuPopoverOpen)
-                        }}
-                        variant='ghost'
-                        size='icon'
-                        className='h-8 w-8'
-                      >
-                        <MoreVertical className='h-4 w-4' />
-                      </Button>
-                    }
-                    open={menuPopoverOpen}
-                    onOpenChange={setMenuPopoverOpen}
-                    onEdit={() => handleDoubleClick(card.id)}
-                    onDelete={() => handleDelete(card.id)}
-                    userRole="admin"
-                    isConditionallyRendered={false}
-                  />
-                </div>
-              </div>
+  //       <Card
+  //         className={`overflow-hidden border-l-[7px] shadow-sm ${column.borderColor} ${card.isActive ? 'card-active' : 'bg-blue-50'}`}
+  //       >
+  //         <CardContent className='relative p-4 pt-4'>
+  //           <div className='space-y-4 text-xs'>
+  //             <div className='flex items-start justify-between'>
+  //               <div>
+  //                 <div className={`mb-1 font-bold ${card.isActive ? 'text-white' : 'text-gray-800'}`}>
+  //                   NAME
+  //                 </div>
+  //                 <div className={`text-xs ${card.isActive ? 'text-gray-200' : 'text-gray-600'}`}>
+  //                   {card.name}
+  //                 </div>
+  //               </div>
+  //               <div className='flex items-start gap-2'>
+  //                 <button className='bg-[#FFD7FF] px-2 py-1 text-lg leading-none text-[#A3AED0]'>
+  //                   1
+  //                 </button>
+  //                 <MenuPopover
+  //                   trigger={
+  //                     <Button
+  //                       onClick={e => {
+  //                         e.stopPropagation()
+  //                         setMenuPopoverOpen(!menuPopoverOpen)
+  //                       }}
+  //                       variant='ghost'
+  //                       size='icon'
+  //                       className='h-8 w-8'
+  //                     >
+  //                       <MoreVertical className='h-4 w-4' />
+  //                     </Button>
+  //                   }
+  //                   open={menuPopoverOpen}
+  //                   onOpenChange={setMenuPopoverOpen}
+  //                   onEdit={() => handleDoubleClick(card.id)}
+  //                   onDelete={() => handleDelete(card.id)}
+  //                   userRole="admin"
+  //                   isConditionallyRendered={false}
+  //                 />
+  //               </div>
+  //             </div>
 
-              <div>
-                <div className={`mb-1 font-bold ${card.isActive ? 'text-white' : 'text-gray-800'}`}>
-                  ACCOUNTABLE
-                </div>
-                <div className='flex items-center gap-2'>
-                  <Avatar className='h-8 w-8'>
-                    <AvatarImage src={card.accountable.avatar || '/placeholder.svg'} alt={card.accountable.name} />
-                    <AvatarFallback>{card.accountable.name.charAt(0)}</AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <div className={`font-medium ${card.isActive ? 'text-white' : 'text-gray-800'}`}>
-                      {card.accountable.name}
-                    </div>
-                    <div className={`text-xs ${card.isActive ? 'text-gray-300' : 'text-gray-500'}`}>
-                      {card.accountable.company}
-                    </div>
-                  </div>
-                </div>
-              </div>
+  //             <div>
+  //               <div className={`mb-1 font-bold ${card.isActive ? 'text-white' : 'text-gray-800'}`}>
+  //                 ACCOUNTABLE
+  //               </div>
+  //               <div className='flex items-center gap-2'>
+  //                 <Avatar className='h-8 w-8'>
+  //                   <AvatarImage src={card.accountable.avatar || '/placeholder.svg'} alt={card.accountable.name} />
+  //                   <AvatarFallback>{card.accountable.name.charAt(0)}</AvatarFallback>
+  //                 </Avatar>
+  //                 <div>
+  //                   <div className={`font-medium ${card.isActive ? 'text-white' : 'text-gray-800'}`}>
+  //                     {card.accountable.name}
+  //                   </div>
+  //                   <div className={`text-xs ${card.isActive ? 'text-gray-300' : 'text-gray-500'}`}>
+  //                     {card.accountable.company}
+  //                   </div>
+  //                 </div>
+  //               </div>
+  //             </div>
 
-              <div>
-                <div className={`mb-1 font-bold ${card.isActive ? 'text-white' : 'text-gray-800'}`}>
-                  REFERENCE 1
-                </div>
-                <div className={`${card.isActive ? 'text-gray-200' : 'text-gray-600'}`}>
-                  {card.reference1}
-                </div>
-              </div>
+  //             <div>
+  //               <div className={`mb-1 font-bold ${card.isActive ? 'text-white' : 'text-gray-800'}`}>
+  //                 REFERENCE 1
+  //               </div>
+  //               <div className={`${card.isActive ? 'text-gray-200' : 'text-gray-600'}`}>
+  //                 {card.reference1}
+  //               </div>
+  //             </div>
 
-              <div>
-                <div className={`mb-1 font-bold ${card.isActive ? 'text-white' : 'text-gray-800'}`}>
-                  REFERENCE 2
-                </div>
-                <div className={`${card.isActive ? 'text-gray-200' : 'text-gray-600'}`}>
-                  {card.reference2}
-                </div>
-              </div>
+  //             <div>
+  //               <div className={`mb-1 font-bold ${card.isActive ? 'text-white' : 'text-gray-800'}`}>
+  //                 REFERENCE 2
+  //               </div>
+  //               <div className={`${card.isActive ? 'text-gray-200' : 'text-gray-600'}`}>
+  //                 {card.reference2}
+  //               </div>
+  //             </div>
 
-              <div className='flex items-center justify-between'>
-                <div>
-                  <div className={`mb-1 font-bold ${card.isActive ? 'text-white' : 'text-gray-800'}`}>
-                    VERVALDATUM
-                  </div>
-                  <Package2 className={`h-5 w-5 ${card.isActive ? 'text-white' : 'text-blue-600'}`} />
-                </div>
-                <div>
-                  <div className={`mb-1 text-center font-bold ${card.isActive ? 'text-white' : 'text-gray-800'}`}>
-                    TYPE
-                  </div>
-                  <Badge
-                    className={`flex items-center rounded-md border-amber-800 text-xs text-amber-800 hover:bg-amber-300 ${card.isActive ? 'bg-gray-200 text-gray-900' : 'bg-gray-200'}`}
-                  >
-                    <Triangle className='mr-1 h-2 w-2 fill-current' />
-                    {card.status}
-                  </Badge>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+  //             <div className='flex items-center justify-between'>
+  //               <div>
+  //                 <div className={`mb-1 font-bold ${card.isActive ? 'text-white' : 'text-gray-800'}`}>
+  //                   VERVALDATUM
+  //                 </div>
+  //                 <Package2 className={`h-5 w-5 ${card.isActive ? 'text-white' : 'text-blue-600'}`} />
+  //               </div>
+  //               <div>
+  //                 <div className={`mb-1 text-center font-bold ${card.isActive ? 'text-white' : 'text-gray-800'}`}>
+  //                   TYPE
+  //                 </div>
+  //                 <Badge
+  //                   className={`flex items-center rounded-md border-amber-800 text-xs text-amber-800 hover:bg-amber-300 ${card.isActive ? 'bg-gray-200 text-gray-900' : 'bg-gray-200'}`}
+  //                 >
+  //                   <Triangle className='mr-1 h-2 w-2 fill-current' />
+  //                   {card.status}
+  //                 </Badge>
+  //               </div>
+  //             </div>
+  //           </div>
+  //         </CardContent>
+  //       </Card>
 
-        {/* Bottom drop indicator */}
-        {dragOverCardId === card.id && dragOverPosition === 'bottom' && (
-          <div className='absolute bottom-0 left-0 right-0 z-20 h-2 translate-y-1 rounded-full bg-blue-500 shadow-md'></div>
-        )}
-      </div>
-    )
-  }
+  //       {/* Bottom drop indicator */}
+  //       {dragOverCardId === card.id && dragOverPosition === 'bottom' && (
+  //         <div className='absolute bottom-0 left-0 right-0 z-20 h-2 translate-y-1 rounded-full bg-blue-500 shadow-md'></div>
+  //       )}
+  //     </div>
+  //   )
+  // }
 
   return (
     <div className='relative min-h-screen rounded-md bg-blue-50 p-4'>
@@ -1439,6 +1467,13 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
                 onDragStart={e => handleDragStart(e, card.id, column.id, index)}
                 onDragEnd={handleDragEnd}
                 onDoubleClick={() => handleDoubleClick(card.id)}
+
+                onDragOver={(e) => handleDragOverCard(e, card.id, column.id)}
+                onDragLeave={handleDragLeave}
+                onDrop={(e) => handleDrop(e, column.id)}
+                onTouchStart={(e) => handleTouchStart(e, card.id, column.id, index)}
+                onTouchMove={handleTouchMove}
+                onTouchEnd={handleTouchEnd}
               >
                 {/* Top drop indicator */}
                 {dragOverCardId === card.id && dragOverPosition === 'top' && (
@@ -1529,7 +1564,7 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
                           <div className={`mb-1 font-bold ${card.isActive ? 'text-white' : 'text-gray-800'}`}>
                             STATUS
                           </div>
-                          <Badge 
+                          <Badge
                             variant={card.status === 'Active' ? 'default' : 'secondary'}
                             className={`text-xs ${card.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}
                           >
@@ -1547,157 +1582,157 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
                 )}
               </div>
             ))}
-            
+
             <Popover
-                    open={isDialogOpen && activeColumnId === column.id}
-                    onOpenChange={open => {
-                      if (!open && !isSubmitting) {
-                        setIsDialogOpen(false)
-                      }
-                    }}
-                  >
-                    <PopoverTrigger asChild>
-                      <Button
-                        onClick={e => {
-                          e.preventDefault()
-                          openAddDialog(column.id)
-                        }}
-                        className={`${column.headerColor} ${column.title === 'Legenda' || column.title === 'Priority 1' || column.title === 'Priority 2' ? 'text-white' : 'text-blue-950'} h-8 w-full rounded-full text-xs`}
-                      >
-                        <Plus className='mr-1 h-4 w-4' /> Add New Line
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent
-                      className='element productdevelopmentpopup mr-44 min-h-52 w-[400px] overflow-visible rounded-xl border-2 border-white p-2 shadow-lg md:w-[500px]'
-                      align='start'
+              open={isDialogOpen && activeColumnId === column.id}
+              onOpenChange={open => {
+                if (!open && !isSubmitting) {
+                  setIsDialogOpen(false)
+                }
+              }}
+            >
+              <PopoverTrigger asChild>
+                <Button
+                  onClick={e => {
+                    e.preventDefault()
+                    openAddDialog(column.id)
+                  }}
+                  className={`${column.headerColor} ${column.title === 'Legenda' || column.title === 'Priority 1' || column.title === 'Priority 2' ? 'text-white' : 'text-blue-950'} h-8 w-full rounded-full text-xs`}
+                >
+                  <Plus className='mr-1 h-4 w-4' /> Add New Line
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent
+                className='element productdevelopmentpopup mr-44 min-h-52 w-[400px] overflow-visible rounded-xl border-2 border-white p-2 shadow-lg md:w-[500px]'
+                align='start'
+              >
+                <div className='flex items-center justify-between p-1 px-4'>
+                  <h1>Add New line Information</h1>
+                  <X
+                    className='hover:cursor-pointer'
+                    onClick={() => setIsDialogOpen(false)}
+                  />
+                </div>
+                <div className='grid gap-4 px-4 py-4'>
+                  <div className='space-y-1'>
+                    <Label htmlFor='vendor' className='text-sm font-medium text-[#012F53]'>Vendor</Label>
+                    <Select defaultValue={newProduct.vendor} onValueChange={value => handleInputChange('vendor', value)}>
+                      <SelectTrigger className='profileSettingBtn w-full rounded-full'>
+                        <SelectValue placeholder='Select vendor' />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value='Guangzhou Textile, Ltd'>Guangzhou Textile, Ltd</SelectItem>
+                        <SelectItem value='Shanghai Electronics Co.'>Shanghai Electronics Co.</SelectItem>
+                        <SelectItem value='Shenzhen Tech Ltd'>Shenzhen Tech Ltd</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {formErrors.vendor && <div className='text-xs text-red-500 mt-1'>{formErrors.vendor}</div>}
+                  </div>
+                  <div className='space-y-1'>
+                    <Label htmlFor='destinationCountry' className='text-sm font-medium text-[#012F53]'>Destination Country</Label>
+                    <Select defaultValue={newProduct.destinationCountry} onValueChange={value => handleInputChange('destinationCountry', value)}>
+                      <SelectTrigger className='profileSettingBtn w-full rounded-full'>
+                        <SelectValue placeholder='Select Country' />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {countries.map(c => (
+                          <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {formErrors.destinationCountry && <div className='text-xs text-red-500 mt-1'>{formErrors.destinationCountry}</div>}
+                  </div>
+                  <div className='space-y-1'>
+                    <Label htmlFor='brand' className='text-sm font-medium text-[#012F53]'>Brand</Label>
+                    <input id='brand' type='text' value={newProduct.brand} onChange={e => handleInputChange('brand', e.target.value)} className='w-full rounded-lg border bg-white p-2' placeholder='Enter Brand' />
+                    {formErrors.brand && <div className='text-xs text-red-500 mt-1'>{formErrors.brand}</div>}
+                  </div>
+                  <div className='grid grid-cols-2 gap-4'>
+                    <div className='space-y-1'>
+                      <Label htmlFor='originalSamplesAvailable' className='text-sm font-medium text-[#012F53]'>Original Samples Available</Label>
+                      <Select defaultValue={newProduct.originalSamplesAvailable} onValueChange={value => handleInputChange('originalSamplesAvailable', value)}>
+                        <SelectTrigger className='profileSettingBtn w-full rounded-full'>
+                          <SelectValue placeholder='Select' />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value='Yes'>Yes</SelectItem>
+                          <SelectItem value='No'>No</SelectItem>
+                          <SelectItem value='Partial'>Partial</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className='space-y-1'>
+                      <Label htmlFor='retailOrOnline' className='text-sm font-medium text-[#012F53]'>Retail or Online</Label>
+                      <Select defaultValue={newProduct.retailOrOnline} onValueChange={value => handleInputChange('retailOrOnline', value)}>
+                        <SelectTrigger className='profileSettingBtn w-full rounded-full'>
+                          <SelectValue placeholder='Select' />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value='Retail'>Retail</SelectItem>
+                          <SelectItem value='Online'>Online</SelectItem>
+                          <SelectItem value='Both'>Both</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className='space-y-1'>
+                    <Label htmlFor='accountable' className='text-sm font-medium text-[#012F53]'>Accountable</Label>
+                    <input id='accountable' type='text' value={newProduct.accountable} onChange={e => handleInputChange('accountable', e.target.value)} className='w-full rounded-lg border bg-white p-2' placeholder='Person Name' />
+                    {formErrors.accountable && <div className='text-xs text-red-500 mt-1'>{formErrors.accountable}</div>}
+                  </div>
+                  <div className='space-y-1'>
+                    <Label htmlFor='status' className='text-sm font-medium text-[#012F53]'>Status</Label>
+                    <Select defaultValue={newProduct.status} onValueChange={value => handleInputChange('status', value)}>
+                      <SelectTrigger className='profileSettingBtn w-full rounded-full'>
+                        <SelectValue placeholder='Select Status' />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value='Pending'>Pending</SelectItem>
+                        <SelectItem value='In Progress'>In Progress</SelectItem>
+                        <SelectItem value='Completed'>Completed</SelectItem>
+                        <SelectItem value='On Hold'>On Hold</SelectItem>
+                        <SelectItem value='Cancelled'>Cancelled</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {formErrors.status && <div className='text-xs text-red-500 mt-1'>{formErrors.status}</div>}
+                  </div>
+                  <div className='space-y-1'>
+                    <Label htmlFor='reference1' className='text-sm font-medium text-[#012F53]'>Reference 1</Label>
+                    <input id='reference1' type='text' value={newProduct.reference1} onChange={e => handleInputChange('reference1', e.target.value)} className='w-full rounded-lg border p-2' placeholder='Enter Reference 1' />
+                    {formErrors.reference1 && <div className='text-xs text-red-500 mt-1'>{formErrors.reference1}</div>}
+                  </div>
+                  <div className='space-y-1'>
+                    <Label htmlFor='reference2' className='text-sm font-medium text-[#012F53]'>Reference 2</Label>
+                    <input id='reference2' type='text' value={newProduct.reference2} onChange={e => handleInputChange('reference2', e.target.value)} className='w-full rounded-lg border p-2' placeholder='Enter Reference 2' />
+                    {formErrors.reference2 && <div className='text-xs text-red-500 mt-1'>{formErrors.reference2}</div>}
+                  </div>
+                  <div className='space-y-1'>
+                    <Label htmlFor='deadline' className='text-sm font-medium text-[#012F53]'>Deadline</Label>
+                    <input id='deadline' type='date' min={todayISO} value={newProduct.deadline.split('T')[0]} onChange={e => handleInputChange('deadline', `${e.target.value}T00:00:00.000Z`)} className='w-full rounded-lg border p-2' />
+                    {formErrors.deadline && <div className='text-xs text-red-500 mt-1'>{formErrors.deadline}</div>}
+                  </div>
+                </div>
+                <div className='flex justify-end'>
+                  <div className='rounded-full bg-white p-1'>
+                    <Button
+                      variant='outline'
+                      className='rounded-full border-none'
+                      onClick={() => setIsDialogOpen(false)}
+                      disabled={isSubmitting}
                     >
-                      <div className='flex items-center justify-between p-1 px-4'>
-                        <h1>Add New line Information</h1>
-                        <X
-                          className='hover:cursor-pointer'
-                          onClick={() => setIsDialogOpen(false)}
-                        />
-                      </div>
-                      <div className='grid gap-4 px-4 py-4'>
-                        <div className='space-y-1'>
-                          <Label htmlFor='vendor' className='text-sm font-medium text-[#012F53]'>Vendor</Label>
-                          <Select defaultValue={newProduct.vendor} onValueChange={value => handleInputChange('vendor', value)}>
-                            <SelectTrigger className='profileSettingBtn w-full rounded-full'>
-                              <SelectValue placeholder='Select vendor' />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value='Guangzhou Textile, Ltd'>Guangzhou Textile, Ltd</SelectItem>
-                              <SelectItem value='Shanghai Electronics Co.'>Shanghai Electronics Co.</SelectItem>
-                              <SelectItem value='Shenzhen Tech Ltd'>Shenzhen Tech Ltd</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          {formErrors.vendor && <div className='text-xs text-red-500 mt-1'>{formErrors.vendor}</div>}
-                        </div>
-                        <div className='space-y-1'>
-                          <Label htmlFor='destinationCountry' className='text-sm font-medium text-[#012F53]'>Destination Country</Label>
-                          <Select defaultValue={newProduct.destinationCountry} onValueChange={value => handleInputChange('destinationCountry', value)}>
-                            <SelectTrigger className='profileSettingBtn w-full rounded-full'>
-                              <SelectValue placeholder='Select Country' />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {countries.map(c => (
-                                <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          {formErrors.destinationCountry && <div className='text-xs text-red-500 mt-1'>{formErrors.destinationCountry}</div>}
-                        </div>
-                        <div className='space-y-1'>
-                          <Label htmlFor='brand' className='text-sm font-medium text-[#012F53]'>Brand</Label>
-                          <input id='brand' type='text' value={newProduct.brand} onChange={e => handleInputChange('brand', e.target.value)} className='w-full rounded-lg border bg-white p-2' placeholder='Enter Brand' />
-                          {formErrors.brand && <div className='text-xs text-red-500 mt-1'>{formErrors.brand}</div>}
-                        </div>
-                        <div className='grid grid-cols-2 gap-4'>
-                          <div className='space-y-1'>
-                            <Label htmlFor='originalSamplesAvailable' className='text-sm font-medium text-[#012F53]'>Original Samples Available</Label>
-                            <Select defaultValue={newProduct.originalSamplesAvailable} onValueChange={value => handleInputChange('originalSamplesAvailable', value)}>
-                              <SelectTrigger className='profileSettingBtn w-full rounded-full'>
-                                <SelectValue placeholder='Select' />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value='Yes'>Yes</SelectItem>
-                                <SelectItem value='No'>No</SelectItem>
-                                <SelectItem value='Partial'>Partial</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
-                          <div className='space-y-1'>
-                            <Label htmlFor='retailOrOnline' className='text-sm font-medium text-[#012F53]'>Retail or Online</Label>
-                            <Select defaultValue={newProduct.retailOrOnline} onValueChange={value => handleInputChange('retailOrOnline', value)}>
-                              <SelectTrigger className='profileSettingBtn w-full rounded-full'>
-                                <SelectValue placeholder='Select' />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value='Retail'>Retail</SelectItem>
-                                <SelectItem value='Online'>Online</SelectItem>
-                                <SelectItem value='Both'>Both</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
-                        </div>
-                        <div className='space-y-1'>
-                          <Label htmlFor='accountable' className='text-sm font-medium text-[#012F53]'>Accountable</Label>
-                          <input id='accountable' type='text' value={newProduct.accountable} onChange={e => handleInputChange('accountable', e.target.value)} className='w-full rounded-lg border bg-white p-2' placeholder='Person Name' />
-                          {formErrors.accountable && <div className='text-xs text-red-500 mt-1'>{formErrors.accountable}</div>}
-                        </div>
-                        <div className='space-y-1'>
-                          <Label htmlFor='status' className='text-sm font-medium text-[#012F53]'>Status</Label>
-                          <Select defaultValue={newProduct.status} onValueChange={value => handleInputChange('status', value)}>
-                            <SelectTrigger className='profileSettingBtn w-full rounded-full'>
-                              <SelectValue placeholder='Select Status' />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value='Pending'>Pending</SelectItem>
-                              <SelectItem value='In Progress'>In Progress</SelectItem>
-                              <SelectItem value='Completed'>Completed</SelectItem>
-                              <SelectItem value='On Hold'>On Hold</SelectItem>
-                              <SelectItem value='Cancelled'>Cancelled</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          {formErrors.status && <div className='text-xs text-red-500 mt-1'>{formErrors.status}</div>}
-                        </div>
-                        <div className='space-y-1'>
-                          <Label htmlFor='reference1' className='text-sm font-medium text-[#012F53]'>Reference 1</Label>
-                          <input id='reference1' type='text' value={newProduct.reference1} onChange={e => handleInputChange('reference1', e.target.value)} className='w-full rounded-lg border p-2' placeholder='Enter Reference 1' />
-                          {formErrors.reference1 && <div className='text-xs text-red-500 mt-1'>{formErrors.reference1}</div>}
-                        </div>
-                        <div className='space-y-1'>
-                          <Label htmlFor='reference2' className='text-sm font-medium text-[#012F53]'>Reference 2</Label>
-                          <input id='reference2' type='text' value={newProduct.reference2} onChange={e => handleInputChange('reference2', e.target.value)} className='w-full rounded-lg border p-2' placeholder='Enter Reference 2' />
-                          {formErrors.reference2 && <div className='text-xs text-red-500 mt-1'>{formErrors.reference2}</div>}
-                        </div>
-                        <div className='space-y-1'>
-                          <Label htmlFor='deadline' className='text-sm font-medium text-[#012F53]'>Deadline</Label>
-                          <input id='deadline' type='date' min={todayISO} value={newProduct.deadline.split('T')[0]} onChange={e => handleInputChange('deadline', `${e.target.value}T00:00:00.000Z`)} className='w-full rounded-lg border p-2' />
-                          {formErrors.deadline && <div className='text-xs text-red-500 mt-1'>{formErrors.deadline}</div>}
-                        </div>
-                      </div>
-                      <div className='flex justify-end'>
-                        <div className='rounded-full bg-white p-1'>
-                          <Button
-                            variant='outline'
-                            className='rounded-full border-none'
-                            onClick={() => setIsDialogOpen(false)}
-                            disabled={isSubmitting}
-                          >
-                            Cancel
-                          </Button>
-                          <Button
-                            className='rounded-full'
-                            disabled={isSubmitting}
-                            onClick={addNewProduct}
-                          >
-                            {isSubmitting ? 'Saving...' : 'Save Changes'}
-                          </Button>
-                        </div>
-                      </div>
-                    </PopoverContent>
-                  </Popover>
+                      Cancel
+                    </Button>
+                    <Button
+                      className='rounded-full'
+                      disabled={isSubmitting}
+                      onClick={addNewProduct}
+                    >
+                      {isSubmitting ? 'Saving...' : 'Save Changes'}
+                    </Button>
+                  </div>
+                </div>
+              </PopoverContent>
+            </Popover>
           </div>
         ))}
       </div>

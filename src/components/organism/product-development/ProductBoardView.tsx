@@ -1,7 +1,7 @@
 "use client"
 import type React from "react"
-import { useEffect, useRef, useState } from "react"
-import { Ellipsis, HandHelping, MessageCircleMore, Plus, Triangle, X } from "lucide-react"
+import { useEffect, useRef, useState, useMemo } from "react"
+import { Ellipsis, HandHelping, MessageCircleMore, Plus, Triangle, X, MoreVertical } from "lucide-react"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
@@ -10,9 +10,32 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import Image from "next/image"
 import Productsvg from "@/assets/productDevelopment/productImage.svg"
-import TaskDetailModal from "@/components/organism/product-development/boardView/TaskDetailModal"
-import SharedLinkPopover from "./boardView/SharedLinkPopup"
 import MenuPopover from "../MenuPopover"
+import { useProductFilter } from '@/contexts/ProductFilterContext'
+import { ProductDevelopment } from '@/store/modules/product/types'
+
+import { useAppSelector, useAppDispatch } from '@/store/hooks'
+import { selectProductDevelopments } from '@/store/modules/product/selectors'
+import { getProductDevelopmentsAsync, deleteProductDevelopmentAsync, updateProductDevelopmentAsync, createProductDevelopmentAsync } from '@/store/modules/product/thunks'
+import ProductDetailModal from "./detail/ProductDetailModal"
+import DeleteConfirmationDialog from '@/components/organism/dashboard/DeleteConfirmationDialog'
+import { toast } from 'react-toastify'
+import { Doc } from '@/store/modules/product/types'
+import { ProductItem } from "@/components/organism/product-development/editable-product-list-view"
+import { getCountries } from '@/utils/locationData'
+
+
+interface ProductBoardViewProps {
+  products?: ProductDevelopment[]
+}
+
+
+type CreateProductPayload = Omit<ProductDevelopment, '_id' | 'createdAt' | 'updatedAt' | 'progress' | 'documents' | 'createdBy' | 'companyId'> & {
+  progress?: number;
+  documents?: Doc[];
+};
+
+
 
 // Add drag styles
 const dragStyles = `
@@ -70,21 +93,7 @@ interface Task {
   projects?: string[]
   status?: string
   comments?: string[]
-  isActive?: boolean
   image?: boolean
-}
-
-// New task form interface
-interface NewTaskForm {
-  title: string
-  description: string
-  assignee: {
-    name: string
-    avatar: string
-    initials: string
-  }
-  status: string
-  commentCount: number
 }
 
 // Column configuration
@@ -131,29 +140,41 @@ const COLUMN_CONFIG = [
     cardBgColor: "bg-[#E0E8FFB2]",
     footerClass: "workedOutCardFooter",
   },
+
 ]
+
+const getTypeFromColumn = (column: Task['column']): ProductDevelopment['type'] => {
+  switch (column) {
+    case 'legenda': return 'Legenda'
+    case 'priority1': return 'Priority 1'
+    case 'priority2': return 'Priority 2'
+    case 'priority3': return 'Priority 3'
+    case 'priority4': return 'Priority 4'
+    case 'workedOut': return 'Worked out but Prices'
+    default: return 'Legenda'
+  }
+}
+
+
+
 
 // Utility functions
 const getCardBgColor = (task: Task) => {
-  if (task.isActive) return "bg-[#012F53] text-white"
   const config = COLUMN_CONFIG.find((col) => col.id === task.column)
   return `${config?.cardBgColor || "bg-[#CDCDFFB2]"} text-[#012F53]`
 }
 
 const getHeaderBgColor = (task: Task) => {
-  if (task.isActive) return "bg-[#012F53]"
   const config = COLUMN_CONFIG.find((col) => col.id === task.column)
   return config?.cardBgColor || "bg-[#CDCDFFB2]"
 }
 
 const getContentBgColor = (task: Task) => {
-  if (task.isActive) return "bg-[#012F53]"
   const config = COLUMN_CONFIG.find((col) => col.id === task.column)
   return config?.cardBgColor || "bg-[#CDCDFFB2]"
 }
 
 const getFooterClass = (task: Task) => {
-  if (task.isActive) return "ledendaCard1Footer"
   const config = COLUMN_CONFIG.find((col) => col.id === task.column)
   return config?.footerClass || "legendaCardFooter"
 }
@@ -161,7 +182,6 @@ const getFooterClass = (task: Task) => {
 // Task Card Component
 interface TaskCardProps {
   task: Task
-  onCardClick: (task: Task) => void
   onDoubleClick: (taskId: string) => void
   onDragStart: (e: React.DragEvent, task: Task) => void
   onDragEnd: () => void
@@ -170,11 +190,11 @@ interface TaskCardProps {
   onTouchEnd: () => void
   dragOverTaskId: string | null
   dragOverPosition: "top" | "bottom" | null
+  handleDelete: (taskId: string) => void
 }
 
 const TaskCard: React.FC<TaskCardProps> = ({
   task,
-  onCardClick,
   onDoubleClick,
   onDragStart,
   onDragEnd,
@@ -183,6 +203,7 @@ const TaskCard: React.FC<TaskCardProps> = ({
   onTouchEnd,
   dragOverTaskId,
   dragOverPosition,
+  handleDelete,
 }) => (
   <div key={task.id} id={`task-${task.id}`} className="draggable-task relative transition-all duration-200">
     {/* Top drop indicator */}
@@ -191,7 +212,6 @@ const TaskCard: React.FC<TaskCardProps> = ({
     )}
     <Card
       className={`rounded-[28px] border-0 ${getCardBgColor(task)} cursor-grab`}
-      onClick={() => onCardClick(task)}
       onDoubleClick={() => onDoubleClick(task.id)}
       draggable
       onDragStart={(e) => onDragStart(e, task)}
@@ -206,7 +226,19 @@ const TaskCard: React.FC<TaskCardProps> = ({
             <HandHelping />
             <span className="text-xs">{task.title}</span>
           </div>
-          <SharedLinkPopover />
+          <div className="flex items-center gap-2">
+            <MenuPopover
+              trigger={
+                <Button variant="ghost" size="icon" className="h-6 w-6 p-0">
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+              }
+              onEdit={() => onDoubleClick(task.id)}
+              onDelete={() => handleDelete(task.id)}
+              userRole="admin"
+              isConditionallyRendered={false}
+            />
+          </div>
         </div>
       </CardHeader>
       <CardContent className={`p-3 pt-2 ${getContentBgColor(task)}`}>
@@ -256,7 +288,7 @@ const TaskCard: React.FC<TaskCardProps> = ({
           </Avatar>
           <div className="rounded-full shadow-sm">
             <div className="relative w-fit">
-              <MessageCircleMore className={`h-6 w-6 ${task.isActive ? "text-white" : "text-black"}`} />
+              <MessageCircleMore className={`h-6 w-6 text-black`} />
               <span className="absolute -top-1 right-4 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-xs text-white">
                 {task.commentCount}
               </span>
@@ -272,89 +304,128 @@ const TaskCard: React.FC<TaskCardProps> = ({
   </div>
 )
 
-// Add Task Form Component
-interface AddTaskFormProps {
-  newTask: NewTaskForm
-  onInputChange: (field: string, value: string) => void
+// Add Product Form Component
+interface AddProductFormProps {
+  newProduct: Omit<ProductDevelopment, "progress" | "createdBy" | "companyId" | "_id" | "documents" | "createdAt" | "updatedAt"> & { progress: number; documents: Doc[]; createdBy: string; companyId: string; createdAt: string; updatedAt: string; }
+  onInputChange: (field: keyof AddProductFormProps['newProduct'], value: string) => void
   onSave: (e: React.MouseEvent) => void
   onCancel: () => void
   isSubmitting: boolean
+  formErrors: Record<string, string>
+  countries: { id: string; name: string }[]
+  todayISO: string
 }
 
-const AddTaskForm: React.FC<AddTaskFormProps> = ({ newTask, onInputChange, onSave, onCancel, isSubmitting }) => (
+const AddProductForm: React.FC<AddProductFormProps> = ({ newProduct, onInputChange, onSave, onCancel, isSubmitting, formErrors, countries, todayISO }) => (
   <>
-    <div className="flex items-center justify-between p-1 px-4">
-      <h1>Add New Task</h1>
-      <X className="hover:cursor-pointer" onClick={onCancel} />
+    <div className='flex items-center justify-between p-1 px-4'>
+      <h1>Add New line Information</h1>
+      <X className='hover:cursor-pointer' onClick={onCancel} />
     </div>
-    <div className="grid gap-4 px-4 py-4">
-      <div className="space-y-1">
-        <Label htmlFor="title" className="text-sm font-medium text-[#012F53]">
-          Title
-        </Label>
-        <input
-          id="title"
-          type="text"
-          value={newTask.title}
-          onChange={(e) => onInputChange("title", e.target.value)}
-          className="w-full rounded-lg border bg-white p-2"
-          placeholder="Enter Task Title"
-        />
-      </div>
-      <div className="space-y-1">
-        <Label htmlFor="description" className="text-sm font-medium text-[#012F53]">
-          Description
-        </Label>
-        <textarea
-          id="description"
-          value={newTask.description}
-          onChange={(e) => onInputChange("description", e.target.value)}
-          className="w-full rounded-lg border bg-white p-2"
-          placeholder="Enter Task Description"
-          rows={3}
-        />
-      </div>
-      <div className="space-y-1">
-        <Label htmlFor="assignee" className="text-sm font-medium text-[#012F53]">
-          Assignee
-        </Label>
-        <input
-          id="assignee"
-          type="text"
-          value={newTask.assignee.name}
-          onChange={(e) => onInputChange("assignee.name", e.target.value)}
-          className="w-full rounded-lg border bg-white p-2"
-          placeholder="Assignee Name"
-        />
-      </div>
-      <div className="space-y-1">
-        <Label htmlFor="status" className="text-sm font-medium text-[#012F53]">
-          Status
-        </Label>
-        <Select defaultValue={newTask.status} onValueChange={(value) => onInputChange("status", value)}>
-          <SelectTrigger className="profileSettingBtn w-full rounded-full">
-            <SelectValue placeholder="Select Status" />
+    <div className='grid gap-4 px-4 py-4'>
+      <div className='space-y-1'>
+        <Label htmlFor='vendor' className='text-sm font-medium text-[#012F53]'>Vendor</Label>
+        <Select value={newProduct.vendor} onValueChange={value => onInputChange('vendor', value)}>
+          <SelectTrigger className='profileSettingBtn w-full rounded-full'>
+            <SelectValue placeholder='Select vendor' />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="InProgress">In Progress</SelectItem>
-            <SelectItem value="Pending">Pending</SelectItem>
-            <SelectItem value="Completed">Completed</SelectItem>
+            <SelectItem value='Guangzhou Textile, Ltd'>Guangzhou Textile, Ltd</SelectItem>
+            <SelectItem value='Shanghai Electronics Co.'>Shanghai Electronics Co.</SelectItem>
+            <SelectItem value='Shenzhen Tech Ltd'>Shenzhen Tech Ltd</SelectItem>
           </SelectContent>
         </Select>
+        {formErrors.vendor && <div className='text-xs text-red-500 mt-1'>{formErrors.vendor}</div>}
+      </div>
+      <div className='space-y-1'>
+        <Label htmlFor='destinationCountry' className='text-sm font-medium text-[#012F53]'>Destination Country</Label>
+        <Select value={newProduct.destinationCountry} onValueChange={value => onInputChange('destinationCountry', value)}>
+          <SelectTrigger className='profileSettingBtn w-full rounded-full'>
+            <SelectValue placeholder='Select Country' />
+          </SelectTrigger>
+          <SelectContent>
+            {countries.map(c => (
+              <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {formErrors.destinationCountry && <div className='text-xs text-red-500 mt-1'>{formErrors.destinationCountry}</div>}
+      </div>
+      <div className='space-y-1'>
+        <Label htmlFor='brand' className='text-sm font-medium text-[#012F53]'>Brand</Label>
+        <input id='brand' type='text' value={newProduct.brand} onChange={e => onInputChange('brand', e.target.value)} className='w-full rounded-lg border bg-white p-2' placeholder='Enter Brand' />
+        {formErrors.brand && <div className='text-xs text-red-500 mt-1'>{formErrors.brand}</div>}
+      </div>
+      <div className='grid grid-cols-2 gap-4'>
+        <div className='space-y-1'>
+          <Label htmlFor='originalSamplesAvailable' className='text-sm font-medium text-[#012F53]'>Original Samples Available</Label>
+          <Select value={newProduct.originalSamplesAvailable} onValueChange={value => onInputChange('originalSamplesAvailable', value)}>
+            <SelectTrigger className='profileSettingBtn w-full rounded-full'>
+              <SelectValue placeholder='Select' />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value='Yes'>Yes</SelectItem>
+              <SelectItem value='No'>No</SelectItem>
+              <SelectItem value='Partial'>Partial</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className='space-y-1'>
+          <Label htmlFor='retailOrOnline' className='text-sm font-medium text-[#012F53]'>Retail or Online</Label>
+          <Select value={newProduct.retailOrOnline} onValueChange={value => onInputChange('retailOrOnline', value)}>
+            <SelectTrigger className='profileSettingBtn w-full rounded-full'>
+              <SelectValue placeholder='Select' />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value='Retail'>Retail</SelectItem>
+              <SelectItem value='Online'>Online</SelectItem>
+              <SelectItem value='Both'>Both</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <div className='space-y-1'>
+        <Label htmlFor='accountable' className='text-sm font-medium text-[#012F53]'>Accountable</Label>
+        <input id='accountable' type='text' value={newProduct.accountable} onChange={e => onInputChange('accountable', e.target.value)} className='w-full rounded-lg border bg-white p-2' placeholder='Person Name' />
+        {formErrors.accountable && <div className='text-xs text-red-500 mt-1'>{formErrors.accountable}</div>}
+      </div>
+      <div className='space-y-1'>
+        <Label htmlFor='status' className='text-sm font-medium text-[#012F53]'>Status</Label>
+        <Select value={newProduct.status} onValueChange={value => onInputChange('status', value)}>
+          <SelectTrigger className='profileSettingBtn w-full rounded-full'>
+            <SelectValue placeholder='Select Status' />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value='Pending'>Pending</SelectItem>
+            <SelectItem value='In Progress'>In Progress</SelectItem>
+            <SelectItem value='Completed'>Completed</SelectItem>
+            <SelectItem value='On Hold'>On Hold</SelectItem>
+            <SelectItem value='Cancelled'>Cancelled</SelectItem>
+          </SelectContent>
+        </Select>
+        {formErrors.status && <div className='text-xs text-red-500 mt-1'>{formErrors.status}</div>}
+      </div>
+      <div className='space-y-1'>
+        <Label htmlFor='reference1' className='text-sm font-medium text-[#012F53]'>Reference 1</Label>
+        <input id='reference1' type='text' value={newProduct.reference1} onChange={e => onInputChange('reference1', e.target.value)} className='w-full rounded-lg border p-2' placeholder='Enter Reference 1' />
+        {formErrors.reference1 && <div className='text-xs text-red-500 mt-1'>{formErrors.reference1}</div>}
+      </div>
+      <div className='space-y-1'>
+        <Label htmlFor='reference2' className='text-sm font-medium text-[#012F53]'>Reference 2</Label>
+        <input id='reference2' type='text' value={newProduct.reference2} onChange={e => onInputChange('reference2', e.target.value)} className='w-full rounded-lg border p-2' placeholder='Enter Reference 2' />
+        {formErrors.reference2 && <div className='text-xs text-red-500 mt-1'>{formErrors.reference2}</div>}
+      </div>
+      <div className='space-y-1'>
+        <Label htmlFor='deadline' className='text-sm font-medium text-[#012F53]'>Deadline</Label>
+        <input id='deadline' type='date' min={todayISO} value={newProduct.deadline.split('T')[0]} onChange={e => onInputChange('deadline', `${e.target.value}T00:00:00.000Z`)} className='w-full rounded-lg border p-2' />
+        {formErrors.deadline && <div className='text-xs text-red-500 mt-1'>{formErrors.deadline}</div>}
       </div>
     </div>
-    <div className="flex justify-end">
-      <div className="rounded-full bg-white p-1">
-        <Button
-          variant="outline"
-          className="rounded-full border-none bg-transparent"
-          onClick={onCancel}
-          disabled={isSubmitting}
-        >
-          Cancel
-        </Button>
-        <Button className="rounded-full" disabled={isSubmitting} onClick={onSave}>
-          {isSubmitting ? "Saving..." : "Save Changes"}
+    <div className='flex justify-end'>
+      <div className='rounded-full bg-white p-1'>
+        <Button variant='outline' className='rounded-full border-none' onClick={onCancel} disabled={isSubmitting}>Cancel</Button>
+        <Button className='rounded-full' disabled={isSubmitting} onClick={onSave}>
+          {isSubmitting ? 'Saving...' : 'Save Changes'}
         </Button>
       </div>
     </div>
@@ -369,25 +440,28 @@ interface ColumnProps {
   dragOverColumn: string | null
   dragOverTaskId: string | null
   dragOverPosition: "top" | "bottom" | null
-  isAddingTask: boolean
+  isDialogOpen: boolean
   activeColumn: Task["column"] | null
   isSubmitting: boolean
-  newTask: NewTaskForm
+  newProduct: Omit<ProductDevelopment, "progress" | "createdBy" | "companyId" | "_id" | "documents" | "createdAt" | "updatedAt"> & { progress: number; documents: Doc[]; createdBy: string; companyId: string; createdAt: string; updatedAt: string; }
   onDragOver: (e: React.DragEvent, column: string) => void
   onDrop: (e: React.DragEvent, targetColumn: Task["column"]) => void
   onDragOverTask: (e: React.DragEvent, taskId: string, column: string) => void
   onDragLeave: () => void
-  onCardClick: (task: Task) => void
   onDoubleClick: (taskId: string) => void
   onDragStart: (e: React.DragEvent, task: Task) => void
   onDragEnd: () => void
   onTouchStart: (e: React.TouchEvent, task: Task) => void
   onTouchMove: (e: React.TouchEvent) => void
   onTouchEnd: () => void
-  onOpenAddTaskDialog: (column: Task["column"]) => void
-  onInputChange: (field: string, value: string) => void
-  onAddNewTask: (e: React.MouseEvent) => void
-  onCancelAddTask: () => void
+  onOpenAddDialog: (column: Task["column"]) => void
+  onInputChange: (field: keyof AddProductFormProps['newProduct'], value: string) => void
+  onAddNewProduct: (e: React.MouseEvent) => void
+  onCancelAdd: () => void
+  handleDelete: (taskId: string) => void
+  countries: { id: string; name: string }[]
+  formErrors: Record<string, string>
+  todayISO: string
 }
 
 const Column: React.FC<ColumnProps> = ({
@@ -397,30 +471,32 @@ const Column: React.FC<ColumnProps> = ({
   dragOverColumn,
   dragOverTaskId,
   dragOverPosition,
-  isAddingTask,
+  isDialogOpen,
   activeColumn,
   isSubmitting,
-  newTask,
+  newProduct,
   onDragOver,
   onDrop,
   onDragOverTask,
   onDragLeave,
-  onCardClick,
   onDoubleClick,
   onDragStart,
   onDragEnd,
   onTouchStart,
   onTouchMove,
   onTouchEnd,
-  onOpenAddTaskDialog,
+  onOpenAddDialog,
   onInputChange,
-  onAddNewTask,
-  onCancelAddTask,
+  onAddNewProduct,
+  onCancelAdd,
+  handleDelete,
+  countries,
+  formErrors,
+  todayISO
 }) => (
   <div
-    className={`${config.id === "workedOut" ? "" : "mr-4"} flex w-[300px] min-w-[300px] flex-col ${
-      dragOverColumn === config.id ? "column-drop-target" : ""
-    }`}
+    className={`${config.id === "workedOut" ? "" : "mr-4"} flex w-[300px] min-w-[300px] flex-col ${dragOverColumn === config.id ? "column-drop-target" : ""
+      }`}
     onDragOver={(e) => onDragOver(e, config.id)}
     onDrop={(e) => onDrop(e, config.id)}
     data-column={config.id}
@@ -431,7 +507,7 @@ const Column: React.FC<ColumnProps> = ({
       <div className="ml-auto flex items-center gap-1">
         <div
           className={`flex h-5 w-5 items-center justify-center rounded ${config.plusBgColor} text-white hover:cursor-pointer`}
-          onClick={() => onOpenAddTaskDialog(config.id)}
+          onClick={() => onOpenAddDialog(config.id)}
         >
           <Plus />
         </div>
@@ -446,7 +522,6 @@ const Column: React.FC<ColumnProps> = ({
           <div key={task.id} onDragOver={(e) => onDragOverTask(e, task.id, config.id)} onDragLeave={onDragLeave}>
             <TaskCard
               task={task}
-              onCardClick={onCardClick}
               onDoubleClick={onDoubleClick}
               onDragStart={onDragStart}
               onDragEnd={onDragEnd}
@@ -455,21 +530,22 @@ const Column: React.FC<ColumnProps> = ({
               onTouchEnd={onTouchEnd}
               dragOverTaskId={dragOverTaskId}
               dragOverPosition={dragOverPosition}
+              handleDelete={handleDelete}
             />
           </div>
         ))}
         <div className="flex w-full justify-end px-1">
           <Popover
-            open={isAddingTask && activeColumn === config.id}
+            open={isDialogOpen && activeColumn === config.id}
             onOpenChange={(open) => {
               if (!open && !isSubmitting) {
-                onCancelAddTask()
+                onCancelAdd()
               }
             }}
           >
             <PopoverTrigger asChild>
               <Button
-                onClick={() => onOpenAddTaskDialog(config.id)}
+                onClick={() => onOpenAddDialog(config.id)}
                 className={`h-8 w-full rounded-full text-xs ${config.footerClass} text-[#012F53]`}
               >
                 <Plus className="mr-1 h-4 w-4" /> Add New Line
@@ -479,12 +555,15 @@ const Column: React.FC<ColumnProps> = ({
               className="element productdevelopmentpopup mr-44 min-h-52 w-[400px] md:w-[500px] overflow-visible rounded-xl border-2 border-white p-2 shadow-lg"
               align="start"
             >
-              <AddTaskForm
-                newTask={newTask}
+              <AddProductForm
+                newProduct={newProduct}
                 onInputChange={onInputChange}
-                onSave={onAddNewTask}
-                onCancel={onCancelAddTask}
+                onSave={onAddNewProduct}
+                onCancel={onCancelAdd}
                 isSubmitting={isSubmitting}
+                formErrors={formErrors}
+                countries={countries}
+                todayISO={todayISO}
               />
             </PopoverContent>
           </Popover>
@@ -494,307 +573,102 @@ const Column: React.FC<ColumnProps> = ({
   </div>
 )
 
-export default function ProductBoardView() {
-  // Initial tasks data
-  const [tasks, setTasks] = useState<Task[]>([
-    {
-      id: "1",
-      title: "RFQ RHB Start 19-01-2025 XPZ Flannel Sheet sets 150 gsm Deadline 24-01-2025Xx",
-      description: "Pom Rabbit Fur Blankets with Display packaging",
-      column: "legenda",
-      content: "Pom Rabbit Fur Blankets with Display packaging",
-      badge: {
-        text: "Average/Not so simple",
-        color: "white",
-        bgColor: "green-600",
-      },
-      assignee: {
-        avatar: "https://avatar.iran.liara.run/public/25",
-        name: "Stephan Pieters",
-        initials: "SA",
-      },
-      commentCount: 5,
-      filters: ["Requests with Inquiry"],
-      projects: ["Product development Prio 2"],
-      isActive: true,
-    },
-    {
-      id: "2",
-      title: "RFQ RHB Start 18-03-2025 Pom",
-      description: "Pom Rabbit Fur Blankets with Display packaging",
-      column: "legenda",
-      content: "Pom Rabbit Fur Blankets with Display packaging",
-      number: 12,
-      assignee: {
-        avatar: "https://avatar.iran.liara.run/public/25",
-        name: "User 2",
-        initials: "U2",
-      },
-      commentCount: 5,
-      isActive: false,
-      image: true,
-    },
-    {
-      id: "3",
-      title: "RFQ RHB Start 18-03-2025 Pom",
-      description: "Work Wear Clothes Deadline 04-04-packaging",
-      column: "legenda",
-      content: "Work Wear Clothes Deadline 04-04-packaging",
-      number: 12,
-      assignee: {
-        avatar: "https://avatar.iran.liara.run/public/25",
-        name: "User 3",
-        initials: "U3",
-      },
-      commentCount: 5,
-      isActive: false,
-    },
-    {
-      id: "4",
-      title: "RFQ RHB Start 18-03-2025 Pom",
-      description: "Work Wear Clothes Deadline 04-04-packaging",
-      column: "priority1",
-      content: "Work Wear Clothes Deadline 04-04-packaging",
-      badge: {
-        text: "Aanvragen met inquiry",
-        color: "text-[#AF008F]",
-        bgColor: "bg-[#53014933]",
-      },
-      assignee: {
-        avatar: "https://avatar.iran.liara.run/public/17",
-        name: "User 4",
-        initials: "U4",
-      },
-      commentCount: 5,
-      filters: ["Requests with Inquiry"],
-      isActive: false,
-    },
-    {
-      id: "5",
-      title: "RFQ RHB Start 18-03-2025 Pom",
-      description: "Work Wear Clothes Deadline 04-04-packaging",
-      column: "priority1",
-      content: "Work Wear Clothes Deadline 04-04-packaging",
-      badge: {
-        text: "Aanvragen met inquiry",
-        color: "text-[#AF008F]",
-        bgColor: "bg-[#53014933]",
-      },
-      assignee: {
-        avatar: "https://avatar.iran.liara.run/public/17",
-        name: "User 5",
-        initials: "U5",
-      },
-      commentCount: 5,
-      filters: ["Requests with Inquiry"],
-      isActive: false,
-    },
-    {
-      id: "6",
-      title: "RFQ RHB Start 18-03-2025 Pom",
-      description: "Work Wear Clothes Deadline 04-04-packaging",
-      column: "priority1",
-      content: "Work Wear Clothes Deadline 04-04-packaging",
-      number: 12,
-      assignee: {
-        avatar: "https://avatar.iran.liara.run/public/21",
-        name: "User 6",
-        initials: "U6",
-      },
-      commentCount: 5,
-      isActive: false,
-    },
-    {
-      id: "7",
-      title: "RFQ RHB Start 18-03-2025 Pom",
-      description: "Work Wear Clothes Deadline 04-04-packaging",
-      column: "priority1",
-      content: "Work Wear Clothes Deadline 04-04-packaging",
-      number: 12,
-      assignee: {
-        avatar: "https://avatar.iran.liara.run/public/20",
-        name: "User 7",
-        initials: "U7",
-      },
-      commentCount: 5,
-      isActive: false,
-    },
-    {
-      id: "8",
-      title: "RFQ RHB Start 18-03-2025 Pom",
-      description: "Work Wear Clothes Deadline 04-04-packaging",
-      column: "priority2",
-      content: "Work Wear Clothes Deadline 04-04-packaging",
-      number: 12,
-      assignee: {
-        avatar: "https://avatar.iran.liara.run/public/17",
-        name: "User 8",
-        initials: "U8",
-      },
-      commentCount: 5,
-      isActive: false,
-    },
-    {
-      id: "9",
-      title: "RFQ RHB Start 18-03-2025 Pom",
-      description: "Work Wear Clothes Deadline 04-04-packaging",
-      column: "priority2",
-      content: "Work Wear Clothes Deadline 04-04-packaging",
-      badge: {
-        text: "Aanvragen met inquiry",
-        color: "text-[#5E4C2D]",
-        bgColor: "bg-[#E9D1BC]",
-      },
-      assignee: {
-        avatar: "https://avatar.iran.liara.run/public/13",
-        name: "User 9",
-        initials: "U9",
-      },
-      commentCount: 5,
-      filters: ["Requests with Inquiry"],
-      isActive: false,
-    },
-    {
-      id: "10",
-      title: "RFQ RHB Start 18-03-2025 Pom",
-      description: "Work Wear Clothes Deadline 04-04-packaging",
-      column: "priority2",
-      content: "Work Wear Clothes Deadline 04-04-packaging",
-      badge: {
-        text: "Aanvragen met inquiry",
-        color: "text-[#5E4C2D]",
-        bgColor: "bg-[#E9D1BC]",
-      },
-      assignee: {
-        avatar: "https://avatar.iran.liara.run/public/18",
-        name: "User 10",
-        initials: "U10",
-      },
-      commentCount: 5,
-      filters: ["Requests with Inquiry"],
-      isActive: false,
-    },
-    {
-      id: "11",
-      title: "RFQ RHB Start 18-03-2025 Pom",
-      description: "Work Wear Clothes Deadline 04-04-packaging",
-      column: "priority2",
-      content: "Work Wear Clothes Deadline 04-04-packaging",
-      number: 12,
-      assignee: {
-        avatar: "https://avatar.iran.liara.run/public/19",
-        name: "User 11",
-        initials: "U11",
-      },
-      commentCount: 5,
-      isActive: false,
-    },
-    {
-      id: "12",
-      title: "RFQ RHB Start 18-03-2025 Pom",
-      description: "Pom Rabbit Fur Blankets with Display packaging",
-      column: "priority3",
-      content: "Pom Rabbit Fur Blankets with Display packaging",
-      number: 12,
-      assignee: {
-        avatar: "https://avatar.iran.liara.run/public/25",
-        name: "User 12",
-        initials: "U12",
-      },
-      commentCount: 5,
-      isActive: false,
-    },
-    {
-      id: "13",
-      title: "RFQ RHB Start 18-03-2025 Pom",
-      description: "Pom Rabbit Fur Blankets with Display packaging",
-      column: "priority3",
-      content: "Pom Rabbit Fur Blankets with Display packaging",
-      number: 12,
-      assignee: {
-        avatar: "https://avatar.iran.liara.run/public/17",
-        name: "User 13",
-        initials: "U13",
-      },
-      commentCount: 5,
-      filters: ["Requests with Inquiry"],
-      isActive: false,
-    },
-    {
-      id: "14",
-      title: "RFQ RHB Start 18-03-2025 Pom",
-      description: "Pom Rabbit Fur Blankets with Display packaging",
-      column: "priority4",
-      content: "Pom Rabbit Fur Blankets with Display packaging",
-      badge: {
-        text: "Aanvragen met inquiry",
-        color: "text-[#4B7100]",
-        bgColor: "bg-[#DDFF9D]",
-      },
-      assignee: {
-        avatar: "https://avatar.iran.liara.run/public/17",
-        name: "User 14",
-        initials: "U14",
-      },
-      commentCount: 5,
-      filters: ["Requests with Inquiry"],
-      isActive: false,
-    },
-    {
-      id: "15",
-      title: "RFQ RHB Start 18-03-2025 Pom",
-      description: "Pom Rabbit Fur Blankets with Display packaging",
-      column: "priority4",
-      content: "Pom Rabbit Fur Blankets with Display packaging",
-      number: 12,
-      assignee: {
-        avatar: "https://avatar.iran.liara.run/public/21",
-        name: "User 15",
-        initials: "U15",
-      },
-      commentCount: 5,
-      isActive: false,
-    },
-    {
-      id: "16",
-      title: "RFQ RHB Start 19-03-2025 HR",
-      description: "Work Wear Clothes Deadline 04-04-packaging",
-      column: "workedOut",
-      content: "Work Wear Clothes Deadline 04-04-packaging",
-      number: 23,
-      assignee: {
-        avatar: "https://avatar.iran.liara.run/public/20",
-        name: "User 16",
-        initials: "U16",
-      },
-      commentCount: 5,
-      isActive: false,
-    },
-    {
-      id: "17",
-      title: "RFQ RHB Start 19-03-2025 HR",
-      description: "Work Wear Clothes Deadline 04-04-packaging",
-      column: "workedOut",
-      content: "Work Wear Clothes Deadline 04-04-packaging",
-      badge: {
-        text: "Aanvragen met inquiry",
-        color: "text-[#012F53]",
-        bgColor: "bg-[#008D9F33]",
-      },
-      assignee: {
-        avatar: "https://avatar.iran.liara.run/public/13",
-        name: "User 17",
-        initials: "U17",
-      },
-      commentCount: 5,
-      filters: ["Requests with Inquiry"],
-      isActive: false,
-    },
-  ])
+export default function ProductBoardView({ products: passedProducts = [] }: ProductBoardViewProps) {
+  const { filteredProducts } = useProductFilter()
+  const [tasks, setTasks] = useState<Task[]>([])
 
-  // State for modal
-  const [isModalOpen, setIsModalOpen] = useState(false)
-  const [selectedTask, setSelectedTask] = useState<Task | null>(null)
+  const dispatch = useAppDispatch()
+  const selectedProducts = useAppSelector(selectProductDevelopments)
+  const initialProducts = useMemo(() => filteredProducts || passedProducts || selectedProducts || [], [filteredProducts, passedProducts, selectedProducts])
+
+  // Local products state for optimistic updates
+  const [products, setProducts] = useState<ProductDevelopment[]>(initialProducts)
+
+  const [isProductModalOpen, setIsProductModalOpen] = useState(false)
+  const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null)
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+
+  const [countries, setCountries] = useState<{ id: string; name: string }[]>([])
+  useEffect(() => {
+    try {
+      const loaded = getCountries()
+      setCountries(loaded)
+    } catch { }
+  }, [])
+
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({})
+
+  const [newProduct, setNewProduct] = useState<Omit<ProductDevelopment, "progress" | "createdBy" | "companyId" | "_id" | "documents" | "createdAt" | "updatedAt"> & { progress: number; documents: Doc[]; createdBy: string; companyId: string; createdAt: string; updatedAt: string; }>({
+    vendor: '',
+    destinationCountry: '',
+    brand: '',
+    originalSamplesAvailable: 'Yes',
+    retailOrOnline: 'Online',
+    accountable: '',
+    status: 'In Progress',
+    reference1: '',
+    reference2: '',
+    deadline: '',
+    type: 'Legenda',
+    description: '',
+    notes: '',
+    progress: 0,
+    documents: [],
+    createdBy: '',
+    companyId: '',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  })
+  const todayISO = new Date().toISOString().split('T')[0]
+
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [activeColumn, setActiveColumn] = useState<Task["column"] | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const lastAddedTaskIdRef = useRef<string | null>(null)
+
+  // Sync local products with initial (filtered or full)
+  useEffect(() => {
+    setProducts(initialProducts)
+  }, [initialProducts])
+
+  useEffect(() => {
+    const mappedTasks: Task[] = products.map((pd: ProductDevelopment, index: number) => ({
+      id: pd._id || `dynamic-${index}`,
+      title: pd.vendor,
+      description: pd.description || 'No description',
+      column: normalizeColumn(pd.type),
+      content: pd.description || 'No content',
+      assignee: {
+        avatar: `https://avatar.iran.liara.run/public/${pd.accountable.length + 30}`,
+        name: pd.accountable || 'Unknown',
+        initials: pd.accountable ? pd.accountable.split(' ').map(n => n[0]).join('') : 'UN',
+      },
+      commentCount: 0,
+      badge: {
+        text: pd.status || 'In Progress',
+        color: 'text-[#AF008F]',
+        bgColor: 'bg-[#53014933]',
+      },
+    }))
+    setTasks(mappedTasks)
+  }, [products])
+
+  // Helper function to map product type to column id
+  const normalizeColumn = (type: string): Task['column'] => {
+    const normalized = type.toLowerCase().replace(/\s+/g, '').replace(/[^a-z0-9]/g, '')
+    switch (normalized) {
+      case 'legenda': return 'legenda'
+      case 'priority1': return 'priority1'
+      case 'priority2': return 'priority2'
+      case 'priority3': return 'priority3'
+      case 'priority4': return 'priority4'
+      case 'priority5': return 'priority4' // Assuming mapping, adjust if needed
+      case 'priority6': return 'priority4'
+      case 'workedoutbutprices': return 'workedOut'
+      default: return 'legenda'
+    }
+  }
 
   // New states for enhanced drag and drop
   const [draggedTask, setDraggedTask] = useState<Task | null>(null)
@@ -809,26 +683,6 @@ export default function ProductBoardView() {
   const [touchCardClone, setTouchCardClone] = useState<HTMLElement | null>(null)
   const touchTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
-  // Add new states for task creation
-  const [isAddingTask, setIsAddingTask] = useState(false)
-  const [activeColumn, setActiveColumn] = useState<Task["column"] | null>(null)
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const processingRef = useRef<boolean>(false)
-  const lastAddedTaskIdRef = useRef<string | null>(null)
-
-  // New task form state
-  const [newTask, setNewTask] = useState<NewTaskForm>({
-    title: "",
-    description: "",
-    assignee: {
-      name: "New User",
-      avatar: "https://avatar.iran.liara.run/public/25",
-      initials: "NU",
-    },
-    status: "InProgress",
-    commentCount: 0,
-  })
-
   // Cleanup for touch dragging
   useEffect(() => {
     return () => {
@@ -841,22 +695,288 @@ export default function ProductBoardView() {
     }
   }, [touchCardClone])
 
-  // Handle card click
-  const handleCardClick = (task: Task) => {
-    setSelectedTask(task)
+  const handleDoubleClick = (taskId: string) => {
+    handleEditOrDoubleClick(taskId)
   }
 
-  // Handle task update
-  const handleTaskUpdate = (updatedTask: Task) => {
-    console.log("Updating task:", updatedTask)
-    const newTasks = tasks.map((task) =>
-      task.id === updatedTask.id ? { ...updatedTask, content: updatedTask.description || task.content } : task,
-    )
-    console.log("New tasks:", newTasks)
-    setTasks(newTasks)
-    if (selectedTask && selectedTask.id === updatedTask.id) {
-      setSelectedTask(updatedTask)
+  const openAddDialog = (column: Task["column"]) => {
+    setActiveColumn(column)
+    setNewProduct({
+      vendor: "",
+      destinationCountry: "USA",
+      brand: "",
+      originalSamplesAvailable: "Yes",
+      retailOrOnline: "Online",
+      accountable: "",
+      status: "In Progress",
+      reference1: `RHB${Math.floor(1000 + Math.random() * 9000)}NL`,
+      reference2: "92072 XPR-0108-0063",
+      deadline: `${new Date().toISOString().split('T')[0]}T00:00:00.000Z`,
+      type: getTypeFromColumn(column),
+      description: "",
+      notes: "",
+      progress: 0,
+      documents: [],
+      createdBy: "",
+      companyId: "",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    })
+    setIsDialogOpen(true)
+  }
+
+  const handleInputChange = (field: keyof typeof newProduct, value: string) => {
+    setNewProduct(prev => ({
+      ...prev,
+      [field]: value,
+    }))
+  }
+
+  const addNewProduct = async (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+
+    if (isSubmitting || !activeColumn) return
+
+    setIsSubmitting(true)
+
+    const newErrors: Record<string, string> = {}
+    if (!newProduct.vendor) newErrors.vendor = 'Required'
+    if (!newProduct.destinationCountry) newErrors.destinationCountry = 'Required'
+    if (!newProduct.brand) newErrors.brand = 'Required'
+    if (!newProduct.accountable) newErrors.accountable = 'Required'
+    if (!newProduct.status) newErrors.status = 'Required'
+    if (!newProduct.reference1) newErrors.reference1 = 'Required'
+    if (!newProduct.reference2) newErrors.reference2 = 'Required'
+    if (!newProduct.deadline) {
+      newErrors.deadline = 'Required'
+    } else {
+      const normalizeDeadline = (value: string): string | null => {
+        if (!value) return null
+        if (value.includes('T')) return value
+        const ddmmyyyy = value.match(/^(\d{2})-(\d{2})-(\d{4})$/)
+        if (ddmmyyyy) {
+          const [, d, m, y] = ddmmyyyy
+          return `${y}-${m}-${d}T00:00:00.000Z`
+        }
+        const yyyymmdd = value.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+        if (yyyymmdd) {
+          const [, y, m, d] = yyyymmdd
+          return `${y}-${m}-${d}T00:00:00.000Z`
+        }
+        return null
+      }
+      const normalized = normalizeDeadline(newProduct.deadline)
+      if (!normalized) {
+        newErrors.deadline = 'Invalid date format'
+      }
+      const picked = new Date(normalized || newProduct.deadline)
+      const today = new Date()
+      today.setHours(0, 0, 0, 0)
+      if (picked < today) newErrors.deadline = 'Deadline cannot be in the past'
     }
+    if (!newProduct.type) newErrors.type = 'Required'
+
+    setFormErrors(newErrors)
+    if (Object.keys(newErrors).length > 0) {
+      toast.error('Please fill all required fields')
+      setIsSubmitting(false)
+      return
+    }
+
+    const uniqueId = `temp-${Date.now()}`
+    if (lastAddedTaskIdRef.current === uniqueId) {
+      setIsSubmitting(false)
+      setIsDialogOpen(false)
+      setActiveColumn(null)
+      return
+    }
+    lastAddedTaskIdRef.current = uniqueId
+
+    const toIsoDeadline = (value: string): string => {
+      if (value.includes('T')) return value
+      const ddmmyyyy = value.match(/^(\d{2})-(\d{2})-(\d{4})$/)
+      if (ddmmyyyy) {
+        const [, d, m, y] = ddmmyyyy
+        return `${y}-${m}-${d}T00:00:00.000Z`
+      }
+      const yyyymmdd = value.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+      if (yyyymmdd) {
+        const [, y, m, d] = yyyymmdd
+        return `${y}-${m}-${d}T00:00:00.000Z`
+      }
+      return `${new Date().toISOString().split('T')[0]}T00:00:00.000Z`
+    }
+
+    const newPd: ProductDevelopment = {
+      _id: uniqueId,
+      vendor: newProduct.vendor || 'New Vendor',
+      destinationCountry: newProduct.destinationCountry,
+      brand: newProduct.brand,
+      originalSamplesAvailable: newProduct.originalSamplesAvailable as 'Yes' | 'No' | 'Partial',
+      retailOrOnline: newProduct.retailOrOnline as 'Retail' | 'Online' | 'Both',
+      accountable: newProduct.accountable || 'New User',
+      status: newProduct.status as 'Pending' | 'In Progress' | 'Completed' | 'On Hold' | 'Cancelled',
+      reference1: newProduct.reference1 || 'RHB2412NL',
+      reference2: newProduct.reference2 || 'ETD 30-05-2024 NAC 92072 XPR-0108-0063',
+      deadline: toIsoDeadline(newProduct.deadline),
+      type: newProduct.type as ProductDevelopment['type'],
+      description: newProduct.description,
+      notes: newProduct.notes,
+      progress: newProduct.progress,
+      documents: newProduct.documents,
+      createdBy: newProduct.createdBy,
+      companyId: newProduct.companyId,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    }
+
+    setProducts(prev => [...prev, newPd])
+
+    const apiPayload: CreateProductPayload = {
+      vendor: newPd.vendor,
+      destinationCountry: newPd.destinationCountry,
+      brand: newPd.brand,
+      originalSamplesAvailable: newPd.originalSamplesAvailable,
+      retailOrOnline: newPd.retailOrOnline,
+      accountable: newPd.accountable,
+      status: newPd.status,
+      reference1: newPd.reference1,
+      reference2: newPd.reference2,
+      deadline: newPd.deadline,
+      type: newPd.type,
+      description: newPd.description,
+      notes: newPd.notes,
+      progress: newPd.progress,
+      documents: [],
+    };
+
+
+    try {
+      const created = await dispatch(createProductDevelopmentAsync(apiPayload)).unwrap();
+      setProducts(prev => prev.map(p => (p._id === uniqueId ? created : p)))
+      toast.success('New product added!')
+    } catch (err) {
+      setProducts(prev => prev.filter(p => p._id !== uniqueId))
+      toast.error(String(err) || 'Failed to create product')
+    } finally {
+      setNewProduct({
+        vendor: '',
+        destinationCountry: '',
+        brand: '',
+        originalSamplesAvailable: 'Yes',
+        retailOrOnline: 'Online',
+        accountable: '',
+        status: 'In Progress',
+        reference1: '',
+        reference2: '',
+        deadline: '',
+        type: 'Legenda',
+        description: '',
+        notes: '',
+        progress: 0,
+        documents: [],
+        createdBy: '',
+        companyId: '',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      })
+      setFormErrors({})
+      setIsDialogOpen(false)
+      setActiveColumn(null)
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleEditOrDoubleClick = (taskId: string) => {
+    const product = products.find(pd => pd._id === taskId)
+    if (product) {
+      const mappedProduct: ProductItem = {
+        _id: product._id,
+        name: product.vendor,
+        accountable: {
+          name: product.accountable,
+          avatar: `https://avatar.iran.liara.run/public/${product.accountable.length + 30}`,
+          department: "Ocean Electronic",
+        },
+        status: product.status,
+        type: product.type,
+        reference1: product.reference1,
+        reference2: product.reference2,
+        deadline: product.deadline.split('T')[0].split('-').reverse().join('-'),
+        country: product.destinationCountry,
+        brand: product.brand,
+        originalSamples: product.originalSamplesAvailable,
+        retailOrOnline: product.retailOrOnline,
+        description: product.description || '',
+        notes: product.notes || '',
+        progress: product.progress || 0,
+        documents: product.documents || [],
+        createdBy: product.createdBy || '',
+        companyId: product.companyId || '',
+        createdAt: product.createdAt || '',
+        updatedAt: product.updatedAt || '',
+      }
+      setSelectedProduct(mappedProduct)
+      setIsProductModalOpen(true)
+    }
+  }
+
+  const handleDelete = (taskId: string) => {
+    const product = products.find(pd => pd._id === taskId)
+    if (product) {
+      const mappedProduct: ProductItem = {
+        _id: product._id,
+        name: product.vendor,
+        accountable: {
+          name: product.accountable,
+          avatar: `https://avatar.iran.liara.run/public/${product.accountable.length + 30}`,
+          department: "Ocean Electronic",
+        },
+        status: product.status,
+        type: product.type,
+        reference1: product.reference1,
+        reference2: product.reference2,
+        deadline: product.deadline.split('T')[0].split('-').reverse().join('-'),
+        country: product.destinationCountry,
+        brand: product.brand,
+        originalSamples: product.originalSamplesAvailable,
+        retailOrOnline: product.retailOrOnline,
+        description: product.description || '',
+        notes: product.notes || '',
+        progress: product.progress || 0,
+        documents: product.documents || [],
+        createdBy: product.createdBy || '',
+        companyId: product.companyId || '',
+        createdAt: product.createdAt || '',
+        updatedAt: product.updatedAt || '',
+      }
+      setSelectedProduct(mappedProduct)
+      setDeleteConfirmOpen(true)
+    }
+  }
+
+  const confirmDelete = async () => {
+    if (!selectedProduct?._id) return
+    setDeleting(true)
+    try {
+      await dispatch(deleteProductDevelopmentAsync(selectedProduct._id)).unwrap()
+      toast.success('Product deleted successfully!', { autoClose: 3000, position: 'top-right' })
+      setProducts(prev => prev.filter(p => p._id !== selectedProduct._id))
+      setDeleteConfirmOpen(false)
+      setSelectedProduct(null)
+    } catch (error: unknown) {
+      let errorMessage = 'Failed to delete product. Please try again.'
+      if (error instanceof Error) errorMessage = error.message
+      toast.error(errorMessage, { autoClose: 3000, position: 'top-right' })
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  const handleCancelAdd = () => {
+    setIsDialogOpen(false)
+    setActiveColumn(null)
   }
 
   // Handle drag start
@@ -895,10 +1015,10 @@ export default function ProductBoardView() {
       taskElements.forEach((taskElement) => {
         const taskElementId = (taskElement as HTMLElement).id.replace("task-", "")
         if (draggedTask && taskElementId !== draggedTask.id) {
-          ;(taskElement as HTMLElement).style.transform = "translateY(0)"
+          (taskElement as HTMLElement).style.transform = "translateY(0)"
           if (taskElementId === dragOverTaskId) {
             if (position === "top") {
-              ;(taskElement as HTMLElement).style.transform = "translateY(10px)"
+              (taskElement as HTMLElement).style.transform = "translateY(10px)"
             }
           }
         }
@@ -912,48 +1032,63 @@ export default function ProductBoardView() {
     setDragOverPosition(null)
     const taskElements = document.querySelectorAll(".draggable-task")
     taskElements.forEach((taskElement) => {
-      ;(taskElement as HTMLElement).style.transform = "translateY(0)"
+      (taskElement as HTMLElement).style.transform = "translateY(0)"
     })
   }
 
   // Handle drop
-  const handleDrop = (
-    e: React.DragEvent,
-    targetColumn: "legenda" | "priority1" | "priority2" | "priority3" | "priority4" | "workedOut",
-  ) => {
+  const handleDrop = (e: React.DragEvent, targetColumn: Task["column"]) => {
     e.preventDefault()
     const taskId = e.dataTransfer.getData("taskId")
-    const updatedTasks = [...tasks]
-    const taskIndex = updatedTasks.findIndex((t) => t.id === taskId)
-    if (taskIndex === -1) return
-    const movedTask = { ...updatedTasks[taskIndex] }
-    updatedTasks.splice(taskIndex, 1)
-    if (dragOverTaskId) {
-      const targetTaskIndex = updatedTasks.findIndex((t) => t.id === dragOverTaskId)
-      if (targetTaskIndex !== -1) {
-        const insertIndex = dragOverPosition === "top" ? targetTaskIndex : targetTaskIndex + 1
-        movedTask.column = targetColumn
-        updatedTasks.splice(insertIndex, 0, movedTask)
-      } else {
-        movedTask.column = targetColumn
-        updatedTasks.push(movedTask)
-      }
-    } else {
-      movedTask.column = targetColumn
-      updatedTasks.push(movedTask)
+    const sourceColumn = e.dataTransfer.getData("sourceColumn")
+
+    if (sourceColumn === targetColumn) {
+      setDraggedTask(null)
+      setDragOverColumn(null)
+      setDragOverTaskId(null)
+      setDragOverPosition(null)
+      const taskElements = document.querySelectorAll(".draggable-task")
+      taskElements.forEach((el) => {
+        (el as HTMLElement).style.opacity = "1";
+        (el as HTMLElement).style.transform = "translateY(0)"
+        el.classList.remove("dragging")
+      });
+      return
     }
-    setTasks(updatedTasks)
+
+    const productIndex = products.findIndex(p => p._id === taskId)
+    if (productIndex === -1) return
+    const originalProducts = [...products]
+    const movedProduct = { ...products[productIndex] }
+    const newType = getTypeFromColumn(targetColumn)
+    movedProduct.type = newType
+    const updatedProducts = [...products]
+    updatedProducts[productIndex] = movedProduct
+    setProducts(updatedProducts)
+
+    dispatch(updateProductDevelopmentAsync({ id: taskId, payload: { type: newType } }))
+      .unwrap()
+      .then(() => {
+        toast.success('Product type updated!')
+        dispatch(getProductDevelopmentsAsync({ page: 1, limit: 100 }))
+      })
+      .catch((error: unknown) => {
+        setProducts(originalProducts)
+        let errorMessage = 'Failed to update type. Reverted.'
+        if (error instanceof Error) errorMessage = error.message
+        toast.error(errorMessage, { autoClose: 3000, position: 'top-right' })
+      })
+
     setDraggedTask(null)
     setDragOverColumn(null)
     setDragOverTaskId(null)
     setDragOverPosition(null)
     const taskElements = document.querySelectorAll(".draggable-task")
-    taskElements.forEach((taskElement) => {
-      const element = taskElement as HTMLElement
-      element.style.opacity = "1"
-      element.style.transform = "translateY(0)"
-      element.classList.remove("dragging")
-    })
+    taskElements.forEach((el) => {
+      (el as HTMLElement).style.opacity = "1";
+      (el as HTMLElement).style.transform = "translateY(0)"
+      el.classList.remove("dragging")
+    });
   }
 
   // Handle drag end
@@ -971,7 +1106,7 @@ export default function ProductBoardView() {
     setDragOverPosition(null)
   }
 
-  // Touch handlers for mobile support
+  // Touch handlers
   const handleTouchStart = (e: React.TouchEvent, task: Task) => {
     const touch = e.touches[0]
     const card = e.currentTarget as HTMLElement
@@ -1038,35 +1173,51 @@ export default function ProductBoardView() {
       touchTimeoutRef.current = null
     }
     if (!touchDragging) return
-    if (dragOverColumn) {
+    if (dragOverColumn && draggedTask) {
       const targetColumn = dragOverColumn as Task["column"]
-      if (draggedTask) {
-        const updatedTasks = [...tasks]
-        const taskIndex = updatedTasks.findIndex((t) => t.id === draggedTask.id)
-        if (taskIndex !== -1) {
-          const movedTask = { ...updatedTasks[taskIndex] }
-          updatedTasks.splice(taskIndex, 1)
-          if (dragOverTaskId) {
-            const targetTaskIndex = updatedTasks.findIndex((t) => t.id === dragOverTaskId)
-            if (targetTaskIndex !== -1) {
-              const insertIndex = dragOverPosition === "top" ? targetTaskIndex : targetTaskIndex + 1
-              movedTask.column = targetColumn
-              updatedTasks.splice(insertIndex, 0, movedTask)
-            } else {
-              movedTask.column = targetColumn
-              updatedTasks.push(movedTask)
-            }
-          } else {
-            movedTask.column = targetColumn
-            updatedTasks.push(movedTask)
-          }
-          setTasks(updatedTasks)
+      const sourceColumn = draggedTask.column
+      if (sourceColumn === targetColumn) {
+        if (touchCard) touchCard.style.opacity = '1'
+        if (touchCardClone && document.body.contains(touchCardClone)) {
+          document.body.removeChild(touchCardClone)
         }
+        setTouchCardClone(null)
+        setTouchDragging(false)
+        setTouchCard(null)
+        setDraggedTask(null)
+        setDragOverColumn(null)
+        setDragOverTaskId(null)
+        setDragOverPosition(null)
+        const taskElements = document.querySelectorAll(".draggable-task")
+        taskElements.forEach((taskElement) => {
+          (taskElement as HTMLElement).style.transform = "translateY(0)"
+        })
+        return
+      }
+      const productIndex = products.findIndex(p => p._id === draggedTask.id)
+      if (productIndex !== -1) {
+        const originalProducts = [...products]
+        const movedProduct = { ...products[productIndex] }
+        const newType = getTypeFromColumn(targetColumn)
+        movedProduct.type = newType
+        const updatedProducts = [...products]
+        updatedProducts[productIndex] = movedProduct
+        setProducts(updatedProducts)
+        dispatch(updateProductDevelopmentAsync({ id: draggedTask.id, payload: { type: newType } }))
+          .unwrap()
+          .then(() => {
+            toast.success('Product type updated!')
+            dispatch(getProductDevelopmentsAsync({ page: 1, limit: 100 }))
+          })
+          .catch((error: unknown) => {
+            setProducts(originalProducts)
+            let errorMessage = 'Failed to update type. Reverted.'
+            if (error instanceof Error) errorMessage = error.message
+            toast.error(errorMessage, { autoClose: 3000, position: 'top-right' })
+          })
       }
     }
-    if (touchCard) {
-      touchCard.style.opacity = "1"
-    }
+    if (touchCard) touchCard.style.opacity = '1'
     if (touchCardClone && document.body.contains(touchCardClone)) {
       document.body.removeChild(touchCardClone)
       setTouchCardClone(null)
@@ -1079,112 +1230,45 @@ export default function ProductBoardView() {
     setDragOverPosition(null)
     const taskElements = document.querySelectorAll(".draggable-task")
     taskElements.forEach((taskElement) => {
-      const element = taskElement as HTMLElement
-      element.style.transform = "translateY(0)"
-      element.classList.remove("dragging")
-    })
+      (taskElement as HTMLElement).style.transform = "translateY(0)";
+      (taskElement as HTMLElement).style.opacity = "1"
+      taskElement.classList.remove("dragging")
+    });
   }
 
-  // Handle double click to set active card
-  const handleDoubleClick = (taskId: string) => {
-    const updatedTasks = tasks.map((task) => ({
-      ...task,
-      isActive: task.id === taskId,
-    }))
-    setTasks(updatedTasks)
-    setIsModalOpen(true)
-  }
-
-  // Handle opening the add task dialog
-  const openAddTaskDialog = (column: Task["column"]) => {
-    setActiveColumn(column)
-    setIsAddingTask(true)
-  }
-
-  // Handle input change for new task form
-  const handleInputChange = (field: string, value: string) => {
-    setNewTask((prev) => {
-      if (field === "assignee.name") {
-        return {
-          ...prev,
-          assignee: {
-            ...prev.assignee,
-            name: value,
-          },
-        }
-      }
-      return {
-        ...prev,
-        [field]: value,
-      }
-    })
-  }
-
-  // Handle adding a new task
-  const addNewTask = (e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    if (isSubmitting || !activeColumn || processingRef.current) return
-    processingRef.current = true
-    setIsSubmitting(true)
-    const uniqueId = `task-${Date.now()}`
-    if (lastAddedTaskIdRef.current === uniqueId) {
-      console.log("Preventing duplicate task creation")
-      setIsSubmitting(false)
-      processingRef.current = false
-      setIsAddingTask(false)
-      setActiveColumn(null)
-      return
-    }
-    lastAddedTaskIdRef.current = uniqueId
-    const newTaskItem: Task = {
-      id: uniqueId,
-      title: newTask.title || "New Task",
-      description: newTask.description || "Task description",
-      column: activeColumn,
-      content: newTask.description || "Task description",
-      assignee: {
-        name: newTask.assignee.name || "New User",
-        avatar: newTask.assignee.avatar,
-        initials:
-          newTask.assignee.name
-            .split(" ")
-            .map((n) => n[0])
-            .join("") || "NU",
-      },
-      commentCount: newTask.commentCount,
-      status: newTask.status,
-    }
-    setTasks((prevTasks) => {
-      const taskWithId = prevTasks.find((t) => t.id === uniqueId)
-      if (taskWithId) {
-        console.log("Task already exists, preventing duplicate")
-        return prevTasks
-      }
-      return [...prevTasks, newTaskItem]
-    })
-    setNewTask({
-      title: "",
-      description: "",
-      assignee: {
-        name: "New User",
-        avatar: "https://avatar.iran.liara.run/public/25",
-        initials: "NU",
-      },
-      status: "InProgress",
-      commentCount: 0,
-    })
-    setIsAddingTask(false)
-    setActiveColumn(null)
-    setIsSubmitting(false)
-    processingRef.current = false
-  }
-
-  // Cancel add task
-  const handleCancelAddTask = () => {
-    setIsAddingTask(false)
-    setActiveColumn(null)
-  }
+  // const handleEditOrDoubleClick = (taskId: string) => {
+  //   const product = products.find(pd => pd._id === taskId)
+  //   if (product) {
+  //     const mappedProduct: ProductItem = {
+  //       _id: product._id,
+  //       name: product.vendor,
+  //       accountable: {
+  //         name: product.accountable,
+  //         avatar: `https://avatar.iran.liara.run/public/${product.accountable.length + 30}`,
+  //         department: "Ocean Electronic",
+  //       },
+  //       status: product.status,
+  //       type: product.type,
+  //       reference1: product.reference1,
+  //       reference2: product.reference2,
+  //       deadline: product.deadline.split('T')[0].split('-').reverse().join('-'),
+  //       country: product.destinationCountry,
+  //       brand: product.brand,
+  //       originalSamples: product.originalSamplesAvailable,
+  //       retailOrOnline: product.retailOrOnline,
+  //       description: product.description || '',
+  //       notes: product.notes || '',
+  //       progress: product.progress || 0,
+  //       documents: product.documents || [],
+  //       createdBy: product.createdBy || '',
+  //       companyId: product.companyId || '',
+  //       createdAt: product.createdAt || '',
+  //       updatedAt: product.updatedAt || '',
+  //     }
+  //     setSelectedProduct(mappedProduct)
+  //     setIsProductModalOpen(true)
+  //   }
+  // }
 
   return (
     <div className="flex h-screen w-full overflow-x-auto bg-white p-4 rounded-lg">
@@ -1202,38 +1286,49 @@ export default function ProductBoardView() {
             dragOverColumn={dragOverColumn}
             dragOverTaskId={dragOverTaskId}
             dragOverPosition={dragOverPosition}
-            isAddingTask={isAddingTask}
+            isDialogOpen={isDialogOpen}
             activeColumn={activeColumn}
             isSubmitting={isSubmitting}
-            newTask={newTask}
+            newProduct={newProduct}
             onDragOver={handleDragOver}
             onDrop={handleDrop}
             onDragOverTask={handleDragOverTask}
             onDragLeave={handleDragLeave}
-            onCardClick={handleCardClick}
             onDoubleClick={handleDoubleClick}
             onDragStart={handleDragStart}
             onDragEnd={handleDragEnd}
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
-            onOpenAddTaskDialog={openAddTaskDialog}
+            onOpenAddDialog={openAddDialog}
             onInputChange={handleInputChange}
-            onAddNewTask={addNewTask}
-            onCancelAddTask={handleCancelAddTask}
+            onAddNewProduct={addNewProduct}
+            onCancelAdd={handleCancelAdd}
+            handleDelete={handleDelete}
+            countries={countries}
+            formErrors={formErrors}
+            todayISO={todayISO}
           />
         )
       })}
 
-      {/* Task Detail Modal */}
-      {selectedTask && (
-        <TaskDetailModal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          task={selectedTask}
-          onTaskUpdate={handleTaskUpdate}
+      {selectedProduct && (
+        <ProductDetailModal
+          isOpen={isProductModalOpen}
+          onClose={() => setIsProductModalOpen(false)}
+          product={selectedProduct}
+          onProductUpdate={() => { }}
         />
       )}
+
+      <DeleteConfirmationDialog
+        open={deleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        onConfirm={confirmDelete}
+        deleting={deleting}
+        title='Confirm Product Deletion'
+        description='Are you sure you want to delete this product? This action cannot be undone.'
+      />
     </div>
   )
 }
