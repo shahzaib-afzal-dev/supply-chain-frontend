@@ -1,17 +1,22 @@
 "use client"
-import { useState } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { Check, EllipsisVertical, Plus, X } from "lucide-react"
 import { Label } from "@/components/ui/label"
-import Image from "next/image"
-import pksvg from "@/assets/shipment/overview/flags/Pak.svg"
-import CHsvg from "@/assets/shipment/overview/flags/CH.svg"
+// import Image from "next/image"
+// import pksvg from "@/assets/shipment/overview/flags/Pak.svg"
+// import CHsvg from "@/assets/shipment/overview/flags/CH.svg"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useRouter } from "next/navigation"
 import MenuPopover from "../MenuPopover"
+import { useAppSelector, useAppDispatch } from '@/store/hooks'
+import { selectSuppliersByPriority } from '@/store/modules/suppliers/selectors'
+import { getSuppliersAsync } from '@/store/modules/suppliers/thunks'
+import { Supplier } from '@/store/modules/suppliers/types'
+import { toast } from 'react-toastify'
 
 export interface SupplierItem {
   vendorId: string
@@ -24,10 +29,11 @@ export interface SupplierItem {
   contactPhone: string
   address: string
   category: string
-  country: {
-    primary: string
-    secondary: string
-  }
+  // country: {
+  //   primary: string
+  //   secondary: string
+  // }
+  country: string
   additionalInfo: string
 }
 
@@ -39,16 +45,73 @@ interface EditableSuppliersListViewProps {
 }
 
 export default function EditableSuppliersListView({
-  initialSuppliers = [], // Provide default empty array
+  // initialSuppliers = [], // Provide default empty array
   onAddSupplier,
   title = "Legenda",
   onUpdateSupplier,
 }: EditableSuppliersListViewProps) {
-  const [suppliers, setSuppliers] = useState<SupplierItem[]>(initialSuppliers)
+  const dispatch = useAppDispatch()
+  const router = useRouter()
+  
+  // Get suppliers from Redux store based on priority
+  const prioritySuppliers = useAppSelector((state) => 
+    selectSuppliersByPriority(state, title === "Legenda" ? "Legenda" : title === "Priority 1" ? "Legenda" : title)
+  )
+  
+  // Convert API suppliers to SupplierItem format
+  const [suppliers, setSuppliers] = useState<SupplierItem[]>([])
   const [isPopoverOpen, setIsPopoverOpen] = useState(false)
   const [editingIndex, setEditingIndex] = useState<number | null>(null)
   const [editingSupplier, setEditingSupplier] = useState<SupplierItem | null>(null)
-  const router = useRouter()
+  const [loading, setLoading] = useState(false)
+
+  // Load suppliers on component mount
+  useEffect(() => {
+    const loadSuppliers = async () => {
+      setLoading(true)
+      try {
+        await dispatch(getSuppliersAsync({ page: 1, limit: 100 })).unwrap()
+      } catch (error) {
+        toast.error('Failed to load suppliers')
+        console.error('Error loading suppliers:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    
+    loadSuppliers()
+  }, [dispatch])
+
+  // Convert API suppliers to SupplierItem format using useMemo to prevent infinite re-renders
+  const convertedSuppliers = useMemo(() => {
+    if (!prioritySuppliers || prioritySuppliers.length === 0) {
+      return []
+    }
+    
+    return prioritySuppliers.map((supplier: Supplier) => ({
+      vendorId: supplier.accountCode || supplier._id,
+      vendor: {
+        name: supplier.companyName,
+        logo: supplier.supplierUsers[0]?.profileImage || `https://avatar.iran.liara.run/public/${supplier.companyName.length + 30}`,
+      },
+      contactName: supplier.supplierUsers[0]?.name || supplier.defaultOrderContact,
+      contactEmail: supplier.supplierUsers[0]?.email || supplier.defaultOrderContact,
+      contactPhone: supplier.supplierUsers[0]?.phoneNumber || '+49 323 232 ...',
+      address: `${supplier.city}, ${supplier.state}, ${supplier.country}`,
+      category: supplier.supplierUsers[0]?.position || 'Supplier',
+      // country: {
+      //   primary: pksvg, // You can map this based on supplier.country
+      //   secondary: CHsvg,
+      // },
+      additionalInfo: supplier.notes || 'Reliable partner...',
+      country: supplier.country,
+    }))
+  }, [prioritySuppliers])
+
+  // Update suppliers when convertedSuppliers change
+  useEffect(() => {
+    setSuppliers(convertedSuppliers)
+  }, [convertedSuppliers])
 
   // Form state for new product
   const [newSupplier, setNewSupplier] = useState<SupplierItem>({
@@ -62,11 +125,12 @@ export default function EditableSuppliersListView({
     contactPhone: "+49 323 232 ...",
     address: "Colton road, Nz",
     category: "Colton road, Nz",
-    country: {
-      primary: pksvg,
-      secondary: CHsvg,
-    },
+    // country: {
+    //   primary: pksvg,
+    //   secondary: CHsvg,
+    // },
     additionalInfo: "Reliable partner...",
+    country: 'paksvg',
   })
 
   // Function to open popover with default values
@@ -82,11 +146,12 @@ export default function EditableSuppliersListView({
       contactPhone: "+49 323 232 ...",
       address: "Colton road, Nz",
       category: "Colton road, Nz",
-      country: {
-        primary: pksvg,
-        secondary: CHsvg,
-      },
+      // country: {
+      //   primary: pksvg,
+      //   secondary: CHsvg,
+      // },
       additionalInfo: "Reliable partner...",
+      country: 'paksvg',
     })
     setIsPopoverOpen(true)
   }
@@ -105,10 +170,11 @@ export default function EditableSuppliersListView({
     } else if (field === "reference2.etd") {
       setNewSupplier({
         ...newSupplier,
-        country: {
-          ...newSupplier.country,
-          primary: value,
-        },
+        // country: {
+        //   ...newSupplier.country,
+        //   primary: value,
+        // },
+        country: value,
       })
     } else if (field === "type.status") {
       setNewSupplier({
@@ -184,18 +250,20 @@ export default function EditableSuppliersListView({
     } else if (field === "country.primary") {
       setEditingSupplier({
         ...editingSupplier,
-        country: {
-          ...editingSupplier.country,
-          primary: value,
-        },
+        // country: {
+        //   ...editingSupplier.country,
+        //   primary: value,
+        // },
+        country: value,
       })
     } else if (field === "country.secondary") {
       setEditingSupplier({
         ...editingSupplier,
-        country: {
-          ...editingSupplier.country,
-          secondary: value,
-        },
+        // country: {
+        //   ...editingSupplier.country,
+        //   secondary: value,
+        // },
+        country: value,
       })
     } else {
       setEditingSupplier({
@@ -229,7 +297,16 @@ export default function EditableSuppliersListView({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {suppliers && suppliers.length > 0 ? (
+          {loading ? (
+            <TableRow>
+              <TableCell colSpan={10} className="text-center py-8">
+                <div className="flex items-center justify-center">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                  <span className="ml-2">Loading suppliers...</span>
+                </div>
+              </TableCell>
+            </TableRow>
+          ) : suppliers && suppliers.length > 0 ? (
             suppliers.map((supplier, index) => (
               <TableRow
                 key={`${supplier.vendorId}-${index}`}
@@ -348,13 +425,14 @@ export default function EditableSuppliersListView({
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-1">
-                    {supplier.country.primary && (
+                    {/* {supplier.country.primary && (
                       <Image src={supplier.country.primary || "/placeholder.svg"} alt="flag" width={20} height={20} />
                     )}
                     {supplier.country.secondary && <span className="mx-1">{">"}</span>}
                     {supplier.country.secondary && (
                       <Image src={supplier.country.secondary || "/placeholder.svg"} alt="flag" />
-                    )}
+                    )} */}
+                    <div>{supplier.country}</div>
                   </div>
                 </TableCell>
                 <TableCell className="w-12">

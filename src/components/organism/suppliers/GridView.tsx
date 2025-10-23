@@ -9,7 +9,7 @@
 // import { useEffect, useRef, useState } from 'react'
 // import Image from 'next/image'
 // import paksvg from '@/assets/shipment/overview/flags/Pak.svg'
-// import Chsvg from '@/assets/shipment/overview/flags/CH.svg'
+// import CHsvg from '@/assets/shipment/overview/flags/CH.svg'
 
 // const dragStyles = `
 //   .dragging {
@@ -851,7 +851,7 @@
 //                               <div className='flex items-center gap-1'>
 //                                 <Image src={paksvg} alt='' />
 //                                 <ChevronRight className='h-4 w-4' />
-//                                 <Image src={Chsvg} alt='' />
+//                                 <Image src={CHsvg} alt='' />
 //                               </div>
 //                             </div>
 //                           </div>
@@ -887,19 +887,22 @@
 "use client"
 
 import type React from "react"
-
+import { useEffect, useRef, useState, useMemo } from "react"
 import { Card, CardContent } from "@/components/ui/card"
-import { ChevronRight, Ellipsis, Plus, X } from "lucide-react"
+import { Ellipsis, Plus, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { useEffect, useRef, useState } from "react"
-import Image from "next/image"
+// import Image from "next/image"
 import paksvg from "@/assets/shipment/overview/flags/Pak.svg"
-import Chsvg from "@/assets/shipment/overview/flags/CH.svg"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Label } from "@/components/ui/label"
 import { useRouter } from "next/navigation"
 import MenuPopover from "../MenuPopover"
+import { useAppSelector, useAppDispatch } from '@/store/hooks'
+import { selectSuppliersByPriority } from '@/store/modules/suppliers/selectors'
+import { getSuppliersAsync } from '@/store/modules/suppliers/thunks'
+import { Supplier } from '@/store/modules/suppliers/types'
+import { toast } from 'react-toastify'
 
 const dragStyles = `
   .dragging {
@@ -934,8 +937,8 @@ const dragStyles = `
   }
 `
 
-// Define the supplier type for TypeScript
-interface Supplier {
+// Define the supplier type for TypeScript (local interface for UI)
+interface SupplierItem {
   id: string
   vendorId: string
   vendor: {
@@ -947,10 +950,7 @@ interface Supplier {
   contactPhone: string
   address: string
   category: string
-  country: {
-    primary: string
-    secondary: string
-  }
+  country: string
   additionalInfo: string
 }
 
@@ -966,6 +966,8 @@ type CardType = {
   reference1: string
   reference2: string
   status: string
+  country: string
+  category: string
 }
 
 // Define the column type
@@ -980,11 +982,57 @@ type ColumnType = {
 }
 
 export default function SuppliersGridView() {
+  const dispatch = useAppDispatch()
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const router = useRouter()
+  const [loading, setLoading] = useState(false)
 
-  // Initial columns data with unique IDs for each column and card
-  const initialColumns: ColumnType[] = [
+  // Load suppliers on component mount
+  useEffect(() => {
+    const loadSuppliers = async () => {
+      setLoading(true)
+      try {
+        await dispatch(getSuppliersAsync({ page: 1, limit: 100 })).unwrap()
+      } catch (error) {
+        toast.error('Failed to load suppliers')
+        console.error('Error loading suppliers:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    
+    loadSuppliers()
+  }, [dispatch])
+
+  // Get suppliers by priority for each column
+  const legendaSuppliers = useAppSelector((state) => 
+    selectSuppliersByPriority(state, 'Legenda')
+  )
+  const priority2Suppliers = useAppSelector((state) => 
+    selectSuppliersByPriority(state, 'Priority 2')
+  )
+  const priority3Suppliers = useAppSelector((state) => 
+    selectSuppliersByPriority(state, 'Priority 3')
+  )
+
+  // Convert API suppliers to CardType format
+  const convertSupplierToCard = (supplier: Supplier): CardType => ({
+    id: supplier._id,
+    name: supplier.companyName,
+    accountable: {
+      name: supplier.supplierUsers[0]?.name || supplier.defaultOrderContact,
+      company: supplier.companyName,
+      avatar: supplier.supplierUsers[0]?.profileImage || `https://avatar.iran.liara.run/public/${supplier.companyName.length + 30}`,
+    },
+    reference1: supplier.accountCode || supplier._id,
+    reference2: supplier.supplierUsers[0]?.email || supplier.defaultOrderContact,
+    status: supplier.status,
+    country: supplier.country,
+    category: supplier.supplierUsers[0]?.position || 'Supplier',
+  })
+
+  // Memoized columns with API data
+  const columns = useMemo(() => [
     {
       id: "legenda",
       title: "Legenda",
@@ -992,146 +1040,200 @@ export default function SuppliersGridView() {
       borderColor: "border-l-[#FFC7C9]",
       cardColor: "bg-red-50",
       iconColor: "bg-red-800",
-      cards: [
-        {
-          id: "card1",
-          name: "1001",
-          accountable: {
-            name: "Lisa Carolos",
-            company: "FoamTech Ltd.",
-            avatar: "https://avatar.iran.liara.run/public/33",
-          },
-          reference1: "RHB2412NL",
-          reference2: "li@ft.com",
-          status: "InProgress",
-        },
-        {
-          id: "card2",
-          name: "RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02-70",
-          accountable: {
-            name: "Lisa Carolos",
-            company: "FoamTech Ltd.",
-            avatar: "https://avatar.iran.liara.run/public/34",
-          },
-          reference1: "RHB2412NL",
-          reference2: "li@ft.com",
-          status: "InProgress",
-        },
-        {
-          id: "card3",
-          name: "RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02-70",
-          accountable: {
-            name: "Lisa Carolos",
-            company: "FoamTech Ltd.",
-            avatar: "https://avatar.iran.liara.run/public/35",
-          },
-          reference1: "RHB2412NL",
-          reference2: "li@ft.com",
-          status: "InProgress",
-        },
-      ],
-    },
-    {
-      id: "priority1",
-      title: "Priority 1",
-      headerColor: "itemGridUnderApproval",
-      borderColor: "border-l-[#928CEA]",
-      cardColor: "bg-violet-50",
-      iconColor: "bg-purple-800",
-      cards: [
-        {
-          id: "card4",
-          name: "RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02-70",
-          accountable: {
-            name: "Lisa Carolos",
-            company: "FoamTech Ltd.",
-            avatar: "https://avatar.iran.liara.run/public/36",
-          },
-          reference1: "RHB2412NL",
-          reference2: "li@ft.com",
-          status: "InProgress",
-        },
-        {
-          id: "card5",
-          name: "RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02-70",
-          accountable: {
-            name: "Lisa Carolos",
-            company: "FoamTech Ltd.",
-            avatar: "https://avatar.iran.liara.run/public/37",
-          },
-          reference1: "RHB2412NL",
-          reference2: "li@ft.com",
-          status: "InProgress",
-        },
-        {
-          id: "card6",
-          name: "RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02-70",
-          accountable: {
-            name: "Lisa Carolos",
-            company: "FoamTech Ltd.",
-            avatar: "https://avatar.iran.liara.run/public/38",
-          },
-          reference1: "RHB2412NL",
-          reference2: "li@ft.com",
-          status: "InProgress",
-        },
-      ],
+      cards: legendaSuppliers.map(convertSupplierToCard),
     },
     {
       id: "priority2",
       title: "Priority 2",
+      headerColor: "itemGridUnderApproval",
+      borderColor: "border-l-[#928CEA]",
+      cardColor: "bg-violet-50",
+      iconColor: "bg-purple-800",
+      cards: priority2Suppliers.map(convertSupplierToCard),
+    },
+    {
+      id: "priority3",
+      title: "Priority 3",
       headerColor: "itemGridProcessed",
       borderColor: "border-l-[#FFC7C9]",
       cardColor: "bg-amber-50",
       iconColor: "bg-orange-800",
-      cards: [
-        {
-          id: "card7",
-          name: "RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02-70",
-          accountable: {
-            name: "Lisa Carolos",
-            company: "FoamTech Ltd.",
-            avatar: "https://avatar.iran.liara.run/public/38",
-          },
-          reference1: "RHB2412NL",
-          reference2: "li@ft.com",
-          status: "InProgress",
-        },
-        {
-          id: "card8",
-          name: "RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02-70",
-          accountable: {
-            name: "Lisa Carolos",
-            company: "FoamTech Ltd.",
-            avatar: "https://avatar.iran.liara.run/public/39",
-          },
-          reference1: "RHB2412NL",
-          reference2: "li@ft.com",
-          status: "InProgress",
-        },
-        {
-          id: "card9",
-          name: "RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02-70",
-          accountable: {
-            name: "Lisa Carolos",
-            company: "FoamTech Ltd.",
-            avatar: "https://avatar.iran.liara.run/public/36",
-          },
-          reference1: "RHB2412NL",
-          reference2: "li@ft.com",
-          status: "InProgress",
-        },
-      ],
+      cards: priority3Suppliers.map(convertSupplierToCard),
     },
-  ]
+  ], [legendaSuppliers, priority2Suppliers, priority3Suppliers])
+
+  // Initial columns data with unique IDs for each column and card
+  // const initialColumns: ColumnType[] = [
+  //   {
+  //     id: "legenda",
+  //     title: "Legenda",
+  //     headerColor: "itemGridPending",
+  //     borderColor: "border-l-[#FFC7C9]",
+  //     cardColor: "bg-red-50",
+  //     iconColor: "bg-red-800",
+  //     cards: [
+  //       {
+  //         id: "card1",
+  //         name: "1001",
+  //         accountable: {
+  //           name: "Lisa Carolos",
+  //           company: "FoamTech Ltd.",
+  //           avatar: "https://avatar.iran.liara.run/public/33",
+  //         },
+  //         reference1: "RHB2412NL",
+  //         reference2: "li@ft.com",
+  //         status: "InProgress",
+  //         country: paksvg,
+  //         category: "Supplier",
+  //       },
+  //       {
+  //         id: "card2",
+  //         name: "RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02-70",
+  //         accountable: {
+  //           name: "Lisa Carolos",
+  //           company: "FoamTech Ltd.",
+  //           avatar: "https://avatar.iran.liara.run/public/34",
+  //         },
+  //         reference1: "RHB2412NL",
+  //         reference2: "li@ft.com",
+  //         status: "InProgress",
+  //         country: paksvg,
+  //         category: "Supplier",
+  //       },
+  //       {
+  //         id: "card3",
+  //         name: "RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02-70",
+  //         accountable: {
+  //           name: "Lisa Carolos",
+  //           company: "FoamTech Ltd.",
+  //           avatar: "https://avatar.iran.liara.run/public/35",
+  //         },
+  //         reference1: "RHB2412NL",
+  //         reference2: "li@ft.com",
+  //         status: "InProgress",
+  //         country: paksvg,
+  //         category: "Supplier",
+  //       },
+  //     ],
+  //   },
+  //   {
+  //     id: "priority1",
+  //     title: "Priority 1",
+  //     headerColor: "itemGridUnderApproval",
+  //     borderColor: "border-l-[#928CEA]",
+  //     cardColor: "bg-violet-50",
+  //     iconColor: "bg-purple-800",
+  //     cards: [
+  //       {
+  //         id: "card4",
+  //         name: "RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02-70",
+  //         accountable: {
+  //           name: "Lisa Carolos",
+  //           company: "FoamTech Ltd.",
+  //           avatar: "https://avatar.iran.liara.run/public/36",
+  //         },
+  //         reference1: "RHB2412NL",
+  //         reference2: "li@ft.com",
+  //         status: "InProgress",
+  //         country: paksvg,
+  //         category: "Supplier",
+  //       },
+  //       {
+  //         id: "card5",
+  //         name: "RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02-70",
+  //         accountable: {
+  //           name: "Lisa Carolos",
+  //           company: "FoamTech Ltd.",
+  //           avatar: "https://avatar.iran.liara.run/public/37",
+  //         },
+  //         reference1: "RHB2412NL",
+  //         reference2: "li@ft.com",
+  //         status: "InProgress", 
+  //         country: paksvg,
+  //         category: "Supplier",
+  //       },
+  //       {
+  //         id: "card6",
+  //         name: "RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02-70",
+  //         accountable: {
+  //           name: "Lisa Carolos",
+  //           company: "FoamTech Ltd.",
+  //           avatar: "https://avatar.iran.liara.run/public/38",
+  //         },
+  //         reference1: "RHB2412NL",
+  //         reference2: "li@ft.com",
+  //         status: "InProgress", 
+  //         country: paksvg,
+  //         category: "Supplier",
+  //       },
+  //     ],
+  //   },
+  //   {
+  //     id: "priority2",
+  //     title: "Priority 2",
+  //     headerColor: "itemGridProcessed",
+  //     borderColor: "border-l-[#FFC7C9]",
+  //     cardColor: "bg-amber-50",
+  //     iconColor: "bg-orange-800",
+  //     cards: [
+  //       {
+  //         id: "card7",
+  //         name: "RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02-70",
+  //         accountable: {
+  //           name: "Lisa Carolos",
+  //           company: "FoamTech Ltd.",
+  //           avatar: "https://avatar.iran.liara.run/public/38",
+  //         },
+  //         reference1: "RHB2412NL",
+  //         reference2: "li@ft.com",
+  //         status: "InProgress", 
+  //         country: paksvg,
+  //         category: "Supplier",
+  //       },
+  //       {
+  //         id: "card8",
+  //         name: "RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02-70",
+  //         accountable: {
+  //           name: "Lisa Carolos",
+  //           company: "FoamTech Ltd.",
+  //           avatar: "https://avatar.iran.liara.run/public/39",
+  //         },
+  //         reference1: "RHB2412NL",
+  //         reference2: "li@ft.com",
+  //         status: "InProgress", 
+  //         country: paksvg,
+  //         category: "Supplier",
+  //       },
+  //       {
+  //         id: "card9",
+  //         name: "RFQ RHB Start 07-02-2025 PZ Suitcases USA and Canada Deadline 21-02-70",
+  //         accountable: {
+  //           name: "Lisa Carolos",
+  //           company: "FoamTech Ltd.",
+  //           avatar: "https://avatar.iran.liara.run/public/36",
+  //         },
+  //         reference1: "RHB2412NL",
+  //         reference2: "li@ft.com",
+  //         status: "InProgress",
+  //         country: paksvg,
+  //         category: "Supplier",
+  //       },
+  //     ],
+  //   },
+  // ]
 
   // State to track columns and their cards
-  const [columns, setColumns] = useState<ColumnType[]>(initialColumns)
+  const [columnsState, setColumnsState] = useState<ColumnType[]>(columns)
   const [draggedCard, setDraggedCard] = useState<{
     cardId: string
     columnId: string
     index: number
   } | null>(null)
+
+  // Update columns state when API data changes
+  useEffect(() => {
+    setColumnsState(columns)
+  }, [columns])
   const [dragOverColumn, setDragOverColumn] = useState<string | null>(null)
   const [dragOverCardId, setDragOverCardId] = useState<string | null>(null)
   const [dragOverPosition, setDragOverPosition] = useState<"top" | "bottom" | null>(null)
@@ -1149,7 +1251,7 @@ export default function SuppliersGridView() {
   // State for popover and new supplier
   const [activePopoverColumn, setActivePopoverColumn] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [newSupplier, setNewSupplier] = useState<Supplier>({
+  const [newSupplier, setNewSupplier] = useState<SupplierItem>({
     id: "",
     vendorId: "1001",
     vendor: {
@@ -1161,10 +1263,7 @@ export default function SuppliersGridView() {
     contactPhone: "+49 323 232 ...",
     address: "Colton road, Nz",
     category: "Electronics",
-    country: {
-      primary: paksvg,
-      secondary: Chsvg,
-    },
+    country: paksvg,
     additionalInfo: "Reliable partner...",
   })
 
@@ -1193,21 +1292,10 @@ export default function SuppliersGridView() {
           logo: value ? `https://avatar.iran.liara.run/public/${value.length + 30}` : "",
         },
       })
-    } else if (field === "country.primary") {
+    } else if (field === "country") {
       setNewSupplier({
         ...newSupplier,
-        country: {
-          ...newSupplier.country,
-          primary: value,
-        },
-      })
-    } else if (field === "country.secondary") {
-      setNewSupplier({
-        ...newSupplier,
-        country: {
-          ...newSupplier.country,
-          secondary: value,
-        },
+        country: value,
       })
     } else {
       setNewSupplier({
@@ -1238,11 +1326,13 @@ export default function SuppliersGridView() {
       reference1: newSupplier.address,
       reference2: newSupplier.contactEmail,
       status: "InProgress",
+      country: newSupplier.country,
+      category: newSupplier.category,
     }
 
     // Add the new card to the active column
     if (activePopoverColumn) {
-      setColumns((prevColumns) => {
+      setColumnsState((prevColumns) => {
         const newColumns = [...prevColumns]
         const columnIndex = newColumns.findIndex((col) => col.id === activePopoverColumn)
 
@@ -1277,10 +1367,7 @@ export default function SuppliersGridView() {
       contactPhone: "+49 323 232 ...",
       address: "Colton road, Nz",
       category: "Electronics",
-      country: {
-        primary: paksvg,
-        secondary: Chsvg,
-      },
+      country: paksvg,
       additionalInfo: "Reliable partner...",
     })
   }
@@ -1373,7 +1460,7 @@ export default function SuppliersGridView() {
     console.log(sourceIndex)
 
     // Move the card from source column to target column
-    setColumns((prevColumns) => {
+    setColumnsState((prevColumns) => {
       const newColumns = JSON.parse(JSON.stringify(prevColumns)) as ColumnType[]
 
       // Find the source and target columns
@@ -1582,7 +1669,7 @@ export default function SuppliersGridView() {
       const targetColumnId = dragOverColumn
 
       // Move the card in the state
-      setColumns((prevColumns) => {
+      setColumnsState((prevColumns) => {
         const newColumns = JSON.parse(JSON.stringify(prevColumns)) as ColumnType[]
 
         // Find the source and target columns
@@ -1663,7 +1750,7 @@ export default function SuppliersGridView() {
       <style jsx>{dragStyles}</style>
       {/* Scrollable container */}
       <div ref={scrollContainerRef} className="flex gap-8 overflow-x-auto pb-4">
-        {columns.map((column) => (
+        {columnsState.map((column) => (
           <div
             key={column.id}
             data-column-id={column.id}
@@ -1695,7 +1782,13 @@ export default function SuppliersGridView() {
                   {column.title}
                 </div>
                 <div className="flex flex-col gap-3 rounded-b-xl bg-blue-100 px-2 py-4">
-                  {column.cards.map((card, index) => (
+                  {loading ? (
+                    <div className="flex items-center justify-center py-8">
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                      <span className="ml-2">Loading suppliers...</span>
+                    </div>
+                  ) : column.cards.length > 0 ? (
+                    column.cards.map((card, index) => (
                     <div
                       key={card.id}
                       id={`card-${card.id}`}
@@ -1753,7 +1846,7 @@ export default function SuppliersGridView() {
                             </div>
 
                             <div>
-                              <div className="mb-1 font-bold text-gray-800">CONTACT NAME</div>
+                              <div className="mb-1 font-bold text-gray-800">Company NAME</div>
                               <div className="text-gray-600">{card.accountable.company}</div>
                             </div>
 
@@ -1776,17 +1869,18 @@ export default function SuppliersGridView() {
                                 <div className="text-gray-600">Colton road, Nz</div>
                               </div>
                               <div>
-                                <div className="mb-1 text-left font-bold text-gray-800">CATEGORY</div>
-                                <div className="text-gray-600">Colton road,Nz</div>
+                                <div className="mb-1 text-left font-bold text-gray-800 mr-4">CATEGORY</div>
+                                <div className="text-gray-600">{card.category}</div>
                               </div>
                             </div>
                             <div>
                               <div className="mb-1 font-bold text-gray-800">COUNTRY</div>
-                              <div className="flex items-center gap-1">
+                              {/* <div className="flex items-center gap-1">
                                 <Image src={paksvg || "/placeholder.svg"} alt="" />
                                 <ChevronRight className="h-4 w-4" />
-                                <Image src={Chsvg || "/placeholder.svg"} alt="" />
-                              </div>
+                                <Image src={CHsvg || "/placeholder.svg"} alt="" />
+                              </div> */}
+                              <div>{card.country}</div>
                             </div>
                           </div>
                         </CardContent>
@@ -1797,7 +1891,12 @@ export default function SuppliersGridView() {
                         <div className="absolute bottom-0 left-0 right-0 z-20 h-2 translate-y-1 rounded-full bg-blue-500 shadow-md"></div>
                       )}
                     </div>
-                  ))}
+                  ))
+                  ) : (
+                    <div className="flex items-center justify-center py-8 text-gray-500">
+                      No suppliers found for {column.title}
+                    </div>
+                  )}
                   <div className="flex w-full justify-end px-1">
                     <Popover
                       open={activePopoverColumn === column.id}

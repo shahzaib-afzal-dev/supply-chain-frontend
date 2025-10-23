@@ -39,6 +39,7 @@ import {
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useState } from 'react'
+import { useSupplierFilter } from '@/contexts/SupplierFilterContext'
 import HorizrontalLine from '@/assets/supplier/horizontalLine.svg'
 import googlesvg from '@/assets/productDevelopment/googleDrive.svg'
 import onesvg from '@/assets/productDevelopment/oneDrive.svg'
@@ -46,6 +47,18 @@ import dropboxsvg from '@/assets/productDevelopment/dropbox.svg'
 import BellNotificationPopover from '../BellNotification'
 
 export default function SupplierDatabaseHeader() {
+  const { 
+    priorityFilter, 
+    setPriorityFilter, 
+    // statusFilter, 
+    // setStatusFilter, 
+    // countryFilter, 
+    // setCountryFilter, 
+    searchTerm, 
+    setSearchTerm,
+    // clearFilters 
+  } = useSupplierFilter()
+  
   const [columns, setColumns] = useState([
     { id: 'vendor-id', name: 'Vendor ID', visible: true },
     { id: 'vendor', name: 'Vendor', visible: true },
@@ -127,6 +140,8 @@ export default function SupplierDatabaseHeader() {
                 className='h-10 w-full rounded-3xl bg-white p-2 pl-9 pr-4 text-sm'
                 placeholder='Search by keyword'
                 type='search'
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
             <Select defaultValue='us'>
@@ -713,27 +728,27 @@ export default function SupplierDatabaseHeader() {
                   </div>
                 </PopoverContent>
               </Popover>
-              <Select>
+              <Select value={priorityFilter || undefined} onValueChange={(value) => setPriorityFilter(value || null)}>
                 <SelectTrigger className='h-10 w-full rounded-3xl bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-[130px]'>
                   <SelectValue placeholder='Filter By Priority' />
                 </SelectTrigger>
                 <SelectContent className='productdevelopmentpopup hover:cursor-pointer'>
-                  <SelectItem value='cat1'>
+                  <SelectItem value='Legenda'>
                     <div className='flex items-center gap-2'>
                       <Flag className='h-4 w-4 fill-current text-[#19A600]' />
-                      Low
+                      Legenda
                     </div>
                   </SelectItem>
-                  <SelectItem value='cat2'>
+                  <SelectItem value='Priority 2'>
                     <div className='flex items-center gap-2'>
                       <Flag className='h-4 w-4 fill-current text-[#D97E00]' />
-                      Medium
+                      Priority 2
                     </div>
                   </SelectItem>
-                  <SelectItem value='cat3'>
+                  <SelectItem value='Priority 3'>
                     <div className='flex items-center gap-2'>
                       <Flag className='h-4 w-4 fill-current text-[#BD0000]' />
-                      High
+                      Priority 3
                     </div>
                   </SelectItem>
                 </SelectContent>
