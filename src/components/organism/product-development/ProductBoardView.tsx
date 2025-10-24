@@ -600,6 +600,7 @@ export default function ProductBoardView({ products: passedProducts = [] }: Prod
   const [formErrors, setFormErrors] = useState<Record<string, string>>({})
 
   const [newProduct, setNewProduct] = useState<Omit<ProductDevelopment, "progress" | "createdBy" | "companyId" | "_id" | "documents" | "createdAt" | "updatedAt"> & { progress: number; documents: Doc[]; createdBy: string; companyId: string; createdAt: string; updatedAt: string; }>({
+    vendorId: '',
     vendor: '',
     destinationCountry: '',
     brand: '',
@@ -702,6 +703,7 @@ export default function ProductBoardView({ products: passedProducts = [] }: Prod
   const openAddDialog = (column: Task["column"]) => {
     setActiveColumn(column)
     setNewProduct({
+      vendorId: "",
       vendor: "",
       destinationCountry: "USA",
       brand: "",
@@ -861,6 +863,7 @@ export default function ProductBoardView({ products: passedProducts = [] }: Prod
       toast.error(String(err) || 'Failed to create product')
     } finally {
       setNewProduct({
+        vendorId: '',
         vendor: '',
         destinationCountry: '',
         brand: '',
@@ -893,6 +896,7 @@ export default function ProductBoardView({ products: passedProducts = [] }: Prod
     if (product) {
       const mappedProduct: ProductItem = {
         _id: product._id,
+        vendorId: product.vendorId || '',
         name: product.vendor,
         accountable: {
           name: product.accountable,
@@ -927,6 +931,7 @@ export default function ProductBoardView({ products: passedProducts = [] }: Prod
     if (product) {
       const mappedProduct: ProductItem = {
         _id: product._id,
+        vendorId: product.vendorId || '',
         name: product.vendor,
         accountable: {
           name: product.accountable,

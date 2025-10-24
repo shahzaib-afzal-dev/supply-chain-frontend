@@ -428,7 +428,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">MATNR:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.material.MATNR}
                                                 onChange={(e) => handleMaterialChange('MATNR', e.target.value)}
                                             />
@@ -436,7 +436,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">MTART:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.material.MTART}
                                                 onChange={(e) => handleMaterialChange('MTART', e.target.value)}
                                             />
@@ -444,7 +444,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">MATKL:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.material.MATKL}
                                                 onChange={(e) => handleMaterialChange('MATKL', e.target.value)}
                                             />
@@ -452,7 +452,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">BISMT:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.material.BISMT}
                                                 onChange={(e) => handleMaterialChange('BISMT', e.target.value)}
                                             />
@@ -460,7 +460,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">GROES:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.material.GROES}
                                                 onChange={(e) => handleMaterialChange('GROES', e.target.value)}
                                             />
@@ -468,7 +468,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">PROD_ID:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.material.PROD_ID}
                                                 onChange={(e) => handleMaterialChange('PROD_ID', e.target.value)}
                                             />
@@ -482,7 +482,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">LAEDA:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.material.LAEDA}
                                                 onChange={(e) => handleMaterialChange('LAEDA', e.target.value)}
                                             />
@@ -490,7 +490,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">LVORM:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.material.LVORM}
                                                 onChange={(e) => handleMaterialChange('LVORM', e.target.value)}
                                             />
@@ -504,7 +504,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">MEINS:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.material.MEINS}
                                                 onChange={(e) => handleMaterialChange('MEINS', e.target.value)}
                                             />
@@ -512,7 +512,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">BRGEW:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 type="number"
                                                 value={localItem.material.BRGEW}
                                                 onChange={(e) => handleMaterialChange('BRGEW', e.target.value)}
@@ -521,7 +521,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">NTGEW:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 type="number"
                                                 value={localItem.material.NTGEW}
                                                 onChange={(e) => handleMaterialChange('NTGEW', e.target.value)}
@@ -530,7 +530,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">GEWEI:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.material.GEWEI}
                                                 onChange={(e) => handleMaterialChange('GEWEI', e.target.value)}
                                             />
@@ -538,7 +538,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">VOLUM:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 type="number"
                                                 value={localItem.material.VOLUM}
                                                 onChange={(e) => handleMaterialChange('VOLUM', e.target.value)}
@@ -547,7 +547,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">VOLEH:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.material.VOLEH}
                                                 onChange={(e) => handleMaterialChange('VOLEH', e.target.value)}
                                             />
@@ -561,7 +561,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">LAENG:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 type="number"
                                                 value={localItem.material.LAENG}
                                                 onChange={(e) => handleMaterialChange('LAENG', e.target.value)}
@@ -570,7 +570,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">BREIT:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 type="number"
                                                 value={localItem.material.BREIT}
                                                 onChange={(e) => handleMaterialChange('BREIT', e.target.value)}
@@ -579,7 +579,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">HOEHE:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 type="number"
                                                 value={localItem.material.HOEHE ?? ''}
                                                 onChange={(e) => handleMaterialChange('HOEHE', e.target.value)}
@@ -588,7 +588,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">MEABM:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.material.MEABM}
                                                 onChange={(e) => handleMaterialChange('MEABM', e.target.value)}
                                             />
@@ -602,7 +602,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">MSTAE:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.material.MSTAE}
                                                 onChange={(e) => handleMaterialChange('MSTAE', e.target.value)}
                                             />
@@ -610,7 +610,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">MSTAV:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.material.MSTAV}
                                                 onChange={(e) => handleMaterialChange('MSTAV', e.target.value)}
                                             />
@@ -618,7 +618,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">MSTDE:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.material.MSTDE}
                                                 onChange={(e) => handleMaterialChange('MSTDE', e.target.value)}
                                             />
@@ -626,7 +626,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">MSTDV:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.material.MSTDV}
                                                 onChange={(e) => handleMaterialChange('MSTDV', e.target.value)}
                                             />
@@ -634,7 +634,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">EAN11:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.material.EAN11}
                                                 onChange={(e) => handleMaterialChange('EAN11', e.target.value)}
                                             />
@@ -642,7 +642,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">XCHPF:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.material.XCHPF}
                                                 onChange={(e) => handleMaterialChange('XCHPF', e.target.value)}
                                             />
@@ -656,7 +656,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">SYS_ACTIVE:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.SYS_ACTIVE}
                                                 onChange={(e) => setLocalItem({ ...localItem, SYS_ACTIVE: e.target.value })}
                                             />
@@ -664,7 +664,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">SYS_USER:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.SYS_USER}
                                                 onChange={(e) => setLocalItem({ ...localItem, SYS_USER: e.target.value })}
                                             />
@@ -672,7 +672,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">SYS_HANDLER:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.SYS_HANDLER}
                                                 onChange={(e) => setLocalItem({ ...localItem, SYS_HANDLER: e.target.value })}
                                             />
@@ -680,7 +680,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">SYS_DTINS:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.SYS_DTINS}
                                                 onChange={(e) => setLocalItem({ ...localItem, SYS_DTINS: e.target.value })}
                                             />
@@ -688,7 +688,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">SYS_DTUPD:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.SYS_DTUPD}
                                                 onChange={(e) => setLocalItem({ ...localItem, SYS_DTUPD: e.target.value })}
                                             />
@@ -706,7 +706,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">Value1:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.attributes.EDI_DC40.value1}
                                                 onChange={(e) => handleAttributesChange('EDI_DC40', 'value1', e.target.value)}
                                             />
@@ -714,7 +714,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">Value2:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.attributes.EDI_DC40.value2}
                                                 onChange={(e) => handleAttributesChange('EDI_DC40', 'value2', e.target.value)}
                                             />
@@ -722,7 +722,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">Value3:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.attributes.EDI_DC40.value3}
                                                 onChange={(e) => handleAttributesChange('EDI_DC40', 'value3', e.target.value)}
                                             />
@@ -736,7 +736,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">Value1:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.attributes.E1LFA1M.value1}
                                                 onChange={(e) => handleAttributesChange('E1LFA1M', 'value1', e.target.value)}
                                             />
@@ -744,7 +744,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">Value2:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.attributes.E1LFA1M.value2}
                                                 onChange={(e) => handleAttributesChange('E1LFA1M', 'value2', e.target.value)}
                                             />
@@ -752,7 +752,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">Value3:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.attributes.E1LFA1M.value3}
                                                 onChange={(e) => handleAttributesChange('E1LFA1M', 'value3', e.target.value)}
                                             />
@@ -766,7 +766,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">Value1:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.attributes.E1LFA1M_E1LFB1M.value1}
                                                 onChange={(e) => handleAttributesChange('E1LFA1M_E1LFB1M', 'value1', e.target.value)}
                                             />
@@ -774,7 +774,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">Value2:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.attributes.E1LFA1M_E1LFB1M.value2}
                                                 onChange={(e) => handleAttributesChange('E1LFA1M_E1LFB1M', 'value2', e.target.value)}
                                             />
@@ -782,7 +782,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">Value3:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.attributes.E1LFA1M_E1LFB1M.value3}
                                                 onChange={(e) => handleAttributesChange('E1LFA1M_E1LFB1M', 'value3', e.target.value)}
                                             />
@@ -796,7 +796,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">Value1:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.attributes.E1LFA1M_E1LFM1M.value1}
                                                 onChange={(e) => handleAttributesChange('E1LFA1M_E1LFM1M', 'value1', e.target.value)}
                                             />
@@ -804,7 +804,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">Value2:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.attributes.E1LFA1M_E1LFM1M.value2}
                                                 onChange={(e) => handleAttributesChange('E1LFA1M_E1LFM1M', 'value2', e.target.value)}
                                             />
@@ -819,7 +819,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">Value1:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.attributes.E1LFA1M_E1LFASM.value1}
                                                 onChange={(e) => handleAttributesChange('E1LFA1M_E1LFASM', 'value1', e.target.value)}
                                             />
@@ -827,7 +827,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">Value2:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.attributes.E1LFA1M_E1LFASM.value2}
                                                 onChange={(e) => handleAttributesChange('E1LFA1M_E1LFASM', 'value2', e.target.value)}
                                             />
@@ -835,7 +835,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">Value3:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.attributes.E1LFA1M_E1LFASM.value3}
                                                 onChange={(e) => handleAttributesChange('E1LFA1M_E1LFASM', 'value3', e.target.value)}
                                             />
@@ -849,7 +849,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">Value1:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.attributes.E1LFA1M_E1LFBKM.value1}
                                                 onChange={(e) => handleAttributesChange('E1LFA1M_E1LFBKM', 'value1', e.target.value)}
                                             />
@@ -857,7 +857,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">Value2:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.attributes.E1LFA1M_E1LFBKM.value2}
                                                 onChange={(e) => handleAttributesChange('E1LFA1M_E1LFBKM', 'value2', e.target.value)}
                                             />
@@ -865,7 +865,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">Value3:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.attributes.E1LFA1M_E1LFBKM.value3}
                                                 onChange={(e) => handleAttributesChange('E1LFA1M_E1LFBKM', 'value3', e.target.value)}
                                             />
@@ -883,7 +883,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">KUNNR:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.supplier.KUNNR}
                                                 onChange={(e) => handleSupplierChange('KUNNR', e.target.value)}
                                             />
@@ -891,7 +891,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">LIFNR:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.supplier.LIFNR}
                                                 onChange={(e) => handleSupplierChange('LIFNR', e.target.value)}
                                             />
@@ -899,7 +899,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">KTOKD:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.supplier.KTOKD}
                                                 onChange={(e) => handleSupplierChange('KTOKD', e.target.value)}
                                             />
@@ -907,7 +907,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">NAME1:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.supplier.NAME1}
                                                 onChange={(e) => handleSupplierChange('NAME1', e.target.value)}
                                             />
@@ -915,7 +915,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">NAME2:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.supplier.NAME2}
                                                 onChange={(e) => handleSupplierChange('NAME2', e.target.value)}
                                             />
@@ -929,7 +929,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">LAND1:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.supplier.LAND1}
                                                 onChange={(e) => handleSupplierChange('LAND1', e.target.value)}
                                             />
@@ -937,7 +937,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">ORT01:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.supplier.ORT01}
                                                 onChange={(e) => handleSupplierChange('ORT01', e.target.value)}
                                             />
@@ -945,7 +945,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">PSTLZ:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.supplier.PSTLZ}
                                                 onChange={(e) => handleSupplierChange('PSTLZ', e.target.value)}
                                             />
@@ -953,7 +953,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">REGIO:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.supplier.REGIO}
                                                 onChange={(e) => handleSupplierChange('REGIO', e.target.value)}
                                             />
@@ -961,7 +961,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">STRAS:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.supplier.STRAS}
                                                 onChange={(e) => handleSupplierChange('STRAS', e.target.value)}
                                             />
@@ -975,7 +975,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">STCEG:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.supplier.STCEG}
                                                 onChange={(e) => handleSupplierChange('STCEG', e.target.value)}
                                             />
@@ -983,7 +983,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">STKZN:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.supplier.STKZN}
                                                 onChange={(e) => handleSupplierChange('STKZN', e.target.value)}
                                             />
@@ -991,7 +991,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">AUFSD:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.supplier.AUFSD}
                                                 onChange={(e) => handleSupplierChange('AUFSD', e.target.value)}
                                             />
@@ -999,7 +999,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">LIFSD:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.supplier.LIFSD}
                                                 onChange={(e) => handleSupplierChange('LIFSD', e.target.value)}
                                             />
@@ -1013,7 +1013,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">TELF1:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.supplier.TELF1}
                                                 onChange={(e) => handleSupplierChange('TELF1', e.target.value)}
                                             />
@@ -1021,7 +1021,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">TELF2:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.supplier.TELF2}
                                                 onChange={(e) => handleSupplierChange('TELF2', e.target.value)}
                                             />
@@ -1035,7 +1035,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">SYS_ACTIVE:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.SYS_ACTIVE}
                                                 onChange={(e) => setLocalItem({ ...localItem, SYS_ACTIVE: e.target.value })}
                                             />
@@ -1043,7 +1043,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">SYS_HANDLER:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.SYS_HANDLER}
                                                 onChange={(e) => setLocalItem({ ...localItem, SYS_HANDLER: e.target.value })}
                                             />
@@ -1051,7 +1051,7 @@ export default function ItemDetailModal({ isOpen, onClose, item, onItemUpdate }:
                                         <div className="flex items-center gap-2">
                                             <span className="w-32 text-sm font-medium">SYS_DTINS:</span>
                                             <input
-                                                className="flex-1"
+                                                className="flex-1 h-10 py-2 px-3 border rounded-md"
                                                 value={localItem.SYS_DTINS}
                                                 onChange={(e) => setLocalItem({ ...localItem, SYS_DTINS: e.target.value })}
                                             />

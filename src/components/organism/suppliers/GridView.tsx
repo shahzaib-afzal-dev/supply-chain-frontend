@@ -18,7 +18,7 @@
 //     transform: scale(1.02);
 //     z-index: 50;
 //   }
-  
+
 //   .card-drop-indicator {
 //     height: 4px;
 //     background-color: #3b82f6;
@@ -998,13 +998,13 @@ export default function SuppliersGridView() {
   }, [])
 
   // Get filtered suppliers by priority for each column
-  const legendaSuppliers = useAppSelector((state) => 
+  const legendaSuppliers = useAppSelector((state) =>
     selectFilteredSuppliersByPriority(state, 'Legenda', searchTerm, statusFilter || '', countryFilter || '')
   )
-  const priority2Suppliers = useAppSelector((state) => 
+  const priority2Suppliers = useAppSelector((state) =>
     selectFilteredSuppliersByPriority(state, 'Priority 2', searchTerm, statusFilter || '', countryFilter || '')
   )
-  const priority3Suppliers = useAppSelector((state) => 
+  const priority3Suppliers = useAppSelector((state) =>
     selectFilteredSuppliersByPriority(state, 'Priority 3', searchTerm, statusFilter || '', countryFilter || '')
   )
 
@@ -1392,7 +1392,7 @@ export default function SuppliersGridView() {
   const handleDragStart = (e: React.DragEvent, cardId: string, columnId: string, index: number) => {
     e.stopPropagation() // Prevent event bubbling
     console.log('Drag start:', { cardId, columnId, index })
-    
+
     // Set the data to be transferred
     e.dataTransfer.setData("cardId", cardId)
     e.dataTransfer.setData("sourceColumnId", columnId)
@@ -1476,7 +1476,7 @@ export default function SuppliersGridView() {
     const cardId = e.dataTransfer.getData("cardId")
     const sourceColumnId = e.dataTransfer.getData("sourceColumnId")
     const sourceIndex = Number.parseInt(e.dataTransfer.getData("sourceIndex"))
-    
+
     console.log('Drop event:', { cardId, sourceColumnId, targetColumnId, sourceIndex })
 
     // Move the card from source column to target column
@@ -1492,15 +1492,17 @@ export default function SuppliersGridView() {
       }
 
       // Find the card in the source column
-      const cardIndex = newColumns[sourceColumnIndex].cards.findIndex((card) => card.id === cardId)
-      
-      console.log('Looking for card with ID:', cardId)
-      console.log('Available cards in source column:', newColumns[sourceColumnIndex].cards.map(c => ({ id: c.id, name: c.name })))
-      console.log('Found card at index:', cardIndex)
+      // Use the sourceIndex directly for reliability (avoids potential ID mismatches)
+      const cardIndex = sourceIndex
 
-      if (cardIndex === -1) {
-        console.error('Card not found in source column')
+      if (cardIndex < 0 || cardIndex >= newColumns[sourceColumnIndex].cards.length) {
+        console.error('Invalid card index in source column')
         return prevColumns
+      }
+
+      // Optional: For debugging, verify the card at this index matches the expected ID
+      if (newColumns[sourceColumnIndex].cards[cardIndex].id !== cardId) {
+        console.warn('Card ID mismatch at index:', { expected: cardId, found: newColumns[sourceColumnIndex].cards[cardIndex].id })
       }
 
       // Remove the card from the source column
@@ -1530,17 +1532,17 @@ export default function SuppliersGridView() {
     if (sourceColumnId !== targetColumnId) {
       const priorityMap: { [key: string]: string } = {
         'legenda': 'Legenda',
-        'priority2': 'Priority 2', 
+        'priority2': 'Priority 2',
         'priority3': 'Priority 3'
       }
-      
+
       const newPriority = priorityMap[targetColumnId]
       if (newPriority) {
         try {
           // Find the supplier from the original data using the cardId (which is now uniqueKey)
           const allSuppliers = [...legendaSuppliers, ...priority2Suppliers, ...priority3Suppliers]
           const supplier = allSuppliers.find(s => s.uniqueKey === cardId)
-          
+
           if (supplier) {
             console.log('Updating priority for supplier:', supplier.companyName, 'to:', newPriority)
             handlePriorityUpdate(supplier, newPriority)
@@ -1825,7 +1827,7 @@ export default function SuppliersGridView() {
                   <div className="productMenuButton flex h-6 w-6 items-center justify-center rounded-full hover:cursor-pointer">
                     <MenuPopover trigger={
                       <Ellipsis className="h-4 w-4" />
-                    }/>
+                    } />
                   </div>
                 </div>
               </div>
@@ -1843,109 +1845,109 @@ export default function SuppliersGridView() {
                     </div>
                   ) : column.cards.length > 0 ? (
                     column.cards.map((card, index) => (
-                    <div
-                      key={card.uniqueKey}
-                      id={`card-${card.id}`}
-                      className={`draggable-card relative mb-3 transition-all duration-200 ${dragOverCardId === card.id ? "z-10" : ""}`}
-                      draggable
-                      onDragStart={(e) => handleDragStart(e, card.id, column.id, index)}
-                      onDragOver={(e) => handleDragOverCard(e, card.id, column.id)}
-                      onDragLeave={handleDragLeave}
-                      onDrop={(e) => handleDrop(e, column.id)}
-                      onDragEnd={handleDragEnd}
-                      onTouchStart={(e) => handleTouchStart(e, card.id, column.id, index)}
-                      onTouchMove={handleTouchMove}
-                      onTouchEnd={handleTouchEnd}
-                      onClick={() => router.push(`/suppliers/detail`, { scroll: false })}
-                    >
-                      {/* Top drop indicator */}
-                      {dragOverCardId === card.id && dragOverPosition === "top" && (
-                        <div className="absolute left-0 right-0 top-0 z-20 h-2 -translate-y-1 rounded-full bg-blue-500 shadow-md"></div>
-                      )}
+                      <div
+                        key={card.uniqueKey}
+                        id={`card-${card.id}`}
+                        className={`draggable-card relative mb-3 transition-all duration-200 ${dragOverCardId === card.id ? "z-10" : ""}`}
+                        draggable
+                        onDragStart={(e) => handleDragStart(e, card.id, column.id, index)}
+                        onDragOver={(e) => handleDragOverCard(e, card.id, column.id)}
+                        onDragLeave={handleDragLeave}
+                        onDrop={(e) => handleDrop(e, column.id)}
+                        onDragEnd={handleDragEnd}
+                        onTouchStart={(e) => handleTouchStart(e, card.id, column.id, index)}
+                        onTouchMove={handleTouchMove}
+                        onTouchEnd={handleTouchEnd}
+                        onClick={() => router.push(`/suppliers/detail`, { scroll: false })}
+                      >
+                        {/* Top drop indicator */}
+                        {dragOverCardId === card.id && dragOverPosition === "top" && (
+                          <div className="absolute left-0 right-0 top-0 z-20 h-2 -translate-y-1 rounded-full bg-blue-500 shadow-md"></div>
+                        )}
 
-                      <Card className={`overflow-hidden border-l-[7px] bg-blue-50 shadow-sm ${column.borderColor}`}>
-                        <CardContent className="relative p-4 pt-4">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="absolute right-2 top-2 h-6 w-6 rounded-md border-2 border-white bg-pink-100 hover:bg-pink-200"
-                          >
-                            <span className="text-xs text-pink-500">1</span>
-                          </Button>
+                        <Card className={`overflow-hidden border-l-[7px] bg-blue-50 shadow-sm ${column.borderColor}`}>
+                          <CardContent className="relative p-4 pt-4">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="absolute right-2 top-2 h-6 w-6 rounded-md border-2 border-white bg-pink-100 hover:bg-pink-200"
+                            >
+                              <span className="text-xs text-pink-500">1</span>
+                            </Button>
 
-                          <div className="space-y-3 text-xs">
-                            <div>
-                              <div className="mb-1 font-bold text-gray-800">VENDOR ID</div>
-                              <div className="text-xs text-gray-600">1001</div>
-                            </div>
+                            <div className="space-y-3 text-xs">
+                              <div>
+                                <div className="mb-1 font-bold text-gray-800">VENDOR ID</div>
+                                <div className="text-xs text-gray-600">{card.vendorId}</div>
+                              </div>
 
-                            <div>
-                              <div className="mb-1 font-bold text-gray-800">VENDOR</div>
-                              <div className="flex items-center gap-2">
-                                <Avatar
-                                  className="h-8 w-8
+                              <div>
+                                <div className="mb-1 font-bold text-gray-800">VENDOR</div>
+                                <div className="flex items-center gap-2">
+                                  <Avatar
+                                    className="h-8 w-8
                                   "
-                                >
-                                  <AvatarImage
-                                    src={card.accountable.avatar || "/placeholder.svg" || "/placeholder.svg"}
-                                    alt={card.accountable.name}
-                                  />
-                                  <AvatarFallback>{card.accountable.name.charAt(0)}</AvatarFallback>
-                                </Avatar>
+                                  >
+                                    <AvatarImage
+                                      src={card.accountable.avatar || "/placeholder.svg" || "/placeholder.svg"}
+                                      alt={card.accountable.name}
+                                    />
+                                    <AvatarFallback>{card.accountable.name.charAt(0)}</AvatarFallback>
+                                  </Avatar>
+                                  <div>
+                                    <div className="font-medium">{card.accountable.name}</div>
+                                    {/* <div className="text-gray-500 text-xs">{card.accountable.company}</div> */}
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div>
+                                <div className="mb-1 font-bold text-gray-800">Company NAME</div>
+                                <div className="text-gray-600">{card.accountable.company}</div>
+                              </div>
+
+                              <div className="flex items-center justify-between">
                                 <div>
-                                  <div className="font-medium">{card.accountable.name}</div>
-                                  {/* <div className="text-gray-500 text-xs">{card.accountable.company}</div> */}
+                                  <div className="mb-1 font-bold text-gray-800">CONTACT EMAIL</div>
+                                  {/* <Package2 className="h-5 w-5 text-blue-600" /> */}
+                                  <div className="text-gray-600">{card.reference2}</div>
+                                </div>
+                                <div>
+                                  <div className="mb-1 text-left font-bold text-gray-800">
+                                    ADDITIONAL <br /> INFORMATION
+                                  </div>
+                                  <div className="text-gray-600">Reliable par..</div>
                                 </div>
                               </div>
-                            </div>
-
-                            <div>
-                              <div className="mb-1 font-bold text-gray-800">Company NAME</div>
-                              <div className="text-gray-600">{card.accountable.company}</div>
-                            </div>
-
-                            <div className="flex items-center justify-between">
-                              <div>
-                                <div className="mb-1 font-bold text-gray-800">CONTACT EMAIL</div>
-                                {/* <Package2 className="h-5 w-5 text-blue-600" /> */}
-                                <div className="text-gray-600">{card.reference2}</div>
-                              </div>
-                              <div>
-                                <div className="mb-1 text-left font-bold text-gray-800">
-                                  ADDITIONAL <br /> INFORMATION
+                              <div className="flex items-center justify-between">
+                                <div>
+                                  <div className="mb-1 font-bold text-gray-800">ADDRESS</div>
+                                  <div className="text-gray-600">{card.address}</div>
                                 </div>
-                                <div className="text-gray-600">Reliable par..</div>
-                              </div>
-                            </div>
-                            <div className="flex items-center justify-between">
-                              <div>
-                                <div className="mb-1 font-bold text-gray-800">ADDRESS</div>
-                                <div className="text-gray-600">{card.address}</div>
+                                <div>
+                                  <div className="mb-1 text-left font-bold text-gray-800 mr-4">CATEGORY</div>
+                                  <div className="text-gray-600">{card.category}</div>
+                                </div>
                               </div>
                               <div>
-                                <div className="mb-1 text-left font-bold text-gray-800 mr-4">CATEGORY</div>
-                                <div className="text-gray-600">{card.category}</div>
-                              </div>
-                            </div>
-                            <div>
-                              <div className="mb-1 font-bold text-gray-800">COUNTRY</div>
-                              {/* <div className="flex items-center gap-1">
+                                <div className="mb-1 font-bold text-gray-800">COUNTRY</div>
+                                {/* <div className="flex items-center gap-1">
                                 <Image src={paksvg || "/placeholder.svg"} alt="" />
                                 <ChevronRight className="h-4 w-4" />
                                 <Image src={CHsvg || "/placeholder.svg"} alt="" />
                               </div> */}
-                              <div>{card.country}</div>
+                                <div>{card.country}</div>
+                              </div>
                             </div>
-                          </div>
-                        </CardContent>
-                      </Card>
+                          </CardContent>
+                        </Card>
 
-                      {/* Bottom drop indicator */}
-                      {dragOverCardId === card.id && dragOverPosition === "bottom" && (
-                        <div className="absolute bottom-0 left-0 right-0 z-20 h-2 translate-y-1 rounded-full bg-blue-500 shadow-md"></div>
-                      )}
-                    </div>
-                  ))
+                        {/* Bottom drop indicator */}
+                        {dragOverCardId === card.id && dragOverPosition === "bottom" && (
+                          <div className="absolute bottom-0 left-0 right-0 z-20 h-2 translate-y-1 rounded-full bg-blue-500 shadow-md"></div>
+                        )}
+                      </div>
+                    ))
                   ) : (
                     <div className="flex items-center justify-center py-8 text-gray-500">
                       No suppliers found for {column.title}
@@ -1968,9 +1970,9 @@ export default function SuppliersGridView() {
                           <Plus className="mr-1 h-4 w-4" /> Add New Line
                         </Button>
                       </PopoverTrigger>
-                      <PopoverContent 
-                      className='element productdevelopmentpopup overflow-y-scroll min-h-52 w-[400px] h-[500px] rounded-xl border-2 border-white p-2 shadow-lg md:w-[500px]'
-                  align='end'
+                      <PopoverContent
+                        className='element productdevelopmentpopup overflow-y-scroll min-h-52 w-[400px] h-[500px] rounded-xl border-2 border-white p-2 shadow-lg md:w-[500px]'
+                        align='end'
                       >
                         <div className="flex flex-col space-y-4 px-4">
                           <div className="flex items-center justify-between">
@@ -1999,7 +2001,7 @@ export default function SuppliersGridView() {
                                   value={newSupplier.vendorId}
                                   onChange={(e) => handleInputChange("vendorId", e.target.value)}
                                   className="w-full p-2 border rounded text-sm"
-                                  placeholder="1001"
+                                  placeholder={newSupplier.vendorId}
                                 />
                               </div>
                             </div>

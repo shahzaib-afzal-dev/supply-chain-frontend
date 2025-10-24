@@ -365,6 +365,7 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
       // Map ProductDevelopment to ProductItem (like in ListView's mappedProducts)
       const mappedProduct: ProductItem = {
         _id: product._id,
+        vendorId: product.vendorId || '',
         name: product.vendor,  // Rename vendor to name
         accountable: {
           name: product.accountable,
@@ -446,6 +447,7 @@ export default function ProductGridView({ products: passedProducts = [] }: Produ
       // Map to ProductItem (consistent with state type, though delete only uses _id)
       const mappedProduct: ProductItem = {
         _id: product._id,
+        vendorId: product.vendorId || '',
         name: product.vendor,
         accountable: {
           name: product.accountable,

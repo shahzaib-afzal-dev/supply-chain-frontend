@@ -442,7 +442,7 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
                                 <div className="flex items-center gap-2">
                                     <span className="w-32 text-sm font-medium">Type:</span>
                                     <input
-                                        className="flex-1"
+                                        className="flex-1 h-10 py-2 px-3 border rounded-md"
                                         value={localShipment.type || ""}
                                         onChange={(e) => handleChange('type', e.target.value)}
                                     />
@@ -450,7 +450,7 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
                                 <div className="flex items-center gap-2">
                                     <span className="w-32 text-sm font-medium">Shipment Number:</span>
                                     <input
-                                        className="flex-1"
+                                        className="flex-1 h-10 py-2 px-3 border rounded-md"
                                         value={localShipment.shipmentNumber || ""}
                                         onChange={(e) => handleChange('shipmentNumber', e.target.value)}
                                     />
@@ -458,7 +458,7 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
                                 <div className="flex items-center gap-2">
                                     <span className="w-32 text-sm font-medium">Cargo:</span>
                                     <input
-                                        className="flex-1"
+                                        className="flex-1 h-10 py-2 px-3 border rounded-md"
                                         value={localShipment.cargo || ""}
                                         onChange={(e) => handleChange('cargo', e.target.value)}
                                     />
@@ -466,7 +466,7 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
                                 <div className="flex items-center gap-2">
                                     <span className="w-32 text-sm font-medium">Forwarder:</span>
                                     <input
-                                        className="flex-1"
+                                        className="flex-1 h-10 py-2 px-3 border rounded-md"
                                         value={localShipment.forwarder || ""}
                                         onChange={(e) => handleChange('forwarder', e.target.value)}
                                     />
@@ -474,7 +474,7 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
                                 <div className="flex items-center gap-2">
                                     <span className="w-32 text-sm font-medium">BL Number:</span>
                                     <input
-                                        className="flex-1"
+                                        className="flex-1 h-10 py-2 px-3 border rounded-md"
                                         value={localShipment.blNumber || ""}
                                         onChange={(e) => handleChange('blNumber', e.target.value)}
                                     />
@@ -482,7 +482,7 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
                                 <div className="flex items-center gap-2">
                                     <span className="w-32 text-sm font-medium">Air Waybill:</span>
                                     <input
-                                        className="flex-1"
+                                        className="flex-1 h-10 py-2 px-3 border rounded-md"
                                         value={localShipment.airWaybill || ""}
                                         onChange={(e) => handleChange('airWaybill', e.target.value)}
                                     />
@@ -490,7 +490,7 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
                                 <div className="flex items-center gap-2">
                                     <span className="w-32 text-sm font-medium">Number of Pieces:</span>
                                     <input
-                                        className="flex-1"
+                                        className="flex-1 h-10 py-2 px-3 border rounded-md"
                                         type="number"
                                         value={localShipment.numberOfPieces || 0}
                                         onChange={(e) => handleChange('numberOfPieces', e.target.value)}
@@ -505,7 +505,7 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
                                 <div className="flex items-center gap-2">
                                     <span className="w-32 text-sm font-medium">Reference 1:</span>
                                     <input
-                                        className="flex-1"
+                                        className="flex-1 h-10 py-2 px-3 border rounded-md"
                                         value={localShipment.purchaseOrder?.reference1 || ""}
                                         onChange={(e) => handlePurchaseOrderChange('reference1', e.target.value)}
                                     />
@@ -513,7 +513,7 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
                                 <div className="flex items-center gap-2">
                                     <span className="w-32 text-sm font-medium">Reference 2:</span>
                                     <input
-                                        className="flex-1"
+                                        className="flex-1 h-10 py-2 px-3 border rounded-md"
                                         value={localShipment.purchaseOrder?.reference2 || ""}
                                         onChange={(e) => handlePurchaseOrderChange('reference2', e.target.value)}
                                     />
@@ -521,7 +521,7 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
                                 <div className="flex items-center gap-2">
                                     <span className="w-32 text-sm font-medium">PO Number:</span>
                                     <input
-                                        className="flex-1"
+                                        className="flex-1 h-10 py-2 px-3 border rounded-md"
                                         value={localShipment.purchaseOrder?.purchaseOrderNumber || ""}
                                         onChange={(e) => handlePurchaseOrderChange('purchaseOrderNumber', e.target.value)}
                                     />
@@ -529,7 +529,7 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
                                 <div className="flex items-center gap-2">
                                     <span className="w-32 text-sm font-medium">Carrier:</span>
                                     <input
-                                        className="flex-1"
+                                        className="flex-1 h-10 py-2 px-3 border rounded-md"
                                         value={localShipment.purchaseOrder?.carrier || ""}
                                         onChange={(e) => handlePurchaseOrderChange('carrier', e.target.value)}
                                     />
@@ -543,7 +543,7 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
                                 <div className="flex items-center gap-2">
                                     <span className="w-32 text-sm font-medium">Supplier Flag:</span>
                                     <input
-                                        className="flex-1"
+                                        className="flex-1 h-10 py-2 px-3 border rounded-md"
                                         value={localShipment.purchaseOrder?.supplierParty?.flag || ""}
                                         onChange={(e) => handlePartyChange('supplierParty', 'flag', e.target.value)}
                                     />
@@ -551,7 +551,7 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
                                 <div className="flex items-center gap-2">
                                     <span className="w-32 text-sm font-medium">Buyer Flag:</span>
                                     <input
-                                        className="flex-1"
+                                        className="flex-1 h-10 py-2 px-3 border rounded-md"
                                         value={localShipment.purchaseOrder?.buyerParty?.flag || ""}
                                         onChange={(e) => handlePartyChange('buyerParty', 'flag', e.target.value)}
                                     />
@@ -565,7 +565,7 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
                                 <div className="flex items-center gap-2">
                                     <span className="w-32 text-sm font-medium">Dispatched At:</span>
                                     <input
-                                        className="flex-1"
+                                        className="flex-1 h-10 py-2 px-3 border rounded-md"
                                         type="date"
                                         value={localShipment.dispatchedAt ? new Date(localShipment.dispatchedAt).toISOString().split('T')[0] : ""}
                                         onChange={(e) => handleChange('dispatchedAt', e.target.value)}
@@ -574,7 +574,7 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
                                 <div className="flex items-center gap-2">
                                     <span className="w-32 text-sm font-medium">Scheduled Delivery:</span>
                                     <input
-                                        className="flex-1"
+                                        className="flex-1 h-10 py-2 px-3 border rounded-md"
                                         type="date"
                                         value={localShipment.scheduledDeliveryDate ? new Date(localShipment.scheduledDeliveryDate).toISOString().split('T')[0] : ""}
                                         onChange={(e) => handleChange('scheduledDeliveryDate', e.target.value)}
@@ -583,7 +583,7 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
                                 <div className="flex items-center gap-2">
                                     <span className="w-32 text-sm font-medium">Departure From:</span>
                                     <input
-                                        className="flex-1"
+                                        className="flex-1 h-10 py-2 px-3 border rounded-md"
                                         value={localShipment.departureFrom || ""}
                                         onChange={(e) => handleChange('departureFrom', e.target.value)}
                                     />
@@ -591,7 +591,7 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
                                 <div className="flex items-center gap-2">
                                     <span className="w-32 text-sm font-medium">Final Destination:</span>
                                     <input
-                                        className="flex-1"
+                                        className="flex-1 h-10 py-2 px-3 border rounded-md"
                                         value={localShipment.finalDestination || ""}
                                         onChange={(e) => handleChange('finalDestination', e.target.value)}
                                     />
@@ -605,7 +605,7 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
                                 <div className="flex items-center gap-2">
                                     <span className="w-32 text-sm font-medium">Carrier:</span>
                                     <input
-                                        className="flex-1"
+                                        className="flex-1 h-10 py-2 px-3 border rounded-md"
                                         value={localShipment.carrier || ""}
                                         onChange={(e) => handleChange('carrier', e.target.value)}
                                     />
@@ -619,7 +619,7 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
                                 <div className="flex items-center gap-2">
                                     <span className="w-32 text-sm font-medium">Item ID:</span>
                                     <input
-                                        className="flex-1"
+                                        className="flex-1 h-10 py-2 px-3 border rounded-md"
                                         value={localShipment.items?.[0]?.itemId || ""}
                                         onChange={(e) => handleItemChange(0, 'itemId', e.target.value)}
                                     />
@@ -627,7 +627,7 @@ export default function ShipmentDetailModal({ isOpen, onClose, shipment, onShipm
                                 <div className="flex items-center gap-2">
                                     <span className="w-32 text-sm font-medium">Description:</span>
                                     <input
-                                        className="flex-1"
+                                        className="flex-1 h-10 py-2 px-3 border rounded-md"
                                         value={localShipment.items?.[0]?.description || ""}
                                         onChange={(e) => handleItemChange(0, 'description', e.target.value)}
                                     />

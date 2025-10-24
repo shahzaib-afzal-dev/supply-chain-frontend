@@ -786,6 +786,7 @@ const dragStyles = `
 `
 
 export interface ProductItem {
+  vendorId: string
   _id?: string
   name: string
   accountable: {
@@ -892,6 +893,7 @@ useEffect(() => {
   // Form state for new product
 // Form state for new product - COMPLETE with all required fields
 const [newProduct, setNewProduct] = useState<ProductItem>({
+  vendorId: "",
   name: "",
   accountable: {
     name: "",
@@ -1204,6 +1206,7 @@ const [newProduct, setNewProduct] = useState<ProductItem>({
 // Function to open dialog with default values
 const openAddDialog = () => {
   setNewProduct({
+    vendorId: "",
     name: "",
     accountable: {
       name: "",
@@ -1295,6 +1298,7 @@ const handleInputChange = (field: keyof ProductItem | 'accountable.name', value:
 
   // Create temp ProductItem for optimistic add
   const tempItem: ProductItem = {
+    vendorId: newProduct.vendorId,
     _id: uniqueId,
     name: newProduct.name,
     accountable: {
@@ -1352,6 +1356,7 @@ const handleInputChange = (field: keyof ProductItem | 'accountable.name', value:
     toast.error(String(err) || 'Failed to create product')
   } finally {
     setNewProduct({ 
+      vendorId: "",
       name: "",
       accountable: {
         name: "",

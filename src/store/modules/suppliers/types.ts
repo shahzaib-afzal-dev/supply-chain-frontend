@@ -49,6 +49,7 @@ export interface Supplier {
   createdAt: string
   updatedAt: string
   uniqueKey?: string
+  priority: string
 }
 
 export interface SuppliersResponse {

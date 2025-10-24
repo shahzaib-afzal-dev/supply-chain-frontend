@@ -19,8 +19,12 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { getCountries } from '@/utils/locationData';
+import { useSelector } from 'react-redux';
+import { getSuppliersAsync } from '@/store/modules/suppliers/thunks';
+import { selectSuppliers } from '@/store/modules/suppliers/selectors';
+import { SupplierUser } from '@/store/modules/suppliers/types';
 
-type Errors = Partial<Record<keyof CreateProductDevelopmentPayload, string>>;
+type Errors = Partial<Record<keyof CreateProductDevelopmentPayload | 'vendorId', string>>;
 type DocError = Partial<Record<'name' | 'type' | 'url' | 'description', string>>;
 
 interface LocalDoc extends Omit<Doc, '_id' | 'publicId' | 'size' | 'format' | 'originalName' | 'fileExtension'> {
@@ -33,38 +37,56 @@ interface AddProductDevelopmentModalProps {
     onAddSuccess: () => void;
 }
 
-type ProductState = Omit<CreateProductDevelopmentPayload, 'documents'> & { documents: LocalDoc[] };
+type ProductState = Omit<CreateProductDevelopmentPayload, 'documents'> & { documents: LocalDoc[]; vendorId?: string };
 
 const AddProductDevelopmentModal: React.FC<AddProductDevelopmentModalProps> = ({ isOpen, setIsOpen, onAddSuccess }) => {
     const dispatch = useAppDispatch();
+
+    const suppliers = useSelector(selectSuppliers);
+
+interface ExtendedSupplierUser extends SupplierUser {
+    companyName: string;
+}
+
+const allUsers: ExtendedSupplierUser[] = suppliers.flatMap(supplier =>
+    supplier.supplierUsers.map(user => ({ ...user, companyName: supplier.companyName }))
+);
+
     const [acceptTerms, setAcceptTerms] = useState(false);
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState<Errors>({});
     const [documentErrors, setDocumentErrors] = useState<DocError[]>([]);
     const [countries, setCountries] = useState<{ id: string; name: string }[]>([]);
     const [productData, setProductData] = useState<ProductState>({
-        vendor: '',
-        destinationCountry: '',
-        brand: '',
-        originalSamplesAvailable: 'Yes',
-        retailOrOnline: 'Retail',
-        accountable: '',
-        status: 'Pending',
-        reference1: '',
-        reference2: '',
-        deadline: '',
-        type: 'Legenda',
-        description: '',
-        notes: '',
-        progress: 0,
-        documents: []  // LocalDoc[]
-    });
+    vendor: '',
+    destinationCountry: '',
+    brand: '',
+    originalSamplesAvailable: 'Yes',
+    retailOrOnline: 'Retail',
+    accountable: '',
+    status: 'Pending',
+    reference1: '',
+    reference2: '',
+    deadline: '',
+    type: 'Legenda',
+    description: '',
+    notes: '',
+    progress: 0,
+    vendorId: '',  // Add this
+    documents: []  // LocalDoc[]
+});
 
     useEffect(() => {
         const loadedCountries = getCountries();
         setCountries(loadedCountries);
     }, []);
 
+
+    useEffect(() => {
+    if (isOpen) {
+        dispatch(getSuppliersAsync({ page: 1, limit: 100 }));
+    }
+}, [isOpen, dispatch]);
     const handleChange = (field: keyof Omit<CreateProductDevelopmentPayload, 'documents' | 'createdBy' | 'companyId'>, value: string | number) => {  // Optional fields like createdBy/companyId not in form
         setProductData((prev: ProductState) => ({ ...prev, [field]: value }));
         setErrors((prev: Errors) => ({ ...prev, [field]: undefined }));
@@ -110,7 +132,7 @@ const AddProductDevelopmentModal: React.FC<AddProductDevelopmentModalProps> = ({
         const newDocumentErrors: DocError[] = Array(productData.documents?.length || 0).fill({});
 
         // Validate main fields
-        if (!productData.vendor) newErrors.vendor = 'Required';
+        if (!productData.vendorId) newErrors.vendor = 'Required';
         if (!productData.destinationCountry) newErrors.destinationCountry = 'Required';
         if (!productData.brand) newErrors.brand = 'Required';
         if (!productData.originalSamplesAvailable) newErrors.originalSamplesAvailable = 'Required';
@@ -209,16 +231,35 @@ const AddProductDevelopmentModal: React.FC<AddProductDevelopmentModalProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                         <div className="space-y-4">
                             <div className="flex flex-col space-y-1">
-                                <p className="text-sm font-medium">Vendor</p>
-                                <div className={`bg-gray-100 rounded-md px-3 py-2 ${errors.vendor ? 'border border-red-500' : ''}`}>
-                                    <input
-                                        type="text"
-                                        className="bg-transparent outline-none w-full text-sm px-1"
-                                        value={productData.vendor}
-                                        onChange={(e) => handleChange('vendor', e.target.value)}
-                                    />
-                                </div>
-                            </div>
+    <p className="text-sm font-medium">Vendor</p>
+    <div className={`bg-gray-100 rounded-md px-3 ${errors.vendor ? 'border border-red-500' : ''}`}>
+        <Select
+            value={productData.vendorId || productData.vendor}  // Use vendorId if set, fallback to vendor (name)
+            onValueChange={(value) => {
+                const selectedUser = allUsers.find(u => u._id === value);
+                if (selectedUser) {
+                    setProductData(prev => ({
+                        ...prev,
+                        vendorId: value,  // Set the user _id
+                        vendor: selectedUser.name  // Set vendor to user.name for compatibility
+                    }));
+                    setErrors(prev => ({ ...prev, vendor: undefined }));  // Clear error
+                }
+            }}
+        >
+            <SelectTrigger className="bg-transparent border-0 outline-none w-full text-sm px-1">
+                <SelectValue placeholder="Select vendor user" />
+            </SelectTrigger>
+            <SelectContent>
+                {allUsers.map((user) => (
+                    <SelectItem key={user._id} value={user._id}>
+                        {user.name} - {user.companyName} ({user.priority})
+                    </SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+    </div>
+</div>
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium">Destination Country</p>
                                 <div className={`bg-gray-100 rounded-md px-3 ${errors.destinationCountry ? 'border border-red-500' : ''}`}>

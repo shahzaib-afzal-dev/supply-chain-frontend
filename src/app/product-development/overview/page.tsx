@@ -28,6 +28,7 @@ function ProductContent() {
   const productsForInit = useAppSelector(selectProductDevelopments) || [];
 
   const mappedProducts: ProductItem[] = filteredProducts.map((pd: ProductDevelopment) => ({
+    vendorId: pd.vendorId || '',
     _id: pd._id,
     name: pd.vendor,
     accountable: {

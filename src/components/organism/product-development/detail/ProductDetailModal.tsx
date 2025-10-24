@@ -40,6 +40,11 @@ import { Doc } from '@/store/modules/product/types'
 import { getCountries } from '@/utils/locationData';
 import { Flag } from 'lucide-react';
 // import { formatDate } from '@/utils/Calculations'; 
+import { useSelector } from 'react-redux';
+import { getSuppliersAsync } from '@/store/modules/suppliers/thunks';
+import { selectSuppliers } from '@/store/modules/suppliers/selectors';
+import { SupplierUser } from '@/store/modules/suppliers/types';
+
 
 interface ProductDetailModalProps {
     isOpen: boolean
@@ -65,7 +70,7 @@ interface Attachment {
 }
 
 export default function ProductDetailModal({ isOpen, onClose, product, onProductUpdate }: ProductDetailModalProps) {
-    const [localProduct, setLocalProduct] = useState<ProductItem>({
+    const [localProduct, setLocalProduct] = useState<ProductItem & { vendorId: string }>({
         ...product,
         description: product.description || '',
         notes: product.notes || '',
@@ -75,7 +80,8 @@ export default function ProductDetailModal({ isOpen, onClose, product, onProduct
         companyId: product.companyId || '',
         createdAt: product.createdAt || '',
         updatedAt: product.updatedAt || '',
-    })
+        vendorId: product.vendorId || '',
+    });
     const [commentText, setCommentText] = useState("")
     const [activeTab, setActiveTab] = useState<"comments" | "activity">("activity")
     const [showComments, setShowComments] = useState(false)
@@ -94,6 +100,16 @@ export default function ProductDetailModal({ isOpen, onClose, product, onProduct
     const dispatch = useAppDispatch()
     const [availableCountries, setAvailableCountries] = useState<{ id: string; name: string }[]>([]);
 
+
+    const suppliers = useSelector(selectSuppliers);
+
+    interface ExtendedSupplierUser extends SupplierUser {
+        companyName: string;
+    }
+
+    const allUsers: ExtendedSupplierUser[] = suppliers.flatMap(supplier =>
+        supplier.supplierUsers.map(user => ({ ...user, companyName: supplier.companyName }))
+    );
 
     const [comments, setComments] = useState<Comment[]>([
         {
@@ -141,54 +157,71 @@ export default function ProductDetailModal({ isOpen, onClose, product, onProduct
         setAvailableCountries(countries);
     }, []);
 
+    useEffect(() => {
+        if (isOpen) {
+            dispatch(getSuppliersAsync({ page: 1, limit: 100 }));
+            console.log(selectSuppliers)
+        }
+    }, [isOpen, dispatch]);
+
+
+    useEffect(() => {
+        if (allUsers.length > 0 && localProduct.name && !localProduct.vendorId) {
+            const matchingUser = allUsers.find(u => u.name === localProduct.name);
+            if (matchingUser) {
+                setLocalProduct(prev => ({ ...prev, vendorId: matchingUser._id }));
+            }
+        }
+    }, [allUsers, localProduct.name, localProduct.vendorId]);
+
     // Handle emoji selection
     const handleEmojiSelect = (emojiData: { emoji: string }) => {
         setCommentText((prev) => prev + emojiData.emoji)
         setShowEmojiPicker(false)
     }
 
- const formatDateForInput = (dateString: string): string => {
-  if (!dateString) return '';
-  
-  try {
-    // If it's in DD-MM-YYYY format, convert to YYYY-MM-DD for input
-    if (dateString.includes('-') && dateString.length === 10) {
-      const [day, month, year] = dateString.split('-');
-      if (day.length === 2 && month.length === 2 && year.length === 4) {
-        return `${year}-${month}-${day}`;
-      }
-    }
-    
-    // If it's an ISO string or other format, try to parse it
-    const date = new Date(dateString);
-    if (!isNaN(date.getTime())) {
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const day = String(date.getDate()).padStart(2, '0');
-      return `${year}-${month}-${day}`;
-    }
-    
-    return '';
-  } catch {
-    return '';
-  }
-};
+    const formatDateForInput = (dateString: string): string => {
+        if (!dateString) return '';
 
-const formatDateForBackend = (dateString: string): string => {
-  if (!dateString) return '';
-  
-  try {
-    // Convert from YYYY-MM-DD (input format) to DD-MM-YYYY for storage
-    // This matches what your backend seems to expect based on the error
-    if (dateString.includes('-') && dateString.length === 10) {
-      const [year, month, day] = dateString.split('-');
-      return `${day}-${month}-${year}`;
-    }
-    return dateString;
-  } catch {
-    return dateString;
-  }
-};
+        try {
+            // If it's in DD-MM-YYYY format, convert to YYYY-MM-DD for input
+            if (dateString.includes('-') && dateString.length === 10) {
+                const [day, month, year] = dateString.split('-');
+                if (day.length === 2 && month.length === 2 && year.length === 4) {
+                    return `${year}-${month}-${day}`;
+                }
+            }
+
+            // If it's an ISO string or other format, try to parse it
+            const date = new Date(dateString);
+            if (!isNaN(date.getTime())) {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+
+            return '';
+        } catch {
+            return '';
+        }
+    };
+
+    const formatDateForBackend = (dateString: string): string => {
+        if (!dateString) return '';
+
+        try {
+            // Convert from YYYY-MM-DD (input format) to DD-MM-YYYY for storage
+            // This matches what your backend seems to expect based on the error
+            if (dateString.includes('-') && dateString.length === 10) {
+                const [year, month, day] = dateString.split('-');
+                return `${day}-${month}-${year}`;
+            }
+            return dateString;
+        } catch {
+            return dateString;
+        }
+    };
 
     // Handle file selection
     const handleFileSelect = (files: File[]) => {
@@ -268,73 +301,73 @@ const formatDateForBackend = (dateString: string): string => {
     }
 
     const handleSave = async () => {
-    if (!localProduct._id) return
-    setUpdating(true)
-    try {
-        // Convert deadline to proper format for backend
-        let formattedDeadline = '';
-        if (localProduct.deadline) {
-            try {
-                // If it's already in DD-MM-YYYY format, convert to ISO
-                if (localProduct.deadline.includes('-') && localProduct.deadline.length === 10) {
-                    const [day, month, year] = localProduct.deadline.split('-');
-                    // Create proper Date object and convert to ISO string
-                    const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-                    if (!isNaN(date.getTime())) {
-                        formattedDeadline = date.toISOString();
+        if (!localProduct._id) return
+        setUpdating(true)
+        try {
+            // Convert deadline to proper format for backend
+            let formattedDeadline = '';
+            if (localProduct.deadline) {
+                try {
+                    // If it's already in DD-MM-YYYY format, convert to ISO
+                    if (localProduct.deadline.includes('-') && localProduct.deadline.length === 10) {
+                        const [day, month, year] = localProduct.deadline.split('-');
+                        // Create proper Date object and convert to ISO string
+                        const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+                        if (!isNaN(date.getTime())) {
+                            formattedDeadline = date.toISOString();
+                        } else {
+                            formattedDeadline = localProduct.deadline;
+                        }
                     } else {
-                        formattedDeadline = localProduct.deadline;
+                        // Try to parse as is
+                        const date = new Date(localProduct.deadline);
+                        if (!isNaN(date.getTime())) {
+                            formattedDeadline = date.toISOString();
+                        } else {
+                            formattedDeadline = localProduct.deadline;
+                        }
                     }
-                } else {
-                    // Try to parse as is
-                    const date = new Date(localProduct.deadline);
-                    if (!isNaN(date.getTime())) {
-                        formattedDeadline = date.toISOString();
-                    } else {
-                        formattedDeadline = localProduct.deadline;
-                    }
+                } catch (error) {
+                    console.error('Error formatting deadline:', error);
+                    formattedDeadline = localProduct.deadline;
                 }
-            } catch (error) {
-                console.error('Error formatting deadline:', error);
-                formattedDeadline = localProduct.deadline;
             }
-        }
 
-        const payload = {
-            vendor: localProduct.name,
-            destinationCountry: localProduct.country,
-            brand: localProduct.brand,
-            originalSamplesAvailable: localProduct.originalSamples as 'Yes' | 'No' | 'Partial',
-            retailOrOnline: localProduct.retailOrOnline as 'Retail' | 'Online' | 'Both',
-            accountable: localProduct.accountable.name,
-            status: localProduct.status as 'Pending' | 'In Progress' | 'Completed' | 'On Hold' | 'Cancelled',
-            reference1: localProduct.reference1,
-            reference2: localProduct.reference2,
-            deadline: formattedDeadline, // Use the properly formatted deadline
-            type: localProduct.type as 'Legenda' | 'Priority 1' | 'Priority 2' | 'Priority 3' | 'Priority 4' | 'Priority 5' | 'Priority 6' | 'Worked out but Prices',
-            description: localProduct.description,
-            notes: localProduct.notes,
-            progress: localProduct.progress,
+            const payload = {
+                vendor: localProduct.name,
+                destinationCountry: localProduct.country,
+                brand: localProduct.brand,
+                originalSamplesAvailable: localProduct.originalSamples as 'Yes' | 'No' | 'Partial',
+                retailOrOnline: localProduct.retailOrOnline as 'Retail' | 'Online' | 'Both',
+                accountable: localProduct.accountable.name,
+                status: localProduct.status as 'Pending' | 'In Progress' | 'Completed' | 'On Hold' | 'Cancelled',
+                reference1: localProduct.reference1,
+                reference2: localProduct.reference2,
+                deadline: formattedDeadline, // Use the properly formatted deadline
+                type: localProduct.type as 'Legenda' | 'Priority 1' | 'Priority 2' | 'Priority 3' | 'Priority 4' | 'Priority 5' | 'Priority 6' | 'Worked out but Prices',
+                description: localProduct.description,
+                notes: localProduct.notes,
+                progress: localProduct.progress,
+            }
+
+            console.log('Sending payload:', payload); // For debugging
+
+            await dispatch(updateProductDevelopmentAsync({ id: localProduct._id, payload })).unwrap()
+            toast.success('Product updated successfully!', { autoClose: 3000, position: 'top-right' })
+            // Refresh list
+            await dispatch(getProductDevelopmentsAsync({ page: 1, limit: 100 }))
+            onProductUpdate(localProduct)
+            onClose()
+        } catch (error: unknown) {
+            let errorMessage = 'Failed to update product. Please try again.'
+            if (error instanceof Error) errorMessage = error.message
+            else if (typeof error === 'string') errorMessage = error
+            else if (error && typeof error === 'object' && 'message' in error) errorMessage = (error as { message: string }).message
+            toast.error(errorMessage, { autoClose: 3000, position: 'top-right' })
+        } finally {
+            setUpdating(false)
         }
-        
-        console.log('Sending payload:', payload); // For debugging
-        
-        await dispatch(updateProductDevelopmentAsync({ id: localProduct._id, payload })).unwrap()
-        toast.success('Product updated successfully!', { autoClose: 3000, position: 'top-right' })
-        // Refresh list
-        await dispatch(getProductDevelopmentsAsync({ page: 1, limit: 100 }))
-        onProductUpdate(localProduct)
-        onClose()
-    } catch (error: unknown) {
-        let errorMessage = 'Failed to update product. Please try again.'
-        if (error instanceof Error) errorMessage = error.message
-        else if (typeof error === 'string') errorMessage = error
-        else if (error && typeof error === 'object' && 'message' in error) errorMessage = (error as { message: string }).message
-        toast.error(errorMessage, { autoClose: 3000, position: 'top-right' })
-    } finally {
-        setUpdating(false)
     }
-}
 
     const handleInsertContent = (type: string, content?: string) => {
         if (content) {
@@ -476,16 +509,27 @@ const formatDateForBackend = (dateString: string): string => {
                             <div className="flex items-center gap-2">
                                 <span className="w-32 text-sm font-medium">Vendor:</span>
                                 <Select
-                                    value={localProduct.name}
-                                    onValueChange={(value) => handleFieldChange("name", value)}
+                                    value={localProduct.vendorId || localProduct.name}  // Use vendorId if set (user _id), fallback to name for old data
+                                    onValueChange={(value) => {
+                                        const selectedUser = allUsers.find(u => u._id === value);
+                                        if (selectedUser) {
+                                            setLocalProduct({
+                                                ...localProduct,
+                                                vendorId: value,  // Set the user _id
+                                                name: selectedUser.name  // Set name to user.name for display/compatibility
+                                            });
+                                        }
+                                    }}
                                 >
                                     <SelectTrigger className="flex-1">
-                                        <SelectValue placeholder="Select vendor" />
+                                        <SelectValue placeholder="Select vendor user" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="Guangzhou Textile, Ltd">Guangzhou Textile, Ltd</SelectItem>
-                                        <SelectItem value="Shanghai Electronics Co.">Shanghai Electronics Co.</SelectItem>
-                                        <SelectItem value="Shenzhen Tech Ltd">Shenzhen Tech Ltd</SelectItem>
+                                        {allUsers.map((user) => (
+                                            <SelectItem key={user._id} value={user._id}>
+                                                {user.name} - {user.companyName} ({user.priority})
+                                            </SelectItem>
+                                        ))}
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -513,7 +557,7 @@ const formatDateForBackend = (dateString: string): string => {
                             <div className="flex items-center gap-2">
                                 <span className="w-32 text-sm font-medium">Brand:</span>
                                 <input
-                                    className="flex-1"
+                                    className="flex-1 h-10 py-2 px-3 border rounded-md"
                                     value={localProduct.brand}
                                     onChange={(e) => handleFieldChange("brand", e.target.value)}
                                     placeholder="Enter Brand"
@@ -560,7 +604,7 @@ const formatDateForBackend = (dateString: string): string => {
                             <div className="flex items-center gap-2">
                                 <span className="w-32 text-sm font-medium">Accountable:</span>
                                 <input
-                                    className="flex-1"
+                                    className="flex-1 h-10 py-2 px-3 border rounded-md"
                                     value={localProduct.accountable.name}
                                     onChange={(e) => handleAccountableChange('name', e.target.value)}
                                     placeholder="Person Name"
@@ -569,7 +613,7 @@ const formatDateForBackend = (dateString: string): string => {
                             <div className="flex items-center gap-2">
                                 <span className="w-32 text-sm font-medium">Department:</span>
                                 <input
-                                    className="flex-1"
+                                    className="flex-1 h-10 py-2 px-3 border rounded-md"
                                     value={localProduct.accountable.department}
                                     onChange={(e) => handleAccountableChange('department', e.target.value)}
                                     placeholder="Department"
@@ -629,7 +673,7 @@ const formatDateForBackend = (dateString: string): string => {
                             <div className="flex items-center gap-2">
                                 <span className="w-32 text-sm font-medium">Reference 1:</span>
                                 <input
-                                    className="flex-1"
+                                    className="flex-1 h-10 py-2 px-3 border rounded-md"
                                     value={localProduct.reference1}
                                     onChange={(e) => handleFieldChange("reference1", e.target.value)}
                                     placeholder="Enter Reference 1"
@@ -638,7 +682,7 @@ const formatDateForBackend = (dateString: string): string => {
                             <div className="flex items-center gap-2">
                                 <span className="w-32 text-sm font-medium">Reference 2:</span>
                                 <input
-                                    className="flex-1"
+                                    className="flex-1 h-10 py-2 px-3 border rounded-md"
                                     value={localProduct.reference2}
                                     onChange={(e) => handleFieldChange("reference2", e.target.value)}
                                     placeholder="Enter Reference 2"
@@ -646,33 +690,33 @@ const formatDateForBackend = (dateString: string): string => {
                             </div>
                         </div>
                     </div>
-                   {/* Deadline and Progress */}
-<div className="mb-6">
-  <h3 className="mb-2 text-sm font-medium text-gray-700">Deadline and Progress</h3>
-  <div className="space-y-2 rounded-xl border bg-white p-3">
-    <div className="flex items-center gap-2">
-      <span className="w-32 text-sm font-medium">Deadline:</span>
-      <input
-        type="date"
-        className="flex-1"
-        value={formatDateForInput(localProduct.deadline)}
-        onChange={(e) => handleFieldChange("deadline", formatDateForBackend(e.target.value))}
-      />
-    </div>
-    <div className="flex items-center gap-2">
-      <span className="w-32 text-sm font-medium">Progress:</span>
-      <input
-        type="number"
-        className="flex-1"
-        value={localProduct.progress}
-        onChange={(e) => handleFieldChange("progress", parseInt(e.target.value) || 0)}
-        min={0}
-        max={100}
-        placeholder="0-100"
-      />
-    </div>
-  </div>
-</div>
+                    {/* Deadline and Progress */}
+                    <div className="mb-6">
+                        <h3 className="mb-2 text-sm font-medium text-gray-700">Deadline and Progress</h3>
+                        <div className="space-y-2 rounded-xl border bg-white p-3">
+                            <div className="flex items-center gap-2">
+                                <span className="w-32 text-sm font-medium">Deadline:</span>
+                                <input
+                                    type="date"
+                                    className="flex-1 h-10 py-2 px-3 border rounded-md"
+                                    value={formatDateForInput(localProduct.deadline)}
+                                    onChange={(e) => handleFieldChange("deadline", formatDateForBackend(e.target.value))}
+                                />
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <span className="w-32 text-sm font-medium">Progress:</span>
+                                <input
+                                    type="number"
+                                    className="flex-1 h-10 py-2 px-3 border rounded-md"
+                                    value={localProduct.progress}
+                                    onChange={(e) => handleFieldChange("progress", parseInt(e.target.value) || 0)}
+                                    min={0}
+                                    max={100}
+                                    placeholder="0-100"
+                                />
+                            </div>
+                        </div>
+                    </div>
                     {/* Description and Notes */}
                     <div className="mb-6">
                         <h3 className="mb-2 text-sm font-medium text-gray-700">Description and Notes</h3>

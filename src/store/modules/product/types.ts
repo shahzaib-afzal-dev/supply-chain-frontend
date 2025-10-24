@@ -23,6 +23,7 @@ export interface Doc {
 
 export interface ProductDevelopment {
   _id: string
+  vendorId?: string
   vendor: string
   destinationCountry: string
   brand: string

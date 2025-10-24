@@ -1,4 +1,6 @@
 'use client'
+
+import { useEffect } from 'react';
 import {
   Select,
   SelectContent,
@@ -10,16 +12,16 @@ import { Button } from '@/components/ui/button'
 import {
   // AlertTriangle,
   AudioLines,
-  Calendar,
-  ChevronDown,
+  // Calendar,
+  // ChevronDown,
   ChevronRight,
   Edit,
   FileDown,
-  FileUp,
+  // FileUp,
   Filter,
   Flag,
   GripVertical,
-  MapPin,
+  // MapPin,
   MoreHorizontal,
   Plus,
   Search,
@@ -45,20 +47,24 @@ import googlesvg from '@/assets/productDevelopment/googleDrive.svg'
 import onesvg from '@/assets/productDevelopment/oneDrive.svg'
 import dropboxsvg from '@/assets/productDevelopment/dropbox.svg'
 import BellNotificationPopover from '../BellNotification'
+import { getCountries } from '@/utils/locationData';
+import ExportButton from '../Export';
+import { Supplier } from '@/store/modules/suppliers/types';
 
 export default function SupplierDatabaseHeader() {
-  const { 
-    priorityFilter, 
-    setPriorityFilter, 
-    // statusFilter, 
-    // setStatusFilter, 
-    // countryFilter, 
-    // setCountryFilter, 
-    searchTerm, 
+  const {
+    priorityFilter,
+    setPriorityFilter,
+    // statusFilter,
+    setStatusFilter,
+    countryFilter,
+    setCountryFilter,
+    searchTerm,
     setSearchTerm,
-    clearFilters 
+    clearFilters,
+    filteredSuppliers
   } = useSupplierFilter()
-  
+
   const [columns, setColumns] = useState([
     { id: 'vendor-id', name: 'Vendor ID', visible: true },
     { id: 'vendor', name: 'Vendor', visible: true },
@@ -74,13 +80,39 @@ export default function SupplierDatabaseHeader() {
   const [showAddInput, setShowAddInput] = useState(false)
   const [isPopoverOpen, setIsPopoverOpen] = useState(false)
   const [isColumnPopoverOpen, setIsColumnPopoverOpen] = useState(false)
+
+  type StatusType = '' | 'Active' | 'Inactive' | 'Pending';  // Adjust based on your supplier statuses
+  const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
+  const [tempFilters, setTempFilters] = useState<{
+    vendor: string;
+    contact: string;
+    id: string;
+    address: string;
+    date: string;
+    status: StatusType;
+  }>({
+    vendor: '',
+    contact: '',
+    id: '',
+    address: '',
+    date: '',
+    status: '',
+  });
+  const [activeFilters, setActiveFilters] = useState<{ id: string; name: string }[]>([]);  // For displaying chips
   // Filter states
-  const [activeFilters, setActiveFilters] = useState([
-    { id: 'address', name: 'By Address' },
-    { id: 'contact', name: 'By Contact' },
-    { id: 'id', name: 'By ID' },
-    { id: 'country', name: 'By Country' }
-  ])
+  // const [activeFilters, setActiveFilters] = useState([
+  //   { id: 'address', name: 'By Address' },
+  //   { id: 'contact', name: 'By Contact' },
+  //   { id: 'id', name: 'By ID' },
+  //   { id: 'country', name: 'By Country' }
+  // ])
+
+  const [availableCountries, setAvailableCountries] = useState<{ id: string; name: string }[]>([]);
+
+  useEffect(() => {
+    const countries = getCountries();
+    setAvailableCountries(countries);
+  }, []);
   const toggleColumnVisibility = (columnId: string) => {
     setColumns(
       columns.map(col =>
@@ -104,28 +136,28 @@ export default function SupplierDatabaseHeader() {
   const removeColumn = (columnId: string) => {
     setColumns(columns.filter(col => col.id !== columnId))
   }
-  const removeFilter = (filterId: string) => {
-    setActiveFilters(activeFilters.filter(filter => filter.id !== filterId))
-  }
+  // const removeFilter = (filterId: string) => {
+  //   setActiveFilters(activeFilters.filter(filter => filter.id !== filterId))
+  // }
 
-  const clearAllFilters = () => {
-    setActiveFilters([])
-    clearFilters() // Clear context filters as well
-  }
+  // const clearAllFilters = () => {
+  //   setActiveFilters([])
+  //   clearFilters() // Clear context filters as well
+  // }
   return (
     <div>
       {/* <Image src={MapImage3} alt='Map' className='w-full rounded-3xl' /> */}
-         <Image
-          src={MapImage3}
-          alt='Map'
-          width={1200}
-          height={600}
-          quality={75}
-          priority
-          placeholder="blur"
-          blurDataURL="/placeholder.svg"
-          className='w-full rounded-3xl'
-        />
+      <Image
+        src={MapImage3}
+        alt='Map'
+        width={1200}
+        height={600}
+        quality={75}
+        priority
+        placeholder="blur"
+        blurDataURL="/placeholder.svg"
+        className='w-full rounded-3xl'
+      />
 
       <div className='sideBar mb-8 mt-4 w-full rounded-xl p-3 sm:p-4'>
         {/* Header */}
@@ -145,41 +177,31 @@ export default function SupplierDatabaseHeader() {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            <Select defaultValue='us'>
+            <Select
+              value={countryFilter ?? 'all'}
+              onValueChange={(v) => {
+                const value = v === 'all' ? '' : v;
+                setCountryFilter(value);
+              }}
+            >
               <SelectTrigger className='h-10 w-full rounded-3xl bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-[130px]'>
-                <SelectValue />
+                <SelectValue placeholder="Filter By Country" />
               </SelectTrigger>
-              <SelectContent className='productdevelopmentpopup'>
-                <SelectItem value='us'>
+              <SelectContent className='productdevelopmentpopup hover:cursor-pointer'>
+                <SelectItem value='all'>
                   <div className='flex items-center gap-2'>
                     <Flag className='h-3 w-4 fill-current' />
-                    United State
+                    All
                   </div>
                 </SelectItem>
-                <SelectItem value='ch'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-3 w-4 fill-current' />
-                    China
-                  </div>
-                </SelectItem>
-                <SelectItem value='ca'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-3 w-4 fill-current' />
-                    Canada
-                  </div>
-                </SelectItem>
-                <SelectItem value='gr'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-3 w-4 fill-current' />
-                    Germany
-                  </div>
-                </SelectItem>
-                <SelectItem value='uk'>
-                  <div className='flex items-center gap-2'>
-                    <Flag className='h-3 w-4 fill-current' />
-                    United Kingdom
-                  </div>
-                </SelectItem>
+                {availableCountries.map((countryItem) => (
+                  <SelectItem key={countryItem.id} value={countryItem.id}>
+                    <div className='flex items-center gap-2'>
+                      <Flag className='h-3 w-4 fill-current' />
+                      {countryItem.name}
+                    </div>
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -210,7 +232,7 @@ export default function SupplierDatabaseHeader() {
               </Select>
             </div>
             <div className='flex gap-2 overflow-x-auto'>
-              <Popover>
+              <Popover open={isAdvancedOpen} onOpenChange={setIsAdvancedOpen}>
                 <PopoverTrigger asChild>
                   <Button
                     variant='outline'
@@ -221,11 +243,11 @@ export default function SupplierDatabaseHeader() {
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
-                  className='productdevelopmentpopup w-80 p-0 text-[#012F53] md:w-96'
+                  className='productdevelopmentpopup h-fit w-80 overflow-y-auto p-0 text-[#012F53] md:h-[500px] md:w-96'
                   align='center'
                 >
                   <div className='p-4'>
-                    <div className='mb-6 flex items-center justify-between'>
+                    <div className='flex items-center justify-between'>
                       <h3 className='font-semibold'>Advanced Filters</h3>
                       <Button
                         variant='link'
@@ -236,98 +258,68 @@ export default function SupplierDatabaseHeader() {
                     </div>
                     <div className='space-y-4'>
                       <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Filter By Name
-                        </Label>
-                        <Select>
+                        <Label className='mb-2 block text-sm font-medium'>Filter By Name</Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Name'
+                          value={tempFilters.vendor}
+                          onChange={(e) => setTempFilters({ ...tempFilters, vendor: e.target.value })}
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>Filter By ID</Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter ID'
+                          value={tempFilters.id}
+                          onChange={(e) => setTempFilters({ ...tempFilters, id: e.target.value })}
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>Filter By Contact</Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Contact'
+                          value={tempFilters.contact}
+                          onChange={(e) => setTempFilters({ ...tempFilters, contact: e.target.value })}
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>Filter By Address</Label>
+                        <input
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          placeholder='Enter Address'
+                          value={tempFilters.address}
+                          onChange={(e) => setTempFilters({ ...tempFilters, address: e.target.value })}
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>Filter By Date</Label>
+                        <input
+                          type='date'
+                          className='w-full rounded-lg bg-white p-2 pl-4'
+                          value={tempFilters.date}
+                          onChange={(e) => setTempFilters({ ...tempFilters, date: e.target.value })}
+                        />
+                      </div>
+                      <div>
+                        <Label className='mb-2 block text-sm font-medium'>Filter By Status</Label>
+                        <Select
+                          value={tempFilters.status === '' ? 'all' : tempFilters.status}
+                          onValueChange={(v: StatusType | 'all') => {
+                            const value = v === 'all' ? '' : v;
+                            setTempFilters({ ...tempFilters, status: value });
+                            setStatusFilter(value);  // Update context directly if needed
+                          }}
+                        >
                           <SelectTrigger className='rounded-lg bg-white'>
-                            <SelectValue placeholder='Select' />
+                            <SelectValue placeholder='Select Status' />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value='name1'>
-                              Supplier Name 1
-                            </SelectItem>
-                            <SelectItem value='name2'>
-                              Supplier Name 2
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Filter By ID
-                        </Label>
-                        <Select>
-                          <SelectTrigger className='rounded-lg bg-white'>
-                            <SelectValue placeholder='Select' />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value='id1'>ID-001</SelectItem>
-                            <SelectItem value='id2'>ID-002</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Filter By Contact
-                        </Label>
-                        <Select>
-                          <SelectTrigger className='rounded-lg bg-white'>
-                            <SelectValue placeholder='Select' />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value='contact1'>Contact 1</SelectItem>
-                            <SelectItem value='contact2'>Contact 2</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Filter By Address
-                        </Label>
-                        <div className='relative'>
-                          <MapPin className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
-                          <input
-                            className='w-full rounded-lg bg-white p-2 pl-10'
-                            placeholder='Address'
-                          />
-                          <ChevronDown className='absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
-                        </div>
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Filter By Date
-                        </Label>
-                        <div className='relative'>
-                          <Calendar className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
-                          <input
-                            className='w-full rounded-lg bg-white p-2 pl-10'
-                            placeholder='23 Jan, 2025'
-                          />
-                          <ChevronDown className='absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
-                        </div>
-                      </div>
-                      <div>
-                        <Label className='mb-2 block text-sm font-medium'>
-                          Filter By Country
-                        </Label>
-                        <Select defaultValue='us'>
-                          <SelectTrigger className='rounded-lg bg-white'>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value='us'>
-                              <div className='flex items-center gap-2'>
-                                <Flag className='h-4 w-4 fill-current' />
-                                United State
-                              </div>
-                            </SelectItem>
-                            <SelectItem value='uk'>
-                              <div className='flex items-center gap-2'>
-                                <Flag className='h-4 w-4 fill-current' />
-                                United Kingdom
-                              </div>
-                            </SelectItem>
+                            <SelectItem value='all'>All</SelectItem>
+                            <SelectItem value='Active'>Active</SelectItem>
+                            <SelectItem value='Inactive'>Inactive</SelectItem>
+                            <SelectItem value='Pending'>Pending</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -352,7 +344,10 @@ export default function SupplierDatabaseHeader() {
                                   variant='ghost'
                                   size='icon'
                                   className='h-4 w-4 rounded-full hover:bg-blue-200'
-                                  onClick={() => removeFilter(filter.id)}
+                                  onClick={() => {
+                                    setActiveFilters(activeFilters.filter(f => f.id !== filter.id));
+                                    // Clear corresponding temp filter if needed
+                                  }}
                                 >
                                   <X className='h-3 w-3' />
                                 </Button>
@@ -370,12 +365,29 @@ export default function SupplierDatabaseHeader() {
                         <Button
                           variant='link'
                           className='flex h-auto items-center gap-1 p-0 text-sm text-red-600'
-                          onClick={clearAllFilters}
+                          onClick={() => {
+                            clearFilters();
+                            setActiveFilters([]);
+                            setTempFilters({ vendor: '', contact: '', id: '', address: '', date: '', status: '' });
+                          }}
                         >
                           <Trash2 className='h-4 w-4' />
                           Clear All Filters
                         </Button>
-                        <Button className='sideBar rounded-lg px-6 py-2 text-white'>
+                        <Button
+                          className='sideBar rounded-lg px-6 py-2 text-white'
+                          onClick={() => {
+                            // Apply to context (add setters in context if needed)
+                            // For example: setVendorFilter(tempFilters.vendor); etc.
+                            // Update active filters based on non-empty values
+                            const newActive = [];
+                            if (tempFilters.vendor) newActive.push({ id: 'vendor', name: 'By Name' });
+                            if (tempFilters.id) newActive.push({ id: 'id', name: 'By ID' });
+                            // ... add for others
+                            setActiveFilters(newActive);
+                            setIsAdvancedOpen(false);
+                          }}
+                        >
                           Apply Filters
                         </Button>
                       </div>
@@ -521,11 +533,10 @@ export default function SupplierDatabaseHeader() {
                           >
                             <GripVertical className='h-4 w-4' />
                             <Label
-                              className={`flex-1 cursor-pointer text-sm font-medium ${
-                                column.visible
-                                  ? 'text-[#012F53]'
-                                  : 'text-gray-500'
-                              }`}
+                              className={`flex-1 cursor-pointer text-sm font-medium ${column.visible
+                                ? 'text-[#012F53]'
+                                : 'text-gray-500'
+                                }`}
                             >
                               {column.name}
                             </Label>
@@ -729,11 +740,12 @@ export default function SupplierDatabaseHeader() {
                   </div>
                 </PopoverContent>
               </Popover>
-              <Select value={priorityFilter || undefined} onValueChange={(value) => setPriorityFilter(value || null)}>
+              <Select value={priorityFilter || 'all'} onValueChange={(value) => setPriorityFilter(value === 'all' ? null : value)}>
                 <SelectTrigger className='h-10 w-full rounded-3xl bg-white text-sm font-medium sm:flex-shrink sm:flex-grow-0 min-[640px]:w-[130px]'>
                   <SelectValue placeholder='Filter By Priority' />
                 </SelectTrigger>
                 <SelectContent className='productdevelopmentpopup hover:cursor-pointer'>
+                  <SelectItem value='all'>All</SelectItem>
                   <SelectItem value='Legenda'>
                     <div className='flex items-center gap-2'>
                       <Flag className='h-4 w-4 fill-current text-[#19A600]' />
@@ -760,10 +772,32 @@ export default function SupplierDatabaseHeader() {
                 <FileDown className='h-4 w-4 flex-shrink-0' />
                 <span className='truncate'>Import</span>
               </Button>
-              <Button className='importExportBtn flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium text-blue-950 hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[80px]'>
+              <ExportButton<Supplier>
+                data={filteredSuppliers}
+                headers={[
+                  { key: '_id', label: 'ID' },
+                  { key: 'companyName', label: 'Vendor' },
+                  { key: 'email', label: 'Contact Email' },
+                  { key: 'country', label: 'Country' },
+                  { key: 'state', label: 'State' },
+                  { key: 'city', label: 'City' },
+                  { key: 'postalCode', label: 'Postal Code' },
+                  { key: 'accountCode', label: 'Account Code' },
+                  { key: 'vendorId', label: 'Vendor ID' },
+                  { key: 'defaultOrderContact', label: 'Default Order Contact' },
+                  { key: 'status', label: 'Status' },
+                  { key: 'notes', label: 'Notes' },
+                  { key: 'connectedDate', label: 'Connected Date' },
+                  { key: 'createdAt', label: 'Created At' },
+                  { key: 'updatedAt', label: 'Updated At' },
+                ]}
+                fileName={`suppliers_export_${new Date().toISOString().split('T')[0]}.csv`}
+                disabled={filteredSuppliers.length === 0}
+              />
+              {/* <Button className='importExportBtn flex h-10 w-full items-center justify-start gap-2 bg-white text-sm font-medium text-blue-950 hover:bg-gray-50 sm:flex-shrink sm:flex-grow-0 min-[640px]:w-auto min-[640px]:min-w-[80px]'>
                 <FileUp className='h-4 w-4 flex-shrink-0' />
                 <span className='truncate'>Export</span>
-              </Button>
+              </Button> */}
             </div>
           </div>
         </div>
