@@ -56,7 +56,7 @@ export default function SupplierDatabaseHeader() {
     // setCountryFilter, 
     searchTerm, 
     setSearchTerm,
-    // clearFilters 
+    clearFilters 
   } = useSupplierFilter()
   
   const [columns, setColumns] = useState([
@@ -110,6 +110,7 @@ export default function SupplierDatabaseHeader() {
 
   const clearAllFilters = () => {
     setActiveFilters([])
+    clearFilters() // Clear context filters as well
   }
   return (
     <div>

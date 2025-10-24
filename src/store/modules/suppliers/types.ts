@@ -39,6 +39,7 @@ export interface Supplier {
   postalCode: string
   email: string
   accountCode: string
+  vendorId: string
   defaultOrderContact: string
   status: string
   notes: string
@@ -47,6 +48,7 @@ export interface Supplier {
   supplierUsers: SupplierUser[]
   createdAt: string
   updatedAt: string
+  uniqueKey?: string
 }
 
 export interface SuppliersResponse {

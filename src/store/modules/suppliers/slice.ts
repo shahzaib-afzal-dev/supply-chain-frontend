@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 import { Supplier } from './types'
-import { getSuppliersAsync } from './thunks'
+import { getSuppliersAsync, updateSupplierUserPriorityAsync } from './thunks'
 
 interface SuppliersState {
   suppliers: Supplier[]
@@ -53,6 +53,27 @@ const suppliersSlice = createSlice({
         state.error = null
       })
       .addCase(getSuppliersAsync.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload as string
+      })
+      // Update user priority
+      .addCase(updateSupplierUserPriorityAsync.pending, (state) => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(updateSupplierUserPriorityAsync.fulfilled, (state, action) => {
+        state.loading = false
+        // Update the supplier user's priority in the suppliers array
+        const { userId, priority } = action.payload
+        state.suppliers = state.suppliers.map(supplier => ({
+          ...supplier,
+          supplierUsers: supplier.supplierUsers.map(user => 
+            user._id === userId ? { ...user, priority } : user
+          )
+        }))
+        state.error = null
+      })
+      .addCase(updateSupplierUserPriorityAsync.rejected, (state, action) => {
         state.loading = false
         state.error = action.payload as string
       })

@@ -7,16 +7,18 @@ import { cn } from "@/lib/utils"
 import { Check, EllipsisVertical, Plus, X } from "lucide-react"
 import { Label } from "@/components/ui/label"
 // import Image from "next/image"
-// import pksvg from "@/assets/shipment/overview/flags/Pak.svg"
-// import CHsvg from "@/assets/shipment/overview/flags/CH.svg"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useRouter } from "next/navigation"
 import MenuPopover from "../MenuPopover"
+// import pksvg from "@/assets/shipment/overview/flags/Pak.svg"
+// import CHsvg from "@/assets/shipment/overview/flags/CH.svg"
 import { useAppSelector, useAppDispatch } from '@/store/hooks'
-import { selectSuppliersByPriority } from '@/store/modules/suppliers/selectors'
-import { getSuppliersAsync } from '@/store/modules/suppliers/thunks'
+import { selectFilteredSuppliersByPriority } from '@/store/modules/suppliers/selectors'
+import { updateSupplierUserPriorityAsync } from '@/store/modules/suppliers/thunks'
 import { Supplier } from '@/store/modules/suppliers/types'
 import { toast } from 'react-toastify'
+import { useSupplierFilter } from '@/contexts/SupplierFilterContext'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 export interface SupplierItem {
   vendorId: string
@@ -35,6 +37,7 @@ export interface SupplierItem {
   // }
   country: string
   additionalInfo: string
+  uniqueKey: string
 }
 
 interface EditableSuppliersListViewProps {
@@ -52,11 +55,35 @@ export default function EditableSuppliersListView({
 }: EditableSuppliersListViewProps) {
   const dispatch = useAppDispatch()
   const router = useRouter()
+  const { searchTerm, statusFilter, countryFilter } = useSupplierFilter()
   
-  // Get suppliers from Redux store based on priority
+  // Get filtered suppliers from Redux store based on priority and filters
   const prioritySuppliers = useAppSelector((state) => 
-    selectSuppliersByPriority(state, title === "Legenda" ? "Legenda" : title === "Priority 1" ? "Legenda" : title)
+    selectFilteredSuppliersByPriority(
+      state, 
+      title === "Legenda" ? "Legenda" : title === "Priority 1" ? "Legenda" : title,
+      searchTerm,
+      statusFilter || '',
+      countryFilter || ''
+    )
   )
+
+  // Function to handle priority update
+  const handlePriorityUpdate = async (supplier: Supplier, newPriority: string) => {
+    try {
+      const userId = supplier.supplierUsers[0]?._id
+      if (!userId) {
+        toast.error('User ID not found')
+        return
+      }
+
+      await dispatch(updateSupplierUserPriorityAsync({ userId, priority: newPriority })).unwrap()
+      toast.success('Priority updated successfully')
+    } catch (error) {
+      toast.error('Failed to update priority')
+      console.error('Priority update error:', error)
+    }
+  }
   
   // Convert API suppliers to SupplierItem format
   const [suppliers, setSuppliers] = useState<SupplierItem[]>([])
@@ -65,22 +92,10 @@ export default function EditableSuppliersListView({
   const [editingSupplier, setEditingSupplier] = useState<SupplierItem | null>(null)
   const [loading, setLoading] = useState(false)
 
-  // Load suppliers on component mount
+  // Suppliers are loaded at page level, just set loading to false
   useEffect(() => {
-    const loadSuppliers = async () => {
-      setLoading(true)
-      try {
-        await dispatch(getSuppliersAsync({ page: 1, limit: 100 })).unwrap()
-      } catch (error) {
-        toast.error('Failed to load suppliers')
-        console.error('Error loading suppliers:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
-    
-    loadSuppliers()
-  }, [dispatch])
+    setLoading(false)
+  }, [])
 
   // Convert API suppliers to SupplierItem format using useMemo to prevent infinite re-renders
   const convertedSuppliers = useMemo(() => {
@@ -99,12 +114,9 @@ export default function EditableSuppliersListView({
       contactPhone: supplier.supplierUsers[0]?.phoneNumber || '+49 323 232 ...',
       address: `${supplier.city}, ${supplier.state}, ${supplier.country}`,
       category: supplier.supplierUsers[0]?.position || 'Supplier',
-      // country: {
-      //   primary: pksvg, // You can map this based on supplier.country
-      //   secondary: CHsvg,
-      // },
-      additionalInfo: supplier.notes || 'Reliable partner...',
       country: supplier.country,
+      additionalInfo: supplier.notes || 'Reliable partner...',
+      uniqueKey: supplier.uniqueKey || supplier.supplierUsers[0]?._id || supplier._id,
     }))
   }, [prioritySuppliers])
 
@@ -125,12 +137,9 @@ export default function EditableSuppliersListView({
     contactPhone: "+49 323 232 ...",
     address: "Colton road, Nz",
     category: "Colton road, Nz",
-    // country: {
-    //   primary: pksvg,
-    //   secondary: CHsvg,
-    // },
     additionalInfo: "Reliable partner...",
-    country: 'paksvg',
+    country: 'Pakistan',
+    uniqueKey: `new-supplier-${Date.now()}`,
   })
 
   // Function to open popover with default values
@@ -146,12 +155,9 @@ export default function EditableSuppliersListView({
       contactPhone: "+49 323 232 ...",
       address: "Colton road, Nz",
       category: "Colton road, Nz",
-      // country: {
-      //   primary: pksvg,
-      //   secondary: CHsvg,
-      // },
       additionalInfo: "Reliable partner...",
-      country: 'paksvg',
+      country: 'Pakistan',
+      uniqueKey: `new-supplier-${Date.now()}`,
     })
     setIsPopoverOpen(true)
   }
@@ -167,13 +173,9 @@ export default function EditableSuppliersListView({
           logo: value ? `https://avatar.iran.liara.run/public/${value.length + 30}` : "",
         },
       })
-    } else if (field === "reference2.etd") {
+    } else if (field === "country") {
       setNewSupplier({
         ...newSupplier,
-        // country: {
-        //   ...newSupplier.country,
-        //   primary: value,
-        // },
         country: value,
       })
     } else if (field === "type.status") {
@@ -247,22 +249,9 @@ export default function EditableSuppliersListView({
           logo: value ? `https://avatar.iran.liara.run/public/${value.length + 30}` : "",
         },
       })
-    } else if (field === "country.primary") {
+    } else if (field === "country") {
       setEditingSupplier({
         ...editingSupplier,
-        // country: {
-        //   ...editingSupplier.country,
-        //   primary: value,
-        // },
-        country: value,
-      })
-    } else if (field === "country.secondary") {
-      setEditingSupplier({
-        ...editingSupplier,
-        // country: {
-        //   ...editingSupplier.country,
-        //   secondary: value,
-        // },
         country: value,
       })
     } else {
@@ -290,10 +279,11 @@ export default function EditableSuppliersListView({
             <TableHead className="text-white whitespace-nowrap">CONTACT EMAIL</TableHead>
             <TableHead className="text-white whitespace-nowrap">CONTACT PHONE</TableHead>
             <TableHead className="text-white whitespace-nowrap">ADDRESS</TableHead>
-            <TableHead className="text-white whitespace-nowrap">CATEGORY</TableHead>
-            <TableHead className="text-white whitespace-nowrap">COUNTRY</TableHead>
-            <TableHead className="text-white ">ADDITIONAL INFORMATION</TableHead>
-            <TableHead className="text-white whitespace-nowrap rounded-tr-xl"></TableHead>
+                <TableHead className="text-white whitespace-nowrap">CATEGORY</TableHead>
+                <TableHead className="text-white whitespace-nowrap">COUNTRY</TableHead>
+                <TableHead className="text-white whitespace-nowrap">PRIORITY</TableHead>
+                <TableHead className="text-white ">ADDITIONAL INFORMATION</TableHead>
+                <TableHead className="text-white whitespace-nowrap rounded-tr-xl"></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -307,9 +297,9 @@ export default function EditableSuppliersListView({
               </TableCell>
             </TableRow>
           ) : suppliers && suppliers.length > 0 ? (
-            suppliers.map((supplier, index) => (
-              <TableRow
-                key={`${supplier.vendorId}-${index}`}
+                suppliers.map((supplier, index) => (
+                  <TableRow
+                    key={supplier.uniqueKey}
                 className={cn(
                   "h-[72px]",
                   index % 2 === 0 ? "bg-purple-50" : "bg-blue-50",
@@ -434,6 +424,26 @@ export default function EditableSuppliersListView({
                     )} */}
                     <div>{supplier.country}</div>
                   </div>
+                </TableCell>
+                <TableCell>
+                  <Select
+                    value={prioritySuppliers.find(p => p.accountCode === supplier.vendorId)?.supplierUsers[0]?.priority || 'Legenda'}
+                    onValueChange={(value) => {
+                      const originalSupplier = prioritySuppliers.find(p => p.accountCode === supplier.vendorId)
+                      if (originalSupplier) {
+                        handlePriorityUpdate(originalSupplier, value)
+                      }
+                    }}
+                  >
+                    <SelectTrigger className="w-32">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Legenda">Legenda</SelectItem>
+                      <SelectItem value="Priority 2">Priority 2</SelectItem>
+                      <SelectItem value="Priority 3">Priority 3</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </TableCell>
                 <TableCell className="w-12">
                   {editingIndex === index && editingSupplier ? (

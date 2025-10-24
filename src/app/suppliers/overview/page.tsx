@@ -1,13 +1,22 @@
+"use client"
 import SupplierDatabaseHeader from '@/components/organism/suppliers/Header'
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { LayoutDashboard, LayoutGrid, List } from 'lucide-react'
 import EditableSuppliersListView from '@/components/organism/suppliers/ListView'
 import SuppliersGridView from '@/components/organism/suppliers/GridView'
 import { SupplierFilterProvider } from '@/contexts/SupplierFilterContext'
 import SuppliersBoardView from '@/components/organism/suppliers/BoardView'
+import { useAppDispatch } from '@/store/hooks'
+import { getSuppliersAsync } from '@/store/modules/suppliers/thunks'
 
 export default function SupplierDatabase() {
+  const dispatch = useAppDispatch()
+
+  // Load suppliers once at page level
+  useEffect(() => {
+    dispatch(getSuppliersAsync({ page: 1, limit: 100 }))
+  }, [dispatch])
   return (
     <SupplierFilterProvider>
       <div>

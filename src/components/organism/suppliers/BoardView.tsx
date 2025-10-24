@@ -964,12 +964,11 @@
 "use client"
 
 import type React from "react"
-
+import { useEffect, useRef, useState, useMemo } from "react"
 import { Tabs, TabsContent } from "@/components/ui/tabs"
-import { ChevronRight, Ellipsis, Plus, X } from "lucide-react"
+import {  Ellipsis, Plus, X } from "lucide-react"
 import { Avatar } from "@/components/ui/avatar"
 import { AvatarImage, AvatarFallback } from "@/components/ui/avatar"
-import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import paksvg from "@/assets/shipment/overview/flags/Pak.svg"
 import chsvg from "@/assets/shipment/overview/flags/CH.svg"
@@ -977,31 +976,28 @@ import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Label } from "@/components/ui/label"
 import { useRouter } from "next/navigation"
+import { useAppSelector, useAppDispatch } from '@/store/hooks'
+import {  selectFilteredSuppliersByPriority } from '@/store/modules/suppliers/selectors'
+import {  updateSupplierUserPriorityAsync } from '@/store/modules/suppliers/thunks'
+import { Supplier } from '@/store/modules/suppliers/types'
+import { toast } from 'react-toastify'
 import MenuPopover from "../MenuPopover"
+import { useSupplierFilter } from '@/contexts/SupplierFilterContext'
 
-// Define supplier interface
-interface Supplier {
-  id: string
-  vendorId: string
-  vendor: {
-    name: string
-    logo: string
-  }
-  contactName: string
-  contactEmail: string
-  contactPhone: string
-  address: string
-  category: string
-  country: {
-    primary: string
-    secondary: string
-  }
-  additionalInfo: string
+// Helper function to get country flag
+const getCountryFlag = (country: string) => {
+  const countryLower = country.toLowerCase()
+  if (countryLower.includes('pakistan')) return paksvg
+  if (countryLower.includes('china')) return chsvg
+  if (countryLower.includes('germany')) return chsvg // You can add more flags
+  return paksvg // Default flag
 }
 
 // Define column and card types
 interface CardData {
   id: string
+  country: string
+  vendor: string
   bgColor: string
   borderColor: string
   title: string
@@ -1009,6 +1005,11 @@ interface CardData {
   status: string
   statusColor: string
   avatar: string
+  uniqueKey: string
+  address: string
+  email: string
+  category: string
+  contactName: string
 }
 
 interface ColumnData {
@@ -1020,123 +1021,99 @@ interface ColumnData {
 }
 
 export default function SuppliersBoardView() {
-  // State for drag and drop
-  const [columns, setColumns] = useState<ColumnData[]>([
+  const dispatch = useAppDispatch()
+  // const router = useRouter()
+  const [loading, setLoading] = useState(false)
+  const { searchTerm, statusFilter, countryFilter } = useSupplierFilter()
+
+  // Suppliers are loaded at page level, just set loading to false
+  useEffect(() => {
+    setLoading(false)
+  }, [])
+
+  // Get filtered suppliers by priority for each column
+  const legendaSuppliers = useAppSelector((state) => 
+    selectFilteredSuppliersByPriority(state, 'Legenda', searchTerm, statusFilter || '', countryFilter || '')
+  )
+  const priority2Suppliers = useAppSelector((state) => 
+    selectFilteredSuppliersByPriority(state, 'Priority 2', searchTerm, statusFilter || '', countryFilter || '')
+  )
+  const priority3Suppliers = useAppSelector((state) => 
+    selectFilteredSuppliersByPriority(state, 'Priority 3', searchTerm, statusFilter || '', countryFilter || '')
+  )
+
+  // Function to handle priority update
+  const handlePriorityUpdate = async (supplier: Supplier, newPriority: string) => {
+    try {
+      const userId = supplier.supplierUsers[0]?._id
+      if (!userId) {
+        toast.error('User ID not found')
+        return
+      }
+
+      await dispatch(updateSupplierUserPriorityAsync({ userId, priority: newPriority })).unwrap()
+      toast.success('Priority updated successfully')
+    } catch (error) {
+      toast.error('Failed to update priority')
+      console.error('Priority update error:', error)
+    }
+  }
+
+  // Convert API suppliers to CardData format while preserving the existing design
+  const convertSupplierToCard = (supplier: Supplier): CardData => ({
+    id: supplier.uniqueKey || supplier.supplierUsers[0]?._id || supplier._id,
+    country: supplier.country,
+    vendor: supplier.vendorId,
+    bgColor: "bg-white",
+    borderColor: "border-[#f25c54]", // Will be updated based on column
+    title: `${supplier.companyName} Productions`,
+    date: new Date(supplier.createdAt).toLocaleDateString('en-GB', { 
+      day: '2-digit', 
+      month: 'short', 
+      year: 'numeric' 
+    }).replace(/,/, "").toUpperCase(),
+    status: supplier.status === 'active' ? "Completed" : "Not Completed",
+    statusColor: supplier.status === 'active' ? "bg-[#71CD43]" : "bg-[#FF6B6B]",
+    avatar: supplier.supplierUsers[0]?.profileImage || `https://avatar.iran.liara.run/public/${supplier.companyName.length + 30}`,
+    uniqueKey: supplier.uniqueKey || supplier.supplierUsers[0]?._id || supplier._id,
+    address: `${supplier.city}, ${supplier.state}, ${supplier.country}`,
+    email: supplier.supplierUsers[0]?.email || supplier.email || 'N/A',
+    category: supplier.supplierUsers[0]?.position || 'Supplier',
+    contactName: supplier.supplierUsers[0]?.name || supplier.defaultOrderContact || 'N/A',
+  })
+
+  // Memoized columns with API data
+  const columns = useMemo(() => [
     {
-      id: "priority1",
-      title: "Priority 1",
+      id: "legenda",
+      title: "Legenda",
       bgColor: "bg-[#f25c54]",
       borderColor: "border-[#f25c54]",
-      cards: [
-        {
-          id: "noos",
-          bgColor: "bg-white",
-          borderColor: "border-[#f25c54]",
-          title: "NOOS Productions",
-          date: "23 APR 2024",
-          status: "Completed",
-          statusColor: "bg-[#71CD43]",
-          avatar: "/placeholder.svg?height=40&width=40",
-        },
-        {
-          id: "airfryer",
-          bgColor: "bg-white",
-          borderColor: "border-[#f25c54]",
-          title: "Airfryer Productions",
-          date: "23 APR 2024",
-          status: "Completed",
-          statusColor: "bg-[#71CD43]",
-          avatar: "/placeholder.svg?height=40&width=40",
-        },
-        {
-          id: "china",
-          bgColor: "bg-white",
-          borderColor: "border-[#f25c54]",
-          title: "China Productions",
-          date: "16 AUG 2024",
-          status: "Not Completed",
-          statusColor: "bg-[#71CD43]",
-          avatar: "/placeholder.svg?height=40&width=40",
-        },
-      ],
+      cards: legendaSuppliers.map(convertSupplierToCard),
     },
     {
       id: "priority2",
       title: "Priority 2",
       bgColor: "bg-[#8a7fde]",
       borderColor: "border-[#8a7fde]",
-      cards: [
-        {
-          id: "promotion",
-          bgColor: "bg-white",
-          borderColor: "border-[#8a7fde]",
-          title: "Promotion Productions",
-          date: "14 AUG 2024",
-          status: "Not Completed",
-          statusColor: "bg-[#2CC1AE]",
-          avatar: "/placeholder.svg?height=40&width=40",
-        },
-        {
-          id: "pakistan",
-          bgColor: "bg-white",
-          borderColor: "border-[#8a7fde]",
-          title: "Pakistan Productions",
-          date: "14 AUG 2024",
-          status: "Not Completed",
-          statusColor: "bg-[#2CC1AE]",
-          avatar: "/placeholder.svg?height=40&width=40",
-        },
-        {
-          id: "suitcases",
-          bgColor: "bg-white",
-          borderColor: "border-[#8a7fde]",
-          title: "Suitcases Productions",
-          date: "23 APR 2024",
-          status: "Completed",
-          statusColor: "bg-[#2CC1AE]",
-          avatar: "/placeholder.svg?height=40&width=40",
-        },
-      ],
+      cards: priority2Suppliers.map(convertSupplierToCard),
     },
     {
       id: "priority3",
       title: "Priority 3",
       bgColor: "bg-[#ffc107]",
       borderColor: "border-[#ffc107]",
-      cards: [
-        {
-          id: "textile",
-          bgColor: "bg-white",
-          borderColor: "border-[#ffc107]",
-          title: "Home Textile Productions",
-          date: "09 MAR 2024",
-          status: "Completed",
-          statusColor: "bg-[#C12C2C]",
-          avatar: "/placeholder.svg?height=40&width=40",
-        },
-        {
-          id: "bangladesh",
-          bgColor: "bg-white",
-          borderColor: "border-[#ffc107]",
-          title: "Bangladesh Productions",
-          date: "23 APR 2024",
-          status: "Completed",
-          statusColor: "bg-[#C12C2C]",
-          avatar: "/placeholder.svg?height=40&width=40",
-        },
-        {
-          id: "candles",
-          bgColor: "bg-white",
-          borderColor: "border-[#ffc107]",
-          title: "Candles Productions",
-          date: "14 AUG 2024",
-          status: "Not Completed",
-          statusColor: "bg-[#C12C2C]",
-          avatar: "/placeholder.svg?height=40&width=40",
-        },
-      ],
+      cards: priority3Suppliers.map(convertSupplierToCard),
     },
-  ])
+  ], [legendaSuppliers, priority2Suppliers, priority3Suppliers])
+
+  // State for drag and drop
+  const [columnsState, setColumnsState] = useState<ColumnData[]>(columns)
+
+  // Update columns state when API data changes
+  useEffect(() => {
+    setColumnsState(columns)
+  }, [columns])
 
   // Drag and drop state
   const [draggedCard, setDraggedCard] = useState<{
@@ -1161,7 +1138,7 @@ export default function SuppliersBoardView() {
   // State for popover and new supplier
   const [activePopoverColumn, setActivePopoverColumn] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [newSupplier, setNewSupplier] = useState<Supplier>({
+  const [newSupplier, setNewSupplier] = useState({
     id: "",
     vendorId: "1001",
     vendor: {
@@ -1173,10 +1150,11 @@ export default function SuppliersBoardView() {
     contactPhone: "+49 323 232 ...",
     address: "Colton road, Nz",
     category: "Electronics",
-    country: {
-      primary: paksvg,
-      secondary: chsvg,
-    },
+    // country: {
+    //   primary: paksvg,
+    //   secondary: chsvg,
+    // },
+    country: "pk",
     additionalInfo: "Reliable partner...",
   })
 
@@ -1250,18 +1228,20 @@ export default function SuppliersBoardView() {
     } else if (field === "country.primary") {
       setNewSupplier({
         ...newSupplier,
-        country: {
-          ...newSupplier.country,
-          primary: value,
-        },
+        // country: {
+        //   ...newSupplier.country,
+        //   primary: value,
+        // },
+        country: value,
       })
     } else if (field === "country.secondary") {
       setNewSupplier({
         ...newSupplier,
-        country: {
-          ...newSupplier.country,
-          secondary: value,
-        },
+          // country: {
+          //   ...newSupplier.country,
+          //   secondary: value,
+          // },
+        country: value,
       })
     } else {
       setNewSupplier({
@@ -1282,6 +1262,8 @@ export default function SuppliersBoardView() {
     // Create a new card from the supplier data
     const newCard: CardData = {
       id: `card${Date.now()}`,
+      country: newSupplier.country,
+      vendor: newSupplier.vendorId,
       bgColor: "bg-white",
       borderColor: columns.find((col) => col.id === activePopoverColumn)?.borderColor || "border-gray-300",
       title: `${newSupplier.vendor.name} Productions`,
@@ -1292,11 +1274,16 @@ export default function SuppliersBoardView() {
       status: "In Progress",
       statusColor: "bg-[#71CD43]",
       avatar: newSupplier.vendor.logo || `https://avatar.iran.liara.run/public/${Math.floor(Math.random() * 50) + 30}`,
+      uniqueKey: `new-card-${Date.now()}`,
+      address: newSupplier.address,
+      email: newSupplier.contactEmail,
+      category: newSupplier.category,
+      contactName: newSupplier.contactName,
     }
 
     // Add the new card to the active column
     if (activePopoverColumn) {
-      setColumns((prevColumns) => {
+      setColumnsState((prevColumns) => {
         const newColumns = [...prevColumns]
         const columnIndex = newColumns.findIndex((col) => col.id === activePopoverColumn)
 
@@ -1331,16 +1318,20 @@ export default function SuppliersBoardView() {
       contactPhone: "+49 323 232 ...",
       address: "Colton road, Nz",
       category: "Electronics",
-      country: {
-        primary: paksvg,
-        secondary: chsvg,
-      },
+      // country: {
+      //   primary: paksvg,
+      //   secondary: chsvg,
+      // },
+      country: "pk",
       additionalInfo: "Reliable partner...",
     })
   }
 
   // Function to handle drag start
   const handleDragStart = (e: React.DragEvent, cardId: string, columnId: string, index: number) => {
+    e.stopPropagation() // Prevent event bubbling
+    console.log('Drag start:', { cardId, columnId, index })
+    
     // Set the data to be transferred
     e.dataTransfer.setData("cardId", cardId)
     e.dataTransfer.setData("sourceColumnId", columnId)
@@ -1423,9 +1414,11 @@ export default function SuppliersBoardView() {
 
     const cardId = e.dataTransfer.getData("cardId")
     const sourceColumnId = e.dataTransfer.getData("sourceColumnId")
+    
+    console.log('Drop event:', { cardId, sourceColumnId, targetColumnId })
 
     // Move the card from source column to target column
-    setColumns((prevColumns) => {
+    setColumnsState((prevColumns) => {
       const newColumns = JSON.parse(JSON.stringify(prevColumns)) as ColumnData[]
 
       // Find the source and target columns
@@ -1438,8 +1431,13 @@ export default function SuppliersBoardView() {
 
       // Find the card in the source column
       const cardIndex = newColumns[sourceColumnIndex].cards.findIndex((card) => card.id === cardId)
+      
+      console.log('Looking for card with ID:', cardId)
+      console.log('Available cards in source column:', newColumns[sourceColumnIndex].cards.map(c => ({ id: c.id, title: c.title })))
+      console.log('Found card at index:', cardIndex)
 
       if (cardIndex === -1) {
+        console.error('Card not found in source column')
         return prevColumns
       }
 
@@ -1468,6 +1466,35 @@ export default function SuppliersBoardView() {
 
       return newColumns
     })
+
+    // Update priority if moving between different priority columns
+    if (sourceColumnId !== targetColumnId) {
+      const priorityMap: { [key: string]: string } = {
+        'legenda': 'Legenda',
+        'priority2': 'Priority 2', 
+        'priority3': 'Priority 3'
+      }
+      
+      const newPriority = priorityMap[targetColumnId]
+      if (newPriority) {
+        try {
+          // Find the supplier from the original data using the cardId (which is now uniqueKey)
+          const allSuppliers = [...legendaSuppliers, ...priority2Suppliers, ...priority3Suppliers]
+          const supplier = allSuppliers.find(s => s.uniqueKey === cardId)
+          
+          if (supplier) {
+            console.log('Updating priority for supplier:', supplier.companyName, 'to:', newPriority)
+            handlePriorityUpdate(supplier, newPriority)
+          } else {
+            console.error('Supplier not found for cardId:', cardId)
+            console.log('Available suppliers:', allSuppliers.map(s => ({ uniqueKey: s.uniqueKey, id: s._id, name: s.companyName })))
+          }
+        } catch (error) {
+          console.error('Error updating priority:', error)
+          toast.error('Failed to update priority')
+        }
+      }
+    }
 
     // Reset drag states
     setDraggedCard(null)
@@ -1633,7 +1660,7 @@ export default function SuppliersBoardView() {
       const targetColumnId = dragOverColumn
 
       // Move the card in the state
-      setColumns((prevColumns) => {
+      setColumnsState((prevColumns) => {
         const newColumns = JSON.parse(JSON.stringify(prevColumns)) as ColumnData[]
 
         // Find the source and target columns
@@ -1718,8 +1745,14 @@ export default function SuppliersBoardView() {
         <div className="mb-2 overflow-hidden border-none">
           <Tabs defaultValue="material" className="w-full">
             <TabsContent value="material" className="p-0">
-              <div className="grid grid-cols-1 gap-6 p-1 md:grid-cols-3 md:p-6">
-                {columns.map((column) => (
+               <div className="grid grid-cols-1 gap-6 p-1 md:grid-cols-3 md:p-6">
+                 {loading ? (
+                   <div className="col-span-3 flex items-center justify-center py-8">
+                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                     <span className="ml-2">Loading suppliers...</span>
+                   </div>
+                 ) : (
+                   columnsState.map((column) => (
                   <div
                     key={column.id}
                     data-column-id={column.id}
@@ -1731,31 +1764,43 @@ export default function SuppliersBoardView() {
                       {column.title}
                     </div>
 
-                    {column.cards.map((card, cardIndex) => (
-                      <Card
-                        key={card.id}
-                        id={card.id}
-                        bgColor={card.bgColor}
-                        borderColor={card.borderColor}
-                        title={card.title}
-                        date={card.date}
-                        status={card.status}
-                        statusColor={card.statusColor}
-                        avatar={card.avatar}
-                        index={cardIndex}
-                        columnId={column.id}
-                        onDragStart={handleDragStart}
-                        onDragOver={handleDragOverCard}
-                        onDragLeave={handleDragLeave}
-                        onDragEnd={handleDragEnd}
-                        onTouchStart={handleTouchStart}
-                        onTouchMove={handleTouchMove}
-                        onTouchEnd={handleTouchEnd}
-                        isDragging={draggedCard?.cardId === card.id}
-                        isOver={dragOverCardId === card.id}
-                        overPosition={dragOverPosition}
-                      />
-                    ))}
+                     {column.cards.length > 0 ? (
+                       column.cards.map((card, cardIndex) => (
+                         <Card
+                           key={card.uniqueKey}
+                           id={card.id}
+                           vendorId={card.vendor}
+                           bgColor={card.bgColor}
+                           borderColor={card.borderColor}
+                           title={card.title}
+                           date={card.date}
+                           status={card.status}
+                           statusColor={card.statusColor}
+                           avatar={card.avatar}
+                           index={cardIndex}
+                           columnId={column.id}
+                           onDragStart={handleDragStart}
+                           onDragOver={handleDragOverCard}
+                           onDragLeave={handleDragLeave}
+                           onDragEnd={handleDragEnd}
+                           onTouchStart={handleTouchStart}
+                           onTouchMove={handleTouchMove}
+                           onTouchEnd={handleTouchEnd}
+                           isDragging={draggedCard?.cardId === card.id}
+                           isOver={dragOverCardId === card.id}
+                           overPosition={dragOverPosition}
+                           address={card.address}
+                           email={card.email}
+                           category={card.category}
+                           contactName={card.contactName}
+                           country={card.country}
+                         />
+                       ))
+                     ) : (
+                       <div className="flex items-center justify-center py-8 text-gray-500">
+                         No suppliers found for {column.title}
+                       </div>
+                     )}
                     <div className="mt-4 flex w-full justify-end px-1">
                       <Popover
                         open={activePopoverColumn === column.id}
@@ -1938,10 +1983,11 @@ export default function SuppliersBoardView() {
                           </div>
                         </PopoverContent>
                       </Popover>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                     </div>
+                   </div>
+                 ))
+                 )}
+               </div>
             </TabsContent>
           </Tabs>
         </div>
@@ -1952,6 +1998,7 @@ export default function SuppliersBoardView() {
 
 interface CardProps {
   id: string
+  vendorId: string
   bgColor: string
   borderColor: string
   title: string
@@ -1971,15 +2018,23 @@ interface CardProps {
   isDragging: boolean
   isOver: boolean
   overPosition: "top" | "bottom" | null
+  address: string
+  email: string
+  category: string
+  contactName: string
+  country: string
 }
 
 function Card({
   id,
+  vendorId,
   bgColor,
   borderColor,
   title,
   date,
+  // status,
   statusColor,
+  avatar,
   index,
   columnId,
   onDragStart,
@@ -1992,6 +2047,11 @@ function Card({
   isDragging,
   isOver,
   overPosition,
+  address,
+  email,
+  category,
+  // contactName,
+  country,
 }: CardProps) {
   const router = useRouter()
   const getTypeStyles = (type: string) => {
@@ -2043,58 +2103,57 @@ function Card({
 
         <div className={`mb-2 w-fit rounded-full px-3 py-1 text-xs font-medium ${getTypeStyles(title)}`}>{title}</div>
 
-        <div className="mb-2 grid grid-cols-3 gap-2 text-xs">
-          <div>
-            <div className="font-semibold text-gray-700">VENDOR ID</div>
-            <div className="text-gray-600">1001</div>
-          </div>
-          <div>
-            <div className="font-semibold text-gray-700">CONTACT</div>
-            <div className="text-gray-600">+49 323 232 ...</div>
-          </div>
-          <div>
-            <div className="font-semibold text-gray-700">ADDITIONAL INFORMATION</div>
-            <div className="text-gray-600">Reliable partner...</div>
-          </div>
-        </div>
+         <div className="mb-2 grid grid-cols-3 gap-2 text-xs">
+           <div>
+             <div className="font-semibold text-gray-700">VENDOR ID</div>
+             <div className="text-gray-600">{vendorId}</div>
+           </div>
+           <div>
+             <div className="font-semibold text-gray-700">CONTACT</div>
+             <div className="text-gray-600">+49 323 232 ...</div>
+           </div>
+           <div>
+             <div className="font-semibold text-gray-700">ADDITIONAL INFORMATION</div>
+             <div className="text-gray-600">Reliable partner...</div>
+           </div>
+         </div>
 
-        <div className="mb-2 grid grid-cols-3 gap-2 text-xs">
-          <div>
-            <div className="font-semibold text-gray-700">VENDOR NAME</div>
-            <div className="flex items-center gap-1 text-gray-600">
-              <Avatar className="h-6 w-6">
-                <AvatarImage src="https://avatar.iran.liara.run/public/33" alt="avatar" />
-                <AvatarFallback>{"Laura".charAt(0)}</AvatarFallback>
-              </Avatar>
-              Laura Smits
-            </div>
-          </div>
-          <div>
-            <div className="font-semibold text-gray-700">ADDRESS</div>
-            <div className="text-gray-600">Colton road, Nz</div>
-          </div>
-          <div>
-            <div className="relative">
-              <div className="font-semibold text-gray-700">COUNTRY</div>
-              <div className="flex items-center gap-1">
-                <Image src={paksvg || "/placeholder.svg"} alt="Pakistan" width={18} height={18} />
-                <ChevronRight className="h-4 w-4" />
-                <Image src={chsvg || "/placeholder.svg"} alt="China" width={18} height={18} />
-              </div>
-            </div>
-          </div>
-        </div>
+         <div className="mb-2 grid grid-cols-3 gap-2 text-xs">
+           <div>
+             <div className="font-semibold text-gray-700">VENDOR NAME</div>
+             <div className="flex items-center gap-1 text-gray-600">
+               <Avatar className="h-6 w-6">
+                 <AvatarImage src={avatar} alt="avatar" />
+                 <AvatarFallback>{title.charAt(0)}</AvatarFallback>
+               </Avatar>
+               {title.replace(" Productions", "")}
+             </div>
+           </div>
+           <div>
+             <div className="font-semibold text-gray-700">ADDRESS</div>
+             <div className="text-gray-600">{address}</div>
+           </div>
+           <div>
+             <div className="relative">
+               <div className="font-semibold text-gray-700">COUNTRY</div>
+               <div className="flex items-center gap-1">
+                 <Image src={getCountryFlag(country) || "/placeholder.svg"} alt={country} width={18} height={18} />
+                 <span className="text-xs text-gray-600">{country}</span>
+               </div>
+             </div>
+           </div>
+         </div>
 
-        <div className="mb-4 grid grid-cols-3 gap-2 text-xs">
-          <div>
-            <div className="font-semibold text-gray-700">VENDOR EMAIL</div>
-            <div className="text-gray-600">li@ft.com</div>
-          </div>
-          <div className="col-span-2">
-            <div className="font-semibold text-gray-700">CATEGORY</div>
-            <div className="text-gray-600">Colton </div>
-          </div>
-        </div>
+         <div className="mb-4 grid grid-cols-3 gap-2 text-xs">
+           <div>
+             <div className="font-semibold text-gray-700">VENDOR EMAIL</div>
+             <div className="text-gray-600">{email}</div>
+           </div>
+           <div className="col-span-2">
+             <div className="font-semibold text-gray-700">CATEGORY</div>
+             <div className="text-gray-600">{category}</div>
+           </div>
+         </div>
 
         <div className="mt-2 flex items-center justify-between border-t pt-2">
           <div className={`flex ${statusColor} items-center rounded-full px-2 py-1`}>

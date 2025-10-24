@@ -899,10 +899,11 @@ import { Label } from "@/components/ui/label"
 import { useRouter } from "next/navigation"
 import MenuPopover from "../MenuPopover"
 import { useAppSelector, useAppDispatch } from '@/store/hooks'
-import { selectSuppliersByPriority } from '@/store/modules/suppliers/selectors'
-import { getSuppliersAsync } from '@/store/modules/suppliers/thunks'
+import { selectFilteredSuppliersByPriority } from '@/store/modules/suppliers/selectors'
+import { updateSupplierUserPriorityAsync } from '@/store/modules/suppliers/thunks'
 import { Supplier } from '@/store/modules/suppliers/types'
 import { toast } from 'react-toastify'
+import { useSupplierFilter } from '@/contexts/SupplierFilterContext'
 
 const dragStyles = `
   .dragging {
@@ -957,6 +958,8 @@ interface SupplierItem {
 // Define the card type for TypeScript
 type CardType = {
   id: string
+  address: string
+  vendorId: string
   name: string
   accountable: {
     name: string
@@ -968,6 +971,7 @@ type CardType = {
   status: string
   country: string
   category: string
+  uniqueKey: string
 }
 
 // Define the column type
@@ -986,39 +990,46 @@ export default function SuppliersGridView() {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const router = useRouter()
   const [loading, setLoading] = useState(false)
+  const { searchTerm, statusFilter, countryFilter } = useSupplierFilter()
 
-  // Load suppliers on component mount
+  // Suppliers are loaded at page level, just set loading to false
   useEffect(() => {
-    const loadSuppliers = async () => {
-      setLoading(true)
-      try {
-        await dispatch(getSuppliersAsync({ page: 1, limit: 100 })).unwrap()
-      } catch (error) {
-        toast.error('Failed to load suppliers')
-        console.error('Error loading suppliers:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
-    
-    loadSuppliers()
-  }, [dispatch])
+    setLoading(false)
+  }, [])
 
-  // Get suppliers by priority for each column
+  // Get filtered suppliers by priority for each column
   const legendaSuppliers = useAppSelector((state) => 
-    selectSuppliersByPriority(state, 'Legenda')
+    selectFilteredSuppliersByPriority(state, 'Legenda', searchTerm, statusFilter || '', countryFilter || '')
   )
   const priority2Suppliers = useAppSelector((state) => 
-    selectSuppliersByPriority(state, 'Priority 2')
+    selectFilteredSuppliersByPriority(state, 'Priority 2', searchTerm, statusFilter || '', countryFilter || '')
   )
   const priority3Suppliers = useAppSelector((state) => 
-    selectSuppliersByPriority(state, 'Priority 3')
+    selectFilteredSuppliersByPriority(state, 'Priority 3', searchTerm, statusFilter || '', countryFilter || '')
   )
+
+  // Function to handle priority update
+  const handlePriorityUpdate = async (supplier: Supplier, newPriority: string) => {
+    try {
+      const userId = supplier.supplierUsers[0]?._id
+      if (!userId) {
+        toast.error('User ID not found')
+        return
+      }
+
+      await dispatch(updateSupplierUserPriorityAsync({ userId, priority: newPriority })).unwrap()
+      toast.success('Priority updated successfully')
+    } catch (error) {
+      toast.error('Failed to update priority')
+      console.error('Priority update error:', error)
+    }
+  }
 
   // Convert API suppliers to CardType format
   const convertSupplierToCard = (supplier: Supplier): CardType => ({
-    id: supplier._id,
+    id: supplier.uniqueKey || supplier.supplierUsers[0]?._id || supplier._id,
     name: supplier.companyName,
+    vendorId: supplier.vendorId,
     accountable: {
       name: supplier.supplierUsers[0]?.name || supplier.defaultOrderContact,
       company: supplier.companyName,
@@ -1026,9 +1037,11 @@ export default function SuppliersGridView() {
     },
     reference1: supplier.accountCode || supplier._id,
     reference2: supplier.supplierUsers[0]?.email || supplier.defaultOrderContact,
+    address: `${supplier.city}, ${supplier.state}, ${supplier.country}`,
     status: supplier.status,
     country: supplier.country,
     category: supplier.supplierUsers[0]?.position || 'Supplier',
+    uniqueKey: supplier.uniqueKey || supplier.supplierUsers[0]?._id || supplier._id,
   })
 
   // Memoized columns with API data
@@ -1317,6 +1330,8 @@ export default function SuppliersGridView() {
     const newCard: CardType = {
       id: `card${Date.now()}`,
       name: newSupplier.vendorId,
+      vendorId: newSupplier.vendorId,
+      address: newSupplier.address,
       accountable: {
         name: newSupplier.contactName,
         company: newSupplier.vendor.name,
@@ -1328,6 +1343,7 @@ export default function SuppliersGridView() {
       status: "InProgress",
       country: newSupplier.country,
       category: newSupplier.category,
+      uniqueKey: `new-card-${Date.now()}`,
     }
 
     // Add the new card to the active column
@@ -1374,6 +1390,9 @@ export default function SuppliersGridView() {
 
   // Function to handle drag start
   const handleDragStart = (e: React.DragEvent, cardId: string, columnId: string, index: number) => {
+    e.stopPropagation() // Prevent event bubbling
+    console.log('Drag start:', { cardId, columnId, index })
+    
     // Set the data to be transferred
     e.dataTransfer.setData("cardId", cardId)
     e.dataTransfer.setData("sourceColumnId", columnId)
@@ -1457,7 +1476,8 @@ export default function SuppliersGridView() {
     const cardId = e.dataTransfer.getData("cardId")
     const sourceColumnId = e.dataTransfer.getData("sourceColumnId")
     const sourceIndex = Number.parseInt(e.dataTransfer.getData("sourceIndex"))
-    console.log(sourceIndex)
+    
+    console.log('Drop event:', { cardId, sourceColumnId, targetColumnId, sourceIndex })
 
     // Move the card from source column to target column
     setColumnsState((prevColumns) => {
@@ -1473,8 +1493,13 @@ export default function SuppliersGridView() {
 
       // Find the card in the source column
       const cardIndex = newColumns[sourceColumnIndex].cards.findIndex((card) => card.id === cardId)
+      
+      console.log('Looking for card with ID:', cardId)
+      console.log('Available cards in source column:', newColumns[sourceColumnIndex].cards.map(c => ({ id: c.id, name: c.name })))
+      console.log('Found card at index:', cardIndex)
 
       if (cardIndex === -1) {
+        console.error('Card not found in source column')
         return prevColumns
       }
 
@@ -1500,6 +1525,35 @@ export default function SuppliersGridView() {
 
       return newColumns
     })
+
+    // Update priority if moving between different priority columns
+    if (sourceColumnId !== targetColumnId) {
+      const priorityMap: { [key: string]: string } = {
+        'legenda': 'Legenda',
+        'priority2': 'Priority 2', 
+        'priority3': 'Priority 3'
+      }
+      
+      const newPriority = priorityMap[targetColumnId]
+      if (newPriority) {
+        try {
+          // Find the supplier from the original data using the cardId (which is now uniqueKey)
+          const allSuppliers = [...legendaSuppliers, ...priority2Suppliers, ...priority3Suppliers]
+          const supplier = allSuppliers.find(s => s.uniqueKey === cardId)
+          
+          if (supplier) {
+            console.log('Updating priority for supplier:', supplier.companyName, 'to:', newPriority)
+            handlePriorityUpdate(supplier, newPriority)
+          } else {
+            console.error('Supplier not found for cardId:', cardId)
+            console.log('Available suppliers:', allSuppliers.map(s => ({ uniqueKey: s.uniqueKey, id: s._id, name: s.companyName })))
+          }
+        } catch (error) {
+          console.error('Error updating priority:', error)
+          toast.error('Failed to update priority')
+        }
+      }
+    }
 
     // Reset drag states
     setDraggedCard(null)
@@ -1777,7 +1831,7 @@ export default function SuppliersGridView() {
               </div>
               <div>
                 <div
-                  className={`${column.headerColor} ${column.title === "Legenda" || column.title === "Priority 1" || column.title === "Priority 2" ? "text-white" : "text-blue-950"} rounded-t-3xl px-4 py-2 font-medium`}
+                  className={`${column.headerColor} ${column.title === "Legenda" || column.title === "Priority 2" || column.title === "Priority 3" ? "text-white" : "text-blue-950"} rounded-t-3xl px-4 py-2 font-medium`}
                 >
                   {column.title}
                 </div>
@@ -1790,7 +1844,7 @@ export default function SuppliersGridView() {
                   ) : column.cards.length > 0 ? (
                     column.cards.map((card, index) => (
                     <div
-                      key={card.id}
+                      key={card.uniqueKey}
                       id={`card-${card.id}`}
                       className={`draggable-card relative mb-3 transition-all duration-200 ${dragOverCardId === card.id ? "z-10" : ""}`}
                       draggable
@@ -1866,7 +1920,7 @@ export default function SuppliersGridView() {
                             <div className="flex items-center justify-between">
                               <div>
                                 <div className="mb-1 font-bold text-gray-800">ADDRESS</div>
-                                <div className="text-gray-600">Colton road, Nz</div>
+                                <div className="text-gray-600">{card.address}</div>
                               </div>
                               <div>
                                 <div className="mb-1 text-left font-bold text-gray-800 mr-4">CATEGORY</div>
@@ -1909,7 +1963,7 @@ export default function SuppliersGridView() {
                       <PopoverTrigger asChild>
                         <Button
                           onClick={() => openAddPopover(column.id)}
-                          className={`${column.headerColor} ${column.title === "Legenda" || column.title === "Priority 1" || column.title === "Priority 2" ? "text-white" : "text-blue-950"} h-8 w-full rounded-full text-xs`}
+                          className={`${column.headerColor} ${column.title === "Legenda" || column.title === "Priority 2" || column.title === "Priority 3" ? "text-white" : "text-blue-950"} h-8 w-full rounded-full text-xs`}
                         >
                           <Plus className="mr-1 h-4 w-4" /> Add New Line
                         </Button>

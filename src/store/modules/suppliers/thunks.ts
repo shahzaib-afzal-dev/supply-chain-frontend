@@ -87,3 +87,49 @@ export const getSupplierByIdAsync = createAsyncThunk(
     }
   }
 )
+
+// Update supplier user priority
+export const updateSupplierUserPriorityAsync = createAsyncThunk(
+  'suppliers/updateUserPriority',
+  async (
+    { userId, priority }: { userId: string; priority: string },
+    { rejectWithValue, getState }
+  ) => {
+    try {
+      const state = getState() as RootState
+      const token = state.auth?.token || localStorage.getItem('token')
+
+      if (!token) {
+        return rejectWithValue('No token found')
+      }
+
+      const response = await api.put(
+        `/suppliers/users/${userId}/priority`,
+        { priority },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        }
+      )
+
+      return {
+        userId,
+        priority,
+        success: response.data.success || true
+      }
+    } catch (error: unknown) {
+      const err = error as AxiosError<{ message?: string }>
+      if (err.response) {
+        return rejectWithValue(
+          err.response.data?.message || 'Failed to update priority'
+        )
+      } else if (err.request) {
+        return rejectWithValue('No response from server')
+      } else {
+        return rejectWithValue(err.message || 'An error occurred')
+      }
+    }
+  }
+)
