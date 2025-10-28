@@ -12,6 +12,10 @@ import { useParams } from 'next/navigation'
 export default function Orders() {
   const dispatch = useAppDispatch()
   const { slug } = useParams()
+
+  const orderId = typeof slug === 'string' ? slug : undefined;
+
+  console.log("order id: ", slug)
   const order = useAppSelector(selectCurrentPurchaseOrder)
 
   useEffect(() => {
@@ -25,9 +29,9 @@ export default function Orders() {
     <div>
       <div className='flex items-end gap-2'>
         <p className='text-lg font-semibold text-blue-900'>Order: </p>
-        <span>080-807073-07</span>
+        <span>{slug}</span>
       </div>
-      <StatusBar currentStep={currentSteps} />
+      <StatusBar currentStep={currentSteps} orderId={orderId}/>
       <Orderdetail currentStep={currentSteps} order={order} />
       {currentSteps == 2 ? <PurchaseOrdersTable order={order} /> : <div></div>}
     </div>

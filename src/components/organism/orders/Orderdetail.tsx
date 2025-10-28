@@ -4,7 +4,7 @@ import ActionsMenu from '@/components/molecules/orders/SideBarAction'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { ChevronDown, FileText, Download, Trash2 } from 'lucide-react'
-import React from 'react'
+import React, { useEffect } from 'react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,6 +21,9 @@ import { selectDeletingDocument } from '@/store/modules/purchaseorder/selectors'
 import { toast } from 'react-toastify'
 import DeleteConfirmationDialog from '@/components/organism/dashboard/DeleteConfirmationDialog'
 // import { selectDeleteError } from '@/store/modules/purchaseorder/selectors'
+import { getMessagesAsync } from '@/store/modules/messages/thunks'
+import { selectMessages, selectMessagesLoading, selectMessagesError, selectMessagesPagination } from '@/store/modules/messages/selectors'
+import { Message } from '@/store/modules/messages/types'
 
 interface OrderProgressProps {
   currentStep: number
@@ -59,36 +62,49 @@ export default function Orderdetail({
   const deletingDocument = useSelector(selectDeletingDocument)
   const [deleteConfirmOpen, setDeleteConfirmOpen] = React.useState(false)
   const [documentToDelete, setDocumentToDelete] = React.useState<string | null>(null)
+  const messagesData = useSelector(selectMessages)
+  const messagesLoading = useSelector(selectMessagesLoading)
+  const messagesError = useSelector(selectMessagesError)
+  const messagesPagination = useSelector(selectMessagesPagination)
   // const deleteError = useSelector(selectDeleteError)
 
-  const messages = [
-    {
-      id: 1,
-      avatar: 'https://avatar.iran.liara.run/public/15',
-      message:
-        'Automate order updates, including templates to jumpstart your SMS marketing campaign',
-      initials: 'JD'
-    },
-    {
-      id: 2,
-      avatar: 'https://avatar.iran.liara.run/public/16',
-      message:
-        'Automate order updates, including templates to jumpstart your SMS marketing campaign',
-      initials: 'AS'
-    },
-    {
-      id: 3,
-      avatar: 'https://avatar.iran.liara.run/public/17',
-      message:
-        'Automate order updates, including templates to jumpstart your SMS marketing campaign',
-      initials: 'RB'
-    }
-  ]
+  // const messages = [
+  //   {
+  //     id: 1,
+  //     avatar: 'https://avatar.iran.liara.run/public/15',
+  //     message:
+  //       'Automate order updates, including templates to jumpstart your SMS marketing campaign',
+  //     initials: 'JD'
+  //   },
+  //   {
+  //     id: 2,
+  //     avatar: 'https://avatar.iran.liara.run/public/16',
+  //     message:
+  //       'Automate order updates, including templates to jumpstart your SMS marketing campaign',
+  //     initials: 'AS'
+  //   },
+  //   {
+  //     id: 3,
+  //     avatar: 'https://avatar.iran.liara.run/public/17',
+  //     message:
+  //       'Automate order updates, including templates to jumpstart your SMS marketing campaign',
+  //     initials: 'RB'
+  //   }
+  // ]
 
   // Load documents when documents tab is active
-  React.useEffect(() => {
+  useEffect(() => {
     if (activeTab === 'documents' && order?._id) {
       dispatch(getPurchaseOrderDocumentsAsync(order._id))
+    }
+    if (activeTab === 'messages' && order?._id) {
+      dispatch(getMessagesAsync({
+        entityType: 'order',
+        entityId: order._id,
+        page: 1, // Default page
+        limit: 10, // Default limit
+        sort: 'newest' // Default sort
+      }))
     }
   }, [activeTab, order?._id, dispatch])
 
@@ -260,20 +276,57 @@ export default function Orderdetail({
             </DropdownMenuContent>
           </DropdownMenu>
           {activeTab === 'messages' ? (
-            <div className='space-y-6'>
-              {messages.map(message => (
-                <div key={message.id} className='flex items-start gap-3'>
-                  <Avatar className='h-10 w-10'>
-                    <AvatarImage src={message.avatar} alt='User avatar' />
-                    <AvatarFallback>{message.initials}</AvatarFallback>
-                  </Avatar>
-                  <div className='max-w-md rounded-2xl rounded-tl-sm bg-white p-4 shadow-sm'>
-                    <p className='text-sm leading-relaxed text-gray-700'>
-                      {message.message}
-                    </p>
-                  </div>
+            <div className='max-h-64 overflow-y-auto space-y-6 rounded-xl'>
+              {messagesLoading ? (
+                <div className="text-center py-4">
+                  <p className="text-sm text-gray-500">Loading messages...</p>
                 </div>
-              ))}
+              ) : messagesError ? (
+                <div className="text-center py-4">
+                  <p className="text-sm text-red-500">Error loading messages: {messagesError}</p>
+                </div>
+              ) : !messagesData || messagesData.length === 0 ? (
+                <div className="text-center py-4">
+                  <p className="text-sm text-gray-500">No messages available yet.</p>
+                </div>
+              ) : (
+                <>
+                  {messagesData.map((message: Message, index) => {
+                    const sender = typeof message.senderId === 'object' ? message.senderId : null;
+                    const initials = sender?.name ? sender.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) : '??';
+                    const avatarUrl = `https://avatar.iran.liara.run/public/${index + 1}`; // Placeholder like dummies; adjust if you have real avatars
+                    return (
+                      <div key={message._id} className='flex items-start gap-3'>
+                        <Avatar className='h-10 w-10'>
+                          <AvatarImage src={avatarUrl} alt='User avatar' />
+                          <AvatarFallback>{initials}</AvatarFallback>
+                        </Avatar>
+                        <div className='max-w-md rounded-2xl rounded-tl-sm bg-white p-4 shadow-sm'>
+                          <p className='text-sm leading-relaxed text-gray-700'>
+                            {message.content}
+                          </p>
+                        </div>
+                      </div>
+                    )
+                  })}
+                  {messagesPagination?.hasNextPage && (
+                    <Button
+                      onClick={() => dispatch(getMessagesAsync({
+                        entityType: 'order',
+                        entityId: order._id,
+                        page: (messagesPagination?.page || 1) + 1,
+                        limit: messagesPagination?.limit || 10,
+                        sort: 'newest'
+                      }))}
+                      className='mt-4 w-full'
+                    >
+                      Load More
+                    </Button>
+                  )}
+                </>
+              )
+              }
+
             </div>
           ) : (
             <div className="max-h-64 overflow-y-auto space-y-2 rounded-xl">

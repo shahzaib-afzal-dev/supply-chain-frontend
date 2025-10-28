@@ -10,6 +10,7 @@ import { persistReducer } from 'redux-persist'
 import shipmentsReducer from './modules/shipments/slice'
 import productDevelopmentReducer from './modules/product/slice'
 import suppliersReducer from './modules/suppliers/slice'
+import messageReducer from './modules/messages/slice'
 import storage from './storage'
 
 const authPersistConfig = {
@@ -35,6 +36,7 @@ const rootReducer = combineReducers({
   shipments: shipmentsReducer,
   productDevelopment: productDevelopmentReducer,
   suppliers: suppliersReducer,
+  message: messageReducer
   // Add more reducers here, optionally wrapped with persistReducer
 })
 

@@ -256,11 +256,11 @@ export const createTaskAsync = createAsyncThunk(
     { rejectWithValue, getState }
   ) => {
     try {
-      const state = getState() as RootState;
-      const token = state.auth?.token || localStorage.getItem('token');
+      const state = getState() as RootState
+      const token = state.auth?.token || localStorage.getItem('token')
 
       if (!token) {
-        return rejectWithValue('No token found');
+        return rejectWithValue('No token found')
       }
 
       // Prepare the API payload with string IDs
@@ -274,7 +274,7 @@ export const createTaskAsync = createAsyncThunk(
         reference1: taskData.reference1,
         reference2: taskData.reference2,
         type: taskData.type
-      };
+      }
 
       // Make POST request to create task API
       const response = await api.post<TaskSummary>(
@@ -282,24 +282,24 @@ export const createTaskAsync = createAsyncThunk(
         apiPayload,
         {
           headers: {
-            'Authorization': `Bearer ${token}`,
+            Authorization: `Bearer ${token}`,
             'Content-Type': 'application/json'
           }
         }
-      );
+      )
 
-      return response.data;
+      return response.data
     } catch (error: unknown) {
-      const err = error as AxiosError<{ message?: string }>;
+      const err = error as AxiosError<{ message?: string }>
       if (err.response) {
         return rejectWithValue(
           err.response.data?.message || 'Failed to create task'
-        );
+        )
       } else if (err.request) {
-        return rejectWithValue('No response from server');
+        return rejectWithValue('No response from server')
       } else {
-        return rejectWithValue(err.message || 'An error occurred');
+        return rejectWithValue(err.message || 'An error occurred')
       }
     }
   }
-);
+)
