@@ -16,6 +16,7 @@ interface MenuTrigger {
   align?: 'start' | 'center' | 'end'
   onDelete?: () => void
   onEdit?: () => void
+  onDetails?: () => void
   isDeleting?: boolean
   userRole?: string
   isConditionallyRendered?: boolean
@@ -28,6 +29,7 @@ export default function MenuPopover({
   align = 'center',
   onDelete,
   onEdit,
+  onDetails,
   isDeleting,
   userRole,
   isConditionallyRendered,
@@ -37,6 +39,11 @@ export default function MenuPopover({
   const allowedRoles = ['super_admin', 'company_admin']
   const canEditDelete =
     !isConditionallyRendered || (userRole && allowedRoles.includes(userRole))
+
+  const handleDetailsClick = () => {
+    onDetails?.()
+    onOpenChange?.(false) // Close the popover when details is clicked
+  }
 
   const handleEditClick = () => {
     onEdit?.()
@@ -67,7 +74,10 @@ export default function MenuPopover({
           </button>
           <Separator className='my-1' />
           {/* Details */}
-          <button className='flex w-full items-center gap-3 rounded-sm px-3 py-2 text-left text-sm transition-colors hover:bg-gray-50'>
+          <button 
+            className='flex w-full items-center gap-3 rounded-sm px-3 py-2 text-left text-sm transition-colors hover:bg-gray-50'
+            onClick={handleDetailsClick}
+          >
             <AlertCircle className='h-4 w-4 text-gray-600' />
             <span className='text-gray-700'>Details</span>
           </button>

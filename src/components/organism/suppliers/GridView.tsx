@@ -889,7 +889,7 @@
 import type React from "react"
 import { useEffect, useRef, useState, useMemo } from "react"
 import { Card, CardContent } from "@/components/ui/card"
-import { Ellipsis, Plus, X } from "lucide-react"
+// import { Ellipsis, Plus, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 // import Image from "next/image"
@@ -904,6 +904,8 @@ import { updateSupplierUserPriorityAsync } from '@/store/modules/suppliers/thunk
 import { Supplier } from '@/store/modules/suppliers/types'
 import { toast } from 'react-toastify'
 import { useSupplierFilter } from '@/contexts/SupplierFilterContext'
+import UserDetailModal, { UserDetailModalProps } from "../dashboard/team/UserDetailModal"
+import { Ellipsis, Plus, X, MoreVertical } from "lucide-react"
 
 const dragStyles = `
   .dragging {
@@ -991,6 +993,9 @@ export default function SuppliersGridView() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const { searchTerm, statusFilter, countryFilter } = useSupplierFilter()
+  const [isUserDetailModalOpen, setIsUserDetailModalOpen] = useState(false)
+  const [selectedUser, setSelectedUser] = useState<UserDetailModalProps['user'] | null>(null)
+  const [isMenuOpen, setIsMenuOpen] = useState<{ [key: string]: boolean }>({}) // To track open state per card
 
   // Suppliers are loaded at page level, just set loading to false
   useEffect(() => {
@@ -1007,6 +1012,26 @@ export default function SuppliersGridView() {
   const priority3Suppliers = useAppSelector((state) =>
     selectFilteredSuppliersByPriority(state, 'Priority 3', searchTerm, statusFilter || '', countryFilter || '')
   )
+
+
+  const handleDetailsClick = (card: CardType) => {
+    const userDetail = {
+      id: card.id || card.uniqueKey,
+      name: card.accountable.name.split(' ')[0] || card.accountable.name,
+      lastName: card.accountable.name.split(' ').slice(1).join(' ') || '',
+      email: card.reference2,
+      position: card.category,
+      role: card.category, // You can change this to a static value like 'supplier' if needed
+      date: 'N/A', // Replace with actual join date if available
+      profileImage: card.accountable.avatar,
+      phoneNumber: '', // Add actual phone if available in CardType
+      address: card.address,
+      facebook: '', // Add if you have social links
+      personalPhone: '' // Add actual personal phone if available
+    }
+    setSelectedUser(userDetail)
+    setIsUserDetailModalOpen(true)
+  }
 
   // Function to handle priority update
   const handlePriorityUpdate = async (supplier: Supplier, newPriority: string) => {
@@ -1870,10 +1895,32 @@ export default function SuppliersGridView() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="absolute right-2 top-2 h-6 w-6 rounded-md border-2 border-white bg-pink-100 hover:bg-pink-200"
+                              className="absolute right-12 top-2 h-6 w-6 rounded-md border-2 border-white bg-pink-100 hover:bg-pink-200"
                             >
                               <span className="text-xs text-pink-500">1</span>
                             </Button>
+                            <MenuPopover
+                              trigger={
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="absolute right-2 top-2 h-6 w-6 rounded-full"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <MoreVertical className="h-4 w-4 text-gray-600" />
+                                </Button>
+                              }
+                              open={isMenuOpen[card.uniqueKey] || false}
+                              onOpenChange={(open) => setIsMenuOpen({ ...isMenuOpen, [card.uniqueKey]: open })}
+                              onDetails={() => {
+                                handleDetailsClick(card)
+                                setIsMenuOpen({ ...isMenuOpen, [card.uniqueKey]: false })
+                              }}
+                              onEdit={() => { /* Implement edit if needed */ }}
+                              onDelete={() => { /* Implement delete if needed */ }}
+                              userRole="supplier"
+                              isConditionallyRendered={true}
+                            />
 
                             <div className="space-y-3 text-xs">
                               <div>
@@ -2142,6 +2189,13 @@ export default function SuppliersGridView() {
           </div>
         ))}
       </div>
+
+
+      <UserDetailModal
+        isOpen={isUserDetailModalOpen}
+        onClose={() => setIsUserDetailModalOpen(false)}
+        user={selectedUser}
+      />
     </div>
   )
 }

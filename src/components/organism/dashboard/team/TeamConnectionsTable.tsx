@@ -38,6 +38,7 @@ import {
 } from '@/store/modules/user/thunks'
 import { toast } from 'react-toastify'
 import DeleteConfirmationDialog from '@/components/organism/dashboard/DeleteConfirmationDialog'
+import UserDetailModal from './UserDetailModal'
 
 // import dynamic from 'next/dynamic'
 
@@ -57,6 +58,10 @@ interface Supplier {
   role?: string
   date: string
   profileImage?: string
+  phoneNumber?: string
+  address?: string
+  facebook?: string
+  personalPhone?: string
 }
 
 export default function TeamConnectionsTable() {
@@ -83,6 +88,11 @@ export default function TeamConnectionsTable() {
   const [deleting, setDeleting] = useState(false)
   const [addErrors, setAddErrors] = useState<Record<string, string>>({});
   const [editErrors, setEditErrors] = useState<Record<string, string>>({});
+
+  // State for user detail modal
+  const [isUserDetailModalOpen, setIsUserDetailModalOpen] = useState(false)
+  const [selectedUser, setSelectedUser] = useState<Supplier | null>(null)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
 
 
   // State for add modal
@@ -127,7 +137,11 @@ export default function TeamConnectionsTable() {
           day: 'numeric',
           year: 'numeric'
         }), // Use actual date if available in API
-        profileImage: u.profileImage || undefined
+        profileImage: u.profileImage || undefined,
+        phoneNumber: u.phoneNumber || undefined,
+        address: '', // Not available in User type
+        facebook: u.linkedinLink || undefined, // Using linkedinLink as Facebook placeholder
+        personalPhone: u.phoneNumber || undefined
       }))
       setSuppliers(mappedSuppliers)
     }
@@ -140,137 +154,142 @@ export default function TeamConnectionsTable() {
   //   }
   // }, [error]);
 
-const handleInviteUser = async () => {
-  const newErrors: Record<string, string> = {};
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Simple email validation regex
+  const handleInviteUser = async () => {
+    const newErrors: Record<string, string> = {};
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Simple email validation regex
 
-  if (!newSupplier.name) {
-    newErrors['firstName'] = 'First name is required';
-  }
-  if (!newSupplier.lastName) {
-    newErrors['lastName'] = 'Last name is required';
-  }
-  if (!newSupplier.email) {
-    newErrors['email'] = 'Email is required';
-  } else if (!emailRegex.test(newSupplier.email)) {
-    newErrors['email'] = 'Invalid email format';
-  }
-  if (!newSupplier.role) {
-    newErrors['role'] = 'Role is required';
-  }
-  if (!password) {
-    newErrors['password'] = 'Password is required';
-  }
-
-  if (Object.keys(newErrors).length > 0) {
-    setAddErrors(newErrors);
-    toast.error('Please fill in all required fields correctly');
-    return;
-  }
-
-  setAddErrors({}); // Clear errors if valid
-
-  if (!user?.companyId) {
-    toast.error('You need to create a company first');
-    return;
-  }
-
-  setInviting(true);
-  try {
-    const result = await dispatch(
-      inviteUserAsync({
-        email: newSupplier.email,
-        name: `${newSupplier.name} ${newSupplier.lastName}`,
-        role: newSupplier.role ?? '',
-        position: newSupplier.role ?? '',
-        companyId: user.companyId,
-        password: password
-      })
-    ).unwrap();
-
-    if (result.success) {
-      toast.success('User invited successfully!');
-      dispatch(fetchUsersByCompanyAsync(user.companyId));
-      setIsAddModalOpen(false);
-      setNewSupplier({
-        name: '',
-        lastName: '',
-        email: '',
-        role: '',
-        position: '',
-        date: new Date().toLocaleDateString('en-US', {
-          month: 'long',
-          day: 'numeric',
-          year: 'numeric'
-        })
-      });
-      setPassword('');
+    if (!newSupplier.name) {
+      newErrors['firstName'] = 'First name is required';
     }
-  } catch {
-    toast.error('Failed to invite user');
-  } finally {
-    setInviting(false);
+    if (!newSupplier.lastName) {
+      newErrors['lastName'] = 'Last name is required';
+    }
+    if (!newSupplier.email) {
+      newErrors['email'] = 'Email is required';
+    } else if (!emailRegex.test(newSupplier.email)) {
+      newErrors['email'] = 'Invalid email format';
+    }
+    if (!newSupplier.role) {
+      newErrors['role'] = 'Role is required';
+    }
+    if (!password) {
+      newErrors['password'] = 'Password is required';
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setAddErrors(newErrors);
+      toast.error('Please fill in all required fields correctly');
+      return;
+    }
+
+    setAddErrors({}); // Clear errors if valid
+
+    if (!user?.companyId) {
+      toast.error('You need to create a company first');
+      return;
+    }
+
+    setInviting(true);
+    try {
+      const result = await dispatch(
+        inviteUserAsync({
+          email: newSupplier.email,
+          name: `${newSupplier.name} ${newSupplier.lastName}`,
+          role: newSupplier.role ?? '',
+          position: newSupplier.role ?? '',
+          companyId: user.companyId,
+          password: password
+        })
+      ).unwrap();
+
+      if (result.success) {
+        toast.success('User invited successfully!');
+        dispatch(fetchUsersByCompanyAsync(user.companyId));
+        setIsAddModalOpen(false);
+        setNewSupplier({
+          name: '',
+          lastName: '',
+          email: '',
+          role: '',
+          position: '',
+          date: new Date().toLocaleDateString('en-US', {
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric'
+          })
+        });
+        setPassword('');
+      }
+    } catch {
+      toast.error('Failed to invite user');
+    } finally {
+      setInviting(false);
+    }
+  };
+
+  const handleDetailsClick = (supplier: Supplier) => {
+    setSelectedUser(supplier)
+    setIsUserDetailModalOpen(true)
   }
-};
 
   const handleEditClick = (supplier: Supplier) => {
     setCurrentSupplier(supplier)
     setIsEditModalOpen(true)
   }
 
-const handleSaveEdit = async () => {
-  if (!currentSupplier || !user?.companyId) return;
+  const handleSaveEdit = async () => {
+    if (!currentSupplier || !user?.companyId) return;
 
-  const newErrors: Record<string, string> = {};
+    const newErrors: Record<string, string> = {};
 
-  if (!currentSupplier.name) {
-    newErrors['firstName'] = 'First name is required';
-  }
-  if (!currentSupplier.lastName) {
-    newErrors['lastName'] = 'Last name is required';
-  }
-  if (!currentSupplier.role) {
-    newErrors['role'] = 'Role is required';
-  }
-
-  if (Object.keys(newErrors).length > 0) {
-    setEditErrors(newErrors);
-    toast.error('Please fill in all required fields');
-    return;
-  }
-
-  setEditErrors({}); // Clear errors if valid
-
-  setEditing(true);
-  try {
-    const formData = new FormData();
-    formData.append(
-      'name',
-      `${currentSupplier.name} ${currentSupplier.lastName}`.trim()
-    );
-    formData.append('position', currentSupplier.position);
-
-    const resultAction = await dispatch(
-      updateProfileAsync({
-        id: currentSupplier.id,
-        formData
-      })
-    );
-
-    if (updateProfileAsync.fulfilled.match(resultAction)) {
-      toast.success('User updated successfully!');
-      dispatch(fetchUsersByCompanyAsync(user.companyId));
-      setIsEditModalOpen(false);
-      setCurrentSupplier(null);
-    } else {
-      toast.error('Failed to update user');
+    if (!currentSupplier.name) {
+      newErrors['firstName'] = 'First name is required';
     }
-  } catch {
-    toast.error('Failed to update user');
-  } finally {
-    setEditing(false);
-  }
-};
+    if (!currentSupplier.lastName) {
+      newErrors['lastName'] = 'Last name is required';
+    }
+    if (!currentSupplier.role) {
+      newErrors['role'] = 'Role is required';
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setEditErrors(newErrors);
+      toast.error('Please fill in all required fields');
+      return;
+    }
+
+    setEditErrors({}); // Clear errors if valid
+
+    setEditing(true);
+    try {
+      const formData = new FormData();
+      formData.append(
+        'name',
+        `${currentSupplier.name} ${currentSupplier.lastName}`.trim()
+      );
+      formData.append('position', currentSupplier.position);
+
+      const resultAction = await dispatch(
+        updateProfileAsync({
+          id: currentSupplier.id,
+          formData
+        })
+      );
+
+      if (updateProfileAsync.fulfilled.match(resultAction)) {
+        toast.success('User updated successfully!');
+        dispatch(fetchUsersByCompanyAsync(user.companyId));
+        setIsEditModalOpen(false);
+        setCurrentSupplier(null);
+      } else {
+        toast.error('Failed to update user');
+      }
+    } catch {
+      toast.error('Failed to update user');
+    } finally {
+      setEditing(false);
+    }
+  };
   const handleAddClick = () => {
     setIsAddModalOpen(true)
   }
@@ -381,8 +400,20 @@ const handleSaveEdit = async () => {
                             <MoreVertical size={16} />
                           </Button>
                         }
-                        onDelete={() => handleDeleteClick(supplier.id)}
-                        onEdit={() => handleEditClick(supplier)}
+                        open={isMenuOpen}
+                        onOpenChange={setIsMenuOpen}
+                        onDelete={() => {
+                          handleDeleteClick(supplier.id)
+                          setIsMenuOpen(false) // Force close the popover when opening the delete confirm
+                        }}
+                        onEdit={() => {
+                          handleEditClick(supplier)
+                          setIsMenuOpen(false) // Force close the popover when opening the edit modal
+                        }}
+                        onDetails={() => {
+                          handleDetailsClick(supplier)
+                          setIsMenuOpen(false) // Force close the popover when opening the detail modal
+                        }}
                         userRole={user?.role}
                         isConditionallyRendered={true}
                       />
@@ -467,74 +498,74 @@ const handleSaveEdit = async () => {
             </DialogHeader>
           </div>
           <div className='grid gap-4 py-4 pr-4'>
-  <div className='grid grid-cols-4 items-center gap-4'>
-    <Label htmlFor='name' className='text-right'>
-      First Name
-    </Label>
-    <div className='col-span-3'>
-      <input
-        id='name'
-        value={currentSupplier?.name || ''}
-        onChange={e =>
-          setCurrentSupplier(
-            currentSupplier
-              ? { ...currentSupplier, name: e.target.value }
-              : null
-          )
-        }
-        className={`w-full rounded-lg border p-2 ${editErrors['firstName'] ? 'border-red-500' : 'border-gray-300'}`}
-      />
-      {editErrors['firstName'] && <p className='text-sm text-red-500 mt-1'>{editErrors['firstName']}</p>}
-    </div>
-  </div>
-  <div className='grid grid-cols-4 items-center gap-4'>
-    <Label htmlFor='lastname' className='text-right'>
-      Last Name
-    </Label>
-    <div className='col-span-3'>
-      <input
-        id='lastname'
-        value={currentSupplier?.lastName || ''}
-        onChange={e =>
-          setCurrentSupplier(
-            currentSupplier
-              ? { ...currentSupplier, lastName: e.target.value }
-              : null
-          )
-        }
-        className={`w-full rounded-lg border p-2 ${editErrors['lastName'] ? 'border-red-500' : 'border-gray-300'}`}
-      />
-      {editErrors['lastName'] && <p className='text-sm text-red-500 mt-1'>{editErrors['lastName']}</p>}
-    </div>
-  </div>
-  <div className='grid grid-cols-4 items-center gap-4'>
-    <Label htmlFor='role' className='text-right'>
-      Role
-    </Label>
-    <div className='col-span-3'>
-      <Select
-        value={currentSupplier?.role || ''}
-        onValueChange={value =>
-          setCurrentSupplier(
-            currentSupplier
-              ? { ...currentSupplier, role: value, position: value }
-              : null
-          )
-        }
-      >
-        <SelectTrigger className={`w-full rounded-lg bg-white p-2 text-gray-700 focus:border-blue-500 focus:ring focus:ring-blue-200 ${editErrors['role'] ? 'border-red-500' : 'border-gray-300'}`}>
-          <SelectValue placeholder='Select Role' />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value='buyer'>Buyer</SelectItem>
-          <SelectItem value='supplier'>Supplier</SelectItem>
-          <SelectItem value='company_admin'>Company Admin</SelectItem>
-        </SelectContent>
-      </Select>
-      {editErrors['role'] && <p className='text-sm text-red-500 mt-1'>{editErrors['role']}</p>}
-    </div>
-  </div>
-</div>
+            <div className='grid grid-cols-4 items-center gap-4'>
+              <Label htmlFor='name' className='text-right'>
+                First Name
+              </Label>
+              <div className='col-span-3'>
+                <input
+                  id='name'
+                  value={currentSupplier?.name || ''}
+                  onChange={e =>
+                    setCurrentSupplier(
+                      currentSupplier
+                        ? { ...currentSupplier, name: e.target.value }
+                        : null
+                    )
+                  }
+                  className={`w-full rounded-lg border p-2 ${editErrors['firstName'] ? 'border-red-500' : 'border-gray-300'}`}
+                />
+                {editErrors['firstName'] && <p className='text-sm text-red-500 mt-1'>{editErrors['firstName']}</p>}
+              </div>
+            </div>
+            <div className='grid grid-cols-4 items-center gap-4'>
+              <Label htmlFor='lastname' className='text-right'>
+                Last Name
+              </Label>
+              <div className='col-span-3'>
+                <input
+                  id='lastname'
+                  value={currentSupplier?.lastName || ''}
+                  onChange={e =>
+                    setCurrentSupplier(
+                      currentSupplier
+                        ? { ...currentSupplier, lastName: e.target.value }
+                        : null
+                    )
+                  }
+                  className={`w-full rounded-lg border p-2 ${editErrors['lastName'] ? 'border-red-500' : 'border-gray-300'}`}
+                />
+                {editErrors['lastName'] && <p className='text-sm text-red-500 mt-1'>{editErrors['lastName']}</p>}
+              </div>
+            </div>
+            <div className='grid grid-cols-4 items-center gap-4'>
+              <Label htmlFor='role' className='text-right'>
+                Role
+              </Label>
+              <div className='col-span-3'>
+                <Select
+                  value={currentSupplier?.role || ''}
+                  onValueChange={value =>
+                    setCurrentSupplier(
+                      currentSupplier
+                        ? { ...currentSupplier, role: value, position: value }
+                        : null
+                    )
+                  }
+                >
+                  <SelectTrigger className={`w-full rounded-lg bg-white p-2 text-gray-700 focus:border-blue-500 focus:ring focus:ring-blue-200 ${editErrors['role'] ? 'border-red-500' : 'border-gray-300'}`}>
+                    <SelectValue placeholder='Select Role' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value='buyer'>Buyer</SelectItem>
+                    <SelectItem value='supplier'>Supplier</SelectItem>
+                    <SelectItem value='company_admin'>Company Admin</SelectItem>
+                  </SelectContent>
+                </Select>
+                {editErrors['role'] && <p className='text-sm text-red-500 mt-1'>{editErrors['role']}</p>}
+              </div>
+            </div>
+          </div>
           <DialogFooter className='px-4 pb-4'>
             <Button variant='outline' onClick={() => setIsEditModalOpen(false)}>
               Cancel
@@ -560,139 +591,139 @@ const handleSaveEdit = async () => {
             <p className='mb-6 text-sm leading-relaxed text-gray-600'>
               Who would you like to join your team on OneSCP?
             </p>
-           <div className='grid grid-cols-1 gap-4'>
-  <div className='grid grid-cols-12 items-center gap-4'>
-    <Label
-      htmlFor='email'
-      className='col-span-4 text-sm font-medium text-gray-700'
-    >
-      Email address <span className='text-red-500'>*</span>
-    </Label>
-    <div className='col-span-8'>
-      <input
-        id='email'
-        type='email'
-        placeholder='Enter Email address'
-        value={newSupplier.email}
-        onChange={e =>
-          setNewSupplier({ ...newSupplier, email: e.target.value })
-        }
-        className={`w-full rounded-lg border px-3 py-2 focus:ring-2 focus:ring-blue-400 ${addErrors['email'] ? 'border-red-500' : 'border-gray-300'}`}
-      />
-      {addErrors['email'] && <p className='text-sm text-red-500 mt-1'>{addErrors['email']}</p>}
-    </div>
-  </div>
-  <div className='grid grid-cols-12 items-center gap-4'>
-    <Label
-      htmlFor='firstName'
-      className='col-span-4 text-sm font-medium text-gray-700'
-    >
-      First name <span className='text-red-500'>*</span>
-    </Label>
-    <div className='col-span-8'>
-      <input
-        id='firstName'
-        value={newSupplier.name}
-        placeholder='Enter First name'
-        onChange={e =>
-          setNewSupplier({ ...newSupplier, name: e.target.value })
-        }
-        className={`w-full rounded-lg border px-3 py-2 focus:ring-2 focus:ring-blue-400 ${addErrors['firstName'] ? 'border-red-500' : 'border-gray-300'}`}
-      />
-      {addErrors['firstName'] && <p className='text-sm text-red-500 mt-1'>{addErrors['firstName']}</p>}
-    </div>
-  </div>
-  <div className='grid grid-cols-12 items-center gap-4'>
-    <Label
-      htmlFor='lastName'
-      className='col-span-4 text-sm font-medium text-gray-700'
-    >
-      Last name <span className='text-red-500'>*</span>
-    </Label>
-    <div className='col-span-8'>
-      <input
-        id='lastName'
-        type='text'
-        placeholder='Enter Last name'
-        value={newSupplier.lastName}
-        onChange={e =>
-          setNewSupplier({
-            ...newSupplier,
-            lastName: e.target.value
-          })
-        }
-        className={`w-full rounded-lg border px-3 py-2 focus:ring-2 focus:ring-blue-400 ${addErrors['lastName'] ? 'border-red-500' : 'border-gray-300'}`}
-        required
-      />
-      {addErrors['lastName'] && <p className='text-sm text-red-500 mt-1'>{addErrors['lastName']}</p>}
-    </div>
-  </div>
-  <div className='grid grid-cols-12 items-center gap-4'>
-    <Label
-      htmlFor='position'
-      className='col-span-4 text-sm font-medium text-gray-700'
-    >
-      Role <span className='text-red-500'>*</span>
-    </Label>
-    <div className='col-span-8'>
-      <Select
-        value={newSupplier.role}
-        onValueChange={value =>
-          setNewSupplier({ ...newSupplier, role: value, position: value })
-        }
-      >
-        <SelectTrigger className={`w-full rounded-lg bg-white p-2 text-gray-700 focus:border-blue-500 focus:ring focus:ring-blue-200 ${addErrors['role'] ? 'border-red-500' : 'border-gray-300'}`}>
-          <SelectValue placeholder='Select Role' />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value='buyer'>Buyer</SelectItem>
-          <SelectItem value='supplier'>Supplier</SelectItem>
-          <SelectItem value='company_admin'>Company Admin</SelectItem>
-        </SelectContent>
-      </Select>
-      {addErrors['role'] && <p className='text-sm text-red-500 mt-1'>{addErrors['role']}</p>}
-    </div>
-  </div>
-  <div className='grid grid-cols-12 items-center gap-4'>
-    <Label
-      htmlFor='password'
-      className='col-span-4 text-sm font-medium text-gray-700'
-    >
-      Password <span className='text-red-500'>*</span>
-    </Label>
-    <div className='relative col-span-8'>
-      <input
-        id='password'
-        type={showPassword ? 'text' : 'password'}
-        placeholder='Enter Password'
-        value={password}
-        onChange={e => {
-          setPassword(e.target.value)
-          if (passwordError) setPasswordError('')
-        }}
-        className={`w-full rounded-lg border px-3 py-2 pr-10 focus:ring-2 focus:ring-blue-400 ${addErrors['password'] ? 'border-red-500' : 'border-gray-300'}`}
-        required
-      />
-      <Image
-        src={eye}
-        className='absolute right-3 top-3 cursor-pointer'
-        alt='Toggle password visibility'
-        width={16}
-        height={16}
-        onClick={() => setShowPassword(!showPassword)}
-      />
-      {addErrors['password'] && <p className='text-sm text-red-500 mt-1'>{addErrors['password']}</p>}
-    </div>
-  </div>
-  {passwordError && (
-    <div className='grid grid-cols-12 gap-4'>
-      <div className='col-span-4'></div>
-      <div className='col-span-8'>
-        <p className='text-sm text-red-500'>{passwordError}</p>
-      </div>
-    </div>
-  )}
-</div>
+            <div className='grid grid-cols-1 gap-4'>
+              <div className='grid grid-cols-12 items-center gap-4'>
+                <Label
+                  htmlFor='email'
+                  className='col-span-4 text-sm font-medium text-gray-700'
+                >
+                  Email address <span className='text-red-500'>*</span>
+                </Label>
+                <div className='col-span-8'>
+                  <input
+                    id='email'
+                    type='email'
+                    placeholder='Enter Email address'
+                    value={newSupplier.email}
+                    onChange={e =>
+                      setNewSupplier({ ...newSupplier, email: e.target.value })
+                    }
+                    className={`w-full rounded-lg border px-3 py-2 focus:ring-2 focus:ring-blue-400 ${addErrors['email'] ? 'border-red-500' : 'border-gray-300'}`}
+                  />
+                  {addErrors['email'] && <p className='text-sm text-red-500 mt-1'>{addErrors['email']}</p>}
+                </div>
+              </div>
+              <div className='grid grid-cols-12 items-center gap-4'>
+                <Label
+                  htmlFor='firstName'
+                  className='col-span-4 text-sm font-medium text-gray-700'
+                >
+                  First name <span className='text-red-500'>*</span>
+                </Label>
+                <div className='col-span-8'>
+                  <input
+                    id='firstName'
+                    value={newSupplier.name}
+                    placeholder='Enter First name'
+                    onChange={e =>
+                      setNewSupplier({ ...newSupplier, name: e.target.value })
+                    }
+                    className={`w-full rounded-lg border px-3 py-2 focus:ring-2 focus:ring-blue-400 ${addErrors['firstName'] ? 'border-red-500' : 'border-gray-300'}`}
+                  />
+                  {addErrors['firstName'] && <p className='text-sm text-red-500 mt-1'>{addErrors['firstName']}</p>}
+                </div>
+              </div>
+              <div className='grid grid-cols-12 items-center gap-4'>
+                <Label
+                  htmlFor='lastName'
+                  className='col-span-4 text-sm font-medium text-gray-700'
+                >
+                  Last name <span className='text-red-500'>*</span>
+                </Label>
+                <div className='col-span-8'>
+                  <input
+                    id='lastName'
+                    type='text'
+                    placeholder='Enter Last name'
+                    value={newSupplier.lastName}
+                    onChange={e =>
+                      setNewSupplier({
+                        ...newSupplier,
+                        lastName: e.target.value
+                      })
+                    }
+                    className={`w-full rounded-lg border px-3 py-2 focus:ring-2 focus:ring-blue-400 ${addErrors['lastName'] ? 'border-red-500' : 'border-gray-300'}`}
+                    required
+                  />
+                  {addErrors['lastName'] && <p className='text-sm text-red-500 mt-1'>{addErrors['lastName']}</p>}
+                </div>
+              </div>
+              <div className='grid grid-cols-12 items-center gap-4'>
+                <Label
+                  htmlFor='position'
+                  className='col-span-4 text-sm font-medium text-gray-700'
+                >
+                  Role <span className='text-red-500'>*</span>
+                </Label>
+                <div className='col-span-8'>
+                  <Select
+                    value={newSupplier.role}
+                    onValueChange={value =>
+                      setNewSupplier({ ...newSupplier, role: value, position: value })
+                    }
+                  >
+                    <SelectTrigger className={`w-full rounded-lg bg-white p-2 text-gray-700 focus:border-blue-500 focus:ring focus:ring-blue-200 ${addErrors['role'] ? 'border-red-500' : 'border-gray-300'}`}>
+                      <SelectValue placeholder='Select Role' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value='buyer'>Buyer</SelectItem>
+                      <SelectItem value='supplier'>Supplier</SelectItem>
+                      <SelectItem value='company_admin'>Company Admin</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {addErrors['role'] && <p className='text-sm text-red-500 mt-1'>{addErrors['role']}</p>}
+                </div>
+              </div>
+              <div className='grid grid-cols-12 items-center gap-4'>
+                <Label
+                  htmlFor='password'
+                  className='col-span-4 text-sm font-medium text-gray-700'
+                >
+                  Password <span className='text-red-500'>*</span>
+                </Label>
+                <div className='relative col-span-8'>
+                  <input
+                    id='password'
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder='Enter Password'
+                    value={password}
+                    onChange={e => {
+                      setPassword(e.target.value)
+                      if (passwordError) setPasswordError('')
+                    }}
+                    className={`w-full rounded-lg border px-3 py-2 pr-10 focus:ring-2 focus:ring-blue-400 ${addErrors['password'] ? 'border-red-500' : 'border-gray-300'}`}
+                    required
+                  />
+                  <Image
+                    src={eye}
+                    className='absolute right-3 top-3 cursor-pointer'
+                    alt='Toggle password visibility'
+                    width={16}
+                    height={16}
+                    onClick={() => setShowPassword(!showPassword)}
+                  />
+                  {addErrors['password'] && <p className='text-sm text-red-500 mt-1'>{addErrors['password']}</p>}
+                </div>
+              </div>
+              {passwordError && (
+                <div className='grid grid-cols-12 gap-4'>
+                  <div className='col-span-4'></div>
+                  <div className='col-span-8'>
+                    <p className='text-sm text-red-500'>{passwordError}</p>
+                  </div>
+                </div>
+              )}
+            </div>
             <div className='mt-8 flex justify-end gap-3'>
               <Button
                 variant='outline'
@@ -760,6 +791,13 @@ const handleSaveEdit = async () => {
         deleting={deleting}
         title='Confirm User Deletion'
         description='Are you sure you want to delete this user? This action cannot be undone.'
+      />
+
+      {/* User Detail Modal */}
+      <UserDetailModal
+        isOpen={isUserDetailModalOpen}
+        onClose={() => setIsUserDetailModalOpen(false)}
+        user={selectedUser}
       />
     </div>
   )

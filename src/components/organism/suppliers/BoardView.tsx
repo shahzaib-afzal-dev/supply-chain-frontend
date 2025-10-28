@@ -186,7 +186,7 @@
 //         transform: scale(1.02);
 //         z-index: 50;
 //       }
-      
+
 //       .card-drop-indicator {
 //         height: 4px;
 //         background-color: #3b82f6;
@@ -966,7 +966,7 @@
 import type React from "react"
 import { useEffect, useRef, useState, useMemo } from "react"
 import { Tabs, TabsContent } from "@/components/ui/tabs"
-import {  Ellipsis, Plus, X } from "lucide-react"
+import { Plus, X } from "lucide-react"
 import { Avatar } from "@/components/ui/avatar"
 import { AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import Image from "next/image"
@@ -977,12 +977,14 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Label } from "@/components/ui/label"
 import { useRouter } from "next/navigation"
 import { useAppSelector, useAppDispatch } from '@/store/hooks'
-import {  selectFilteredSuppliersByPriority } from '@/store/modules/suppliers/selectors'
-import {  updateSupplierUserPriorityAsync } from '@/store/modules/suppliers/thunks'
+import { selectFilteredSuppliersByPriority } from '@/store/modules/suppliers/selectors'
+import { updateSupplierUserPriorityAsync } from '@/store/modules/suppliers/thunks'
 import { Supplier } from '@/store/modules/suppliers/types'
 import { toast } from 'react-toastify'
 import MenuPopover from "../MenuPopover"
 import { useSupplierFilter } from '@/contexts/SupplierFilterContext'
+import { MoreVertical } from "lucide-react"  // Add to existing lucide-react import line, so it becomes: import { Ellipsis, Plus, X, MoreVertical } from "lucide-react"
+import UserDetailModal, { UserDetailModalProps } from "../dashboard/team/UserDetailModal"
 
 // Helper function to get country flag
 const getCountryFlag = (country: string) => {
@@ -1025,6 +1027,9 @@ export default function SuppliersBoardView() {
   // const router = useRouter()
   const [loading, setLoading] = useState(false)
   const { searchTerm, statusFilter, countryFilter } = useSupplierFilter()
+  const [isUserDetailModalOpen, setIsUserDetailModalOpen] = useState(false)
+  const [selectedUser, setSelectedUser] = useState<UserDetailModalProps['user'] | null>(null)
+  const [isMenuOpen, setIsMenuOpen] = useState<{ [key: string]: boolean }>({})
 
   // Suppliers are loaded at page level, just set loading to false
   useEffect(() => {
@@ -1032,15 +1037,35 @@ export default function SuppliersBoardView() {
   }, [])
 
   // Get filtered suppliers by priority for each column
-  const legendaSuppliers = useAppSelector((state) => 
+  const legendaSuppliers = useAppSelector((state) =>
     selectFilteredSuppliersByPriority(state, 'Legenda', searchTerm, statusFilter || '', countryFilter || '')
   )
-  const priority2Suppliers = useAppSelector((state) => 
+  const priority2Suppliers = useAppSelector((state) =>
     selectFilteredSuppliersByPriority(state, 'Priority 2', searchTerm, statusFilter || '', countryFilter || '')
   )
-  const priority3Suppliers = useAppSelector((state) => 
+  const priority3Suppliers = useAppSelector((state) =>
     selectFilteredSuppliersByPriority(state, 'Priority 3', searchTerm, statusFilter || '', countryFilter || '')
   )
+
+
+  const handleDetailsClick = (card: CardData) => {
+    const userDetail = {
+      id: card.id || card.uniqueKey,
+      name: card.contactName.split(' ')[0] || card.contactName,
+      lastName: card.contactName.split(' ').slice(1).join(' ') || '',
+      email: card.email,
+      position: card.category,
+      role: card.category, // You can change this to a static value like 'supplier' if needed
+      date: card.date, // Uses the formatted created date from CardData
+      profileImage: card.avatar,
+      phoneNumber: '', // Add actual phone if available in CardData
+      address: card.address,
+      facebook: '', // Add if you have social links
+      personalPhone: '' // Add actual personal phone if available
+    }
+    setSelectedUser(userDetail)
+    setIsUserDetailModalOpen(true)
+  }
 
   // Function to handle priority update
   const handlePriorityUpdate = async (supplier: Supplier, newPriority: string) => {
@@ -1067,10 +1092,10 @@ export default function SuppliersBoardView() {
     bgColor: "bg-white",
     borderColor: "border-[#f25c54]", // Will be updated based on column
     title: `${supplier.companyName} Productions`,
-    date: new Date(supplier.createdAt).toLocaleDateString('en-GB', { 
-      day: '2-digit', 
-      month: 'short', 
-      year: 'numeric' 
+    date: new Date(supplier.createdAt).toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
     }).replace(/,/, "").toUpperCase(),
     status: supplier.status === 'active' ? "Completed" : "Not Completed",
     statusColor: supplier.status === 'active' ? "bg-[#71CD43]" : "bg-[#FF6B6B]",
@@ -1237,10 +1262,10 @@ export default function SuppliersBoardView() {
     } else if (field === "country.secondary") {
       setNewSupplier({
         ...newSupplier,
-          // country: {
-          //   ...newSupplier.country,
-          //   secondary: value,
-          // },
+        // country: {
+        //   ...newSupplier.country,
+        //   secondary: value,
+        // },
         country: value,
       })
     } else {
@@ -1331,7 +1356,7 @@ export default function SuppliersBoardView() {
   const handleDragStart = (e: React.DragEvent, cardId: string, columnId: string, index: number) => {
     e.stopPropagation() // Prevent event bubbling
     console.log('Drag start:', { cardId, columnId, index })
-    
+
     // Set the data to be transferred
     e.dataTransfer.setData("cardId", cardId)
     e.dataTransfer.setData("sourceColumnId", columnId)
@@ -1414,7 +1439,7 @@ export default function SuppliersBoardView() {
 
     const cardId = e.dataTransfer.getData("cardId")
     const sourceColumnId = e.dataTransfer.getData("sourceColumnId")
-    
+
     console.log('Drop event:', { cardId, sourceColumnId, targetColumnId })
 
     // Move the card from source column to target column
@@ -1431,7 +1456,7 @@ export default function SuppliersBoardView() {
 
       // Find the card in the source column
       const cardIndex = newColumns[sourceColumnIndex].cards.findIndex((card) => card.id === cardId)
-      
+
       console.log('Looking for card with ID:', cardId)
       console.log('Available cards in source column:', newColumns[sourceColumnIndex].cards.map(c => ({ id: c.id, title: c.title })))
       console.log('Found card at index:', cardIndex)
@@ -1471,17 +1496,17 @@ export default function SuppliersBoardView() {
     if (sourceColumnId !== targetColumnId) {
       const priorityMap: { [key: string]: string } = {
         'legenda': 'Legenda',
-        'priority2': 'Priority 2', 
+        'priority2': 'Priority 2',
         'priority3': 'Priority 3'
       }
-      
+
       const newPriority = priorityMap[targetColumnId]
       if (newPriority) {
         try {
           // Find the supplier from the original data using the cardId (which is now uniqueKey)
           const allSuppliers = [...legendaSuppliers, ...priority2Suppliers, ...priority3Suppliers]
           const supplier = allSuppliers.find(s => s.uniqueKey === cardId)
-          
+
           if (supplier) {
             console.log('Updating priority for supplier:', supplier.companyName, 'to:', newPriority)
             handlePriorityUpdate(supplier, newPriority)
@@ -1745,253 +1770,261 @@ export default function SuppliersBoardView() {
         <div className="mb-2 overflow-hidden border-none">
           <Tabs defaultValue="material" className="w-full">
             <TabsContent value="material" className="p-0">
-               <div className="grid grid-cols-1 gap-6 p-1 md:grid-cols-3 md:p-6">
-                 {loading ? (
-                   <div className="col-span-3 flex items-center justify-center py-8">
-                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-                     <span className="ml-2">Loading suppliers...</span>
-                   </div>
-                 ) : (
-                   columnsState.map((column) => (
-                  <div
-                    key={column.id}
-                    data-column-id={column.id}
-                    onDragOver={(e) => handleDragOver(e, column.id)}
-                    onDrop={(e) => handleDrop(e, column.id)}
-                    className={`${dragOverColumn === column.id ? "column-highlight" : ""}`}
-                  >
-                    <div className={`ml-2 w-fit rounded-t-[20px] ${column.bgColor} px-4 py-2 font-medium text-white`}>
-                      {column.title}
-                    </div>
+              <div className="grid grid-cols-1 gap-6 p-1 md:grid-cols-3 md:p-6">
+                {loading ? (
+                  <div className="col-span-3 flex items-center justify-center py-8">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                    <span className="ml-2">Loading suppliers...</span>
+                  </div>
+                ) : (
+                  columnsState.map((column) => (
+                    <div
+                      key={column.id}
+                      data-column-id={column.id}
+                      onDragOver={(e) => handleDragOver(e, column.id)}
+                      onDrop={(e) => handleDrop(e, column.id)}
+                      className={`${dragOverColumn === column.id ? "column-highlight" : ""}`}
+                    >
+                      <div className={`ml-2 w-fit rounded-t-[20px] ${column.bgColor} px-4 py-2 font-medium text-white`}>
+                        {column.title}
+                      </div>
 
-                     {column.cards.length > 0 ? (
-                       column.cards.map((card, cardIndex) => (
-                         <Card
-                           key={card.uniqueKey}
-                           id={card.id}
-                           vendorId={card.vendor}
-                           bgColor={card.bgColor}
-                           borderColor={card.borderColor}
-                           title={card.title}
-                           date={card.date}
-                           status={card.status}
-                           statusColor={card.statusColor}
-                           avatar={card.avatar}
-                           index={cardIndex}
-                           columnId={column.id}
-                           onDragStart={handleDragStart}
-                           onDragOver={handleDragOverCard}
-                           onDragLeave={handleDragLeave}
-                           onDragEnd={handleDragEnd}
-                           onTouchStart={handleTouchStart}
-                           onTouchMove={handleTouchMove}
-                           onTouchEnd={handleTouchEnd}
-                           isDragging={draggedCard?.cardId === card.id}
-                           isOver={dragOverCardId === card.id}
-                           overPosition={dragOverPosition}
-                           address={card.address}
-                           email={card.email}
-                           category={card.category}
-                           contactName={card.contactName}
-                           country={card.country}
-                         />
-                       ))
-                     ) : (
-                       <div className="flex items-center justify-center py-8 text-gray-500">
-                         No suppliers found for {column.title}
-                       </div>
-                     )}
-                    <div className="mt-4 flex w-full justify-end px-1">
-                      <Popover
-                        open={activePopoverColumn === column.id}
-                        onOpenChange={(open) => {
-                          if (!open && !isSubmitting) {
-                            setActivePopoverColumn(null)
-                          }
-                        }}
-                      >
-                        <PopoverTrigger asChild>
-                          <Button
-                            onClick={() => openAddPopover(column.id)}
-                            className={`${column.title == "Priority 1" ? "itemGridPending" : column.title == "Priority 2" ? "itemGridUnderApproval" : "itemGridProcessed"} h-8 w-full rounded-full text-xs`}
-                          >
-                            <Plus className="mr-1 h-4 w-4" /> Add New Line
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent 
-                        className='element productdevelopmentpopup overflow-y-scroll min-h-52 w-[400px] h-[500px] rounded-xl border-2 border-white p-2 shadow-lg md:w-[500px]'
-                  align='end'
+                      {column.cards.length > 0 ? (
+                        column.cards.map((card, cardIndex) => (
+                          <Card
+                            key={card.uniqueKey}
+                            id={card.id}
+                            vendorId={card.vendor}
+                            bgColor={card.bgColor}
+                            borderColor={card.borderColor}
+                            title={card.title}
+                            date={card.date}
+                            status={card.status}
+                            statusColor={card.statusColor}
+                            avatar={card.avatar}
+                            index={cardIndex}
+                            columnId={column.id}
+                            onDragStart={handleDragStart}
+                            onDragOver={handleDragOverCard}
+                            onDragLeave={handleDragLeave}
+                            onDragEnd={handleDragEnd}
+                            onTouchStart={handleTouchStart}
+                            onTouchMove={handleTouchMove}
+                            onTouchEnd={handleTouchEnd}
+                            isDragging={draggedCard?.cardId === card.id}
+                            isOver={dragOverCardId === card.id}
+                            overPosition={dragOverPosition}
+                            address={card.address}
+                            email={card.email}
+                            category={card.category}
+                            contactName={card.contactName}
+                            country={card.country}
+                            isMenuOpen={isMenuOpen[card.uniqueKey] || false}
+                            onMenuOpenChange={(open) => setIsMenuOpen(prev => ({ ...prev, [card.uniqueKey]: open }))}
+                            onDetails={() => handleDetailsClick(card)}
+                          />
+                        ))
+                      ) : (
+                        <div className="flex items-center justify-center py-8 text-gray-500">
+                          No suppliers found for {column.title}
+                        </div>
+                      )}
+                      <div className="mt-4 flex w-full justify-end px-1">
+                        <Popover
+                          open={activePopoverColumn === column.id}
+                          onOpenChange={(open) => {
+                            if (!open && !isSubmitting) {
+                              setActivePopoverColumn(null)
+                            }
+                          }}
                         >
-                          <div className="flex flex-col space-y-4 px-4">
-                            <div className="flex items-center justify-between">
-                              <h3 className="font-medium text-lg">Add New Supplier</h3>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => setActivePopoverColumn(null)}
-                                className="h-6 w-6 rounded-full p-0"
-                              >
-                                <X className="h-4 w-4" />
-                              </Button>
+                          <PopoverTrigger asChild>
+                            <Button
+                              onClick={() => openAddPopover(column.id)}
+                              className={`${column.title == "Priority 1" ? "itemGridPending" : column.title == "Priority 2" ? "itemGridUnderApproval" : "itemGridProcessed"} h-8 w-full rounded-full text-xs`}
+                            >
+                              <Plus className="mr-1 h-4 w-4" /> Add New Line
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent
+                            className='element productdevelopmentpopup overflow-y-scroll min-h-52 w-[400px] h-[500px] rounded-xl border-2 border-white p-2 shadow-lg md:w-[500px]'
+                            align='end'
+                          >
+                            <div className="flex flex-col space-y-4 px-4">
+                              <div className="flex items-center justify-between">
+                                <h3 className="font-medium text-lg">Add New Supplier</h3>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => setActivePopoverColumn(null)}
+                                  className="h-6 w-6 rounded-full p-0"
+                                >
+                                  <X className="h-4 w-4" />
+                                </Button>
+                              </div>
+
+                              <p className="text-sm text-gray-500">Fill in the details for the new supplier.</p>
+
+                              <div className="grid gap-3">
+                                <div className="space-y-1">
+                                  <Label htmlFor="vendorId" className="text-right text-sm">
+                                    Vendor ID
+                                  </Label>
+                                  <div className="col-span-3">
+                                    <input
+                                      id="vendorId"
+                                      type="text"
+                                      value={newSupplier.vendorId}
+                                      onChange={(e) => handleInputChange("vendorId", e.target.value)}
+                                      className="w-full p-2 border rounded text-sm"
+                                      placeholder="1001"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="space-y-1">
+                                  <Label htmlFor="vendor" className="text-right text-sm">
+                                    Vendor
+                                  </Label>
+                                  <div className="col-span-3">
+                                    <input
+                                      id="vendor"
+                                      type="text"
+                                      value={newSupplier.vendor.name}
+                                      onChange={(e) => handleInputChange("vendor.name", e.target.value)}
+                                      className="w-full p-2 border rounded text-sm"
+                                      placeholder="FoamTech Ltd."
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="space-y-1">
+                                  <Label htmlFor="contactName" className="text-right text-sm">
+                                    Contact Name
+                                  </Label>
+                                  <div className="col-span-3">
+                                    <input
+                                      id="contactName"
+                                      type="text"
+                                      value={newSupplier.contactName}
+                                      onChange={(e) => handleInputChange("contactName", e.target.value)}
+                                      className="w-full p-2 border rounded text-sm"
+                                      placeholder="Laura Smits"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="space-y-1">
+                                  <Label htmlFor="contactEmail" className="text-right text-sm">
+                                    Contact Email
+                                  </Label>
+                                  <div className="col-span-3">
+                                    <input
+                                      id="contactEmail"
+                                      type="email"
+                                      value={newSupplier.contactEmail}
+                                      onChange={(e) => handleInputChange("contactEmail", e.target.value)}
+                                      className="w-full p-2 border rounded text-sm"
+                                      placeholder="li@ft.com"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="space-y-1">
+                                  <Label htmlFor="contactPhone" className="text-right text-sm">
+                                    Contact Phone
+                                  </Label>
+                                  <div className="col-span-3">
+                                    <input
+                                      id="contactPhone"
+                                      type="text"
+                                      value={newSupplier.contactPhone}
+                                      onChange={(e) => handleInputChange("contactPhone", e.target.value)}
+                                      className="w-full p-2 border rounded text-sm"
+                                      placeholder="+49 323 232 ..."
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="space-y-1">
+                                  <Label htmlFor="address" className="text-right text-sm">
+                                    Address
+                                  </Label>
+                                  <div className="col-span-3">
+                                    <input
+                                      id="address"
+                                      type="text"
+                                      value={newSupplier.address}
+                                      onChange={(e) => handleInputChange("address", e.target.value)}
+                                      className="w-full p-2 border rounded text-sm"
+                                      placeholder="Colton road, Nz"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="space-y-1">
+                                  <Label htmlFor="category" className="text-right text-sm">
+                                    Category
+                                  </Label>
+                                  <div className="col-span-3">
+                                    <input
+                                      id="category"
+                                      type="text"
+                                      value={newSupplier.category}
+                                      onChange={(e) => handleInputChange("category", e.target.value)}
+                                      className="w-full p-2 border rounded text-sm"
+                                      placeholder="Electronics"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="space-y-1">
+                                  <Label htmlFor="additionalInfo" className="text-right text-sm">
+                                    Additional Info
+                                  </Label>
+                                  <div className="col-span-3">
+                                    <input
+                                      id="additionalInfo"
+                                      type="text"
+                                      value={newSupplier.additionalInfo}
+                                      onChange={(e) => handleInputChange("additionalInfo", e.target.value)}
+                                      className="w-full p-2 border rounded text-sm"
+                                      placeholder="Reliable partner..."
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="flex justify-end gap-2 pt-2">
+                                <Button className="text-blue-950 bg-transparent rounded-full" size="sm" onClick={() => setActivePopoverColumn(null)}>
+                                  Cancel
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  onClick={addNewSupplier}
+                                  disabled={isSubmitting}
+                                  className='rounded-full sideBar'
+                                >
+                                  {isSubmitting ? "Saving..." : "Save Supplier"}
+                                </Button>
+                              </div>
                             </div>
-
-                            <p className="text-sm text-gray-500">Fill in the details for the new supplier.</p>
-
-                            <div className="grid gap-3">
-                              <div className="space-y-1">
-                                <Label htmlFor="vendorId" className="text-right text-sm">
-                                  Vendor ID
-                                </Label>
-                                <div className="col-span-3">
-                                  <input
-                                    id="vendorId"
-                                    type="text"
-                                    value={newSupplier.vendorId}
-                                    onChange={(e) => handleInputChange("vendorId", e.target.value)}
-                                    className="w-full p-2 border rounded text-sm"
-                                    placeholder="1001"
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="space-y-1">
-                                <Label htmlFor="vendor" className="text-right text-sm">
-                                  Vendor
-                                </Label>
-                                <div className="col-span-3">
-                                  <input
-                                    id="vendor"
-                                    type="text"
-                                    value={newSupplier.vendor.name}
-                                    onChange={(e) => handleInputChange("vendor.name", e.target.value)}
-                                    className="w-full p-2 border rounded text-sm"
-                                    placeholder="FoamTech Ltd."
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="space-y-1">
-                                <Label htmlFor="contactName" className="text-right text-sm">
-                                  Contact Name
-                                </Label>
-                                <div className="col-span-3">
-                                  <input
-                                    id="contactName"
-                                    type="text"
-                                    value={newSupplier.contactName}
-                                    onChange={(e) => handleInputChange("contactName", e.target.value)}
-                                    className="w-full p-2 border rounded text-sm"
-                                    placeholder="Laura Smits"
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="space-y-1">
-                                <Label htmlFor="contactEmail" className="text-right text-sm">
-                                  Contact Email
-                                </Label>
-                                <div className="col-span-3">
-                                  <input
-                                    id="contactEmail"
-                                    type="email"
-                                    value={newSupplier.contactEmail}
-                                    onChange={(e) => handleInputChange("contactEmail", e.target.value)}
-                                    className="w-full p-2 border rounded text-sm"
-                                    placeholder="li@ft.com"
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="space-y-1">
-                                <Label htmlFor="contactPhone" className="text-right text-sm">
-                                  Contact Phone
-                                </Label>
-                                <div className="col-span-3">
-                                  <input
-                                    id="contactPhone"
-                                    type="text"
-                                    value={newSupplier.contactPhone}
-                                    onChange={(e) => handleInputChange("contactPhone", e.target.value)}
-                                    className="w-full p-2 border rounded text-sm"
-                                    placeholder="+49 323 232 ..."
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="space-y-1">
-                                <Label htmlFor="address" className="text-right text-sm">
-                                  Address
-                                </Label>
-                                <div className="col-span-3">
-                                  <input
-                                    id="address"
-                                    type="text"
-                                    value={newSupplier.address}
-                                    onChange={(e) => handleInputChange("address", e.target.value)}
-                                    className="w-full p-2 border rounded text-sm"
-                                    placeholder="Colton road, Nz"
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="space-y-1">
-                                <Label htmlFor="category" className="text-right text-sm">
-                                  Category
-                                </Label>
-                                <div className="col-span-3">
-                                  <input
-                                    id="category"
-                                    type="text"
-                                    value={newSupplier.category}
-                                    onChange={(e) => handleInputChange("category", e.target.value)}
-                                    className="w-full p-2 border rounded text-sm"
-                                    placeholder="Electronics"
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="space-y-1">
-                                <Label htmlFor="additionalInfo" className="text-right text-sm">
-                                  Additional Info
-                                </Label>
-                                <div className="col-span-3">
-                                  <input
-                                    id="additionalInfo"
-                                    type="text"
-                                    value={newSupplier.additionalInfo}
-                                    onChange={(e) => handleInputChange("additionalInfo", e.target.value)}
-                                    className="w-full p-2 border rounded text-sm"
-                                    placeholder="Reliable partner..."
-                                  />
-                                </div>
-                              </div>
-                            </div>
-
-                            <div className="flex justify-end gap-2 pt-2">
-                              <Button className="text-blue-950 bg-transparent rounded-full" size="sm" onClick={() => setActivePopoverColumn(null)}>
-                                Cancel
-                              </Button>
-                              <Button
-                                size="sm"
-                                onClick={addNewSupplier}
-                                disabled={isSubmitting}
-                                className='rounded-full sideBar'
-                              >
-                                {isSubmitting ? "Saving..." : "Save Supplier"}
-                              </Button>
-                            </div>
-                          </div>
-                        </PopoverContent>
-                      </Popover>
-                     </div>
-                   </div>
-                 ))
-                 )}
-               </div>
+                          </PopoverContent>
+                        </Popover>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
             </TabsContent>
           </Tabs>
         </div>
       </div>
+      <UserDetailModal
+        isOpen={isUserDetailModalOpen}
+        onClose={() => setIsUserDetailModalOpen(false)}
+        user={selectedUser}
+      />
     </div>
   )
 }
@@ -2023,6 +2056,9 @@ interface CardProps {
   category: string
   contactName: string
   country: string
+  isMenuOpen: boolean
+  onMenuOpenChange: (open: boolean) => void
+  onDetails: () => void
 }
 
 function Card({
@@ -2052,6 +2088,9 @@ function Card({
   category,
   // contactName,
   country,
+  isMenuOpen,
+  onMenuOpenChange,
+  onDetails,
 }: CardProps) {
   const router = useRouter()
   const getTypeStyles = (type: string) => {
@@ -2095,65 +2134,80 @@ function Card({
         onTouchEnd={onTouchEnd}
         onClick={() => router.push(`/suppliers/detail`, { scroll: false })}
       >
-        <div className="absolute right-2 top-2 cursor-pointer rounded-full bg-white p-1 shadow-sm">
-          <MenuPopover trigger={
-          <Ellipsis className="h-4 w-4 text-gray-600" />
-          }/>
-        </div>
+        <MenuPopover
+          trigger={
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute right-2 top-2 h-6 w-6 rounded-full"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <MoreVertical className="h-4 w-4 text-gray-600" />
+            </Button>
+          }
+          open={isMenuOpen}
+          onOpenChange={onMenuOpenChange}
+          onDetails={() => {
+            onDetails()
+            onMenuOpenChange(false)  // Close the menu after clicking details
+          }}
+          userRole="supplier"
+          isConditionallyRendered={true}
+        />
 
         <div className={`mb-2 w-fit rounded-full px-3 py-1 text-xs font-medium ${getTypeStyles(title)}`}>{title}</div>
 
-         <div className="mb-2 grid grid-cols-3 gap-2 text-xs">
-           <div>
-             <div className="font-semibold text-gray-700">VENDOR ID</div>
-             <div className="text-gray-600">{vendorId}</div>
-           </div>
-           <div>
-             <div className="font-semibold text-gray-700">CONTACT</div>
-             <div className="text-gray-600">+49 323 232 ...</div>
-           </div>
-           <div>
-             <div className="font-semibold text-gray-700">ADDITIONAL INFORMATION</div>
-             <div className="text-gray-600">Reliable partner...</div>
-           </div>
-         </div>
+        <div className="mb-2 grid grid-cols-3 gap-2 text-xs">
+          <div>
+            <div className="font-semibold text-gray-700">VENDOR ID</div>
+            <div className="text-gray-600">{vendorId}</div>
+          </div>
+          <div>
+            <div className="font-semibold text-gray-700">CONTACT</div>
+            <div className="text-gray-600">+49 323 232 ...</div>
+          </div>
+          <div>
+            <div className="font-semibold text-gray-700">ADDITIONAL INFORMATION</div>
+            <div className="text-gray-600">Reliable partner...</div>
+          </div>
+        </div>
 
-         <div className="mb-2 grid grid-cols-3 gap-2 text-xs">
-           <div>
-             <div className="font-semibold text-gray-700">VENDOR NAME</div>
-             <div className="flex items-center gap-1 text-gray-600">
-               <Avatar className="h-6 w-6">
-                 <AvatarImage src={avatar} alt="avatar" />
-                 <AvatarFallback>{title.charAt(0)}</AvatarFallback>
-               </Avatar>
-               {title.replace(" Productions", "")}
-             </div>
-           </div>
-           <div>
-             <div className="font-semibold text-gray-700">ADDRESS</div>
-             <div className="text-gray-600">{address}</div>
-           </div>
-           <div>
-             <div className="relative">
-               <div className="font-semibold text-gray-700">COUNTRY</div>
-               <div className="flex items-center gap-1">
-                 <Image src={getCountryFlag(country) || "/placeholder.svg"} alt={country} width={18} height={18} />
-                 <span className="text-xs text-gray-600">{country}</span>
-               </div>
-             </div>
-           </div>
-         </div>
+        <div className="mb-2 grid grid-cols-3 gap-2 text-xs">
+          <div>
+            <div className="font-semibold text-gray-700">VENDOR NAME</div>
+            <div className="flex items-center gap-1 text-gray-600">
+              <Avatar className="h-6 w-6">
+                <AvatarImage src={avatar} alt="avatar" />
+                <AvatarFallback>{title.charAt(0)}</AvatarFallback>
+              </Avatar>
+              {title.replace(" Productions", "")}
+            </div>
+          </div>
+          <div>
+            <div className="font-semibold text-gray-700">ADDRESS</div>
+            <div className="text-gray-600">{address}</div>
+          </div>
+          <div>
+            <div className="relative">
+              <div className="font-semibold text-gray-700">COUNTRY</div>
+              <div className="flex items-center gap-1">
+                <Image src={getCountryFlag(country) || "/placeholder.svg"} alt={country} width={18} height={18} />
+                <span className="text-xs text-gray-600">{country}</span>
+              </div>
+            </div>
+          </div>
+        </div>
 
-         <div className="mb-4 grid grid-cols-3 gap-2 text-xs">
-           <div>
-             <div className="font-semibold text-gray-700">VENDOR EMAIL</div>
-             <div className="text-gray-600">{email}</div>
-           </div>
-           <div className="col-span-2">
-             <div className="font-semibold text-gray-700">CATEGORY</div>
-             <div className="text-gray-600">{category}</div>
-           </div>
-         </div>
+        <div className="mb-4 grid grid-cols-3 gap-2 text-xs">
+          <div>
+            <div className="font-semibold text-gray-700">VENDOR EMAIL</div>
+            <div className="text-gray-600">{email}</div>
+          </div>
+          <div className="col-span-2">
+            <div className="font-semibold text-gray-700">CATEGORY</div>
+            <div className="text-gray-600">{category}</div>
+          </div>
+        </div>
 
         <div className="mt-2 flex items-center justify-between border-t pt-2">
           <div className={`flex ${statusColor} items-center rounded-full px-2 py-1`}>

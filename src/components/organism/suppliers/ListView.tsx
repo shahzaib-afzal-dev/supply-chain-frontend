@@ -19,6 +19,8 @@ import { Supplier } from '@/store/modules/suppliers/types'
 import { toast } from 'react-toastify'
 import { useSupplierFilter } from '@/contexts/SupplierFilterContext'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+// import UserDetailModal from "../dashboard/team/UserDetailModal"
+import UserDetailModal, { UserDetailModalProps } from "../dashboard/team/UserDetailModal"
 
 export interface SupplierItem {
   vendorId: string
@@ -56,17 +58,39 @@ export default function EditableSuppliersListView({
   const dispatch = useAppDispatch()
   const router = useRouter()
   const { searchTerm, statusFilter, countryFilter } = useSupplierFilter()
-  
+  const [isUserDetailModalOpen, setIsUserDetailModalOpen] = useState(false)
+  const [selectedUser, setSelectedUser] = useState<UserDetailModalProps['user'] | null>(null)
+
   // Get filtered suppliers from Redux store based on priority and filters
-  const prioritySuppliers = useAppSelector((state) => 
+  const prioritySuppliers = useAppSelector((state) =>
     selectFilteredSuppliersByPriority(
-      state, 
+      state,
       title === "Legenda" ? "Legenda" : title === "Priority 1" ? "Legenda" : title,
       searchTerm,
       statusFilter || '',
       countryFilter || ''
     )
   )
+
+
+  const handleDetailsClick = (supplier: SupplierItem) => {
+    const userDetail = {
+      id: supplier.uniqueKey || supplier.vendorId,
+      name: supplier.contactName.split(' ')[0] || supplier.contactName,
+      lastName: supplier.contactName.split(' ').slice(1).join(' ') || '',
+      email: supplier.contactEmail,
+      position: supplier.category,
+      role: supplier.category, // You can change this to a static value like 'supplier' if needed
+      date: 'N/A', // Replace with actual join date if available in your Supplier data
+      profileImage: supplier.vendor.logo,
+      phoneNumber: supplier.contactPhone,
+      address: supplier.address,
+      facebook: '', // Add if you have social links in Supplier data
+      personalPhone: supplier.contactPhone // Reuse phone if no separate personal phone
+    }
+    setSelectedUser(userDetail)
+    setIsUserDetailModalOpen(true)
+  }
 
   // Function to handle priority update
   const handlePriorityUpdate = async (supplier: Supplier, newPriority: string) => {
@@ -84,13 +108,14 @@ export default function EditableSuppliersListView({
       console.error('Priority update error:', error)
     }
   }
-  
+
   // Convert API suppliers to SupplierItem format
   const [suppliers, setSuppliers] = useState<SupplierItem[]>([])
   const [isPopoverOpen, setIsPopoverOpen] = useState(false)
   const [editingIndex, setEditingIndex] = useState<number | null>(null)
   const [editingSupplier, setEditingSupplier] = useState<SupplierItem | null>(null)
   const [loading, setLoading] = useState(false)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   // Suppliers are loaded at page level, just set loading to false
   useEffect(() => {
@@ -102,7 +127,7 @@ export default function EditableSuppliersListView({
     if (!prioritySuppliers || prioritySuppliers.length === 0) {
       return []
     }
-    
+
     return prioritySuppliers.map((supplier: Supplier) => ({
       vendorId: supplier.accountCode || supplier._id,
       vendor: {
@@ -279,11 +304,11 @@ export default function EditableSuppliersListView({
             <TableHead className="text-white whitespace-nowrap">CONTACT EMAIL</TableHead>
             <TableHead className="text-white whitespace-nowrap">CONTACT PHONE</TableHead>
             <TableHead className="text-white whitespace-nowrap">ADDRESS</TableHead>
-                <TableHead className="text-white whitespace-nowrap">CATEGORY</TableHead>
-                <TableHead className="text-white whitespace-nowrap">COUNTRY</TableHead>
-                <TableHead className="text-white whitespace-nowrap">PRIORITY</TableHead>
-                <TableHead className="text-white ">ADDITIONAL INFORMATION</TableHead>
-                <TableHead className="text-white whitespace-nowrap rounded-tr-xl"></TableHead>
+            <TableHead className="text-white whitespace-nowrap">CATEGORY</TableHead>
+            <TableHead className="text-white whitespace-nowrap">COUNTRY</TableHead>
+            <TableHead className="text-white whitespace-nowrap">PRIORITY</TableHead>
+            <TableHead className="text-white ">ADDITIONAL INFORMATION</TableHead>
+            <TableHead className="text-white whitespace-nowrap rounded-tr-xl"></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -297,9 +322,9 @@ export default function EditableSuppliersListView({
               </TableCell>
             </TableRow>
           ) : suppliers && suppliers.length > 0 ? (
-                suppliers.map((supplier, index) => (
-                  <TableRow
-                    key={supplier.uniqueKey}
+            suppliers.map((supplier, index) => (
+              <TableRow
+                key={supplier.uniqueKey}
                 className={cn(
                   "h-[72px]",
                   index % 2 === 0 ? "bg-purple-50" : "bg-blue-50",
@@ -481,11 +506,28 @@ export default function EditableSuppliersListView({
                       </button>
                     </div>
                   ) : (
-                    <MenuPopover trigger={
-                    <Button variant="ghost" size="icon">
-                      <EllipsisVertical className="h-4 w-4 text-gray-600" />
-                    </Button>
-                    }
+                    // <MenuPopover trigger={
+                    // <Button variant="ghost" size="icon">
+                    //   <EllipsisVertical className="h-4 w-4 text-gray-600" />
+                    // </Button>
+                    // }
+                    // />
+                    <MenuPopover
+                      trigger={
+                        <Button variant="ghost" size="icon" onClick={(e) => e.stopPropagation()}>
+                          <EllipsisVertical className="h-4 w-4 text-gray-600" />
+                        </Button>
+                      }
+                      open={isMenuOpen}
+                      onOpenChange={setIsMenuOpen}
+                      onDetails={() => {
+                        handleDetailsClick(supplier)
+                        setIsMenuOpen(false) // Force close the popover when opening the modal
+                      }}
+                      onEdit={() => startEditing(index)}
+                      onDelete={() => { /* Add delete logic if needed, e.g., remove from suppliers array */ }}
+                      userRole="supplier"
+                      isConditionallyRendered={true}
                     />
                   )}
                 </TableCell>
@@ -512,18 +554,18 @@ export default function EditableSuppliersListView({
                     Add New Line
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent 
-                className='element productdevelopmentpopup overflow-y-scroll min-h-52 w-[400px] h-[500px] rounded-xl border-2 border-white p-2 shadow-lg md:w-[500px]'
+                <PopoverContent
+                  className='element productdevelopmentpopup overflow-y-scroll min-h-52 w-[400px] h-[500px] rounded-xl border-2 border-white p-2 shadow-lg md:w-[500px]'
                   align='end'
                 >
                   <div className="flex flex-col space-y-4">
                     <div className='flex items-center justify-between p-1 '>
-                    <h1>Add New line Information</h1>
-                    <X
-                      className='hover:cursor-pointer'
-                      onClick={() => setIsPopoverOpen(false)}
-                    />
-                  </div>
+                      <h1>Add New line Information</h1>
+                      <X
+                        className='hover:cursor-pointer'
+                        onClick={() => setIsPopoverOpen(false)}
+                      />
+                    </div>
 
                     <div className="grid gap-3 px-4">
                       <div className="space-y-1">
@@ -656,7 +698,7 @@ export default function EditableSuppliersListView({
                     </div>
 
                     <div className="flex justify-end gap-2 pt-2">
-                      <Button  className="rounded-full bg-transparent text-blue-950" size="sm" onClick={() => setIsPopoverOpen(false)}>
+                      <Button className="rounded-full bg-transparent text-blue-950" size="sm" onClick={() => setIsPopoverOpen(false)}>
                         Cancel
                       </Button>
                       <Button size="sm" className="rounded-full" onClick={addNewProduct}>
@@ -670,6 +712,13 @@ export default function EditableSuppliersListView({
           </TableRow>
         </TableBody>
       </Table>
+
+
+      <UserDetailModal
+        isOpen={isUserDetailModalOpen}
+        onClose={() => setIsUserDetailModalOpen(false)}
+        user={selectedUser}
+      />
     </div>
   )
 }
