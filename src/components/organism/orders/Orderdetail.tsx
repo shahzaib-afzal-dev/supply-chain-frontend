@@ -28,6 +28,8 @@ import { Message } from '@/store/modules/messages/types'
 interface OrderProgressProps {
   currentStep: number
   order?: PurchaseOrder | null
+  entityType?: 'order' | 'shipment'
+  entityId?: string
 }
 
 // File icon component based on file type
@@ -52,6 +54,8 @@ const formatFileSize = (size?: number) => {
 
 export default function Orderdetail({
   // currentStep,
+  entityType,
+  entityId,
   order
 }: OrderProgressProps) {
   const [activeTab, setActiveTab] = React.useState('messages')
@@ -94,19 +98,19 @@ export default function Orderdetail({
 
   // Load documents when documents tab is active
   useEffect(() => {
-    if (activeTab === 'documents' && order?._id) {
-      dispatch(getPurchaseOrderDocumentsAsync(order._id))
-    }
-    if (activeTab === 'messages' && order?._id) {
-      dispatch(getMessagesAsync({
-        entityType: 'order',
-        entityId: order._id,
-        page: 1, // Default page
-        limit: 10, // Default limit
-        sort: 'newest' // Default sort
-      }))
-    }
-  }, [activeTab, order?._id, dispatch])
+  if (activeTab === 'documents' && order?._id) {
+    dispatch(getPurchaseOrderDocumentsAsync(order._id))
+  }
+  if (activeTab === 'messages' && entityId) {
+    dispatch(getMessagesAsync({
+  entityType: entityType || 'order',
+  entityId: entityId!,
+  page: (messagesPagination?.page || 1) + 1,
+  limit: messagesPagination?.limit || 10,
+  sort: 'newest'
+}))
+  }
+}, [activeTab, entityId, entityType, dispatch, order?._id])
 
   if (!order?._id) {
     return <div>No order ID available for uploads</div>

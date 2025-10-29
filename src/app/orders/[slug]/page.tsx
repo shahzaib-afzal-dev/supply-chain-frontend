@@ -31,7 +31,7 @@ export default function Orders() {
         <p className='text-lg font-semibold text-blue-900'>Order: </p>
         <span>{slug}</span>
       </div>
-      <StatusBar currentStep={currentSteps} orderId={orderId}/>
+      <StatusBar currentStep={currentSteps} entityId={orderId} />
       <Orderdetail currentStep={currentSteps} order={order} />
       {currentSteps == 2 ? <PurchaseOrdersTable order={order} /> : <div></div>}
     </div>

@@ -10,10 +10,11 @@ import { toast } from 'react-toastify' // Import if not already in the file; add
 
 interface StatusBarProps {
   currentStep: number
-  orderId?: string
+  entityType?: 'order' | 'shipment'
+  entityId?: string
 }
 
-export default function StatusBar({ currentStep, orderId }: StatusBarProps) {
+export default function StatusBar({ currentStep, entityId, entityType }: StatusBarProps) {
   const steps = [
     { id: 1, name: 'Issued', subtext: 'June, 2011' },
     { id: 2, name: 'In Progress', subtext: '5/2 Lines' },
@@ -25,23 +26,25 @@ export default function StatusBar({ currentStep, orderId }: StatusBarProps) {
   const [message, setMessage] = useState('') // State for message content
   const [sending, setSending] = useState(false) // Optional: Track sending state to disable button
 
- const handleSend = async () => {
+const handleSend = async () => {
   if (!message.trim()) {
     toast.error('Message content is required')
     return
   }
 
-  if (!orderId) {
-    toast.error('Order ID is missing')
+  if (!entityId) {
+    toast.error('Entity ID is missing')
     return
   }
+
+  const eType = entityType || 'order'; // Default to 'order' if not provided
 
   setSending(true)
   try {
     await dispatch(
       sendMessageAsync({
-        entityType: 'order',
-        entityId: orderId, // ✅ guaranteed string
+        entityType: eType,
+        entityId, // Use prop
         content: message,
         type: 'external'
       })
@@ -49,12 +52,12 @@ export default function StatusBar({ currentStep, orderId }: StatusBarProps) {
 
     toast.success('Message sent successfully')
     dispatch(getMessagesAsync({
-  entityType: 'order',
-  entityId: orderId,
-  page: 1,
-  limit: 10,
-  sort: 'newest'
-}))
+      entityType: eType,
+      entityId,
+      page: 1,
+      limit: 10,
+      sort: 'newest'
+    }))
     setMessage('')
   } catch (error) {
     toast.error((error as string) || 'Failed to send message')

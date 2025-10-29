@@ -42,8 +42,8 @@ export default function ShipmentDetailsModrenViewPage({ shipment }: { shipment: 
         <p className='text-lg font-semibold text-blue-900'>Order: </p>
         <span>080-807073-07</span>
       </div> */}
-      <StatusBar currentStep={currentSteps} />
-      <Orderdetail currentStep={currentSteps} order={shipment.purchaseOrder} />
+      <StatusBar currentStep={currentSteps} entityType="shipment" entityId={shipment._id} />
+      <Orderdetail currentStep={currentSteps} order={shipment.purchaseOrder} entityType="shipment" entityId={shipment._id} />
       <div className='mx-auto'>
         <div className='sideBar mb-4 flex flex-col items-center justify-between rounded-2xl px-6 py-4 text-white md:flex-row'>
           <div className='flex flex-col items-center gap-4 md:flex-row'>
