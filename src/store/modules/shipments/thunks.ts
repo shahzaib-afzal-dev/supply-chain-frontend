@@ -9,7 +9,8 @@ import {
   GetShipmentsParams,
   CreateShipmentResponse,
   PaginationInfo,
-  ShipmentDocument
+  ShipmentDocument,
+  ContainersResponse
 } from './types'
 
 export const createShipmentAsync = createAsyncThunk(
@@ -408,6 +409,83 @@ export const deleteShipmentDocumentAsync = createAsyncThunk(
       if (err.response) {
         return rejectWithValue(
           err.response.data?.message || 'Shipment document deletion failed'
+        );
+      } else if (err.request) {
+        return rejectWithValue('No response from server');
+      } else {
+        return rejectWithValue(err.message || 'An error occurred');
+      }
+    }
+  }
+);
+
+export const getShipmentContainersAsync = createAsyncThunk(
+  'shipments/getShipmentContainers',
+  async (shipmentId: string, { rejectWithValue, getState }) => {
+    try {
+      const state = getState() as RootState;
+      const token = state.auth?.token || localStorage.getItem('token');
+
+      if (!token) {
+        return rejectWithValue('No token found');
+      }
+
+      const response = await api.get<ContainersResponse>(
+        `/shipment/${shipmentId}/containers`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      console.log('Fetched shipment containers:', response.data);
+      return response.data.containers;
+    } catch (error: unknown) {
+      const err = error as AxiosError<{ message?: string }>;
+      if (err.response) {
+        return rejectWithValue(
+          err.response.data?.message || 'Failed to fetch shipment containers'
+        );
+      } else if (err.request) {
+        return rejectWithValue('No response from server');
+      } else {
+        return rejectWithValue(err.message || 'An error occurred');
+      }
+    }
+  }
+);
+
+export const deleteContainerAsync = createAsyncThunk(
+  'shipments/deleteContainer',
+  async (
+    { shipmentId, containerId }: { shipmentId: string; containerId: string },
+    { rejectWithValue, getState }
+  ) => {
+    try {
+      const state = getState() as RootState;
+      const token = state.auth?.token || localStorage.getItem('token');
+
+      if (!token) {
+        return rejectWithValue('No token found');
+      }
+
+      const response = await api.delete<{ success: boolean; message: string }>(
+        `/shipment/${shipmentId}/containers/${containerId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      console.log('Deleted container:', response.data);
+      return { containerId, ...response.data };
+    } catch (error: unknown) {
+      const err = error as AxiosError<{ message?: string }>;
+      if (err.response) {
+        return rejectWithValue(
+          err.response.data?.message || 'Failed to delete container'
         );
       } else if (err.request) {
         return rejectWithValue('No response from server');

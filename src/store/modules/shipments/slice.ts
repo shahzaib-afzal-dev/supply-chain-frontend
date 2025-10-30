@@ -8,9 +8,11 @@ import {
   updateShipmentStatusAsync,
   addShipmentDocumentAsync,
   getShipmentDocumentsAsync,
-  deleteShipmentDocumentAsync
+  deleteShipmentDocumentAsync,
+  getShipmentContainersAsync,
+  deleteContainerAsync
 } from './thunks'
-import { Shipment, PaginationInfo } from './types'
+import { Shipment, PaginationInfo, Container } from './types'
 
 interface ShipmentsState {
   loading: boolean
@@ -18,6 +20,9 @@ interface ShipmentsState {
   shipments: Shipment[]
   currentShipment: Shipment | null
   pagination: PaginationInfo | null
+  containers: Container[]
+  containersLoading: boolean
+  containersError: string | null
 }
 
 const initialState: ShipmentsState = {
@@ -25,7 +30,10 @@ const initialState: ShipmentsState = {
   error: null,
   shipments: [],
   currentShipment: null,
-  pagination: null
+  pagination: null,
+  containers: [],
+  containersLoading: false,
+  containersError: null
 }
 
 const shipmentsSlice = createSlice({
@@ -50,6 +58,10 @@ const shipmentsSlice = createSlice({
             doc => doc._id !== action.payload
           )
       }
+    },
+    clearContainers: state => {
+      state.containers = []
+      state.containersError = null
     }
   },
   extraReducers: builder => {
@@ -220,6 +232,36 @@ const shipmentsSlice = createSlice({
         state.loading = false
         state.error = action.payload as string
       })
+      // Get Shipment Containers
+      .addCase(getShipmentContainersAsync.pending, state => {
+        state.containersLoading = true
+        state.containersError = null
+      })
+      .addCase(getShipmentContainersAsync.fulfilled, (state, action) => {
+        state.containersLoading = false
+        state.containersError = null
+        state.containers = action.payload
+      })
+      .addCase(getShipmentContainersAsync.rejected, (state, action) => {
+        state.containersLoading = false
+        state.containersError = action.payload as string
+      })
+      // Delete Container
+      .addCase(deleteContainerAsync.pending, state => {
+        state.containersLoading = true
+        state.containersError = null
+      })
+      .addCase(deleteContainerAsync.fulfilled, (state, action) => {
+        state.containersLoading = false
+        state.containersError = null
+        state.containers = state.containers.filter(
+          container => container._id !== action.payload.containerId
+        )
+      })
+      .addCase(deleteContainerAsync.rejected, (state, action) => {
+        state.containersLoading = false
+        state.containersError = action.payload as string
+      })
   }
 })
 
@@ -227,7 +269,8 @@ export const {
   clearError,
   clearCurrentShipment,
   addDocumentToCurrent,
-  removeDocumentFromCurrent
+  removeDocumentFromCurrent,
+  clearContainers
 } = shipmentsSlice.actions
 
 export default shipmentsSlice.reducer

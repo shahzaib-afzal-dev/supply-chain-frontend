@@ -263,3 +263,23 @@ export interface PaginationInfo {
   totalPages: number
   itemsPerPage: number
 }
+
+export interface Container {
+  _id: string
+  containerNumber: string
+  containerType: string
+  sealNumber: string
+  weight: number
+  volume: number
+  status: string
+  atd: string
+  pol: string
+  eta: string
+  pod: string
+  lastUpdate: string
+}
+
+export interface ContainersResponse {
+  success: boolean
+  containers: Container[]
+}

@@ -55,13 +55,17 @@ import MenuPopover from '@/components/organism/MenuPopover'
 // import { useAppSelector } from '@/store/hooks';
 // import { selectCurrentShipment } from '@/store/modules/shipments/selectors';
 import { format } from 'date-fns';
-import { Shipment } from '@/store/modules/shipments/types'
+import { Shipment, Container as ApiContainer } from '@/store/modules/shipments/types'
+import { useAppSelector, useAppDispatch } from '@/store/hooks';
+import { selectContainers, selectContainersLoading, selectContainersError } from '@/store/modules/shipments/selectors';
+import { deleteContainerAsync } from '@/store/modules/shipments/thunks';
+import { useParams } from 'next/navigation';
 
 interface ContainerTrackingProps {
   shipments: Shipment[];
 }
 
-interface Container {
+interface DisplayContainer {
   id: string
   number: string
   status: 'In Transit' | 'On Time' | 'Delivered'
@@ -89,6 +93,9 @@ export default function ContainerTracking({ shipments }: ContainerTrackingProps)
     { id: 'cosco', name: CoscoSvg },
     { id: 'kim', name: kimSvg }
   ])
+
+  const dispatch = useAppDispatch();
+  const { slug } = useParams();
   const removeMaturotyFilter = (filterId: string) => {
     setMaturityFilters(
       activeMaturityFilters.filter(filter => filter.id !== filterId)
@@ -99,55 +106,70 @@ export default function ContainerTracking({ shipments }: ContainerTrackingProps)
     setMaturityFilters([])
   }
 
-  // Add dynamic data mapping
-  // const shipment = useAppSelector(selectCurrentShipment);
-  const [containers, setContainers] = useState<Container[]>([]);
+  const handleDeleteContainer = async (containerId: string) => {
+    console.log(shipments)
+    if (slug && window.confirm('Are you sure you want to delete this container?')) {
+      try {
+        await dispatch(deleteContainerAsync({ 
+          shipmentId: slug as string, 
+          containerId 
+        })).unwrap();
+      } catch (error) {
+        console.error('Failed to delete container:', error);
+        // Error is already handled by Redux state
+      }
+    }
+  }
+
+  // Use Redux state for containers
+  const apiContainers = useAppSelector(selectContainers);
+  const containersLoading = useAppSelector(selectContainersLoading);
+  const containersError = useAppSelector(selectContainersError);
+
+  // Transform API containers to display format
+  const [displayContainers, setDisplayContainers] = useState<DisplayContainer[]>([]);
 
   useEffect(() => {
-    if (!shipments || shipments.length === 0) return;
-    // if (shipments) {
-      // Use the given current date for calculations
+    if (apiContainers && apiContainers.length > 0) {
       const currentDate = new Date('2025-10-06');
-
-      // Determine status based on dates and shipment status
-      const mappedContainers = shipments.map((shipment: Shipment) => {
-      let status: Container['status'] = 'On Time';
-      if (shipment.status === 'Delivered') {
-        status = 'Delivered';
-      } else if (shipment.dispatchedAt && new Date(shipment.dispatchedAt) <= currentDate) {
-        status = 'In Transit';
-      }
-
-      // Create mapped container object
-      const mapped: Container = {
-        id: shipment._id,
-        number: shipment.containerNumber ? `CT: ${shipment.containerNumber}` : 'N/A',
-        status,
-        origin: {
-          port: shipment.departureFrom || shipment.departurePort || 'N/A',
-          date: shipment.dispatchedAt ? `ATD: ${format(new Date(shipment.dispatchedAt), 'MMM dd, yyyy')}` : 'N/A'
-        },
-        destination: {
-          port: shipment.finalDestination || shipment.destinationPort || 'N/A',
-          date: shipment.scheduledDeliveryDate ? `ETA: ${format(new Date(shipment.scheduledDeliveryDate), 'MMM dd, yyyy')}` : 'N/A'
-        },
-        lastUpdate: shipment.updatedAt ? format(new Date(shipment.updatedAt), 'MMM d, yyyy') : 'N/A'
-      };
-
-      // Check for delay if not delivered
-      if (status !== 'Delivered' && shipment.scheduledDeliveryDate) {
-        const eta = new Date(shipment.scheduledDeliveryDate);
-        if (eta < currentDate) {
-          const daysDelayed = Math.floor((currentDate.getTime() - eta.getTime()) / (1000 * 3600 * 24));
-          mapped.delay = `Delayed ${daysDelayed} Days`;
+      
+      const transformedContainers = apiContainers.map((container: ApiContainer) => {
+        let status: DisplayContainer['status'] = 'On Time';
+        if (container.status === 'Delivered') {
+          status = 'Delivered';
+        } else if (container.status === 'In Transit') {
+          status = 'In Transit';
         }
-      }
-      return mapped;
-      }).filter(container => container.number !== 'N/A');
 
-      setContainers(mappedContainers);
-    // }
-  }, [shipments]);
+        const mapped: DisplayContainer = {
+          id: container._id,
+          number: `CT: ${container.containerNumber}`,
+          status,
+          origin: {
+            port: container.pol || 'N/A',
+            date: container.atd ? `ATD: ${format(new Date(container.atd), 'MMM dd, yyyy')}` : 'N/A'
+          },
+          destination: {
+            port: container.pod || 'N/A',
+            date: container.eta ? `ETA: ${format(new Date(container.eta), 'MMM dd, yyyy')}` : 'N/A'
+          },
+          lastUpdate: container.lastUpdate ? format(new Date(container.lastUpdate), 'MMM d, yyyy') : 'N/A'
+        };
+
+        // Check for delay if not delivered
+        if (status !== 'Delivered' && container.eta) {
+          const eta = new Date(container.eta);
+          if (eta < currentDate) {
+            const daysDelayed = Math.floor((currentDate.getTime() - eta.getTime()) / (1000 * 3600 * 24));
+            mapped.delay = `Delayed ${daysDelayed} Days`;
+          }
+        }
+        return mapped;
+      });
+
+      setDisplayContainers(transformedContainers);
+    }
+  }, [apiContainers]);
 
   return (
     <div className='space-y-6 p-6'>
@@ -566,7 +588,26 @@ export default function ContainerTracking({ shipments }: ContainerTrackingProps)
             </TableRow>
           </TableHeader>
           <TableBody>
-            {containers.map((container, index) => (
+            {containersLoading ? (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center py-8">
+                  Loading containers...
+                </TableCell>
+              </TableRow>
+            ) : containersError ? (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center py-8 text-red-500">
+                  Error loading containers: {containersError}
+                </TableCell>
+              </TableRow>
+            ) : displayContainers.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center py-8 text-gray-500">
+                  No containers found
+                </TableCell>
+              </TableRow>
+            ) : (
+              displayContainers.map((container, index) => (
               <TableRow
                 key={container.id}
                 className={`hover:cursor-pointer hover:bg-muted/50 ${index % 2 === 0 ? 'bg-[#f5f5ff]' : 'bg-[#edf6ff]'}`}
@@ -578,7 +619,7 @@ export default function ContainerTracking({ shipments }: ContainerTrackingProps)
                   <TableCell className='text-center'>ETD 30</TableCell>
                   <TableCell>ONEYSHAE30 796600</TableCell> */}
                 <TableCell>
-                  <div className='flex w-44 justify-between'>
+                  <div className='flex w-5/6 justify-between'>
                     <span className='flex items-center gap-1 rounded-sm bg-green-200 p-2'>
                       <Clock className='h-3 w-3' />
                       {container.status}
@@ -715,11 +756,15 @@ export default function ContainerTracking({ shipments }: ContainerTrackingProps)
                       <Button variant='ghost' size='icon'>
                       <MoreVertical className='h-4 w-4' />
                     </Button>
-                    }/>
+                    } 
+                    onDelete={() => handleDeleteContainer(container.id)}
+                    isDeleting={containersLoading}
+                    />
                   </div>
                 </TableCell>
               </TableRow>
-            ))}
+              ))
+            )}
           </TableBody>
         </Table>
       </div>

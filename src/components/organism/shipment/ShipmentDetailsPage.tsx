@@ -28,7 +28,7 @@ import ChargesAndInvoice from './details/classicView/ChargesInvoice'
 import { useParams } from 'next/navigation';
 import { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { getShipmentAsync } from '@/store/modules/shipments/thunks';
+import { getShipmentAsync, getShipmentContainersAsync } from '@/store/modules/shipments/thunks';
 import { selectCurrentShipment, selectShipmentsLoading, selectShipmentsError } from '@/store/modules/shipments/selectors';
 import { format } from 'date-fns';
 import { ShipmentItem as TableShipmentItem } from './status/ShipmentStatus';
@@ -55,6 +55,13 @@ export default function ShipmentDetailsPage() {
       dispatch(getShipmentAsync(slug as string)); // Dispatch the thunk to fetch the shipment
     }
   }, [dispatch, slug]);
+
+  // Fetch containers when containers tab is active
+  useEffect(() => {
+    if (slug && activeTab === 'containers') {
+      dispatch(getShipmentContainersAsync(slug as string));
+    }
+  }, [dispatch, slug, activeTab]);
 
 
 

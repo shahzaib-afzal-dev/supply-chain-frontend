@@ -7,6 +7,11 @@ export const selectShipmentsLoading = (state: RootState) => state.shipments.load
 export const selectShipmentsError = (state: RootState) => state.shipments.error
 export const selectShipmentsPagination = (state: RootState) => state.shipments.pagination
 
+// Container selectors
+export const selectContainers = (state: RootState) => state.shipments.containers || []
+export const selectContainersLoading = (state: RootState) => state.shipments.containersLoading
+export const selectContainersError = (state: RootState) => state.shipments.containersError
+
 // Memoized selectors for filtered data
 export const selectShipmentsByStatus = createSelector(
   [selectShipments, (state, status: string) => status],
