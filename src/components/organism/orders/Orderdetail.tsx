@@ -258,7 +258,8 @@ export default function Orderdetail({
                 variant='outline'
                 className='button mb-6 flex w-full justify-between rounded-xl py-2 bg-white shadow-sm hover:bg-gray-50 text-sm font-medium text-gray-900'
               >
-                Show All Activities
+                {/* Show All Activities */}
+                {activeTab === 'messages' ? 'Show All Activities' : 'Show All Documents'}
                 <ChevronDown className='ml-2 h-4 w-4' />
               </Button>
             </DropdownMenuTrigger>
@@ -268,15 +269,15 @@ export default function Orderdetail({
             >
               <DropdownMenuItem
                 className='text-sm font-medium text-gray-900 hover:bg-gray-50 focus:bg-gray-50 rounded-full px-4 py-2'
-                onSelect={() => setActiveTab('messages')}
+                onSelect={(e) => { e.preventDefault(); setActiveTab('messages') }}
               >
                 Show All Activities
               </DropdownMenuItem>
               <DropdownMenuItem
                 className='text-sm font-medium text-gray-900 hover:bg-gray-50 focus:bg-gray-50 rounded-full px-4 py-2'
-                onSelect={() => setActiveTab('documents')}
+                onSelect={(e) => { e.preventDefault(); setActiveTab('documents') }}
               >
-                Show Documents
+                Show All Documents
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -301,7 +302,7 @@ export default function Orderdetail({
                     const initials = sender?.name ? sender.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) : '??';
                     const avatarUrl = `https://avatar.iran.liara.run/public/${index + 1}`; // Placeholder like dummies; adjust if you have real avatars
                     return (
-                      <div key={message._id} className='flex items-start gap-3'>
+                      <div key={`${message._id || 'msg'}-${index}`} className='flex items-start gap-3'>
                         <Avatar className='h-10 w-10'>
                           <AvatarImage src={avatarUrl} alt='User avatar' />
                           <AvatarFallback>{initials}</AvatarFallback>
@@ -334,7 +335,7 @@ export default function Orderdetail({
 
             </div>
           ) : (
-            <div key={documents[documents.length - 1]?._id} className="max-h-64 overflow-y-auto space-y-2 rounded-xl">
+            <div className="max-h-64 overflow-y-auto space-y-2 rounded-xl">
               {documentsLoading ? (
                 <div className="text-center py-4">
                   <p className="text-sm text-gray-500">Loading documents...</p>
@@ -348,9 +349,9 @@ export default function Orderdetail({
                   <p className="text-sm text-gray-500">No documents available yet.</p>
                 </div>
               ) : (
-                documents.map((doc: Document) => (
+                documents.map((doc: Document, index) => (
                   <div
-                    key={doc._id}
+                    key={`${doc._id || doc.url || doc.name || 'doc'}-${index}`}
                     className="group flex items-center border border-gray-300  bg-white justify-between px-3 py-1 rounded-xl hover:shadow-xl transition-shadow"
                   >
                     <div className="flex items-center space-x-3">
