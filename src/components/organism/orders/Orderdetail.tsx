@@ -58,6 +58,7 @@ export default function Orderdetail({
   entityId,
   order
 }: OrderProgressProps) {
+  const effectiveEntityId = entityId ?? order?._id
   const [activeTab, setActiveTab] = React.useState('messages')
   const dispatch = useDispatch<AppDispatch>()
   const documents = useSelector(selectOrderDocuments)
@@ -101,16 +102,16 @@ export default function Orderdetail({
   if (activeTab === 'documents' && order?._id) {
     dispatch(getPurchaseOrderDocumentsAsync(order._id))
   }
-  if (activeTab === 'messages' && entityId) {
+  if (activeTab === 'messages' && effectiveEntityId) {
     dispatch(getMessagesAsync({
   entityType: entityType || 'order',
-  entityId: entityId!,
-  page: (messagesPagination?.page || 1) + 1,
+  entityId: effectiveEntityId!,
+  page: 1,
   limit: messagesPagination?.limit || 10,
   sort: 'newest'
 }))
   }
-}, [activeTab, entityId, entityType, dispatch, order?._id])
+}, [activeTab, effectiveEntityId, entityType, dispatch, order?._id, messagesPagination?.limit])
 
   if (!order?._id) {
     return <div>No order ID available for uploads</div>
@@ -267,13 +268,13 @@ export default function Orderdetail({
             >
               <DropdownMenuItem
                 className='text-sm font-medium text-gray-900 hover:bg-gray-50 focus:bg-gray-50 rounded-full px-4 py-2'
-                onClick={() => setActiveTab('messages')}
+                onSelect={() => setActiveTab('messages')}
               >
                 Show All Activities
               </DropdownMenuItem>
               <DropdownMenuItem
                 className='text-sm font-medium text-gray-900 hover:bg-gray-50 focus:bg-gray-50 rounded-full px-4 py-2'
-                onClick={() => setActiveTab('documents')}
+                onSelect={() => setActiveTab('documents')}
               >
                 Show Documents
               </DropdownMenuItem>
@@ -333,7 +334,7 @@ export default function Orderdetail({
 
             </div>
           ) : (
-            <div className="max-h-64 overflow-y-auto space-y-2 rounded-xl">
+            <div key={documents[documents.length - 1]?._id} className="max-h-64 overflow-y-auto space-y-2 rounded-xl">
               {documentsLoading ? (
                 <div className="text-center py-4">
                   <p className="text-sm text-gray-500">Loading documents...</p>
