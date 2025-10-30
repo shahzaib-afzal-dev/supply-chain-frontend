@@ -16,3 +16,36 @@ export interface Message {
   type: string
   createdAt: string
 }
+
+export interface PaginationInfo {
+  page: number
+  limit: number
+  total: number
+  pages: number
+  hasNextPage: boolean
+  hasPrevPage: boolean
+}
+
+export interface ChatMessagesResponse {
+  success: boolean
+  messages: Message[]
+  pagination: PaginationInfo
+}
+
+export interface SendMessageResponse {
+  success: boolean
+  message: string
+  data: Message
+}
+
+export interface GetChatMessagesParams {
+  userId: string
+  page?: number
+  limit?: number
+  sort?: 'newest' | 'oldest'
+}
+
+export interface DirectMessageParams {
+  receiverId: string
+  content: string
+}

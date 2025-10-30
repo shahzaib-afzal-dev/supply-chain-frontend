@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   Bell,
   ChevronDown,
@@ -12,130 +12,160 @@ import {
   Flag,
   RotateCw,
   UserRoundCheck,
-  Notebook
+  Notebook,
+  Filter,
+  X,
+  Plus
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Dialog, DialogContent, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@/components/ui/table'
 import MessageList from '@/components/organism/messages/new/MessageList'
 import ChatArea from '@/components/organism/messages/new/ChatArea'
 import ContactInfo from '@/components/organism/messages/new/ContactInfo'
 import type { Contact } from '@/components/organism/messages/new/ContactInfo'
-import type { Message } from '@/components/organism/messages/new/ChatArea'
+import type { Message as ChatMessage } from '@/components/organism/messages/new/ChatArea'
 import horizontallinesSvg from '@/assets/horizontalLines.svg'
 import Image from 'next/image'
+import { useDebounce } from '@/hooks/useDebounce'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { searchCompaniesAsync } from '@/store/modules/connections/thunks'
+import {
+  selectSearchResults,
+  selectSearchLoading,
+  selectSearchError
+} from '@/store/modules/connections/selectors'
+import { getChatMessagesAsync, sendDirectMessageAsync } from '@/store/modules/messages/thunks'
+import { selectMessages } from '@/store/modules/messages/selectors'
+import { Company, User } from '@/store/modules/company/types'
+import type { Message as StoreMessage, User as StoreUser } from '@/store/modules/messages/types'
 
 export default function MessageInterface() {
-  const [activeContact, setActiveContact] = useState<Contact>({
-    id: '1',
-    name: 'Kane Williamson',
-    avatar: 'https://avatar.iran.liara.run/public/41',
-    reference: 'Reference 1',
-    phone: '(415) 407-7264',
-    mobile: '',
-    email: ''
-  })
+  const dispatch = useAppDispatch()
+  const [activeContact, setActiveContact] = useState<Contact | null>(null)
+  const [isFilterDialogOpen, setIsFilterDialogOpen] = useState(false)
+  const [userSearchQuery, setUserSearchQuery] = useState('')
+  const debouncedUserSearchQuery = useDebounce(userSearchQuery, 500)
+  const [showUserSearchResults, setShowUserSearchResults] = useState(false)
+  const [isLoadingMessages, setIsLoadingMessages] = useState(false)
+  const [isSendingMessage, setIsSendingMessage] = useState(false)
 
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: '1',
-      senderId: '1',
-      senderName: 'Williamson',
-      content: 'Is anyone home?',
-      timestamp: '4:50 PM',
-      date: 'Today, 6 February'
-    },
-    {
-      id: '2',
-      senderId: '2',
-      senderName: 'David Letterman',
-      content:
-        "Eleanor, hello! 👋 Thanks for your message. We typically reply back within 2-3 hours during business hours. We'll be in touch as soon possible!",
-      timestamp: '5:14 PM',
-      date: 'Today, 6 February'
-    },
-    {
-      id: '3',
-      senderId: '1',
-      senderName: 'Williamson',
-      content:
-        'I saw that Clerk has two subscription plans. Before I continue, I would like to know more about the plans',
-      timestamp: '4:50 PM',
-      date: 'Today, 6 February'
-    },
-    {
-      id: '4',
-      senderId: '2',
-      senderName: 'David Letterman',
-      content:
-        'Eleanor, do you need help? We could schedule a free call! Take your time and choose a free date - https://calendly.com/hz/en-us/requests/new?_ga=2.130074319.1923236466',
-      timestamp: '5:14 PM',
-      date: 'Today, 6 February'
-    },
-    {
-      id: '5',
-      senderId: '1',
-      senderName: 'Williamson',
-      content:
-        'I saw that Clerk has two subscription plans. Before I continue, I would like to know more about the plans',
-      timestamp: '4:50 PM',
-      date: 'Today, 6 February'
-    },
-    {
-      id: '6',
-      senderId: '2',
-      senderName: 'David Letterman',
-      content:
-        'Eleanor, do you need help? We could schedule a free call! Take your time and choose a free date - https://calendly.com/hz/en-us/requests/new?_ga=2.130074319.1923236466',
-      timestamp: '5:14 PM',
-      date: 'Today, 6 February'
-    },
-    {
-      id: '7',
-      senderId: '1',
-      senderName: 'Williamson',
-      content:
-        'You can use Clerk has two subscription plans. Before continue, I would like to know more about the plans',
-      timestamp: '4:50 PM',
-      date: 'Today, 6 February'
-    },
-    {
-      id: '8',
-      senderId: '3',
-      senderName: 'You',
-      content:
-        "Or you can simply get in touch with my colleague @JasonBrant He's our Sales Manager. Jason can tell you more about subscription plans. Or you can simply get in touch with my colleague He's our...",
-      timestamp: '5:14 PM',
-      date: 'Today, 6 February',
-      highlight: true
-    }
-  ])
-
+  const companySearchResults = useAppSelector(selectSearchResults)
+  const companySearchLoading = useAppSelector(selectSearchLoading)
+  const companySearchError = useAppSelector(selectSearchError)
+  
+  const reduxMessages = useAppSelector(selectMessages)
+  
+  const [messages, setMessages] = useState<ChatMessage[]>([])
   const [newMessage, setNewMessage] = useState('')
 
-  const handleSendMessage = () => {
-    if (newMessage.trim()) {
-      const newMsg: Message = {
-        id: String(messages.length + 1),
-        senderId: '3',
-        senderName: 'You',
-        content: newMessage,
-        timestamp: new Date().toLocaleTimeString([], {
-          hour: '2-digit',
-          minute: '2-digit'
-        }),
-        date: 'Today, 6 February'
+  // Trigger search when debounced query changes
+  useEffect(() => {
+    if (debouncedUserSearchQuery && isFilterDialogOpen) {
+      dispatch(searchCompaniesAsync(debouncedUserSearchQuery))
+      setShowUserSearchResults(true)
+    } else {
+      setShowUserSearchResults(false)
+    }
+  }, [debouncedUserSearchQuery, isFilterDialogOpen, dispatch])
+
+  // Fetch messages when active contact changes
+  useEffect(() => {
+    if (activeContact?.id) {
+      setIsLoadingMessages(true)
+      dispatch(getChatMessagesAsync({ userId: activeContact.id }))
+        .then(() => {
+          setIsLoadingMessages(false)
+        })
+        .catch(() => {
+          setIsLoadingMessages(false)
+        })
+    }
+  }, [activeContact?.id, dispatch])
+
+  // Update local messages when redux messages change
+  useEffect(() => {
+    if (reduxMessages && reduxMessages.length > 0) {
+      const formattedMessages: ChatMessage[] = reduxMessages.map((msg: StoreMessage) => {
+        const senderName = typeof msg.senderId === 'object' ? (msg.senderId as StoreUser).name : 'Unknown'
+        return {
+          id: msg._id,
+          senderId: typeof msg.senderId === 'object' ? (msg.senderId as StoreUser)._id : msg.senderId,
+          senderName,
+          content: msg.content,
+          timestamp: new Date(msg.createdAt).toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit'
+          }),
+          date: new Date(msg.createdAt).toLocaleDateString([], {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+          })
+        }
+      })
+      setMessages(formattedMessages)
+    } else {
+      setMessages([])
+    }
+  }, [reduxMessages])
+
+  const handleUserSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setUserSearchQuery(e.target.value)
+  }
+
+  const clearUserSearch = () => {
+    setUserSearchQuery('')
+    setShowUserSearchResults(false)
+  }
+
+  const handleSelectUser = (company: Company, user: User) => {
+    const contact: Contact = {
+      id: user._id,
+      name: user.name,
+      avatar: 'https://avatar.iran.liara.run/public',
+      reference: user.role || 'Reference 1',
+      phone: '',
+      mobile: '',
+      email: user.email || ''
+    }
+    setActiveContact(contact)
+    setIsFilterDialogOpen(false)
+    setUserSearchQuery('')
+    setMessages([]) // Clear messages when switching contact
+  }
+
+  const handleSendMessage = async () => {
+    if (newMessage.trim() && activeContact) {
+      setIsSendingMessage(true)
+      try {
+        await dispatch(sendDirectMessageAsync({
+          receiverId: activeContact.id,
+          content: newMessage
+        }))
+        setNewMessage('')
+      } catch (error) {
+        console.error('Failed to send message:', error)
+      } finally {
+        setIsSendingMessage(false)
       }
-      setMessages([...messages, newMsg])
-      setNewMessage('')
     }
   }
 
   return (
-    <div className='flex flex-col'>
+    <div className='flex flex-col h-full'>
       {/* Header */}
       <header className='flex overflow-scroll element items-center justify-between border-b px-4 py-2'>
-        <h1 className='text-lg font-medium'></h1>
+        <h1 className='text-lg font-medium'>Messages</h1>
         <div className='flex items-center gap-2'>
           <Button
             variant='ghost'
@@ -163,10 +193,12 @@ export default function MessageInterface() {
           </Button>
           <Button
             variant='ghost'
-            className='flex h-8 items-center gap-1 rounded-full px-3 text-xs shadow-lg'
+            size='icon'
+            className='h-8 w-8'
+            onClick={() => setIsFilterDialogOpen(true)}
+            title='Search and start new conversation'
           >
-            <Search className='mr-1 h-3 w-3' />
-            Filter
+            <Search className='h-4 w-4' />
           </Button>
           <Button
             variant='ghost'
@@ -179,11 +211,11 @@ export default function MessageInterface() {
       </header>
 
       {/* Main Content */}
-      <div className='flex flex-1 overflow-scroll md:overflow-hidden '>
+      <div className='flex flex-1 overflow-hidden'>
         {/* Left Sidebar */}
-        <div className='sm:flex w-[270px] flex-col border-r hidden '>
+        <div className='sm:flex w-[270px] flex-col border-r hidden'>
           <div className='border-b p-2 bg-white'>
-            <div className='flex items-center justify-between '>
+            <div className='flex items-center justify-between'>
               <Button
                 variant='ghost'
                 className='border-2 font-medium text-blue-900 shadow-sm'
@@ -191,6 +223,15 @@ export default function MessageInterface() {
                 All Messages
               </Button>
               <div className='flex'>
+                <Button 
+                  variant='ghost' 
+                  size='icon' 
+                  className='h-8 w-8'
+                  onClick={() => setIsFilterDialogOpen(true)}
+                  title='Filter and start new chat'
+                >
+                  <Filter className='h-4 w-4' />
+                </Button>
                 <Button variant='ghost' size='icon' className='h-8 w-8'>
                   <RotateCw className='h-4 w-4' />
                 </Button>
@@ -230,7 +271,7 @@ export default function MessageInterface() {
             >
               <MessageList
                 setActiveContact={setActiveContact}
-                activeContactId={activeContact.id}
+                activeContactId={activeContact?.id || ''}
               />
             </TabsContent>
             <TabsContent
@@ -248,16 +289,27 @@ export default function MessageInterface() {
         <div className='flex flex-1 flex-col'>
           <div className='flex items-center justify-between border-b bg-white p-2 h-14'>
             <div className='flex items-center gap-2'>
-              <Avatar className='h-8 w-8'>
-                <AvatarImage src={activeContact.avatar} />
-                <AvatarFallback>{activeContact.name.charAt(0)}</AvatarFallback>
-              </Avatar>
-              <div>
-                <h2 className='text-sm font-medium'>{activeContact.name}</h2>
-                <p className='text-xs text-gray-500'>
-                  {activeContact.reference}
-                </p>
-              </div>
+              {activeContact ? (
+                <>
+                  <Avatar className='h-8 w-8'>
+                    <AvatarImage src={activeContact.avatar} />
+                    <AvatarFallback>{activeContact.name.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <h2 className='text-sm font-medium'>{activeContact.name}</h2>
+                    <p className='text-xs text-gray-500'>
+                      {activeContact.reference}
+                    </p>
+                  </div>
+                </>
+              ) : (
+                <div>
+                  <h2 className='text-sm font-medium'>Select a conversation</h2>
+                  <p className='text-xs text-gray-500'>
+                    Choose a user to start chatting
+                  </p>
+                </div>
+              )}
             </div>
             <div className='flex items-center gap-2'>
               <Button
@@ -283,22 +335,186 @@ export default function MessageInterface() {
             </div>
           </div>
 
-          <ChatArea
-            messages={messages}
-            newMessage={newMessage}
-            setNewMessage={setNewMessage}
-            handleSendMessage={handleSendMessage}
-          />
+          {activeContact ? (
+            <ChatArea
+              messages={messages}
+              newMessage={newMessage}
+              setNewMessage={setNewMessage}
+              handleSendMessage={handleSendMessage}
+              isLoading={isLoadingMessages}
+              isSending={isSendingMessage}
+            />
+          ) : (
+            <div className='flex-1 flex items-center justify-center'>
+              <div className='text-center'>
+                <p className='text-gray-500 mb-2'>No conversation selected</p>
+                <Button
+                  onClick={() => setIsFilterDialogOpen(true)}
+                  className='bg-blue-600 hover:bg-blue-700 text-white'
+                >
+                  Start a Conversation
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Right Sidebar */}
-        <div className='w-[250px] border-l  hidden sm:block '>
-        <div className='h-14 bg-white '></div>
+        <div className='w-[250px] border-l hidden sm:block'>
+          <div className='h-14 bg-white'></div>
           <div className='messageCotact h-[600px]'>
-          <ContactInfo contact={activeContact} />
+            {activeContact && <ContactInfo contact={activeContact} />}
           </div>
         </div>
       </div>
+
+      {/* User Filter Dialog */}
+      <Dialog open={isFilterDialogOpen} onOpenChange={setIsFilterDialogOpen}>
+        <DialogContent className='max-w-4xl rounded-none p-0 px-2'>
+          <DialogTitle className='sr-only'>Select Users</DialogTitle>
+          <div className='mt-2 flex items-center justify-between rounded-xl px-4 py-2 text-blue-950'>
+            <div className='flex items-center gap-4'>
+              <h2 className='text-lg font-medium'>Company Users</h2>
+              <div className='flex items-center rounded-md border-none px-2 py-1 hover:cursor-pointer'>
+                <Search className='mr-1 h-4 w-4 text-blue-950' />
+                <ChevronDown className='h-4 w-4 text-blue-950' />
+              </div>
+              <Button
+                variant='outline'
+                size='sm'
+                className='flex items-center gap-1 border-none bg-transparent text-blue-950 hover:bg-[#003a63] hover:text-white'
+              >
+                <Plus className='h-3 w-3' />
+                <span>New</span>
+              </Button>
+            </div>
+            <div className='-mt-4 mr-4 flex items-center gap-2'></div>
+          </div>
+
+          <div className='px-4 py-2'>
+            <div className='relative'>
+              <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
+              <input
+                type='text'
+                placeholder='Search users by name or email'
+                value={userSearchQuery}
+                onChange={handleUserSearchChange}
+                className='w-full rounded-lg border border-gray-300 py-2 pl-10 pr-10'
+              />
+              {userSearchQuery && (
+                <X
+                  className='absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 cursor-pointer text-gray-400'
+                  onClick={clearUserSearch}
+                />
+              )}
+            </div>
+          </div>
+
+          <div className='overflow-x-auto'>
+            <div className='max-h-[400px] overflow-auto'>
+              <Table className='min-w-[800px]'>
+                <TableHeader>
+                  <TableRow className='bg-white hover:bg-gray-100'>
+                    <TableHead className='whitespace-nowrap p-2 text-left text-xs font-medium text-gray-600'>
+                      User ID
+                    </TableHead>
+                    <TableHead className='whitespace-nowrap p-2 text-left text-xs font-medium text-gray-600'>
+                      Name
+                    </TableHead>
+                    <TableHead className='whitespace-nowrap p-2 text-left text-xs font-medium text-gray-600'>
+                      Email
+                    </TableHead>
+                    <TableHead className='whitespace-nowrap p-2 text-left text-xs font-medium text-gray-600'>
+                      Company
+                    </TableHead>
+                    <TableHead className='whitespace-nowrap p-2 text-left text-xs font-medium text-gray-600'>
+                      Role
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {showUserSearchResults ? (
+                    companySearchLoading ? (
+                      <TableRow>
+                        <TableCell colSpan={5} className='p-4 text-center'>
+                          Loading...
+                        </TableCell>
+                      </TableRow>
+                    ) : companySearchError ? (
+                      <TableRow>
+                        <TableCell colSpan={5} className='p-4 text-center text-red-500'>
+                          {companySearchError}
+                        </TableCell>
+                      </TableRow>
+                    ) : companySearchResults.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={5} className='p-4 text-center'>
+                          No users found
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      (() => {
+                        const allUsers: Array<{ company: Company; user: User }> = companySearchResults.flatMap(company =>
+                          (company.users || []).map(user => ({ company, user }))
+                        )
+                        return allUsers.length === 0 ? (
+                          <TableRow>
+                            <TableCell colSpan={5} className='p-4 text-center'>
+                              No users found
+                            </TableCell>
+                          </TableRow>
+                        ) : (
+                          allUsers.map((item) => (
+                            <TableRow
+                              key={`${item.user._id}-${item.company._id || item.company.name}`}
+                              onClick={() => handleSelectUser(item.company, item.user)}
+                              className='bg-[#EEEEEE] hover:cursor-pointer hover:bg-[#e5f0ff]'
+                            >
+                              <TableCell className='rounded-l-xl px-2 py-3 text-sm'>
+                                {item.user._id}
+                              </TableCell>
+                              <TableCell className='px-2 py-3 text-sm'>
+                                {item.user.name}
+                              </TableCell>
+                              <TableCell className='px-2 py-3 text-sm'>
+                                {item.user.email || ''}
+                              </TableCell>
+                              <TableCell className='px-2 py-3 text-sm'>
+                                {item.company.name}
+                              </TableCell>
+                              <TableCell className='rounded-r-xl px-2 py-3 text-sm'>
+                                {item.user.role || ''}
+                              </TableCell>
+                            </TableRow>
+                          ))
+                        )
+                      })()
+                    )
+                  ) : (
+                    <TableRow>
+                      <TableCell colSpan={5} className='p-4 text-center'>
+                        Start searching for users
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          </div>
+
+          <DialogFooter className='flex justify-end gap-2 border-t p-4'>
+            <Button variant='outline' onClick={() => setIsFilterDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              className='bg-[#00264c] hover:bg-[#003a63]'
+              onClick={() => setIsFilterDialogOpen(false)}
+            >
+              Ok
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
